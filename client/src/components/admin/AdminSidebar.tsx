@@ -1,0 +1,335 @@
+import { Link, useLocation } from 'wouter';
+import {
+  Calculator,
+  LayoutDashboard,
+  FolderTree,
+  FileText,
+  LogOut,
+  MessageSquare,
+  Mail,
+  BarChart3,
+  Users,
+  Palette,
+  ChevronRight,
+  Home,
+  Shield,
+  Image,
+  Activity,
+  CalendarDays,
+  Trash2,
+  Sparkles,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+interface AdminSidebarProps {
+  sidebarOpen: boolean;
+  onCloseSidebar: () => void;
+  onLogout?: () => void;
+}
+
+interface MenuItem {
+  title: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  description: string;
+  colorScheme: {
+    gradientFrom: string;
+    gradientTo: string;
+    iconBg: string;
+    iconColor: string;
+    textColor: string;
+    borderColor: string;
+    activeBg: string;
+  };
+}
+
+export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSidebarProps) {
+  const [location] = useLocation();
+
+  const menuItems: MenuItem[] = [
+    {
+      title: 'Dashboard',
+      href: '/admin/dashboard',
+      icon: LayoutDashboard,
+      description: 'Genel bakış',
+      colorScheme: {
+        gradientFrom: 'from-blue-600',
+        gradientTo: 'to-indigo-600',
+        iconBg: 'bg-blue-100',
+        iconColor: 'text-blue-600',
+        textColor: 'text-blue-600',
+        borderColor: 'border-blue-200',
+        activeBg: 'bg-blue-50',
+      },
+    },
+    {
+      title: 'Kategoriler',
+      href: '/admin/kategoriler',
+      icon: FolderTree,
+      description: 'Hesaplama kategorileri',
+      colorScheme: {
+        gradientFrom: 'from-emerald-600',
+        gradientTo: 'to-teal-600',
+        iconBg: 'bg-emerald-100',
+        iconColor: 'text-emerald-600',
+        textColor: 'text-emerald-600',
+        borderColor: 'border-emerald-200',
+        activeBg: 'bg-emerald-50',
+      },
+    },
+    {
+      title: 'Hesaplamalar',
+      href: '/admin/hesaplamalar',
+      icon: Calculator,
+      description: 'Finansal hesaplamalar',
+      colorScheme: {
+        gradientFrom: 'from-violet-600',
+        gradientTo: 'to-purple-600',
+        iconBg: 'bg-violet-100',
+        iconColor: 'text-violet-600',
+        textColor: 'text-violet-600',
+        borderColor: 'border-violet-200',
+        activeBg: 'bg-violet-50',
+      },
+    },
+    {
+      title: 'Blog',
+      href: '/admin/blog',
+      icon: FileText,
+      description: 'Blog yazıları',
+      colorScheme: {
+        gradientFrom: 'from-indigo-600',
+        gradientTo: 'to-blue-600',
+        iconBg: 'bg-indigo-100',
+        iconColor: 'text-indigo-600',
+        textColor: 'text-indigo-600',
+        borderColor: 'border-indigo-200',
+        activeBg: 'bg-indigo-50',
+      },
+    },
+    {
+      title: 'Yorumlar',
+      href: '/admin/yorumlar',
+      icon: MessageSquare,
+      description: 'Kullanıcı yorumları',
+      colorScheme: {
+        gradientFrom: 'from-amber-600',
+        gradientTo: 'to-orange-600',
+        iconBg: 'bg-amber-100',
+        iconColor: 'text-amber-600',
+        textColor: 'text-amber-600',
+        borderColor: 'border-amber-200',
+        activeBg: 'bg-amber-50',
+      },
+    },
+    {
+      title: 'Mesajlar',
+      href: '/admin/mesajlar',
+      icon: Mail,
+      description: 'İletişim mesajları',
+      colorScheme: {
+        gradientFrom: 'from-rose-600',
+        gradientTo: 'to-pink-600',
+        iconBg: 'bg-rose-100',
+        iconColor: 'text-rose-600',
+        textColor: 'text-rose-600',
+        borderColor: 'border-rose-200',
+        activeBg: 'bg-rose-50',
+      },
+    },
+    {
+      title: 'İstatistikler',
+      href: '/admin/trafik',
+      icon: BarChart3,
+      description: 'Site istatistikleri',
+      colorScheme: {
+        gradientFrom: 'from-emerald-600',
+        gradientTo: 'to-green-600',
+        iconBg: 'bg-emerald-100',
+        iconColor: 'text-emerald-600',
+        textColor: 'text-emerald-600',
+        borderColor: 'border-emerald-200',
+        activeBg: 'bg-emerald-50',
+      },
+    },
+    {
+      title: 'Kullanıcılar',
+      href: '/admin/kullanicilar',
+      icon: Users,
+      description: 'Kullanıcı yönetimi',
+      colorScheme: {
+        gradientFrom: 'from-blue-600',
+        gradientTo: 'to-cyan-600',
+        iconBg: 'bg-blue-100',
+        iconColor: 'text-blue-600',
+        textColor: 'text-blue-600',
+        borderColor: 'border-blue-200',
+        activeBg: 'bg-blue-50',
+      },
+    },
+    {
+      title: 'İçerik Planlama',
+      href: '/admin/icerik-planlama',
+      icon: CalendarDays,
+      description: 'Planlanmış yayın takvimi',
+      colorScheme: {
+        gradientFrom: 'from-indigo-600',
+        gradientTo: 'to-purple-600',
+        iconBg: 'bg-indigo-100',
+        iconColor: 'text-indigo-600',
+        textColor: 'text-indigo-600',
+        borderColor: 'border-indigo-200',
+        activeBg: 'bg-indigo-50',
+      },
+    },
+
+    {
+      title: 'Hikayeler',
+      href: '/admin/hikayeler',
+      icon: Sparkles,
+      description: 'Anasayfa hikayeleri',
+      colorScheme: {
+        gradientFrom: 'from-rose-600',
+        gradientTo: 'to-pink-600',
+        iconBg: 'bg-rose-100',
+        iconColor: 'text-rose-600',
+        textColor: 'text-rose-600',
+        borderColor: 'border-rose-200',
+        activeBg: 'bg-rose-50',
+      },
+    },
+
+    {
+      title: 'Ayarlar',
+      href: '/admin/tema',
+      icon: Palette,
+      description: 'Tema, SEO ve site ayarları',
+      colorScheme: {
+        gradientFrom: 'from-violet-600',
+        gradientTo: 'to-indigo-600',
+        iconBg: 'bg-violet-100',
+        iconColor: 'text-violet-600',
+        textColor: 'text-violet-600',
+        borderColor: 'border-violet-200',
+        activeBg: 'bg-violet-50',
+      },
+    },
+  ];
+
+  return (
+    <aside
+      className={cn(
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full',
+        'lg:translate-x-0 fixed lg:static inset-y-0 left-0 z-50 w-72 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 border-r border-slate-700 shadow-xl lg:shadow-none transition-transform duration-300 ease-in-out lg:flex lg:flex-col relative',
+      )}
+      role="navigation"
+      aria-label="Ana yönetim menüsü"
+    >
+      {/* Logo Header */}
+      <div className="relative px-6 py-5 border-b border-slate-700/50 bg-gradient-to-r from-slate-800/50 to-transparent">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/20">
+            <Calculator className="h-6 w-6 text-white" />
+          </div>
+          <div>
+            <span className="font-bold text-lg text-white block">FinancialCalcPro</span>
+            <span className="text-xs text-blue-400 font-medium flex items-center gap-1">
+              <Shield className="h-3 w-3" />
+              Yönetim Paneli
+            </span>
+          </div>
+        </div>
+        {/* Decorative gradient line */}
+        <div className="absolute bottom-0 left-6 right-6 h-0.5 bg-gradient-to-r from-transparent via-blue-500/50 to-transparent" />
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto pb-36">
+        <div className="mb-4 px-3">
+          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            Menü
+          </span>
+        </div>
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = location === item.href;
+          const scheme = item.colorScheme;
+
+          return (
+            <Link key={item.href} href={item.href} onClick={onCloseSidebar}>
+              <div
+                className={cn(
+                  'group flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer',
+                  isActive
+                    ? `bg-gradient-to-r ${scheme.gradientFrom} ${scheme.gradientTo} text-white shadow-lg`
+                    : 'hover:bg-slate-700/50 text-slate-300 hover:text-white hover:translate-x-1',
+                )}
+                role="link"
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <div
+                  className={cn(
+                    'p-2 rounded-lg transition-colors',
+                    isActive
+                      ? 'bg-white/20 text-white'
+                      : `${scheme.iconBg} ${scheme.iconColor} group-hover:bg-white/10`,
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <span
+                    className={cn('font-medium block transition-all', isActive ? 'text-white' : '')}
+                  >
+                    {item.title}
+                  </span>
+                  <span
+                    className={cn(
+                      'text-xs transition-colors',
+                      isActive ? 'text-white/70' : 'text-slate-500 group-hover:text-slate-400',
+                    )}
+                  >
+                    {item.description}
+                  </span>
+                </div>
+                <ChevronRight
+                  className={cn(
+                    'h-4 w-4 transition-all duration-200',
+                    isActive
+                      ? 'text-white opacity-100'
+                      : 'opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0',
+                  )}
+                />
+              </div>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Footer - Fixed at bottom */}
+      <div className="sticky bottom-0 left-0 right-0 px-3 py-4 border-t border-slate-700/50 bg-gradient-to-t from-slate-900 via-slate-900 to-slate-800/98 space-y-2 backdrop-blur-sm z-10">
+        <Link href="/">
+          <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition-all cursor-pointer group">
+            <div className="p-2 rounded-lg bg-slate-700/50 group-hover:bg-slate-700 transition-colors">
+              <Home className="h-4 w-4" />
+            </div>
+            <span className="font-medium">Siteye Git</span>
+          </div>
+        </Link>
+        {onLogout && (
+          <button
+            type="button"
+            className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all cursor-pointer group w-full"
+            onClick={onLogout}
+            aria-label="Çıkış yap"
+          >
+            <div className="p-2 rounded-lg bg-red-500/10 group-hover:bg-red-500/20 transition-colors">
+              <LogOut className="h-4 w-4" />
+            </div>
+            <span className="font-medium">Çıkış Yap</span>
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}

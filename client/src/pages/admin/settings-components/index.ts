@@ -1,0 +1,10 @@
+export { SettingsHeader } from "./SettingsHeader";
+export { SettingsTabs, SettingsTabsList } from "./SettingsTabs";
+export { SettingsTheme } from "./SettingsTheme";
+export { SettingsThemeEnhanced } from "./SettingsThemeEnhanced";
+export { SettingsHeroEnhanced } from "./SettingsHeroEnhanced";
+export { SettingsFooterEnhanced } from "./SettingsFooterEnhanced";
+export { SettingsSiteEnhanced } from "./SettingsSiteEnhanced";
+export { SettingsLayout } from "./SettingsLayout";
+export { SettingsHomepage } from "./SettingsHomepage";
+export { SettingsContact } from "./SettingsContact";

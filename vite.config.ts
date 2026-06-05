@@ -1,0 +1,182 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import path from "path";
+import dotenv from "dotenv";
+import { visualizer } from "rollup-plugin-visualizer";
+
+// Load environment variables for build time injection
+// In Vercel, these come from platform environment variables
+// In local development, these come from .env.production or NODE_ENV-specific .env files
+dotenv.config({ path: `.env.${process.env.NODE_ENV}` });
+dotenv.config({ path: `.env.production` });
+dotenv.config({ path: `.env` });
+
+// Inject environment variables from process.env (set by Vercel) into Vite client
+function getDefineConfig() {
+  const define: Record<string, string> = {};
+
+  // Hardcode for testing - ensure it's in the bundle
+  define['import.meta.env.VITE_API_URL'] = JSON.stringify(
+    process.env.VITE_API_URL || 'https://financialcalcpro.vercel.app/api'
+  );
+
+  // Log for debugging
+  console.log('[Vite Build] Environment variables loaded:');
+  console.log('  VITE_API_URL:', process.env.VITE_API_URL);
+  console.log('  SUPABASE_URL:', process.env.SUPABASE_URL);
+  console.log('[Vite Build] Define config:', define);
+
+  return define;
+}
+
+export default defineConfig({
+  plugins: [
+    react(),
+    ...(process.env.NODE_ENV !== "production" &&
+    process.env.REPL_ID !== undefined
+      ? [
+          await import("@replit/vite-plugin-cartographer").then((m) =>
+            m.cartographer(),
+          ),
+          await import("@replit/vite-plugin-dev-banner").then((m) =>
+            m.devBanner(),
+          ),
+        ]
+      : []),
+  ],
+  resolve: {
+    alias: {
+      "@": path.resolve(import.meta.dirname, "client", "src"),
+      "@shared": path.resolve(import.meta.dirname, "shared"),
+      "@assets": path.resolve(import.meta.dirname, "attached_assets"),
+      // Force single React instance to avoid hook errors
+      "react": path.resolve(import.meta.dirname, "node_modules", "react"),
+      "react-dom": path.resolve(import.meta.dirname, "node_modules", "react-dom"),
+      "react/jsx-runtime": path.resolve(import.meta.dirname, "node_modules", "react", "jsx-runtime.js"),
+      "react/jsx-dev-runtime": path.resolve(import.meta.dirname, "node_modules", "react", "jsx-dev-runtime.js"),
+    },
+    dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+  },
+  // Inject environment variables at build time
+  define: getDefineConfig(),
+  
+  root: path.resolve(import.meta.dirname, "client"),
+  cacheDir: path.resolve(import.meta.dirname, "node_modules/.vite"),
+  server: {
+    port: 5555,
+    host: "127.0.0.1",
+    
+    // ✅ HMR Configuration - Enable for faster development
+    hmr: {
+      protocol: process.env.HMR_PROTOCOL || 'ws',
+      host: process.env.HMR_HOST || 'localhost',
+      port: process.env.HMR_PORT ? parseInt(process.env.HMR_PORT) : 5555,
+    },
+    
+    fs: {
+      strict: true,
+      deny: ["**/.*"],
+    },
+    
+    watch: {
+      usePolling: false,
+      interval: 500,
+      ignored: ["**/node_modules/**", "**/dist/**", "**/.git/**"],
+    },
+    
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:5555',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/auth': {
+        target: 'http://127.0.0.1:5555',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/ws': {
+        target: 'ws://127.0.0.1:5555',
+        ws: true,
+      },
+    },
+  },
+  optimizeDeps: {
+    include: [
+      "react",
+      "react-dom",
+      "react/jsx-runtime",
+      "react/jsx-dev-runtime",
+    ],
+  },
+  build: {
+    outDir: path.resolve(import.meta.dirname, "dist/public"),
+    emptyOutDir: true,
+    // Performance optimizations
+    target: 'esnext',
+    minify: 'esbuild',
+    cssMinify: true,
+    sourcemap: process.env.NODE_ENV === 'development',
+    rollupOptions: {
+      plugins: [
+        visualizer({
+          open: true, // Otomatik olarak tarayıcıda açar
+          filename: 'dist/stats.html', // Analiz dosyası
+          gzipSize: true, // Gzip boyutunu hesaplar
+          brotliSize: true, // Brotli boyutunu hesaplar
+        })
+      ],
+      output: {
+        // Manual chunk splitting for better caching
+        manualChunks: {
+          // Vendor chunks
+          'react-vendor': ['react', 'react-dom'],
+          'react-query-vendor': ['@tanstack/react-query'],
+          'ui-icons': ['lucide-react'],
+          'animation-vendor': ['framer-motion'],
+          'router-vendor': ['wouter'],
+          // Component chunks
+          'admin-dashboard': ['./client/src/pages/admin/Dashboard.tsx'],
+          'admin-blog': ['./client/src/pages/admin/BlogManagement.tsx'],
+          'admin-calculations': ['./client/src/pages/admin/Calculations.tsx'],
+          'admin-categories': ['./client/src/pages/admin/Categories.tsx'],
+          'admin-settings': ['./client/src/pages/admin/Settings.tsx'],
+          'ui-components': [
+            './client/src/components/ui/button.tsx',
+            './client/src/components/ui/card.tsx',
+            './client/src/components/ui/dialog.tsx',
+            './client/src/components/ui/input.tsx',
+          ]
+        },
+        // Optimize chunk names for better caching
+        chunkFileNames: 'assets/js/[name]-[hash].js',
+        entryFileNames: 'assets/js/[name]-[hash].js',
+        assetFileNames: (assetInfo) => {
+          if (assetInfo.name?.endsWith('.css')) {
+            return 'assets/css/[name]-[hash][extname]';
+          }
+          if (assetInfo.name?.match(/\.(png|jpe?g|svg|gif|webp|ico)$/)) {
+            return 'assets/images/[name]-[hash][extname]';
+          }
+          if (assetInfo.name?.match(/\.(woff2?|ttf|eot)$/)) {
+            return 'assets/fonts/[name]-[hash][extname]';
+          }
+          return 'assets/[name]-[hash][extname]';
+        }
+      },
+      // External dependencies - don't bundle CDN resources
+      external: process.env.NODE_ENV === 'production' ? [
+        // Add any CDN externals here if needed
+      ] : [],
+    },
+    // Chunk size warnings
+    chunkSizeWarningLimit: 1000,
+    // Asset handling
+    assetsDir: 'assets',
+    assetsInlineLimit: 4096, // 4kb - inline smaller assets as base64
+    // CSS code splitting - disabled to prevent [vite:html-inline-proxy] error
+    cssCodeSplit: false,
+    // Compression
+    reportCompressedSize: true,
+  },
+});

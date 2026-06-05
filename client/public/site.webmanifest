@@ -1,0 +1,50 @@
+{
+  "name": "FinancialCalcPro - Profesyonel Finansal Hesaplama Platformu",
+  "short_name": "FinancialCalcPro",
+  "description": "Türkiye'nin en kapsamlı finansal hesaplama platformu. Kredi, faiz, KDV, maaş ve yatırım hesaplamalarını kolayca yapın.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3b82f6",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "tr",
+  "dir": "ltr",
+  "categories": ["finance", "business", "productivity"],
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kredi Hesaplama",
+      "short_name": "Kredi",
+      "description": "Kredi faiz hesaplama aracı",
+      "url": "/hesaplama/kredi",
+      "icons": [{ "src": "/favicon.png", "sizes": "32x32" }]
+    },
+    {
+      "name": "KDV Hesaplama",
+      "short_name": "KDV",
+      "description": "KDV dahil/hariç hesaplama",
+      "url": "/hesaplama/kdv",
+      "icons": [{ "src": "/favicon.png", "sizes": "32x32" }]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

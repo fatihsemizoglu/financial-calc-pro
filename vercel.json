@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "buildCommand": "npm ci --prefer-offline --no-audit && NODE_ENV=production npx vite build && NODE_ENV=production npx esbuild server/index-prod.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/index.js",
+  "outputDirectory": "dist/public",
+  "installCommand": "npm ci --prefer-offline --no-audit",
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap.xml" },
+    { "source": "/api/(.*)", "destination": "/api/index.ts" },
+    {
+      "source": "/((?!api/|\\.(?:html|css|js|json|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webmanifest)$).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/site.webmanifest",
+      "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/((?!api/).*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' www.google.com www.gstatic.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co https://www.gstatic.com; img-src 'self' data: https: blob:; font-src 'self' data:; frame-src 'self' www.google.com; base-uri 'self'; form-action 'self'" }
+      ]
+    }
+  ],
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 30
+    }
+  },
+  "env": {
+    "NODE_ENV": "production",
+    "VITE_API_URL": "/api"
+  },
+  "build": {
+    "env": {
+      "VITE_API_URL": "/api"
+    }
+  }
+}

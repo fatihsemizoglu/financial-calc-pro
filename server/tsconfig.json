@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "strictFunctionTypes": false,
+    "strictBindCallApply": false,
+    "noImplicitAny": false
+  },
+  "include": ["./**/*"]
+}

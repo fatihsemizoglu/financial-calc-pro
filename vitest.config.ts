@@ -1,0 +1,29 @@
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+
+export default defineConfig({
+  plugins: [react() as any],
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./client/src/test/setup.ts'],
+    include: ['client/src/**/*.test.{ts,tsx}', 'server/**/*.test.ts'],
+    env: {
+      JWT_SECRET: 'test-jwt-secret-for-testing-at-least-32-chars',
+      PASSWORD_PEPPER: 'test-pepper-for-testing',
+    },
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json', 'html'],
+      include: ['client/src/lib/**', 'server/lib/**'],
+      exclude: ['**/*.test.*', '**/node_modules/**'],
+    },
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, 'client/src'),
+      '@shared': path.resolve(__dirname, 'shared'),
+    },
+  },
+});

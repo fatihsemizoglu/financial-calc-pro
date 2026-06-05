@@ -96,9 +96,6 @@ data/GeoLite2-City_20260410/
 # Attached assets
 attached_assets/
 
-# Package lock (keep npm, exclude others)
-package-lock.json
-
 # Root SQL scripts
 *.sql
 !migrations/*.sql

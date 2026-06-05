@@ -22,6 +22,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "lucide-react";
 import { CalculatorWidget } from "./CalculatorWidget";
 import { BottomNav } from "./BottomNav";
+import { useCalculationNotifications } from "@/hooks/useCalculationNotifications";
 
 interface LayoutProps {
   children: ReactNode;
@@ -76,6 +77,7 @@ export function Layout({ children }: LayoutProps) {
     queryKey: ["/api/settings"],
     staleTime: 1000 * 60 * 5,
   });
+  useCalculationNotifications();
 
   const { data: categories } = useQuery<Category[]>({
     queryKey: ["/api/categories"],

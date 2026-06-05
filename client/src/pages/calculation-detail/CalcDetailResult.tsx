@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, CheckCircle2, TrendingUp, ChevronDown, Lightbulb, AlertTriangle } from 'lucide-react';
+import { Sparkles, CheckCircle2, TrendingUp, ChevronDown, Lightbulb, AlertTriangle, GitCompare } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CalcResultCharts } from './CalcResultCharts';
+import { CalcResultSpeech } from './CalcResultSpeech';
+import { ScenarioCompare, type ScenarioSnapshot } from './ScenarioCompare';
 
 interface CalculationResult {
   [key: string]: number | string;
@@ -14,6 +16,8 @@ interface CalcDetailResultProps {
   isAutoCalculated?: boolean;
   /** Optional interpretation map: key -> description text */
   interpretations?: Record<string, string>;
+  /** Calculation title for speech & scenarios */
+  title?: string;
 }
 
 /** Get a status indicator color based on numeric value */
@@ -40,132 +44,202 @@ export function CalcDetailResult({
   results,
   isAutoCalculated = false,
   interpretations,
+  title,
 }: CalcDetailResultProps) {
   const [showInterpretation, setShowInterpretation] = useState(false);
+  const [scenarios, setScenarios] = useState<ScenarioSnapshot[]>([]);
+  const [showCompare, setShowCompare] = useState(false);
+
+  const saveScenario = () => {
+    if (!results) return;
+    const label = `Senaryo ${scenarios.length + 1}`;
+    const snapshot: ScenarioSnapshot = {
+      id: Date.now().toString(),
+      label,
+      results: { ...results },
+      timestamp: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+    };
+    setScenarios((prev) => [...prev, snapshot]);
+    setShowCompare(true);
+  };
+
+  const removeScenario = (id: string) => {
+    setScenarios((prev) => {
+      const updated = prev.filter((s) => s.id !== id);
+      if (updated.length < 2) setShowCompare(false);
+      return updated;
+    });
+  };
+
   return (
-    <AnimatePresence mode="wait">
-      {results && (
-        <motion.div
-          initial={isAutoCalculated ? { opacity: 0, y: 20 } : { opacity: 0, height: 0, y: 0 }}
-          animate={isAutoCalculated ? { opacity: 1, y: 0 } : { opacity: 1, height: "auto", y: 0 }}
-          exit={isAutoCalculated ? { opacity: 0, y: -20 } : { opacity: 0, height: 0 }}
-          transition={{ duration: isAutoCalculated ? 0.3 : 0.2 }}
-          className="overflow-hidden"
-          id="calculation-results"
-          role="region"
-          aria-label="Hesaplama sonuçları"
-          aria-live="polite"
-          style={{ overflowAnchor: 'none' }}
-        >
-          <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
-            {/* Top gradient bar with pulse animation */}
-            <motion.div 
-              className="h-1.5 bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500"
-              animate={{ opacity: [0.8, 1, 0.8] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            />
-            
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-3 text-lg">
-                <motion.div 
-                  className="p-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl"
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                >
-                  <CheckCircle2 className="h-5 w-5 text-white" />
-                </motion.div>
-                <div>
-                  <span className="text-slate-900">Hesaplama Sonuçları</span>
-                  {isAutoCalculated && (
-                    <span className="ml-2 text-xs font-normal text-slate-500">(Otomatik hesaplandı)</span>
-                  )}
-                </div>
-              </CardTitle>
-            </CardHeader>
-            
-            <CardContent className="space-y-3 pb-6">
-              {Object.entries(results).map(([key, value], index) => {
-                const status = getValueStatus(value);
-                const StatusIcon = statusIcons[status];
-                return (
-                  <motion.div
-                    key={key}
-                    initial={isAutoCalculated ? { opacity: 0, x: -20 } : { opacity: 0 }}
-                    animate={isAutoCalculated ? { opacity: 1, x: 0 } : { opacity: 1 }}
-                    transition={{ duration: 0.3, delay: isAutoCalculated ? index * 0.1 : index * 0.05 }}
-                    whileHover={{ scale: 1.01, x: 4 }}
-                    className="group flex justify-between items-center p-3.5 sm:p-4 bg-gradient-to-r from-slate-50 to-white rounded-xl border border-slate-100 hover:border-green-200 hover:shadow-md transition-all"
-                  >
-                    <span className="font-medium text-slate-700 capitalize text-sm sm:text-base flex items-center gap-2">
-                      <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full border ${statusStyles[status]}`}>
-                        <StatusIcon className="w-3 h-3" />
-                      </span>
-                      {key.replace(/_/g, ' ')}
-                    </span>
-                    <span
-                      className="text-base sm:text-lg font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent"
-                      data-testid={`result-${key}`}
+    <>
+      <AnimatePresence mode="wait">
+        {results && (
+          <motion.div
+            initial={isAutoCalculated ? { opacity: 0, y: 20 } : { opacity: 0, height: 0, y: 0 }}
+            animate={isAutoCalculated ? { opacity: 1, y: 0 } : { opacity: 1, height: "auto", y: 0 }}
+            exit={isAutoCalculated ? { opacity: 0, y: -20 } : { opacity: 0, height: 0 }}
+            transition={{ duration: isAutoCalculated ? 0.3 : 0.2 }}
+            className="overflow-hidden"
+            id="calculation-results"
+            role="region"
+            aria-label="Hesaplama sonuçları"
+            aria-live="polite"
+            style={{ overflowAnchor: 'none' }}
+          >
+            <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
+              {/* Top gradient bar with pulse animation */}
+              <motion.div 
+                className="h-1.5 bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500"
+                animate={{ opacity: [0.8, 1, 0.8] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+              
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-3 text-lg">
+                    <motion.div 
+                      className="p-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl"
+                      whileHover={{ scale: 1.1, rotate: 5 }}
                     >
-                      {typeof value === 'number'
-                        ? value.toLocaleString('tr-TR', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })
-                        : value}
-                    </span>
-                  </motion.div>
-                );
-              })}
-
-              {/* Interpretation Section - "Bu Ne Anlama Geliyor?" */}
-              {interpretations && Object.keys(interpretations).length > 0 && (
-                <div className="mt-4">
-                  <Button
-                    variant="ghost"
-                    onClick={() => setShowInterpretation(!showInterpretation)}
-                    className="w-full justify-between text-slate-600 hover:text-slate-900 hover:bg-amber-50 rounded-xl p-3 h-auto"
-                  >
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                      <Lightbulb className="h-4 w-4 text-amber-500" />
-                      Bu Ne Anlama Geliyor?
-                    </span>
-                    <motion.div
-                      animate={{ rotate: showInterpretation ? 180 : 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <ChevronDown className="h-4 w-4" />
+                      <CheckCircle2 className="h-5 w-5 text-white" />
                     </motion.div>
-                  </Button>
-                  <AnimatePresence>
-                    {showInterpretation && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="p-4 mt-2 bg-amber-50/50 border border-amber-100 rounded-xl space-y-3">
-                          {Object.entries(interpretations).map(([key, text]) => (
-                            <div key={key} className="flex gap-2 text-sm">
-                              <span className="font-semibold text-amber-700 capitalize flex-shrink-0">
-                                {key.replace(/_/g, ' ')}:
-                              </span>
-                              <span className="text-slate-600">{text}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )}
+                    <div>
+                      <span className="text-slate-900">Hesaplama Sonuçları</span>
+                      {isAutoCalculated && (
+                        <span className="ml-2 text-xs font-normal text-slate-500">(Otomatik hesaplandı)</span>
+                      )}
+                    </div>
+                  </CardTitle>
 
-              {/* Visual Distribution Charts */}
-              <CalcResultCharts results={results} />
-            </CardContent>
-          </Card>
+                  {/* Action buttons: Speech + Scenario Save */}
+                  <div className="flex items-center gap-1">
+                    <CalcResultSpeech results={results} title={title} />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={saveScenario}
+                      className="flex items-center gap-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
+                      aria-label="Senaryo kaydet"
+                    >
+                      <GitCompare className="h-4 w-4" />
+                      <span className="text-xs font-medium">Senaryo Kaydet</span>
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              
+              <CardContent className="space-y-3 pb-6">
+                {Object.entries(results).map(([key, value], index) => {
+                  const status = getValueStatus(value);
+                  const StatusIcon = statusIcons[status];
+                  return (
+                    <motion.div
+                      key={key}
+                      initial={isAutoCalculated ? { opacity: 0, x: -20 } : { opacity: 0 }}
+                      animate={isAutoCalculated ? { opacity: 1, x: 0 } : { opacity: 1 }}
+                      transition={{ duration: 0.3, delay: isAutoCalculated ? index * 0.1 : index * 0.05 }}
+                      whileHover={{ scale: 1.01, x: 4 }}
+                      className="group flex justify-between items-center p-3.5 sm:p-4 bg-gradient-to-r from-slate-50 to-white rounded-xl border border-slate-100 hover:border-green-200 hover:shadow-md transition-all"
+                    >
+                      <span className="font-medium text-slate-700 capitalize text-sm sm:text-base flex items-center gap-2">
+                        <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full border ${statusStyles[status]}`}>
+                          <StatusIcon className="w-3 h-3" />
+                        </span>
+                        {key.replace(/_/g, ' ')}
+                      </span>
+                      <span
+                        className="text-base sm:text-lg font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent"
+                        data-testid={`result-${key}`}
+                      >
+                        {typeof value === 'number'
+                          ? value.toLocaleString('tr-TR', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })
+                          : value}
+                      </span>
+                    </motion.div>
+                  );
+                })}
+
+                {/* Interpretation Section - "Bu Ne Anlama Geliyor?" */}
+                {interpretations && Object.keys(interpretations).length > 0 && (
+                  <div className="mt-4">
+                    <Button
+                      variant="ghost"
+                      onClick={() => setShowInterpretation(!showInterpretation)}
+                      className="w-full justify-between text-slate-600 hover:text-slate-900 hover:bg-amber-50 rounded-xl p-3 h-auto"
+                    >
+                      <span className="flex items-center gap-2 text-sm font-medium">
+                        <Lightbulb className="h-4 w-4 text-amber-500" />
+                        Bu Ne Anlama Geliyor?
+                      </span>
+                      <motion.div
+                        animate={{ rotate: showInterpretation ? 180 : 0 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </motion.div>
+                    </Button>
+                    <AnimatePresence>
+                      {showInterpretation && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="p-4 mt-2 bg-amber-50/50 border border-amber-100 rounded-xl space-y-3">
+                            {Object.entries(interpretations).map(([key, text]) => (
+                              <div key={key} className="flex gap-2 text-sm">
+                                <span className="font-semibold text-amber-700 capitalize flex-shrink-0">
+                                  {key.replace(/_/g, ' ')}:
+                                </span>
+                                <span className="text-slate-600">{text}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
+
+                {/* Visual Distribution Charts */}
+                <CalcResultCharts results={results} />
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Scenario Comparison Panel */}
+      {scenarios.length >= 2 && showCompare && (
+        <ScenarioCompare
+          scenarios={scenarios}
+          onRemove={removeScenario}
+          onClose={() => setShowCompare(false)}
+        />
+      )}
+
+      {/* Show compare button when scenarios exist but panel is closed */}
+      {scenarios.length >= 2 && !showCompare && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-4"
+        >
+          <Button
+            onClick={() => setShowCompare(true)}
+            className="w-full bg-gradient-to-r from-blue-500 to-violet-500 hover:from-blue-600 hover:to-violet-600 text-white rounded-xl py-6 shadow-lg"
+          >
+            <GitCompare className="mr-2 h-5 w-5" />
+            Senaryoları Karşılaştır ({scenarios.length})
+          </Button>
         </motion.div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

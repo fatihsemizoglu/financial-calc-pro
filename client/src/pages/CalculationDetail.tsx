@@ -644,7 +644,11 @@ export default function CalculationDetail() {
                     onCalculate={() => handleCalculate(false)}
                     onReset={handleReset}
                   />
-                  <CalcDetailResult results={results} isAutoCalculated={isAutoCalculated} />
+                  <CalcDetailResult
+                    results={results}
+                    isAutoCalculated={isAutoCalculated}
+                    title={calculation?.title}
+                  />
                 </>
               )}
 

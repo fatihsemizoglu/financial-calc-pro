@@ -33,6 +33,7 @@ const TermsOfUse = React.lazy(() => import('@/pages/TermsOfUse'));
 const CookiePolicy = React.lazy(() => import('@/pages/CookiePolicy'));
 const AboutUs = React.lazy(() => import('@/pages/AboutUs'));
 const UnitConverter = React.lazy(() => import('@/pages/UnitConverter'));
+const EmbedWidget = React.lazy(() => import('@/pages/EmbedWidget'));
 const NotFound = React.lazy(() => import('@/pages/not-found'));
 
 // Admin pages
@@ -156,6 +157,7 @@ function Router() {
       <Suspense fallback={<PageLoader />}>
         <AnalyticsTracker />
         <Switch>
+          <Route path="/embed/:slug" component={EmbedWidget} />
           <Route path="/admin/giris" component={AdminLogin} />
           <Route path="/admin/:rest*" component={AdminRouter} />
           <Route component={PublicRouter} />

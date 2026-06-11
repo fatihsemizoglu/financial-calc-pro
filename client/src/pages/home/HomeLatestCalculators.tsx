@@ -1,6 +1,6 @@
 ﻿import { Link } from "wouter";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Calculator, ArrowRight, Sparkles, Search, TrendingUp, Percent, DollarSign, PiggyBank, CreditCard, Landmark, BarChart3, Wallet, Coins, Building2, Receipt, Target, CalculatorIcon, Hash, PercentCircle, Wallet2, PiggyBankIcon, TrendingUpIcon, LandmarkIcon, Plus, Clock, Rocket } from "lucide-react";
+import { ArrowRight, Sparkles, Search } from "lucide-react";
 import { useRef } from "react";
 import type { CalculationData } from "@/lib/api";
 import { getCategoryColor } from "@/lib/categoryColors";
@@ -9,39 +9,8 @@ interface HomeLatestCalculatorsProps {
   latestCalculations?: CalculationData[];
 }
 
-const iconMap: Record<string, React.ElementType> = {
-  'faiz': Percent,
-  'kredi': CreditCard,
-  'borç': Receipt,
-  'yatırım': TrendingUp,
-  'tasarruf': PiggyBank,
-  'bütçe': Wallet,
-  'vergi': Receipt,
-  'döviz': DollarSign,
-  'altın': Coins,
-  'borsa': BarChart3,
-  'banka': Landmark,
-  'mortgage': Building2,
-  'emeclilik': Target,
-  'default': CalculatorIcon,
-};
-
-function getIconForCalculation(calc: CalculationData): React.ElementType {
-  const title = calc.title?.toLowerCase() || '';
-  const category = calc.category?.toLowerCase() || '';
-
-  for (const [key, icon] of Object.entries(iconMap)) {
-    if (title.includes(key) || category.includes(key)) {
-      return icon;
-    }
-  }
-
-  return CalculatorIcon;
-}
-
 // Animated card with glassmorphism
 function CalculationCard({ calc, index }: { calc: CalculationData; index: number }) {
-  const Icon = getIconForCalculation(calc);
   const categoryColor = getCategoryColor(calc.category || '');
   const displayNumber = (index + 1).toString().padStart(2, '0');
 
@@ -83,24 +52,6 @@ function CalculationCard({ calc, index }: { calc: CalculationData; index: number
               {/* Bottom shadow */}
               <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 sm:w-12 h-1.5 sm:h-2 bg-blue-600/40 rounded-full blur-md" />
             </motion.div>
-
-            {/* Icon with pulse effect */}
-            <div className="relative flex-shrink-0">
-              <motion.div
-                animate={{ scale: [1, 1.1, 1] }}
-                transition={{ duration: 2, repeat: Infinity, delay: index * 0.2 }}
-                className={`relative w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-xl bg-gradient-to-br ${categoryColor} shadow-lg overflow-hidden`}
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent" />
-                <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white relative z-10" />
-              </motion.div>
-              {/* Pulsing ring */}
-              <motion.div
-                animate={{ scale: [1, 1.3, 1], opacity: [0.5, 0, 0.5] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className={`absolute inset-0 rounded-xl bg-gradient-to-br ${categoryColor}`}
-              />
-            </div>
 
             {/* Content */}
             <div className="flex-grow min-w-0">

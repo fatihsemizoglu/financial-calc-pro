@@ -36,7 +36,6 @@ const STATS = [
 function EditorialBackground() {
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: 'var(--gradient-hero)' }}>
-      {/* Faint grain texture */}
       <div
         className="absolute inset-0 opacity-[0.04] mix-blend-overlay"
         style={{
@@ -44,14 +43,12 @@ function EditorialBackground() {
         }}
       />
 
-      {/* Editorial rule lines */}
       <div className="absolute inset-0">
         <div className="absolute top-0 left-1/2 w-px h-full bg-gradient-to-b from-transparent via-amber-100/10 to-transparent" />
         <div className="absolute top-1/3 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-100/8 to-transparent" />
         <div className="absolute top-2/3 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-100/8 to-transparent" />
       </div>
 
-      {/* Single ambient orb (less is more) */}
       <motion.div
         animate={{
           scale: [1, 1.15, 1],
@@ -148,208 +145,162 @@ export function HomeHero() {
         style={{ y, opacity }}
         className="relative container mx-auto px-6 lg:px-10 py-20 lg:py-28"
       >
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* LEFT: Editorial column with oversized type */}
-            <div className="lg:col-span-8">
-              {/* Issue label - editorial detail */}
+        <div className="max-w-5xl mx-auto text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            className="flex items-center justify-center gap-4 mb-10"
+          >
+            <div className="h-px w-12 bg-amber-400/60" />
+            <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-amber-200/80">
+              Cilt 01 · Sayı 2026 · Finans
+            </span>
+            <div className="h-px w-12 bg-amber-400/60" />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+            className="mb-12"
+          >
+            <div className="inline-flex items-center gap-2.5 px-4 py-2 border border-amber-200/20 rounded-full bg-amber-50/[0.03] backdrop-blur-sm">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.1 }}
-                className="flex items-center gap-4 mb-8"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
               >
-                <div className="h-px w-12 bg-amber-400/60" />
-                <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-amber-200/80">
-                  Cilt 01 · Sayı 2026 · Finans
-                </span>
+                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
               </motion.div>
-
-              {/* Badge */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.2 }}
-                className="mb-10"
-              >
-                <div className="inline-flex items-center gap-2.5 px-4 py-2 border border-amber-200/20 rounded-full bg-amber-50/[0.03] backdrop-blur-sm">
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                  </motion.div>
-                  <span className="font-mono text-[11px] tracking-wider uppercase text-amber-100/90">
-                    {badgeText}
-                  </span>
-                </div>
-              </motion.div>
-
-              {/* Display headline - asymmetric, oversized serif */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 1, delay: 0.3 }}
-                className="mb-10"
-              >
-                <h1
-                  className="font-display text-[clamp(3rem,9vw,8.5rem)] leading-[0.92] tracking-[-0.04em] text-amber-50"
-                  style={{
-                    fontVariationSettings: "'opsz' 144, 'SOFT' 50, 'wght' 380",
-                  }}
-                >
-                  <span className="block">
-                    {title1}
-                    <span className="italic font-light text-amber-200/90">.</span>
-                  </span>
-                  <span
-                    className="block pl-[0.18em] text-amber-100/95"
-                    style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 80, 'wght' 460" }}
-                  >
-                    {title2}
-                  </span>
-                </h1>
-              </motion.div>
-
-              {/* Description */}
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.6 }}
-                className="font-display text-xl lg:text-2xl text-amber-100/70 max-w-2xl leading-relaxed mb-10"
-                style={{ fontVariationSettings: "'opsz' 36, 'SOFT' 60" }}
-              >
-                {description}
-              </motion.p>
-
-              {/* Search */}
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.8 }}
-                className="max-w-2xl mb-12"
-              >
-                <AdvancedSearch
-                  placeholder="Hangi hesaplamayı yapmak istersiniz?"
-                  showVoiceSearch={true}
-                />
-              </motion.div>
-
-              {/* CTAs */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 1 }}
-                className="flex flex-wrap items-center gap-4"
-              >
-                <Link href="/hesaplamalar">
-                  <motion.button
-                    whileHover={{ y: -3 }}
-                    whileTap={{ y: 0 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                    className="group relative inline-flex items-center gap-3 pl-7 pr-3 py-3 bg-amber-50 text-slate-950 rounded-full font-semibold text-base hover:bg-amber-100 transition-colors"
-                  >
-                    <span>Hesaplamalara Başla</span>
-                    <span className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 text-amber-50 group-hover:rotate-45 transition-transform duration-500">
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </motion.button>
-                </Link>
-
-                <Link href="/blog">
-                  <motion.button
-                    whileHover={{ y: -3 }}
-                    whileTap={{ y: 0 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                    className="group inline-flex items-center gap-3 px-7 py-3 border border-amber-200/30 text-amber-50 rounded-full font-medium text-base hover:border-amber-200/60 hover:bg-amber-50/[0.04] transition-all"
-                  >
-                    <TrendingUp className="h-4 w-4" />
-                    <span>Finansal Rehberler</span>
-                  </motion.button>
-                </Link>
-              </motion.div>
+              <span className="font-mono text-[11px] tracking-wider uppercase text-amber-100/90">
+                {badgeText}
+              </span>
             </div>
+          </motion.div>
 
-            {/* RIGHT: Editorial sidebar with stats and decorative numeral */}
-            <motion.aside
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 1, delay: 0.6 }}
-              className="lg:col-span-4 lg:pt-24"
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 0.3 }}
+            className="mb-10"
+          >
+            <h1
+              className="font-display text-amber-50"
+              style={{
+                fontSize: 'clamp(3rem, 9vw, 8.5rem)',
+                lineHeight: 0.92,
+                letterSpacing: '-0.04em',
+                fontVariationSettings: "'opsz' 144, 'SOFT' 50, 'wght' 380",
+              }}
             >
-              <div className="border-t border-amber-200/15 pt-8">
-                <div className="font-mono text-[10px] tracking-[0.3em] uppercase text-amber-200/50 mb-6">
-                  Rakamlarla
-                </div>
+              <span className="block">
+                {title1}
+                <span className="italic font-light text-amber-200/90">.</span>
+              </span>
+              <span
+                className="block text-amber-100/95"
+                style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 80, 'wght' 460" }}
+              >
+                {title2}
+              </span>
+            </h1>
+          </motion.div>
 
-                {/* Oversized decorative number */}
-                <div
-                  className="font-display text-[10rem] lg:text-[12rem] leading-none text-amber-50/95 mb-2"
-                  style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'wght' 300" }}
-                >
-                  52<span className="text-amber-400">.</span>
-                </div>
-                <div className="font-display text-lg text-amber-100/80 mb-10 -mt-4 italic">
-                  profesyonel hesaplama aracı
-                </div>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.5 }}
+            className="font-display text-lg lg:text-xl text-amber-100/70 max-w-2xl mx-auto leading-relaxed mb-12"
+            style={{ fontVariationSettings: "'opsz' 36, 'SOFT' 60" }}
+          >
+            {description}
+          </motion.p>
 
-                {/* Stats grid */}
-                <div className="space-y-6">
-                  {STATS.slice(1).map((stat, i) => (
-                    <motion.div
-                      key={stat.label}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.6, delay: 0.9 + i * 0.15 }}
-                      className="flex items-baseline gap-5 pb-6 border-b border-amber-200/10 last:border-0"
-                    >
-                      <div
-                        className="font-display text-5xl text-amber-50 tabular-nums"
-                        style={{ fontVariationSettings: "'opsz' 72, 'wght' 400" }}
-                      >
-                        {stat.value}
-                      </div>
-                      <div className="flex-1">
-                        <div className="font-mono text-[10px] tracking-wider uppercase text-amber-200/60 mb-1">
-                          0{i + 2}
-                        </div>
-                        <div className="text-amber-100/80">{stat.label}</div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.7 }}
+            className="max-w-2xl mx-auto mb-10"
+          >
+            <AdvancedSearch
+              placeholder="Hangi hesaplamayı yapmak istersiniz?"
+              showVoiceSearch={true}
+            />
+          </motion.div>
 
-                {/* Calculator accent icon */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 1, delay: 1.4 }}
-                  className="mt-10 pt-8 border-t border-amber-200/15 flex items-center gap-3 text-amber-200/50"
-                >
-                  <Calculator className="h-4 w-4" />
-                  <span className="font-mono text-[10px] tracking-[0.2em] uppercase">
-                    2026 sürümü · sürekli güncellenen araçlar
-                  </span>
-                </motion.div>
-              </div>
-            </motion.aside>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.9 }}
+            className="flex flex-wrap items-center justify-center gap-4"
+          >
+            <Link href="/hesaplamalar">
+              <motion.button
+                whileHover={{ y: -3 }}
+                whileTap={{ y: 0 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                className="group relative inline-flex items-center gap-3 pl-7 pr-3 py-3 bg-amber-50 text-slate-950 rounded-full font-semibold text-base hover:bg-amber-100 transition-colors"
+              >
+                <span>Hesaplamalara Başla</span>
+                <span className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 text-amber-50 group-hover:rotate-45 transition-transform duration-500">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </motion.button>
+            </Link>
+
+            <Link href="/blog">
+              <motion.button
+                whileHover={{ y: -3 }}
+                whileTap={{ y: 0 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                className="group inline-flex items-center gap-3 px-7 py-3 border border-amber-200/30 text-amber-50 rounded-full font-medium text-base hover:border-amber-200/60 hover:bg-amber-50/[0.04] transition-all"
+              >
+                <TrendingUp className="h-4 w-4" />
+                <span>Finansal Rehberler</span>
+              </motion.button>
+            </Link>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 1.1 }}
+            className="mt-20 pt-8 border-t border-amber-200/15"
+          >
+            <div className="font-mono text-[10px] tracking-[0.3em] uppercase text-amber-200/50 mb-6">
+              Rakamlarla
+            </div>
+            <div className="grid grid-cols-3 gap-6 sm:gap-12">
+              {STATS.map((stat, i) => (
+                <div key={stat.label} className="text-center">
+                  <div
+                    className="font-display text-4xl sm:text-5xl lg:text-6xl text-amber-50 tabular-nums"
+                    style={{ fontVariationSettings: "'opsz' 96, 'wght' 400" }}
+                  >
+                    {stat.value}
+                  </div>
+                  <div className="font-mono text-[10px] tracking-wider uppercase text-amber-200/60 mt-2">
+                    {stat.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </motion.div>
 
-      {/* Scroll indicator */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2 }}
-        className="absolute bottom-8 right-8 lg:right-12"
+        transition={{ delay: 1.4 }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2"
       >
         <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 2.5, repeat: Infinity }}
           className="flex flex-col items-center gap-2 text-amber-200/50"
         >
-          <span className="font-mono text-[10px] tracking-[0.2em] uppercase rotate-90 origin-center mb-8">
+          <span className="font-mono text-[10px] tracking-[0.2em] uppercase">
             Aşağı
           </span>
           <ChevronDown className="w-4 h-4" />

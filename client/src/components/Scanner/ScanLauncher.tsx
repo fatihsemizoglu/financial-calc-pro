@@ -1,32 +1,34 @@
 import { useState } from 'react';
-import { ScanModal, type PayrollFormData } from './ScanModal';
+import { ScanModal, type PayrollFormData, type InvoiceFormData, type BankFormData } from './ScanModal';
 import { ScanLine } from 'lucide-react';
 import { useLocation } from 'wouter';
+import type { DocumentType } from '@/lib/scanner/documentDispatcher';
 
 interface ScanLauncherProps {
   variant?: 'hero' | 'inline' | 'compact';
   label?: string;
-  onComplete?: (data: PayrollFormData) => void;
+  defaultDocType?: DocumentType;
+  onComplete?: (type: DocumentType, data: any) => void;
 }
 
 /**
  * Reusable launcher that opens the scanner modal and, on confirm,
- * navigates to the net-salary calculation with the values pre-filled.
+ * navigates to the appropriate calculation with the values pre-filled.
  */
 export function ScanLauncher({
   variant = 'inline',
-  label = 'Bordro Tara',
+  label = 'Belge Tara',
+  defaultDocType: _defaultDocType,
   onComplete,
 }: ScanLauncherProps) {
   const [open, setOpen] = useState(false);
   const [, setLocation] = useLocation();
 
-  const handleConfirm = (data: PayrollFormData) => {
+  const handlePayroll = (data: PayrollFormData) => {
     if (onComplete) {
-      onComplete(data);
+      onComplete('payroll', data);
       return;
     }
-    // Default: navigate to net-salary calculator with query params
     const params = new URLSearchParams();
     if (data.gross) params.set('gross', String(data.gross));
     if (data.net) params.set('net', String(data.net));
@@ -35,6 +37,32 @@ export function ScanLauncher({
     if (data.stampTax) params.set('stampTax', String(data.stampTax));
     if (data.unemployment) params.set('unemployment', String(data.unemployment));
     setLocation(`/hesaplama/net-maas-hesaplama?${params.toString()}`);
+  };
+
+  const handleInvoice = (data: InvoiceFormData) => {
+    if (onComplete) {
+      onComplete('invoice', data);
+      return;
+    }
+    const params = new URLSearchParams();
+    if (data.subtotal) params.set('subtotal', String(data.subtotal));
+    if (data.kdvTotal) params.set('kdv', String(data.kdvTotal));
+    if (data.kdvRate) params.set('rate', String(data.kdvRate));
+    setLocation(`/hesaplama/kdv-hesaplama?${params.toString()}`);
+  };
+
+  const handleBank = (data: BankFormData) => {
+    if (onComplete) {
+      onComplete('bank_statement', data);
+      return;
+    }
+    // No specific bank calc yet — could navigate to a generic budget/expense page
+    const params = new URLSearchParams();
+    if (data.totalIncome) params.set('income', String(data.totalIncome));
+    if (data.totalExpense) params.set('expense', String(data.totalExpense));
+    if (data.periodStart) params.set('from', data.periodStart);
+    if (data.periodEnd) params.set('to', data.periodEnd);
+    setLocation(`/karsilastir?${params.toString()}`);
   };
 
   const classes = {
@@ -49,7 +77,7 @@ export function ScanLauncher({
         type="button"
         onClick={() => setOpen(true)}
         className={classes[variant]}
-        aria-label="Bordro tara"
+        aria-label="Belge tara"
       >
         <ScanLine className={variant === 'compact' ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
         {label}
@@ -62,7 +90,9 @@ export function ScanLauncher({
       <ScanModal
         isOpen={open}
         onClose={() => setOpen(false)}
-        onConfirm={handleConfirm}
+        onConfirm={handlePayroll}
+        onInvoiceConfirm={handleInvoice}
+        onBankConfirm={handleBank}
       />
     </>
   );

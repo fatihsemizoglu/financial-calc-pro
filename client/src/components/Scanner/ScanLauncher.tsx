@@ -7,7 +7,7 @@ import type { DocumentType } from '@/lib/scanner/documentDispatcher';
 interface ScanLauncherProps {
   variant?: 'hero' | 'inline' | 'compact';
   label?: string;
-  defaultDocType?: DocumentType;
+  docType?: DocumentType;
   onComplete?: (type: DocumentType, data: any) => void;
 }
 
@@ -18,7 +18,7 @@ interface ScanLauncherProps {
 export function ScanLauncher({
   variant = 'inline',
   label = 'Belge Tara',
-  defaultDocType: _defaultDocType,
+  docType = 'payroll',
   onComplete,
 }: ScanLauncherProps) {
   const [open, setOpen] = useState(false);
@@ -56,7 +56,6 @@ export function ScanLauncher({
       onComplete('bank_statement', data);
       return;
     }
-    // No specific bank calc yet — could navigate to a generic budget/expense page
     const params = new URLSearchParams();
     if (data.totalIncome) params.set('income', String(data.totalIncome));
     if (data.totalExpense) params.set('expense', String(data.totalExpense));
@@ -77,19 +76,15 @@ export function ScanLauncher({
         type="button"
         onClick={() => setOpen(true)}
         className={classes[variant]}
-        aria-label="Belge tara"
+        aria-label={label}
       >
         <ScanLine className={variant === 'compact' ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
         {label}
-        {variant === 'hero' && (
-          <span className="px-1.5 py-0.5 rounded-md bg-violet-100 dark:bg-violet-900/50 text-[10px] font-bold uppercase tracking-wider">
-            Yeni
-          </span>
-        )}
       </button>
       <ScanModal
         isOpen={open}
         onClose={() => setOpen(false)}
+        defaultDocType={docType}
         onConfirm={handlePayroll}
         onInvoiceConfirm={handleInvoice}
         onBankConfirm={handleBank}

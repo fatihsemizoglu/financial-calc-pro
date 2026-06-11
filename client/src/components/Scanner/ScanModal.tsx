@@ -33,6 +33,9 @@ interface ScanModalProps {
   onConfirm?: (data: PayrollFormData) => void;
   onInvoiceConfirm?: (data: InvoiceFormData) => void;
   onBankConfirm?: (data: BankFormData) => void;
+  defaultDocType?: DocumentType;
+  /** Skip the document-type selection step and go straight to capture. */
+  skipSelect?: boolean;
 }
 
 export interface PayrollFormData {
@@ -118,9 +121,9 @@ const CATEGORY_LABELS: Record<TransactionCategory, { label: string; color: strin
   other: { label: 'Diğer', color: 'bg-slate-100 text-slate-600', Icon: TrendingDown },
 };
 
-export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBankConfirm }: ScanModalProps) {
-  const [step, setStep] = useState<Step>('select');
-  const [docType, setDocType] = useState<DocumentType>('payroll');
+export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBankConfirm, defaultDocType = 'payroll', skipSelect = false }: ScanModalProps) {
+  const [step, setStep] = useState<Step>(skipSelect ? 'capture' : 'select');
+  const [docType, setDocType] = useState<DocumentType>(defaultDocType);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ status: string; progress: number } | null>(null);
   const [result, setResult] = useState<AnyExtraction | null>(null);
@@ -132,21 +135,21 @@ export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBank
   const streamRef = useRef<MediaStream | null>(null);
 
   // Reset on open/close
+  // Reset state when modal opens (transition from closed to open)
+  const prevIsOpen = useRef(false);
   useEffect(() => {
-    if (!isOpen) {
-      const t = setTimeout(() => {
-        setStep('select');
-        setDocType('payroll');
-        setImageUrl(null);
-        setProgress(null);
-        setResult(null);
-        setError(null);
-        setCameraOn(false);
-        stopCamera();
-      }, 300);
-      return () => clearTimeout(t);
+    if (isOpen && !prevIsOpen.current) {
+      setStep(skipSelect ? 'capture' : 'select');
+      setDocType(defaultDocType);
+      setImageUrl(null);
+      setProgress(null);
+      setResult(null);
+      setError(null);
+      setCameraOn(false);
+      stopCamera();
     }
-    return;
+    prevIsOpen.current = isOpen;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   useEffect(() => {

@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { AdvancedSearch } from '@/components/Search';
-import { ScanLauncher } from '@/components/Scanner/ScanLauncher';
+import { ScannerTrio } from '@/components/Scanner/ScannerTrio';
 import type { Calculation } from '@shared/schema';
 
 interface FloatingIcon {
@@ -109,8 +109,8 @@ export function HomeHero() {
 
       <div className="relative container mx-auto px-4 sm:px-6 lg:px-10 w-full grid grid-rows-[1fr_auto_1fr] items-center">
         <motion.div
-          initial={{ opacity: 0, y: 20 - 68 }}
-          animate={{ opacity: 1, y: -68 }}
+          initial={{ opacity: 0, y: 20 + 14 }}
+          animate={{ opacity: 1, y: 14 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           className="row-start-2 flex flex-col items-center text-center w-full"
         >
@@ -146,9 +146,9 @@ export function HomeHero() {
             />
           </div>
 
-          {/* OCR Scanner launcher */}
-          <div className="w-full max-w-3xl mt-3 flex items-center justify-center">
-            <ScanLauncher variant="hero" label="Maaş Bordrosu Tara" />
+          {/* OCR Scanner trio — Bordro / Fatura / Banka Ekstresi */}
+          <div className="w-full max-w-3xl mt-4">
+            <ScannerTrio />
           </div>
 
           {/* 3 popular calculation cards */}

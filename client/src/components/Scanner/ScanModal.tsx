@@ -132,6 +132,7 @@ export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBank
   const [cameraOn, setCameraOn] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const xmlInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   useSwipeToDismiss({ onDismiss: onClose, ref: modalRef });
@@ -149,6 +150,9 @@ export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBank
       setResult(null);
       setError(null);
       setCameraOn(false);
+      // Reset file inputs so previously selected files can be re-chosen
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      if (xmlInputRef.current) xmlInputRef.current.value = '';
       stopCamera();
     }
     prevIsOpen.current = isOpen;
@@ -230,6 +234,9 @@ export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBank
 
   const handleConfirm = () => {
     if (!result) return;
+    // Reset file inputs so the same file can be re-selected later
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (xmlInputRef.current) xmlInputRef.current.value = '';
     if (result.type === 'payroll' && onConfirm) {
       onConfirm({
         gross: result.data.gross,
@@ -337,6 +344,7 @@ export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBank
                 <CaptureStep
                   docType={docType}
                   onPickFile={() => fileInputRef.current?.click()}
+                  onPickXml={() => xmlInputRef.current?.click()}
                   onStartCamera={startCamera}
                   error={error}
                 />
@@ -371,12 +379,25 @@ export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBank
 
             {/* Footer */}
             <div className="border-t border-slate-100 dark:border-slate-800 px-5 py-3 flex items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-800/30">
+              {/* Image file input — visible off-screen, NOT display:none, so mobile .click() works */}
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*,application/xml,text/xml,.xml"
+                accept="image/*"
+                capture="environment"
                 onChange={handleFileSelect}
-                className="hidden"
+                className="absolute h-0 w-0 opacity-0 overflow-hidden pointer-events-none"
+                style={{ position: 'absolute', left: '-9999px', top: 'auto' }}
+                aria-hidden
+              />
+              {/* XML file input for e-Fatura */}
+              <input
+                ref={xmlInputRef}
+                type="file"
+                accept="application/xml,text/xml,.xml"
+                onChange={handleFileSelect}
+                className="absolute h-0 w-0 opacity-0 overflow-hidden pointer-events-none"
+                style={{ position: 'absolute', left: '-9999px', top: 'auto' }}
                 aria-hidden
               />
               {step === 'review' && result ? (
@@ -478,39 +499,59 @@ function DocTypeStep({
 function CaptureStep({
   docType,
   onPickFile,
+  onPickXml,
   onStartCamera,
   error,
 }: {
   docType: DocumentType;
   onPickFile: () => void;
+  onPickXml?: () => void;
   onStartCamera: () => void;
   error: string | null;
 }) {
   const acceptXml = docType === 'invoice';
   return (
     <div className="space-y-4">
-      <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-8 sm:p-12 text-center bg-slate-50/50 dark:bg-slate-800/30">
-        <div className="mx-auto h-16 w-16 rounded-2xl bg-gradient-to-br from-violet-500/10 to-fuchsia-500/10 flex items-center justify-center mb-4">
+      <div
+        className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-8 sm:p-12 text-center bg-slate-50/50 dark:bg-slate-800/30"
+        onClick={onPickFile}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onPickFile();
+          }
+        }}
+      >
+        <div className="mx-auto h-16 w-16 rounded-2xl bg-gradient-to-br from-violet-500/10 to-fuchsia-500/10 flex items-center justify-center mb-4 pointer-events-none">
           {acceptXml ? <FileCode className="h-8 w-8 text-violet-500" /> : <FileText className="h-8 w-8 text-violet-500" />}
         </div>
-        <p className="font-medium text-slate-900 dark:text-slate-100">
+        <p className="font-medium text-slate-900 dark:text-slate-100 pointer-events-none">
           {docType === 'payroll' && 'Bordro fotoğrafını buraya sürükle'}
           {docType === 'invoice' && 'Fatura görselini veya e-Fatura XML dosyasını sürükle'}
           {docType === 'bank_statement' && 'Banka ekstresi fotoğrafını buraya sürükle'}
         </p>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 pointer-events-none">
           {acceptXml ? 'PNG, JPG, WebP veya XML · Maks 10MB' : 'PNG, JPG, WebP · Maks 10MB'}
         </p>
-        <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
+        <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center" onClick={(e) => e.stopPropagation()}>
           <Button
             onClick={onPickFile}
             variant="default"
             className="bg-gradient-to-r from-violet-500 to-fuchsia-500"
+            type="button"
           >
             <Upload className="h-4 w-4 mr-2" />
             Dosya Seç
           </Button>
-          <Button onClick={onStartCamera} variant="outline">
+          {acceptXml && onPickXml && (
+            <Button onClick={onPickXml} variant="outline" type="button">
+              <FileCode className="h-4 w-4 mr-2" />
+              XML Seç
+            </Button>
+          )}
+          <Button onClick={onStartCamera} variant="outline" type="button">
             <Camera className="h-4 w-4 mr-2" />
             Kamera ile Çek
           </Button>

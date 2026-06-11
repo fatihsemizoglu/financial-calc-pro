@@ -80,9 +80,10 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-family, 'Inter Variable')", "system-ui", "-apple-system", "sans-serif"],
-        serif: ["var(--font-family-heading, Georgia)", "serif"],
-        mono: ["Menlo", "monospace"],
+        sans: ['"Manrope"', "system-ui", "-apple-system", "sans-serif"],
+        display: ['"Fraunces"', "Georgia", "serif"],
+        serif: ['"Fraunces"', "Georgia", "serif"],
+        mono: ['"JetBrains Mono"', "Menlo", "monospace"],
       },
       fontSize: {
         "display-xl": ["4.5rem", { lineHeight: "1.1", letterSpacing: "-0.02em" }],

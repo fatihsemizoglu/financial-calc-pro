@@ -2,162 +2,111 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { HeroBackground } from '@/components/Hero/HeroBackground';
 import { AdvancedSearch } from '@/components/Search';
 import {
-  ArrowRight,
-  Sparkles,
-  Zap,
+  ArrowUpRight,
   Calculator,
   TrendingUp,
-  Shield,
-  Clock,
+  Sparkles,
   ChevronDown,
-  Star,
-  Globe,
-  Target,
 } from 'lucide-react';
 import { Link } from 'wouter';
 import { useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-// Advanced animated background with multiple layers
-function AnimatedBackground() {
-  return (
-    <div className="absolute inset-0 overflow-hidden">
-      {/* Large gradient orbs with slow rotation */}
-      <motion.div
-        animate={{
-          scale: [1, 1.3, 1],
-          rotate: [0, 180, 0],
-        }}
-        transition={{
-          duration: 30,
-          repeat: Infinity,
-          ease: 'linear',
-        }}
-        className="absolute -top-40 -left-40 w-[800px] h-[800px] rounded-full bg-gradient-to-r from-blue-600/20 via-cyan-500/15 to-purple-600/20 blur-3xl"
-      />
-      <motion.div
-        animate={{
-          scale: [1.3, 1, 1.3],
-          rotate: [180, 0, 180],
-        }}
-        transition={{
-          duration: 25,
-          repeat: Infinity,
-          ease: 'linear',
-        }}
-        className="absolute -bottom-40 -right-40 w-[900px] h-[900px] rounded-full bg-gradient-to-l from-purple-600/15 via-pink-500/10 to-transparent blur-3xl"
-      />
-      <motion.div
-        animate={{
-          scale: [1, 1.2, 1],
-          x: [0, 100, 0],
-          y: [0, -50, 0],
-        }}
-        transition={{
-          duration: 20,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-transparent blur-3xl"
-      />
+const MARQUEE_ITEMS = [
+  'Kredi Hesaplama',
+  'KDV Tevkifat',
+  'Maaş Bordrosu',
+  'Tazminat',
+  'Kar/Zarar',
+  'Enflasyon',
+  'Döviz',
+  'Konut Kredisi',
+  'Tapu Harcı',
+  'Vade Farkı',
+  'Asgari Ödeme',
+  'Refinansman',
+];
 
-      {/* Grid pattern overlay */}
+const STATS = [
+  { value: '52+', label: 'Hesaplama Aracı' },
+  { value: '10K', label: 'Günlük Hesaplama' },
+  { value: '6', label: 'Kategori' },
+];
+
+function EditorialBackground() {
+  return (
+    <div className="absolute inset-0 overflow-hidden" style={{ background: 'var(--gradient-hero)' }}>
+      {/* Faint grain texture */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 opacity-[0.04] mix-blend-overlay"
         style={{
-          backgroundImage: `
-            linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)
-          `,
-          backgroundSize: '60px 60px',
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
         }}
       />
 
-      {/* Floating particles */}
-      {Array.from({ length: 50 }).map((_, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0, y: 0 }}
-          animate={{
-            opacity: [0, 0.6, 0],
-            y: [0, -150],
-            x: [0, Math.random() * 80 - 40],
-          }}
-          transition={{
-            duration: Math.random() * 20 + 15,
-            repeat: Infinity,
-            delay: Math.random() * 5,
-            ease: 'easeInOut',
-          }}
-          className="absolute rounded-full bg-gradient-to-r from-blue-400 to-purple-400"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            width: Math.random() * 4 + 2,
-            height: Math.random() * 4 + 2,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
+      {/* Editorial rule lines */}
+      <div className="absolute inset-0">
+        <div className="absolute top-0 left-1/2 w-px h-full bg-gradient-to-b from-transparent via-amber-100/10 to-transparent" />
+        <div className="absolute top-1/3 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-100/8 to-transparent" />
+        <div className="absolute top-2/3 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-100/8 to-transparent" />
+      </div>
 
-// Floating 3D icons
-function FloatingElements() {
-  const elements = [
-    { icon: Calculator, delay: 0, x: '8%', y: '25%', size: 'w-10 h-10' },
-    { icon: TrendingUp, delay: 1, x: '88%', y: '20%', size: 'w-12 h-12' },
-    { icon: Shield, delay: 2, x: '80%', y: '75%', size: 'w-9 h-9' },
-    { icon: Zap, delay: 3, x: '12%', y: '80%', size: 'w-11 h-11' },
-    { icon: Star, delay: 4, x: '45%', y: '15%', size: 'w-8 h-8' },
-    { icon: Globe, delay: 5, x: '25%', y: '30%', size: 'w-10 h-10' },
-    { icon: Target, delay: 6, x: '70%', y: '60%', size: 'w-9 h-9' },
-  ];
-
-  return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden">
-      {elements.map((el, index) => (
-        <motion.div
-          key={index}
-          initial={{ opacity: 0, scale: 0, rotateY: 0 }}
-          animate={{
-            opacity: [0.15, 0.35, 0.15],
-            scale: [1, 1.3, 1],
-            y: [0, -40, 0],
-            rotateY: [0, 180, 360],
-          }}
-          transition={{
-            duration: 8,
-            delay: el.delay,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-          className="absolute"
-          style={{ left: el.x, top: el.y, perspective: '1000px' }}
-        >
-          <el.icon className={`${el.size} text-blue-400/40`} />
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
-// Glow effect behind search
-function SearchGlow() {
-  return (
-    <div className="absolute inset-0 -z-10">
+      {/* Single ambient orb (less is more) */}
       <motion.div
         animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.3, 0.5, 0.3],
+          scale: [1, 1.15, 1],
+          opacity: [0.25, 0.4, 0.25],
         }}
         transition={{
-          duration: 3,
+          duration: 12,
           repeat: Infinity,
           ease: 'easeInOut',
         }}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[200px] bg-gradient-to-r from-blue-500/40 via-cyan-500/30 to-purple-500/40 rounded-full blur-3xl"
+        className="absolute -top-32 -right-32 w-[700px] h-[700px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, hsla(38, 80%, 52%, 0.18) 0%, transparent 65%)',
+        }}
       />
+      <motion.div
+        animate={{
+          scale: [1.1, 1, 1.1],
+          opacity: [0.2, 0.35, 0.2],
+        }}
+        transition={{
+          duration: 14,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
+        className="absolute -bottom-40 -left-40 w-[800px] h-[800px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, hsla(355, 65%, 32%, 0.22) 0%, transparent 60%)',
+        }}
+      />
+    </div>
+  );
+}
+
+function Marquee() {
+  return (
+    <div className="relative w-full overflow-hidden border-y border-amber-100/10 bg-black/20 backdrop-blur-sm py-3">
+      <motion.div
+        animate={{ x: ['0%', '-50%'] }}
+        transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
+        className="flex gap-12 whitespace-nowrap"
+      >
+        {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
+          <span
+            key={i}
+            className="font-display text-sm tracking-wider text-amber-100/60 uppercase"
+            style={{ fontVariationSettings: "'opsz' 36, 'SOFT' 0" }}
+          >
+            {item}
+            <span className="mx-6 text-amber-400/40">✦</span>
+          </span>
+        ))}
+      </motion.div>
     </div>
   );
 }
@@ -169,193 +118,241 @@ export function HomeHero() {
     offset: ['start start', 'end start'],
   });
 
-  const y = useTransform(scrollYProgress, [0, 1], [0, 200]);
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.5]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, 150]);
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0.4]);
 
-  // Fetch hero settings from server
   const { data: settings } = useQuery<any>({
     queryKey: ['/api/settings'],
     staleTime: 5 * 60 * 1000,
   });
 
-  // Use settings if available, fallback to defaults
   const badgeText = settings?.heroBadgeText || "Türkiye'nin Finansal Hesaplama Platformu";
-  const title1 = settings?.heroTitle1 || 'Finansal Hesaplamalar';
-  const title2 = settings?.heroTitle2 || 'Artık Çok Kolay!';
+  const title1 = settings?.heroTitle1 || 'Finansal';
+  const title2 = settings?.heroTitle2 || 'Hesaplamalar';
   const description =
     settings?.heroDescription ||
-    'Profesyonel finansal hesaplama araçları ile doğru ve hızlı sonuçlar alın';
+    'Profesyonel finansal hesaplama araçları ile doğru ve hızlı sonuçlar alın. Krediden KDV\'ye, maaştan tazminata — her şey tek bir yerde.';
 
   return (
     <section
       ref={containerRef}
-      className="relative min-h-[95vh] flex items-center justify-center overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950"
+      className="relative min-h-screen flex flex-col justify-center overflow-hidden text-amber-50"
     >
-      {/* Animated Background */}
-      <AnimatedBackground />
+      <EditorialBackground />
 
-      {/* Floating Elements */}
-      <FloatingElements />
+      <HeroBackground />
 
-      {/* Original Hero Background */}
-      <div className="absolute inset-0">
-        <HeroBackground />
-      </div>
+      <Marquee />
 
-      {/* Main Content */}
-      <motion.div style={{ y, opacity }} className="relative container mx-auto px-6 py-24">
-        <div className="max-w-6xl mx-auto">
-          {/* Badge with enhanced effects */}
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.8 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
-            className="flex justify-center mb-10 -mt-8"
-          >
-            <div className="relative inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-blue-500/15 via-cyan-500/15 to-purple-500/15 border border-blue-400/30 rounded-2xl backdrop-blur-2xl overflow-hidden group shadow-2xl shadow-blue-500/20">
-              {/* Animated shine */}
+      <motion.div
+        style={{ y, opacity }}
+        className="relative container mx-auto px-6 lg:px-10 py-20 lg:py-28"
+      >
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            {/* LEFT: Editorial column with oversized type */}
+            <div className="lg:col-span-8">
+              {/* Issue label - editorial detail */}
               <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
-                animate={{ x: ['-100%', '200%'] }}
-                transition={{ duration: 3, repeat: Infinity, repeatDelay: 2, ease: 'easeInOut' }}
-              />
-              {/* Rotating icon */}
-              <motion.div
-                animate={{ rotate: 360, scale: [1, 1.3, 1] }}
-                transition={{
-                  rotate: { duration: 4, repeat: Infinity, ease: 'linear' },
-                  scale: { duration: 2, repeat: Infinity },
-                }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.1 }}
+                className="flex items-center gap-4 mb-8"
               >
-                <Sparkles className="h-5 w-5 text-cyan-400" />
+                <div className="h-px w-12 bg-amber-400/60" />
+                <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-amber-200/80">
+                  Cilt 01 · Sayı 2026 · Finans
+                </span>
               </motion.div>
-              <span className="text-sm font-bold text-transparent bg-gradient-to-r from-blue-300 via-cyan-300 to-purple-300 bg-clip-text">
-                {badgeText}
-              </span>
-            </div>
-          </motion.div>
 
-          {/* Main Title with enhanced animation */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.3 }}
-            className="text-center mb-10"
-          >
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-black leading-tight mb-8">
-              <motion.span
-                initial={{ opacity: 0, x: -100 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 1, delay: 0.5 }}
-                className="block bg-gradient-to-r from-blue-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent drop-shadow-2xl"
+              {/* Badge */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.2 }}
+                className="mb-10"
               >
-                {title1}
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, x: 100 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 1, delay: 0.8 }}
-                className="block bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent drop-shadow-2xl"
+                <div className="inline-flex items-center gap-2.5 px-4 py-2 border border-amber-200/20 rounded-full bg-amber-50/[0.03] backdrop-blur-sm">
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                  </motion.div>
+                  <span className="font-mono text-[11px] tracking-wider uppercase text-amber-100/90">
+                    {badgeText}
+                  </span>
+                </div>
+              </motion.div>
+
+              {/* Display headline - asymmetric, oversized serif */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1, delay: 0.3 }}
+                className="mb-10"
               >
-                {title2}
-              </motion.span>
-            </h1>
-          </motion.div>
-
-          {/* Description - Moved before search */}
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1 }}
-            className="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto text-center mb-12 leading-relaxed"
-          >
-            {description}
-          </motion.p>
-
-          {/* Advanced Search with glow effect */}
-          <motion.div
-            initial={{ opacity: 0, y: 40, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 1, delay: 1.2 }}
-            className="max-w-3xl mx-auto mb-12 relative"
-          >
-            <SearchGlow />
-            <AdvancedSearch
-              placeholder="Hesaplama veya blog yazısı ara..."
-              showVoiceSearch={true}
-            />
-          </motion.div>
-
-          {/* CTA Buttons with enhanced effects */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.8 }}
-            className="flex flex-wrap items-center justify-center gap-5 mb-12"
-          >
-            {/* Primary CTA */}
-            <Link href="/hesaplamalar">
-              <motion.button
-                whileHover={{ scale: 1.08, y: -6 }}
-                whileTap={{ scale: 0.95 }}
-                className="group relative inline-flex items-center gap-4 px-10 py-5 bg-gradient-to-r from-blue-500 via-cyan-500 to-purple-500 text-white font-black text-lg rounded-2xl shadow-2xl shadow-blue-500/40 hover:shadow-blue-500/60 transition-all duration-300 overflow-hidden"
-              >
-                {/* Animated shine */}
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-                  animate={{ x: ['-100%', '200%'] }}
-                  transition={{
-                    duration: 2.5,
-                    repeat: Infinity,
-                    repeatDelay: 2,
-                    ease: 'easeInOut',
+                <h1
+                  className="font-display text-[clamp(3rem,9vw,8.5rem)] leading-[0.92] tracking-[-0.04em] text-amber-50"
+                  style={{
+                    fontVariationSettings: "'opsz' 144, 'SOFT' 50, 'wght' 380",
                   }}
-                />
-                <motion.div
-                  animate={{ rotate: [0, 15, -15, 0] }}
-                  transition={{ duration: 2, repeat: Infinity }}
                 >
-                  <Calculator className="h-6 w-6" />
-                </motion.div>
-                <span>Hesaplamalara Başla</span>
-                <ArrowRight className="h-6 w-6 group-hover:translate-x-2 transition-transform duration-300" />
-              </motion.button>
-            </Link>
+                  <span className="block">
+                    {title1}
+                    <span className="italic font-light text-amber-200/90">.</span>
+                  </span>
+                  <span
+                    className="block pl-[0.18em] text-amber-100/95"
+                    style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 80, 'wght' 460" }}
+                  >
+                    {title2}
+                  </span>
+                </h1>
+              </motion.div>
 
-            {/* Secondary CTA */}
-            <Link href="/blog">
-              <motion.button
-                whileHover={{ scale: 1.08, y: -6 }}
-                whileTap={{ scale: 0.95 }}
-                className="group inline-flex items-center gap-4 px-10 py-5 bg-white/10 backdrop-blur-xl border-2 border-white/20 text-white font-bold text-lg rounded-2xl hover:bg-white/15 hover:border-white/30 transition-all duration-300 shadow-xl"
+              {/* Description */}
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.6 }}
+                className="font-display text-xl lg:text-2xl text-amber-100/70 max-w-2xl leading-relaxed mb-10"
+                style={{ fontVariationSettings: "'opsz' 36, 'SOFT' 60" }}
               >
-                <Zap className="h-6 w-6 text-cyan-400 group-hover:rotate-12 transition-transform" />
-                <span>Finansal Rehberler</span>
-              </motion.button>
-            </Link>
-          </motion.div>
+                {description}
+              </motion.p>
+
+              {/* Search */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.8 }}
+                className="max-w-2xl mb-12"
+              >
+                <AdvancedSearch
+                  placeholder="Hangi hesaplamayı yapmak istersiniz?"
+                  showVoiceSearch={true}
+                />
+              </motion.div>
+
+              {/* CTAs */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 1 }}
+                className="flex flex-wrap items-center gap-4"
+              >
+                <Link href="/hesaplamalar">
+                  <motion.button
+                    whileHover={{ y: -3 }}
+                    whileTap={{ y: 0 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                    className="group relative inline-flex items-center gap-3 pl-7 pr-3 py-3 bg-amber-50 text-slate-950 rounded-full font-semibold text-base hover:bg-amber-100 transition-colors"
+                  >
+                    <span>Hesaplamalara Başla</span>
+                    <span className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-950 text-amber-50 group-hover:rotate-45 transition-transform duration-500">
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </motion.button>
+                </Link>
+
+                <Link href="/blog">
+                  <motion.button
+                    whileHover={{ y: -3 }}
+                    whileTap={{ y: 0 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                    className="group inline-flex items-center gap-3 px-7 py-3 border border-amber-200/30 text-amber-50 rounded-full font-medium text-base hover:border-amber-200/60 hover:bg-amber-50/[0.04] transition-all"
+                  >
+                    <TrendingUp className="h-4 w-4" />
+                    <span>Finansal Rehberler</span>
+                  </motion.button>
+                </Link>
+              </motion.div>
+            </div>
+
+            {/* RIGHT: Editorial sidebar with stats and decorative numeral */}
+            <motion.aside
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1, delay: 0.6 }}
+              className="lg:col-span-4 lg:pt-24"
+            >
+              <div className="border-t border-amber-200/15 pt-8">
+                <div className="font-mono text-[10px] tracking-[0.3em] uppercase text-amber-200/50 mb-6">
+                  Rakamlarla
+                </div>
+
+                {/* Oversized decorative number */}
+                <div
+                  className="font-display text-[10rem] lg:text-[12rem] leading-none text-amber-50/95 mb-2"
+                  style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 100, 'wght' 300" }}
+                >
+                  52<span className="text-amber-400">.</span>
+                </div>
+                <div className="font-display text-lg text-amber-100/80 mb-10 -mt-4 italic">
+                  profesyonel hesaplama aracı
+                </div>
+
+                {/* Stats grid */}
+                <div className="space-y-6">
+                  {STATS.slice(1).map((stat, i) => (
+                    <motion.div
+                      key={stat.label}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.9 + i * 0.15 }}
+                      className="flex items-baseline gap-5 pb-6 border-b border-amber-200/10 last:border-0"
+                    >
+                      <div
+                        className="font-display text-5xl text-amber-50 tabular-nums"
+                        style={{ fontVariationSettings: "'opsz' 72, 'wght' 400" }}
+                      >
+                        {stat.value}
+                      </div>
+                      <div className="flex-1">
+                        <div className="font-mono text-[10px] tracking-wider uppercase text-amber-200/60 mb-1">
+                          0{i + 2}
+                        </div>
+                        <div className="text-amber-100/80">{stat.label}</div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {/* Calculator accent icon */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 1, delay: 1.4 }}
+                  className="mt-10 pt-8 border-t border-amber-200/15 flex items-center gap-3 text-amber-200/50"
+                >
+                  <Calculator className="h-4 w-4" />
+                  <span className="font-mono text-[10px] tracking-[0.2em] uppercase">
+                    2026 sürümü · sürekli güncellenen araçlar
+                  </span>
+                </motion.div>
+              </div>
+            </motion.aside>
+          </div>
         </div>
       </motion.div>
 
-      {/* Scroll Indicator with enhanced animation */}
+      {/* Scroll indicator */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 3 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2"
+        transition={{ delay: 2 }}
+        className="absolute bottom-8 right-8 lg:right-12"
       >
         <motion.div
-          animate={{ y: [0, 15, 0] }}
+          animate={{ y: [0, 8, 0] }}
           transition={{ duration: 2.5, repeat: Infinity }}
-          className="flex flex-col items-center gap-3 text-slate-400"
+          className="flex flex-col items-center gap-2 text-amber-200/50"
         >
-          <span className="text-sm font-medium">Keşfetmek için kaydırın</span>
-          <motion.div
-            animate={{ scale: [1, 1.2, 1] }}
-            transition={{ duration: 2.5, repeat: Infinity }}
-          >
-            <ChevronDown className="w-6 h-6" />
-          </motion.div>
+          <span className="font-mono text-[10px] tracking-[0.2em] uppercase rotate-90 origin-center mb-8">
+            Aşağı
+          </span>
+          <ChevronDown className="w-4 h-4" />
         </motion.div>
       </motion.div>
     </section>

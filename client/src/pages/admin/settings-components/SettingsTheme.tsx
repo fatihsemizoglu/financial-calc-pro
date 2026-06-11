@@ -38,7 +38,7 @@ const colorPalettes = [
   { name: "Kırmızı Tema", primary: "#ef4444", secondary: "#dc2626", accent: "#f59e0b" }
 ];
 
-const fontFamilies = ["Inter", "Roboto", "Open Sans", "Lato", "Poppins", "Montserrat", "Arial"];
+const fontFamilies = ["Manrope", "Fraunces", "JetBrains Mono", "Bricolage Grotesque", "Plus Jakarta Sans", "Sora", "DM Serif Display", "Playfair Display", "Inter", "Poppins", "Montserrat"];
 
 export function SettingsTheme({ themeSettings, onThemeChange }: SettingsThemeProps) {
   const handleColorPaletteSelect = (palette: typeof colorPalettes[0]) => {

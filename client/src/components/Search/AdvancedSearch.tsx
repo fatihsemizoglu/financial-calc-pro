@@ -26,6 +26,7 @@ interface AdvancedSearchProps {
   onResultSelect?: (result: SearchResult) => void;
   showVoiceSearch?: boolean;
   maxResults?: number;
+  hidePopularCalculations?: boolean;
 }
 
 export function AdvancedSearch({
@@ -34,6 +35,7 @@ export function AdvancedSearch({
   onResultSelect,
   showVoiceSearch = true,
   maxResults = 8,
+  hidePopularCalculations = false,
 }: AdvancedSearchProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -395,7 +397,7 @@ export function AdvancedSearch({
       </motion.div>
 
       {/* Popular Calculations - Show when not searching */}
-      {!query && calculations && calculations.length > 0 && (
+      {!hidePopularCalculations && !query && calculations && calculations.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}

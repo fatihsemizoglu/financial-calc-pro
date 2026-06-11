@@ -137,18 +137,20 @@ interface CalculatorSEOProps extends PageSEOProps {
   difficulty?: "Beginner" | "Intermediate" | "Advanced";
   estimatedTime?: string;
   breadcrumbs?: Array<{ name: string; url: string }>;
+  faq?: Array<{ question: string; answer: string }>;
 }
 
-export function CalculatorSEO({ 
-  title, 
-  description, 
-  keywords, 
-  image, 
+export function CalculatorSEO({
+  title,
+  description,
+  keywords,
+  image,
   category,
-  difficulty = "Beginner",
+  difficulty: _difficulty = "Beginner",
   estimatedTime = "5 dakika",
   breadcrumbs,
-  children 
+  faq,
+  children
 }: CalculatorSEOProps) {
   return (
     <SEO
@@ -229,7 +231,20 @@ export function CalculatorSEO({
               currency: "TRY",
               value: "0"
             }
-          }
+          },
+          ...(faq && faq.length > 0
+            ? [{
+                "@type": "FAQPage",
+                mainEntity: faq.map((item) => ({
+                  "@type": "Question",
+                  name: item.question,
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: item.answer,
+                  },
+                })),
+              }]
+            : []),
         ]
       }}
     >

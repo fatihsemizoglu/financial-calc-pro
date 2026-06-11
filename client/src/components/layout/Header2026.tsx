@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { SiteSettings, Category } from "@shared/schema";
 import { Calculator, Menu, X, FileText, Mail, ChevronDown, Tag, Wallet, Percent, TrendingUp, Shield, Building2, Landmark, Heart, Moon, Clock, Search, ArrowRight, Clock3, Eye, Sparkles, Zap, BookOpen, PieChart, Target, Award, Users, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DarkModeToggle } from "@/components/DarkModeToggle";
 import { motion, AnimatePresence } from "framer-motion";
 import { useServiceWorker } from "@/hooks/useServiceWorker";
 import { LucideIcon } from "lucide-react";
@@ -561,13 +562,16 @@ export function Header2026({ settings, categories }: HeaderProps) {
 
               {/* Actions */}
               <div className="flex items-center gap-2">
+                {/* Dark Mode Toggle */}
+                <DarkModeToggle />
+
                 {/* Search Button */}
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={search.openSearch}
                   aria-label="Arama"
-                  className="p-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                  className="p-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
                 >
                   <Search className="h-5 w-5" />
                 </motion.button>

@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Trash2, TrendingUp, TrendingDown, Minus, GitCompare } from 'lucide-react';
+import { X, Trash2, TrendingUp, TrendingDown, Minus, GitCompare, Share2, Check } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { copyShareUrl } from '@/lib/scenarioShare';
 
 export interface ScenarioSnapshot {
   id: string;
@@ -50,6 +52,16 @@ function DiffIndicator({ a, b }: { a: number | string; b: number | string }) {
 }
 
 export function ScenarioCompare({ scenarios, onRemove, onClose }: ScenarioCompareProps) {
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async () => {
+    const ok = await copyShareUrl(scenarios);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
   // Collect all unique result keys across all scenarios
   const allKeys = Array.from(
     new Set(scenarios.flatMap((s) => Object.keys(s.results)))
@@ -79,14 +91,31 @@ export function ScenarioCompare({ scenarios, onRemove, onClose }: ScenarioCompar
                 </span>
               </div>
             </CardTitle>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="h-8 w-8 p-0 text-slate-500 hover:text-slate-900"
-            >
-              <X className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleShare}
+                className={`flex items-center gap-1.5 h-8 px-2.5 rounded-lg transition-all ${
+                  copied
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'bg-violet-50 text-violet-700 hover:bg-violet-100'
+                }`}
+                aria-label="Senaryoları paylaş"
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+                <span className="text-xs font-medium">{copied ? 'Kopyalandı!' : 'Paylaş'}</span>
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onClose}
+                className="h-8 w-8 p-0 text-slate-500 hover:text-slate-900"
+                aria-label="Kapat"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </CardHeader>
 

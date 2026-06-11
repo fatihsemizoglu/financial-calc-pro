@@ -19,6 +19,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Breadcrumb } from '@/components/ui/breadcrumb';
+import { ScanLauncher } from '@/components/Scanner/ScanLauncher';
 import { useToast } from '@/hooks/use-toast';
 import { CalculatorSEO } from '@/components/EnhancedSEO';
 import { ShareCard } from '@/components/ShareCard';
@@ -286,6 +288,52 @@ export default function CalculationDetail() {
   useEffect(() => {
     hasAutoCalculated.current = false;
   }, [calculation?.slug]);
+
+  // Prefill form from URL query params (e.g. from OCR scanner)
+  useEffect(() => {
+    if (!calculation || fields.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.toString() === '') return;
+
+    const prefill: Record<string, string> = {};
+    const map: Record<string, string> = {
+      gross: 'gross_salary',
+      gross_salary: 'gross_salary',
+      brut: 'gross_salary',
+      net: 'net_salary',
+      net_salary: 'net_salary',
+      sgk: 'sgk_employee',
+      sgk_employee: 'sgk_employee',
+      incomeTax: 'income_tax',
+      income_tax: 'income_tax',
+      gelir_vergisi: 'income_tax',
+      stampTax: 'stamp_tax',
+      stamp_tax: 'stamp_tax',
+      damga_vergisi: 'stamp_tax',
+      unemployment: 'unemployment_insurance',
+      unemployment_insurance: 'unemployment_insurance',
+      issizlik: 'unemployment_insurance',
+    };
+
+    let hasAny = false;
+    for (const [paramKey, value] of params.entries()) {
+      const fieldName = map[paramKey] ?? paramKey;
+      if (fields.some((f) => f.name === fieldName)) {
+        prefill[fieldName] = value;
+        hasAny = true;
+      }
+    }
+
+    if (hasAny) {
+      const merged: Record<string, string> = {};
+      fields.forEach((f) => {
+        merged[f.name] = prefill[f.name] ?? '';
+      });
+      setFormData(merged);
+      // Mark as already auto-calculated so the existing effect doesn't override
+      hasAutoCalculated.current = true;
+    }
+  }, [calculation?.slug, fields.length]);
 
   // Debounced auto-calculate as user types (after initial load)
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -616,9 +664,35 @@ export default function CalculationDetail() {
           calculation.category || 'matematik',
         ]}
         category={calculation.category || 'Hesaplama'}
+        faq={[
+          {
+            question: `${calculation.title} nasıl hesaplanır?`,
+            answer:
+              calculation.description ||
+              `${calculation.title} aracımıza gerekli bilgileri girdikten sonra "Hesapla" butonuna tıklayarak anında sonuç alabilirsiniz.`,
+          },
+          {
+            question: `${calculation.title} ücretsiz mi?`,
+            answer:
+              'Evet, FinancialCalcPro üzerindeki tüm hesaplama araçları tamamen ücretsizdir. Kayıt olmadan, sınırsız kullanabilirsiniz.',
+          },
+          {
+            question: `${calculation.title} sonuçları doğru mu?`,
+            answer:
+              'Hesaplama sonuçlarımız güncel mevzuat ve piyasa verilerine dayanır. Sonuçlar profesyonel düzeyde doğruluk sağlar ancak nihai kararlarınız için bir uzmana danışmanızı öneririz.',
+          },
+        ]}
       />
 
       <div className="bg-white">
+        <div className="container mx-auto px-4 pt-4 sm:pt-6">
+          <Breadcrumb
+            items={[
+              { name: calculation.category || 'Hesaplama', href: categorySlug ? `/kategori/${categorySlug}` : '/hesaplamalar' },
+              { name: calculation.title },
+            ]}
+          />
+        </div>
         <CalcDetailHeader
           calculation={calculation}
           slug={slug || ''}
@@ -626,6 +700,15 @@ export default function CalculationDetail() {
           categoryIcon={categoryIcon}
           categorySlug={categorySlug}
         />
+
+        {/* OCR Scanner banner (only for payroll-like calculations) */}
+        {/net[-_]?maas|maaş|brüt|sgk/i.test(calculation.title) && (
+          <div className="container mx-auto px-4 -mt-2 mb-2">
+            <div className="max-w-4xl mx-auto flex items-center justify-center">
+              <ScanLauncher variant="inline" label="📷 Bordro fotoğrafından otomatik doldur" />
+            </div>
+          </div>
+        )}
 
         <div className="container mx-auto px-4 pb-12">
           {/* Centered layout - similar to BlogDetail */}
@@ -648,6 +731,7 @@ export default function CalculationDetail() {
                     results={results}
                     isAutoCalculated={isAutoCalculated}
                     title={calculation?.title}
+                    slug={calculation?.slug}
                   />
                 </>
               )}

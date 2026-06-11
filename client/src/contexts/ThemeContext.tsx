@@ -339,6 +339,22 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     applyThemeToDOM();
   }, [theme, applyThemeToDOM]);
 
+  // Apply dark class to <html> based on theme.mode (light/dark/system)
+  useEffect(() => {
+    const root = document.documentElement;
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const apply = () => {
+      const isDark =
+        theme.mode === 'dark' || (theme.mode === 'system' && mql.matches);
+      root.classList.toggle('dark', isDark);
+    };
+
+    apply();
+    mql.addEventListener('change', apply);
+    return () => mql.removeEventListener('change', apply);
+  }, [theme.mode]);
+
   const value = useMemo<ThemeContextValue>(
     () => ({ theme, setTheme, resetTheme, applyThemeToDOM, isDirty }),
     [theme, setTheme, resetTheme, applyThemeToDOM, isDirty],

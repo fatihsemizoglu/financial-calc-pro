@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, CheckCircle2, TrendingUp, ChevronDown, Lightbulb, AlertTriangle, GitCompare } from 'lucide-react';
+import { CheckCircle2, TrendingUp, ChevronDown, Lightbulb, AlertTriangle, GitCompare, Share2, MessageCircle, Mail, Link as LinkIcon, Check } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CalcResultCharts } from './CalcResultCharts';
 import { CalcResultSpeech } from './CalcResultSpeech';
 import { ScenarioCompare, type ScenarioSnapshot } from './ScenarioCompare';
+import { readScenariosFromUrl } from '@/lib/scenarioShare';
+import { buildWhatsAppUrl, buildEmailUrl } from '@/lib/shareResults';
 
 interface CalculationResult {
   [key: string]: number | string;
@@ -18,6 +20,8 @@ interface CalcDetailResultProps {
   interpretations?: Record<string, string>;
   /** Calculation title for speech & scenarios */
   title?: string;
+  /** Calculation slug for share URLs */
+  slug?: string;
 }
 
 /** Get a status indicator color based on numeric value */
@@ -45,10 +49,42 @@ export function CalcDetailResult({
   isAutoCalculated = false,
   interpretations,
   title,
+  slug,
 }: CalcDetailResultProps) {
   const [showInterpretation, setShowInterpretation] = useState(false);
-  const [scenarios, setScenarios] = useState<ScenarioSnapshot[]>([]);
-  const [showCompare, setShowCompare] = useState(false);
+  const [scenarios, setScenarios] = useState<ScenarioSnapshot[]>(() => {
+    const shared = readScenariosFromUrl();
+    return shared.length > 0 ? shared : [];
+  });
+  const [showCompare, setShowCompare] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).has('sc');
+  });
+  const [showShareMenu, setShowShareMenu] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showShareMenu) return;
+    const handleClick = (e: MouseEvent) => {
+      if (shareMenuRef.current && !shareMenuRef.current.contains(e.target as Node)) {
+        setShowShareMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [showShareMenu]);
+
+  const copyPageLink = async () => {
+    if (typeof window === 'undefined') return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      /* ignore */
+    }
+  };
 
   const saveScenario = () => {
     if (!results) return;
@@ -112,7 +148,7 @@ export function CalcDetailResult({
                     </div>
                   </CardTitle>
 
-                  {/* Action buttons: Speech + Scenario Save */}
+                  {/* Action buttons: Speech + Scenario Save + Share */}
                   <div className="flex items-center gap-1">
                     <CalcResultSpeech results={results} title={title} />
                     <Button
@@ -125,6 +161,72 @@ export function CalcDetailResult({
                       <GitCompare className="h-4 w-4" />
                       <span className="text-xs font-medium">Senaryo Kaydet</span>
                     </Button>
+
+                    {results && (
+                      <div ref={shareMenuRef} className="relative">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setShowShareMenu((v) => !v)}
+                          className="flex items-center gap-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors"
+                          aria-label="Sonucu paylaş"
+                          aria-haspopup="menu"
+                          aria-expanded={showShareMenu}
+                        >
+                          <Share2 className="h-4 w-4" />
+                          <span className="text-xs font-medium">Paylaş</span>
+                        </Button>
+
+                        <AnimatePresence>
+                          {showShareMenu && (
+                            <motion.div
+                              initial={{ opacity: 0, y: -4, scale: 0.97 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                              transition={{ duration: 0.15 }}
+                              className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden z-30"
+                              role="menu"
+                            >
+                              <a
+                                href={slug && results ? buildWhatsAppUrl({ title: title ?? 'Hesaplama', slug }, results) : '#'}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setShowShareMenu(false)}
+                                className="flex items-center gap-3 px-4 py-3 hover:bg-emerald-50 transition-colors text-sm text-slate-700"
+                                role="menuitem"
+                              >
+                                <MessageCircle className="h-4 w-4 text-emerald-600" />
+                                <span>WhatsApp ile paylaş</span>
+                              </a>
+                              <a
+                                href={slug && results ? buildEmailUrl({ title: title ?? 'Hesaplama', slug }, results) : '#'}
+                                onClick={() => setShowShareMenu(false)}
+                                className="flex items-center gap-3 px-4 py-3 hover:bg-blue-50 transition-colors text-sm text-slate-700 border-t border-slate-100"
+                                role="menuitem"
+                              >
+                                <Mail className="h-4 w-4 text-blue-600" />
+                                <span>E-posta ile gönder</span>
+                              </a>
+                              <button
+                                onClick={() => {
+                                  copyPageLink();
+                                  setShowShareMenu(false);
+                                }}
+                                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-violet-50 transition-colors text-sm text-slate-700 border-t border-slate-100"
+                                role="menuitem"
+                              >
+                                {copiedLink ? (
+                                  <Check className="h-4 w-4 text-emerald-600" />
+                                ) : (
+                                  <LinkIcon className="h-4 w-4 text-violet-600" />
+                                )}
+                                <span>{copiedLink ? 'Link kopyalandı!' : 'Sayfa linkini kopyala'}</span>
+                              </button>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    )}
                   </div>
                 </div>
               </CardHeader>

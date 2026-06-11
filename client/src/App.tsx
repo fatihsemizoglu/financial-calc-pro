@@ -16,6 +16,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Layout } from '@/components/Layout';
 import { AdminLayout } from '@/components/AdminLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { PwaInstallBanner } from '@/components/PwaInstallBanner';
 
 // Lazy loaded pages
 const Home = React.lazy(() => import('@/pages/Home'));
@@ -181,6 +182,7 @@ function App() {
                     <SEOProvider>
                       <SettingsProvider>
                         <Router />
+                        <PwaInstallBanner />
                       </SettingsProvider>
                     </SEOProvider>
                   </ContactProvider>

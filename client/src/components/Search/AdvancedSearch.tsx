@@ -167,16 +167,6 @@ export function AdvancedSearch({
       .slice(0, maxResults);
   }, [query, calculations, blogs, maxResults]);
 
-  // Popular searches
-  const popularSearches = [
-    { term: "Kredi Hesaplama", category: "Kredi", icon: "💰", type: "calculation" as const },
-    { term: "Faiz Oranı", category: "Faiz", icon: "📈", type: "calculation" as const },
-    { term: "Yatırım Getirisi", category: "Yatırım", icon: "📊", type: "calculation" as const },
-    { term: "KDV Hesaplama", category: "Vergi", icon: "🧮", type: "calculation" as const },
-    { term: "Maaş Hesaplama", category: "Maaş", icon: "💵", type: "calculation" as const },
-    { term: "Finansal Rehber", category: "Blog", icon: "📚", type: "blog" as const },
-  ];
-
   // Handle result selection
   const handleResultSelect = useCallback(
     (result: SearchResult) => {
@@ -192,15 +182,6 @@ export function AdvancedSearch({
       }
     },
     [query, onResultSelect, setLocation, saveToHistory]
-  );
-
-  // Handle popular search click
-  const handlePopularSearchClick = useCallback(
-    (term: string) => {
-      setQuery(term);
-      saveToHistory(term);
-    },
-    [saveToHistory]
   );
 
   // Handle history click
@@ -584,37 +565,6 @@ export function AdvancedSearch({
                       whileTap={{ scale: 0.98 }}
                     >
                       {item}
-                    </motion.button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Popular Searches */}
-            {!isLoading && !query && (
-              <div className="p-3">
-                <div className="flex items-center gap-2 mb-3 px-2">
-                  <TrendingUp className="h-4 w-4 text-blue-500" />
-                  <span className="text-xs font-semibold text-blue-600">
-                    Popüler Aramalar
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {popularSearches.map((search, idx) => (
-                    <motion.button
-                      key={search.term}
-                      className="flex items-center gap-2 px-3 py-2.5 text-sm rounded-xl border border-slate-200 hover:bg-blue-50 hover:border-blue-200 transition-all text-left"
-                      onClick={() => handlePopularSearchClick(search.term)}
-                      whileHover={{ scale: 1.02, x: 2 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <span className="text-lg">{search.icon}</span>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-slate-700 truncate">
-                          {search.term}
-                        </p>
-                        <p className="text-xs text-slate-400">{search.category}</p>
-                      </div>
                     </motion.button>
                   ))}
                 </div>

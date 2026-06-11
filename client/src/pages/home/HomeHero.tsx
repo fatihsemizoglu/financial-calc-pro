@@ -3,7 +3,6 @@ import { HeroBackground } from '@/components/Hero/HeroBackground';
 import { AdvancedSearch } from '@/components/Search';
 import {
   ArrowUpRight,
-  Calculator,
   TrendingUp,
   Sparkles,
   ChevronDown,
@@ -25,12 +24,6 @@ const MARQUEE_ITEMS = [
   'Vade Farkı',
   'Asgari Ödeme',
   'Refinansman',
-];
-
-const STATS = [
-  { value: '52+', label: 'Hesaplama Aracı' },
-  { value: '10K', label: 'Günlük Hesaplama' },
-  { value: '6', label: 'Kategori' },
 ];
 
 function EditorialBackground() {
@@ -87,7 +80,7 @@ function EditorialBackground() {
 
 function Marquee() {
   return (
-    <div className="relative w-full overflow-hidden border-y border-amber-100/10 bg-black/20 backdrop-blur-sm py-3">
+    <div className="relative w-full overflow-hidden border-y border-amber-100/10 bg-black/20 backdrop-blur-sm py-2">
       <motion.div
         animate={{ x: ['0%', '-50%'] }}
         transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
@@ -96,11 +89,10 @@ function Marquee() {
         {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
           <span
             key={i}
-            className="font-display text-sm tracking-wider text-amber-100/60 uppercase"
-            style={{ fontVariationSettings: "'opsz' 36, 'SOFT' 0" }}
+            className="font-mono text-[10px] tracking-[0.2em] uppercase text-amber-100/50"
           >
             {item}
-            <span className="mx-6 text-amber-400/40">✦</span>
+            <span className="mx-6 text-amber-400/30">✦</span>
           </span>
         ))}
       </motion.div>
@@ -146,19 +138,6 @@ export function HomeHero() {
         className="relative container mx-auto px-6 lg:px-10 py-20 lg:py-28"
       >
         <div className="max-w-5xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="flex items-center justify-center gap-4 mb-10"
-          >
-            <div className="h-px w-12 bg-amber-400/60" />
-            <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-amber-200/80">
-              Cilt 01 · Sayı 2026 · Finans
-            </span>
-            <div className="h-px w-12 bg-amber-400/60" />
-          </motion.div>
-
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -259,32 +238,6 @@ export function HomeHero() {
                 <span>Finansal Rehberler</span>
               </motion.button>
             </Link>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1.1 }}
-            className="mt-20 pt-8 border-t border-amber-200/15"
-          >
-            <div className="font-mono text-[10px] tracking-[0.3em] uppercase text-amber-200/50 mb-6">
-              Rakamlarla
-            </div>
-            <div className="grid grid-cols-3 gap-6 sm:gap-12">
-              {STATS.map((stat, i) => (
-                <div key={stat.label} className="text-center">
-                  <div
-                    className="font-display text-4xl sm:text-5xl lg:text-6xl text-amber-50 tabular-nums"
-                    style={{ fontVariationSettings: "'opsz' 96, 'wght' 400" }}
-                  >
-                    {stat.value}
-                  </div>
-                  <div className="font-mono text-[10px] tracking-wider uppercase text-amber-200/60 mt-2">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
           </motion.div>
         </div>
       </motion.div>

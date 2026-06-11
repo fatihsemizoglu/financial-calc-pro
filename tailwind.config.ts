@@ -16,42 +16,25 @@ export default {
     },
     extend: {
       colors: {
-        // Editorial palette
-        paper: "hsl(var(--color-paper) / <alpha-value>)",
-        "paper-warm": "hsl(var(--color-paper-warm) / <alpha-value>)",
-        "paper-deep": "hsl(var(--color-paper-deep) / <alpha-value>)",
-        ink: "hsl(var(--color-ink) / <alpha-value>)",
-        "ink-soft": "hsl(var(--color-ink-soft) / <alpha-value>)",
-        "ink-muted": "hsl(var(--color-ink-muted) / <alpha-value>)",
-        "ink-faint": "hsl(var(--color-ink-faint) / <alpha-value>)",
-        oxblood: "hsl(var(--color-oxblood) / <alpha-value>)",
-        "oxblood-deep": "hsl(var(--color-oxblood-deep) / <alpha-value>)",
-        "oxblood-glow": "hsl(var(--color-oxblood-glow) / <alpha-value>)",
-        auric: "hsl(var(--color-auric) / <alpha-value>)",
-        "auric-soft": "hsl(var(--color-auric-soft) / <alpha-value>)",
-        "auric-glow": "hsl(var(--color-auric-glow) / <alpha-value>)",
-        verdigris: "hsl(var(--color-verdigris) / <alpha-value>)",
-        "verdigris-soft": "hsl(var(--color-verdigris-soft) / <alpha-value>)",
-
-        // Legacy palette (kept for backwards compatibility)
+        // Deep Space Foundation
         void: "hsl(var(--color-void))",
         nebula: "hsl(var(--color-nebula))",
         "deep-indigo": "hsl(var(--color-deep-indigo))",
         cosmic: "hsl(var(--color-cosmic))",
-
+        
         // Electric Coral Accents
         coral: {
           DEFAULT: "hsl(var(--color-coral))",
           soft: "hsl(var(--color-coral-soft))",
           glow: "hsl(var(--color-coral-glow))",
         },
-
+        
         // Semantic Colors
         success: "hsl(var(--color-success))",
         warning: "hsl(var(--color-warning))",
         error: "hsl(var(--color-error))",
         info: "hsl(var(--color-info))",
-
+        
         // Design System Colors
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
@@ -166,10 +149,6 @@ export default {
         "gradient-coral-fire": "var(--gradient-coral-fire)",
         "gradient-glass": "var(--gradient-glass)",
         "gradient-hero": "var(--gradient-hero)",
-        "gradient-ink": "var(--gradient-ink)",
-        "gradient-oxblood": "var(--gradient-oxblood)",
-        "gradient-paper": "var(--gradient-paper)",
-        "gradient-auric": "var(--gradient-auric)",
       },
       keyframes: {
         "accordion-down": {

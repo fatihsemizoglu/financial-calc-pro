@@ -96,7 +96,7 @@ export function PwaInstallBanner() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 280, damping: 30 }}
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 pb-[max(env(safe-area-inset-bottom),0.5rem)]"
           role="dialog"
           aria-label="Uygulamayı yükle"
         >

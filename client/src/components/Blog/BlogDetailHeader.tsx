@@ -61,7 +61,16 @@ export function BlogDetailHeader({ blog, calculateReadingTime, formatDate }: Blo
       <section className="relative py-10 lg:py-16 overflow-hidden">
         {blog.featuredImage && (
           <div className="absolute inset-0">
-            <img src={blog.featuredImage} alt={blog.title} className="w-full h-full object-cover" />
+            <img
+              src={blog.featuredImage}
+              alt={blog.title}
+              width={1920}
+              height={600}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              className="w-full h-full object-cover"
+            />
             <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/60 to-white/90" />
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className={`absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-gradient-to-br ${categoryColor}/40 rounded-full blur-3xl`} />
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.3 }} className={`absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-gradient-to-tl ${categoryColor}/30 rounded-full blur-3xl`} />

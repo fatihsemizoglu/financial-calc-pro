@@ -1,9 +1,14 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
-import { ScanModal, type PayrollFormData, type InvoiceFormData, type BankFormData } from './ScanModal';
 import { FileText, Receipt, Building2, Camera, ScanLine } from 'lucide-react';
 import { useLocation } from 'wouter';
 import type { DocumentType } from '@/lib/scanner/documentDispatcher';
+import type { PayrollFormData, InvoiceFormData, BankFormData } from './ScanModal';
+
+// Lazy-load the ScanModal to keep tesseract.js + framer-motion out of the initial bundle
+const ScanModal = lazy(() =>
+  import('./ScanModal').then((m) => ({ default: m.ScanModal })),
+);
 
 interface ScannerOption {
   type: DocumentType;
@@ -104,7 +109,10 @@ export function ScannerTrio() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div
+          className="grid grid-cols-3 gap-2 sm:gap-3 -mx-4 sm:mx-0 px-4 sm:px-0 overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none"
+          style={{ scrollbarWidth: 'none' }}
+        >
           {SCANNER_OPTIONS.map((opt, i) => {
             const { Icon } = opt;
             return (
@@ -115,7 +123,7 @@ export function ScannerTrio() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 + i * 0.08, duration: 0.4 }}
                 onClick={() => setOpenDocType(opt.type)}
-                className={`group relative overflow-hidden flex flex-col items-start gap-2 p-4 rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-lg ${opt.ringHover} transition-all text-left dark:border-slate-700 dark:bg-slate-800/60`}
+                className={`group relative overflow-hidden flex flex-col items-start gap-1.5 sm:gap-2 p-3 sm:p-4 rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-lg active:scale-[0.98] sm:hover:scale-100 ${opt.ringHover} transition-all text-left dark:border-slate-700 dark:bg-slate-800/60 min-h-[44px] snap-center flex-shrink-0 w-[calc(75vw-2rem)] sm:w-auto`}
                 aria-label={`${opt.label} tara`}
               >
                 {/* Hover glow */}
@@ -126,31 +134,31 @@ export function ScannerTrio() {
                 {/* Header row */}
                 <div className="flex items-center justify-between w-full">
                   <div
-                    className={`p-2.5 rounded-xl bg-gradient-to-br ${opt.gradient} shadow-md group-hover:scale-110 transition-transform`}
+                    className={`p-2 sm:p-2.5 rounded-xl bg-gradient-to-br ${opt.gradient} shadow-md group-hover:scale-110 transition-transform`}
                   >
-                    <Icon className="h-5 w-5 text-white" />
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
                   </div>
                   {opt.badge && (
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                       {opt.badge}
                     </span>
                   )}
                 </div>
 
                 {/* Label & desc */}
-                <div>
+                <div className="min-w-0 w-full">
                   <p
-                    className={`font-semibold text-sm text-slate-800 dark:text-slate-100 transition-colors ${opt.textHover}`}
+                    className={`font-semibold text-sm text-slate-800 dark:text-slate-100 transition-colors ${opt.textHover} truncate`}
                   >
                     {opt.label}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                     {opt.desc}
                   </p>
                 </div>
 
-                {/* Bottom subtle action hint */}
-                <div className="flex items-center gap-1 text-[11px] text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors mt-1">
+                {/* Bottom subtle action hint - hide on small mobile to save space */}
+                <div className="hidden sm:flex items-center gap-1 text-[11px] text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors mt-0.5">
                   <ScanLine className="h-3 w-3" />
                   <span>Otomatik doldur</span>
                 </div>
@@ -160,15 +168,17 @@ export function ScannerTrio() {
         </div>
       </div>
 
-      <ScanModal
-        isOpen={openDocType !== null}
-        onClose={() => setOpenDocType(null)}
-        defaultDocType={openDocType ?? 'payroll'}
-        skipSelect
-        onConfirm={handlePayroll}
-        onInvoiceConfirm={handleInvoice}
-        onBankConfirm={handleBank}
-      />
+      <Suspense fallback={null}>
+        <ScanModal
+          isOpen={openDocType !== null}
+          onClose={() => setOpenDocType(null)}
+          defaultDocType={openDocType ?? 'payroll'}
+          skipSelect
+          onConfirm={handlePayroll}
+          onInvoiceConfirm={handleInvoice}
+          onBankConfirm={handleBank}
+        />
+      </Suspense>
     </>
   );
 }

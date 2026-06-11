@@ -302,15 +302,19 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                             </motion.div>
                           </div>
 
-                          {/* Featured Image */}
-                          <div className="relative h-48 overflow-hidden">
-                            {post.featuredImage ? (
-                              <img 
-                                src={post.featuredImage} 
-                                alt={post.title}
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                              />
-                            ) : (
+                            {/* Featured Image */}
+                            <div className="relative h-48 overflow-hidden">
+                              {post.featuredImage ? (
+                                <img
+                                  src={post.featuredImage}
+                                  alt={post.title}
+                                  width={400}
+                                  height={192}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                />
+                              ) : (
                               <div className={`w-full h-full bg-gradient-to-br ${cardColor.border} flex items-center justify-center`}>
                                 <FileText className="h-12 w-12 text-white/80" />
                               </div>

@@ -37,7 +37,15 @@ export function BlogDetailContent({ blog, comments, onFeedbackClick }: BlogDetai
             {blog.featuredImage && (
               <div className="mb-8">
                 <div className="relative rounded-2xl overflow-hidden shadow-lg">
-                  <img src={blog.featuredImage} alt={blog.title} className="w-full max-h-[450px] object-cover" />
+                  <img
+                    src={blog.featuredImage}
+                    alt={blog.title}
+                    width={1200}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full max-h-[450px] object-cover"
+                  />
                 </div>
               </div>
             )}

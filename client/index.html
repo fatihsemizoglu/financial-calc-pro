@@ -2,15 +2,20 @@
 <html lang="tr" itemscope itemtype="https://schema.org/WebSite">
   <head>
     <meta charset="UTF-8" />
-    
+
     <!-- Viewport ve Responsive -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes, viewport-fit=cover" />
-    
-    <!-- DNS Prefetch ve Preconnect -->
+    <meta name="theme-color" content="#7c3aed" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1e1b4b" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Preconnect / DNS Prefetch — kritik bağlantılar -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://ltllvljjtxcqibzigjad.supabase.co" crossorigin>
     <link rel="dns-prefetch" href="//www.google-analytics.com">
     <link rel="dns-prefetch" href="//www.googletagmanager.com">
+    <link rel="dns-prefetch" href="//tessdata.projectnaptha.com">
     
     <!-- Temel SEO Meta Etiketleri -->
     <meta name="description" content="Türkiye'nin en kapsamlı finansal hesaplama platformu. KDV, faiz, maaş, kredi ve yatırım hesaplamalarını kolayca yapın. Ücretsiz, hızlı ve güvenilir." />
@@ -101,6 +106,7 @@
     </script>
     
     <div id="root"></div>
+    <link rel="modulepreload" href="/src/main.tsx" />
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

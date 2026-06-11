@@ -253,7 +253,15 @@ function BlogMegaMenu({ align = 'center' }: { align?: 'left' | 'center' | 'right
                       <div className="flex gap-3">
                         <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-violet-100 to-purple-100 flex-shrink-0 overflow-hidden">
                           {post.featuredImage ? (
-                            <img src={post.featuredImage} alt={post.title} className="w-full h-full object-cover" />
+                            <img
+                              src={post.featuredImage}
+                              alt={post.title}
+                              width={64}
+                              height={64}
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-cover"
+                            />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
                               <FileText className="w-6 h-6 text-violet-400" />

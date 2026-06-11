@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { useSwipeToDismiss } from '@/hooks/useSwipeToDismiss';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Camera,
@@ -132,6 +133,8 @@ export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBank
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  useSwipeToDismiss({ onDismiss: onClose, ref: modalRef });
   const streamRef = useRef<MediaStream | null>(null);
 
   // Reset on open/close
@@ -289,8 +292,9 @@ export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBank
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0 }}
             transition={{ type: 'spring', stiffness: 280, damping: 32 }}
-            className="relative w-full sm:max-w-3xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[100dvh] sm:max-h-[90vh]"
+            className="relative w-full sm:max-w-3xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[100dvh] sm:max-h-[90vh] touch-pan-y"
             onClick={(e) => e.stopPropagation()}
+            ref={modalRef}
           >
             {/* Header */}
             <div className="relative px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">

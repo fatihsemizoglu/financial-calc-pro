@@ -57,6 +57,10 @@ const corsOptions: cors.CorsOptions = {
       'http://127.0.0.1:3000',
       'http://127.0.0.1:5555',
       'http://127.0.0.1:5556',
+      'http://localhost:5173',
+      'http://localhost:3000',
+      'http://localhost:5555',
+      'http://localhost:5556',
     ];
 
     if (!origin || devOrigins.includes(origin)) {

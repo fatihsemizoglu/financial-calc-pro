@@ -43,6 +43,12 @@ async function getAuthToken(): Promise<string | null> {
   }
 }
 
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
 export async function apiRequest(
   method: string,
   url: string,
@@ -69,6 +75,11 @@ export async function apiRequest(
   const headers: Record<string, string> = {};
   if (data && !(data instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
+  }
+
+  const csrfToken = getCookie('_csrf');
+  if (csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase())) {
+    headers['X-CSRF-Token'] = csrfToken;
   }
 
   const token = await getAuthToken();

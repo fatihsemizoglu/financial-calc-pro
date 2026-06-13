@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { createClient } from '@supabase/supabase-js';
+import { verifyAccessToken } from './auth.js';
 
 const supabaseUrl = process.env.SUPABASE_URL || 'https://dkhbhrxpkfztkamyiddr.supabase.co';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -72,8 +73,8 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
     token = authHeader.substring(7);
-  } else if (req.cookies?.access_token) {
-    token = req.cookies.access_token;
+  } else if (req.cookies?.accessToken || req.cookies?.access_token) {
+    token = req.cookies.accessToken || req.cookies.access_token;
   }
 
   if (!token) {
@@ -86,6 +87,16 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 
   try {
+    const decodedToken = verifyAccessToken(token);
+    if (decodedToken) {
+      (req as AuthenticatedRequest).user = {
+        userId: decodedToken.userId,
+        role: decodedToken.role,
+        email: '',
+      };
+      return next();
+    }
+
     const {
       data: { user },
       error: authError,
@@ -185,12 +196,22 @@ export async function optionalAuth(req: Request, res: Response, next: NextFuncti
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
     token = authHeader.substring(7);
-  } else if (req.cookies?.access_token) {
-    token = req.cookies.access_token;
+  } else if (req.cookies?.accessToken || req.cookies?.access_token) {
+    token = req.cookies.accessToken || req.cookies.access_token;
   }
 
   if (token) {
     try {
+      const decodedToken = verifyAccessToken(token);
+      if (decodedToken) {
+        authReq.user = {
+          userId: decodedToken.userId,
+          role: decodedToken.role,
+          email: '',
+        };
+        return next();
+      }
+
       const {
         data: { user },
       } = await supabaseAdmin.auth.getUser(token);

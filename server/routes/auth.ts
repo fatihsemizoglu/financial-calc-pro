@@ -78,7 +78,7 @@ export function registerAuthRoutes(app: Express) {
 
         // ✅ STEP 5: Generate tokens
         const accessToken = createAccessToken(user.id, user.role);
-        const refreshToken = createRefreshToken(user.id);
+        const refreshToken = await createRefreshToken(user.id, req);
 
         // ✅ STEP 6: Update last login
         await storage.updateUserLastLogin(user.id);
@@ -252,9 +252,23 @@ export function registerAuthRoutes(app: Express) {
         return res.status(401).json({ error: 'Invalid user data' });
       }
       const accessToken = createAccessToken(user.id, user.role);
-      const refreshToken = createRefreshToken(user.id);
+      const refreshToken = await createRefreshToken(user.id, req);
 
       await storage.updateUserLastLogin(user.id);
+
+      res.cookie('accessToken', accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 15 * 60 * 1000,
+      });
+
+      res.cookie('refreshToken', refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      });
 
       return res.json({
         accessToken,
@@ -278,6 +292,8 @@ export function registerAuthRoutes(app: Express) {
     '/api/auth/logout',
     requireAuth,
     asyncHandler(async (_req: Request, res: Response) => {
+      res.clearCookie('accessToken');
+      res.clearCookie('refreshToken');
       return res.json({ success: true });
     }),
   );

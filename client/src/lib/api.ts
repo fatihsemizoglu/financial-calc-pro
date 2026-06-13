@@ -60,7 +60,18 @@ function getAuthHeaders(): HeadersInit {
     'Content-Type': 'application/json',
   };
 
+  const csrfToken = getCookie('_csrf');
+  if (csrfToken) {
+    headers['X-CSRF-Token'] = csrfToken;
+  }
+
   return headers;
+}
+
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
 }
 
 // Types
@@ -190,7 +201,7 @@ export const auth = {
   login: async (username: string, password: string) => {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify({ username, password }),
       credentials: 'include',
     });
@@ -200,6 +211,7 @@ export const auth = {
   logout: async () => {
     const response = await fetch(`${API_BASE_URL}/auth/logout`, {
       method: 'POST',
+      headers: getAuthHeaders(),
       credentials: 'include',
     });
     return handleResponse(response);
@@ -318,7 +330,10 @@ export const db = {
   calculations: {
     getAll: async () => {
       const response = await fetch(`${API_BASE_URL}/calculations`);
-      return handleResponse<CalculationData[]>(response);
+      const result = await handleResponse<
+        CalculationData[] | { data: CalculationData[]; total: number; page: number; limit: number }
+      >(response);
+      return Array.isArray(result) ? result : result.data;
     },
 
     getPaginated: async (

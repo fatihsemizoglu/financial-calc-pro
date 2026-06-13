@@ -75,6 +75,15 @@ export function registerCalculationRoutes(app: Express) {
     }),
   );
 
+  // Get calculations by category id (kept for existing frontend API client compatibility)
+  app.get(
+    '/api/calculations/by-category-id/:categoryId',
+    asyncHandler(async (req, res) => {
+      const calculations = await storage.getCalculationsByCategory(req.params.categoryId);
+      return res.json(calculations);
+    }),
+  );
+
   // Get calculation by slug
   app.get(
     '/api/calculations/:slug',

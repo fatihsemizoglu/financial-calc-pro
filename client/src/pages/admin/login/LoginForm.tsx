@@ -19,7 +19,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
   const [rememberMe, setRememberMe] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    email: '',
+    username: '',
     password: '',
   });
 
@@ -31,7 +31,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
     setIsSubmitting(true);
 
     try {
-      await login(formData.email, formData.password);
+      await login(formData.username, formData.password);
       toast({
         title: 'Giriş Başarılı',
         description: 'Yönetim paneline yönlendiriliyorsunuz...',
@@ -50,27 +50,27 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Email */}
+      {/* Username */}
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5, delay: 0.2 }}
         className="space-y-2"
       >
-        <Label htmlFor="email" className="text-slate-700 font-medium flex items-center gap-2">
+        <Label htmlFor="username" className="text-slate-700 font-medium flex items-center gap-2">
           <User className="h-4 w-4 text-violet-500" />
-          E-posta
+          Kullanıcı adı veya e-posta
         </Label>
         <div className="relative group">
           <Input
-            id="email"
-            type="email"
-            placeholder="E-posta adresinizi girin"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            id="username"
+            type="text"
+            placeholder="Kullanıcı adınızı veya e-postanızı girin"
+            value={formData.username}
+            onChange={(e) => setFormData({ ...formData, username: e.target.value })}
             required
-            autoComplete="email"
-            data-testid="input-email"
+            autoComplete="username"
+            data-testid="input-username"
             className="border-slate-200 focus:border-violet-500 focus:ring-violet-500 h-12 bg-white transition-all duration-300 group-hover:shadow-lg group-hover:shadow-purple-500/10"
           />
         </div>

@@ -7,11 +7,12 @@ import {
   useRef,
   type ReactNode,
 } from 'react';
-import { supabase, type User as SupabaseUser, type Session } from '@/lib/supabase';
+import { auth, type UserData } from '@/lib/api';
 
 interface User {
   id: string;
-  email: string;
+  username: string;
+  email?: string;
   role: string;
 }
 
@@ -19,7 +20,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   error: string | null;
 }
@@ -32,12 +33,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const authCheckPromise = useRef<Promise<void> | null>(null);
 
-  const mapSupabaseUser = useCallback((supabaseUser: SupabaseUser | null): User | null => {
-    if (!supabaseUser) return null;
+  const mapApiUser = useCallback((apiUser: UserData | null): User | null => {
+    if (!apiUser) return null;
     return {
-      id: supabaseUser.id,
-      email: supabaseUser.email || '',
-      role: supabaseUser.user_metadata?.role || 'admin',
+      id: apiUser.id,
+      username: apiUser.username,
+      email: apiUser.email,
+      role: apiUser.role || 'admin',
     };
   }, []);
 
@@ -48,12 +50,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const checkPromise = (async () => {
       try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
+        const sessionUser = await auth.getSession();
 
-        if (session?.user) {
-          setUser(mapSupabaseUser(session.user));
+        if (sessionUser) {
+          setUser(mapApiUser(sessionUser));
         } else {
           setUser(null);
         }
@@ -67,45 +67,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     authCheckPromise.current = checkPromise;
     return checkPromise;
-  }, [mapSupabaseUser]);
+  }, [mapApiUser]);
 
   useEffect(() => {
     checkAuth();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event: string, session: Session | null) => {
-      if (session?.user) {
-        setUser(mapSupabaseUser(session.user));
-        setIsLoading(false);
-      } else {
-        setUser(null);
-        setIsLoading(false);
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, [checkAuth, mapSupabaseUser]);
+  }, [checkAuth]);
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (username: string, password: string) => {
       setError(null);
       setIsLoading(true);
 
       try {
-        const { data, error: authError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+        const result = await auth.login(username, password);
 
-        if (authError) {
-          throw authError;
-        }
-
-        if (data.user) {
-          setUser(mapSupabaseUser(data.user));
+        if (result.user) {
+          setUser(mapApiUser(result.user));
         }
       } catch (err: any) {
         const message = err?.message || 'Giriş başarısız';
@@ -115,12 +92,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsLoading(false);
       }
     },
-    [mapSupabaseUser],
+    [mapApiUser],
   );
 
   const logout = useCallback(async () => {
     try {
-      await supabase.auth.signOut();
+      await auth.logout();
       setUser(null);
     } catch (err) {
       console.error('Logout error:', err);

@@ -20,10 +20,11 @@ async function initWorker(onProgress?: ProgressCallback) {
   const Tesseract = await import('tesseract.js');
   onProgress?.({ status: 'loading', progress: 0.1, message: 'OCR motoru başlatılıyor...' });
 
-  // Use locally-hosted worker to avoid CSP / cross-origin issues.
-  // The worker.min.js file is served from /tesseract/worker.min.js (public/ dir).
+  // Use locally-hosted worker + core to avoid CSP / cross-origin issues.
+  // All files are served from /tesseract/* (public/ dir, same origin).
   const worker = await Tesseract.createWorker('tur', 1, {
     workerPath: '/tesseract/worker.min.js',
+    corePath: '/tesseract/core.wasm.js',
     logger: (m: any) => {
       if (m.status === 'recognizing text') {
         onProgress?.({

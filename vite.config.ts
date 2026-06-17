@@ -176,7 +176,10 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000,
     // Asset handling
     assetsDir: 'assets',
-    assetsInlineLimit: 4096, // 4kb - inline smaller assets as base64
+    // Disable inlining — JS modules as data URIs trigger strict MIME type
+    // enforcement in browsers (Failed to load module script: MIME type of
+    // 'application/octet-stream'). Inline only assets under 100 bytes.
+    assetsInlineLimit: 100,
     // CSS code splitting - disabled to prevent [vite:html-inline-proxy] error
     cssCodeSplit: false,
     // Compression

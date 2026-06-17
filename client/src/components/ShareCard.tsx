@@ -22,7 +22,6 @@ import {
   FaTelegram,
   FaReddit,
   FaPinterest,
-  FaThreads,
 } from 'react-icons/fa6';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -252,14 +251,6 @@ export function ShareCard({
       color: 'bg-gradient-to-br from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800',
       hoverShadow: 'hover:shadow-[0_6px_20px_rgba(37,99,235,0.4)]',
       onClick: shareOnLinkedIn,
-    },
-    {
-      name: 'Threads',
-      icon: FaThreads,
-      color:
-        'bg-gradient-to-r from-slate-600 via-slate-700 to-slate-800 hover:from-slate-500 hover:via-slate-600 hover:to-slate-700',
-      hoverShadow: 'hover:shadow-[0_6px_20px_rgba(71,85,105,0.5)]',
-      onClick: shareOnThreads,
     },
     {
       name: 'Reddit',

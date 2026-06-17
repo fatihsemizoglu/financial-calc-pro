@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
 import { Sparkles, Calendar } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Breadcrumb } from '@/components/EnhancedSEO';
 import type { Calculation } from '@shared/schema';
 
 interface CalcDetailHeaderProps {
@@ -29,15 +28,6 @@ export function CalcDetailHeader({
 
   return (
     <>
-      <Breadcrumb
-        items={[
-          { name: 'Ana Sayfa', url: '/' },
-          { name: calculation.category || 'Hesaplamalar', url: `/kategori/${categorySlug}` },
-          { name: calculation.title, url: `/hesaplama/${slug}` },
-        ]}
-        className="container mx-auto px-4 pt-6 relative z-10"
-      />
-
       {/* Hero Section with Modern Design */}
       <section className="relative py-8 sm:py-10 lg:py-16 overflow-hidden">
         {/* Animated Background */}

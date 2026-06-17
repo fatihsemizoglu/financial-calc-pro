@@ -24,7 +24,7 @@ import {
   FaPinterest,
 } from 'react-icons/fa6';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
@@ -200,16 +200,6 @@ export function ShareCard({
     );
   };
 
-  const shareOnThreads = () => {
-    const text = encodeURIComponent(title || '');
-    const url = encodeURIComponent(currentUrl);
-    window.open(
-      `https://threads.net/intent/post?text=${text}&url=${url}`,
-      '_blank',
-      'width=600,height=400',
-    );
-  };
-
   const shareOnWhatsApp = () => {
     const text = encodeURIComponent(`${title || ''} - ${currentUrl}`);
     window.open(`https://wa.me/?text=${text}`, '_blank');
@@ -276,8 +266,36 @@ export function ShareCard({
       transition={{ duration: 0.5 }}
       className={`space-y-4 ${className}`}
     >
-      {/* Top Action Buttons: Beğen | Kaydet | Paylaş */}
-      <div className="flex items-center justify-center gap-2 flex-wrap">
+      {/* Top Action Buttons: Beğen | Kaydet | Paylaş — same row as title */}
+      <div className="flex items-center justify-between gap-3 flex-wrap bg-gradient-to-r from-violet-50/60 via-purple-50/60 to-pink-50/60 rounded-xl px-4 py-3 border border-violet-100">
+        <div className="flex items-center gap-2">
+          <motion.div
+            whileHover={{ rotate: 180, scale: 1.1 }}
+            transition={{ duration: 0.3 }}
+            className="p-2 bg-gradient-to-br from-violet-500 via-purple-500 to-pink-500 rounded-xl shadow-lg shadow-purple-500/30 relative overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-white/20 rounded-xl" />
+            <Share2 className="h-4 w-4 text-white relative z-10" />
+          </motion.div>
+          <div className="flex flex-col">
+            <span className="text-sm sm:text-base font-bold bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 bg-clip-text text-transparent whitespace-nowrap">
+              Paylaş & Araçlar
+            </span>
+            <span className="text-[10px] sm:text-xs text-slate-500 font-normal flex items-center gap-1 whitespace-nowrap">
+              <Sparkles className="h-3 w-3 text-purple-400" />
+              Beğen, kaydet, paylaş
+            </span>
+          </div>
+          <Badge
+            variant="secondary"
+            className="hidden sm:inline-flex bg-gradient-to-r from-violet-100 to-pink-100 text-violet-700 border-0 shadow-sm ml-1"
+          >
+            <Star className="h-3 w-3 mr-1 text-amber-400 fill-amber-400" />
+            Ücretsiz
+          </Badge>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
         <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -368,6 +386,7 @@ export function ShareCard({
             </TooltipContent>
           </Tooltip>
         </motion.div>
+        </div>
       </div>
 
       <Card
@@ -386,38 +405,7 @@ export function ShareCard({
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500" />
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-violet-300 to-transparent opacity-50" />
 
-        <CardHeader className="relative pt-6 pb-4">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-xl flex items-center gap-3">
-              <motion.div
-                whileHover={{ rotate: 180, scale: 1.1 }}
-                transition={{ duration: 0.3 }}
-                className="p-3 bg-gradient-to-br from-violet-500 via-purple-500 to-pink-500 rounded-2xl shadow-lg shadow-purple-500/30 relative overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-white/20 rounded-2xl" />
-                <Share2 className="h-6 w-6 text-white relative z-10" />
-              </motion.div>
-              <div className="flex flex-col">
-                <span className="text-xl font-bold bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-                  Paylaş & Araçlar
-                </span>
-                <span className="text-xs text-slate-500 font-normal flex items-center gap-1">
-                  <Sparkles className="h-3 w-3 text-purple-400" />
-                  Bu sayfayı paylaşın veya kaydedin
-                </span>
-              </div>
-            </CardTitle>
-            <Badge
-              variant="secondary"
-              className="bg-gradient-to-r from-violet-100 to-pink-100 text-violet-700 border-0 shadow-sm"
-            >
-              <Star className="h-3 w-3 mr-1 text-amber-400 fill-amber-400" />
-              Ücretsiz
-            </Badge>
-          </div>
-        </CardHeader>
-
-        <CardContent className="relative space-y-5 px-6 pb-6">
+        <CardContent className="relative space-y-5 px-6 pb-6 pt-6">
           {/* Social Media Section */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -480,16 +468,18 @@ export function ShareCard({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            {/* Title inline with the action tools row */}
-            <div className="flex items-center justify-center gap-2 flex-wrap">
-              <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-gradient-to-r from-pink-50 to-rose-50 border border-pink-100">
-                <div className="p-1 bg-gradient-to-r from-pink-500 to-rose-500 rounded">
-                  <Link2 className="h-3 w-3 text-white" />
-                </div>
-                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide whitespace-nowrap">
-                  Hızlı İşlemler
-                </h3>
+            {/* Title aligned to the left, buttons below */}
+            <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-gradient-to-r from-pink-50 to-rose-50 border border-pink-100 self-start w-fit mb-3">
+              <div className="p-1 bg-gradient-to-r from-pink-500 to-rose-500 rounded">
+                <Link2 className="h-3 w-3 text-white" />
               </div>
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide whitespace-nowrap">
+                Hızlı İşlemler
+              </h3>
+            </div>
+
+            {/* Action Tools Row */}
+            <div className="flex items-center justify-center gap-2 flex-wrap">
 
               {/* Kopyala Button */}
               <motion.div whileHover={{ scale: 1.1, y: -2 }} whileTap={{ scale: 0.95 }}>

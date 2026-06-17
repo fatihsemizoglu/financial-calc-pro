@@ -40,8 +40,8 @@ export function BlogDetailRelated({
       {relatedBlogs && relatedBlogs.length > 0 && (
         <Card className="bg-white/90 backdrop-blur-xl shadow-xl border-0 overflow-hidden">
           <div className={`h-2 bg-gradient-to-r ${categoryColor}`} />
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3 text-lg">
+          <CardHeader className="text-center items-center">
+            <CardTitle className="flex items-center justify-center gap-3 text-lg">
               <div className={`p-2 bg-gradient-to-br ${categoryColor} rounded-xl`}>
                 <BookOpen className="h-5 w-5 text-white" />
               </div>

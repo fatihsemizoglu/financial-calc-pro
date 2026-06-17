@@ -13,10 +13,10 @@ interface CalcDetailHeaderProps {
 
 export function CalcDetailHeader({
   calculation,
-  slug,
+  slug: _slug,
   categoryColor,
   categoryIcon,
-  categorySlug,
+  categorySlug: _categorySlug,
 }: CalcDetailHeaderProps) {
   const CategoryIcon = categoryIcon;
   const createdDate = calculation.createdAt

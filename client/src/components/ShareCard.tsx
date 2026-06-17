@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Share2,
@@ -13,6 +13,8 @@ import {
   Sparkles,
   Star,
   FileDown,
+  Heart,
+  Bookmark,
 } from 'lucide-react';
 import {
   FaWhatsapp,
@@ -37,6 +39,7 @@ interface ShareCardProps {
   onFeedback?: () => void;
   onPdfExport?: () => void;
   className?: string;
+  slug?: string;
 }
 
 export function ShareCard({
@@ -47,26 +50,82 @@ export function ShareCard({
   onFeedback,
   onPdfExport,
   className = '',
+  slug,
 }: ShareCardProps) {
   const { toast } = useToast();
   const [showQR, setShowQR] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
+  const [saved, setSaved] = useState(false);
+
+  // LocalStorage-backed like/save state (slug-scoped if available)
+  const storageKey = slug ? `share:${slug}` : null;
+  useEffect(() => {
+    if (!storageKey || typeof window === 'undefined') return;
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const data = JSON.parse(raw) as { liked?: boolean; likes?: number; saved?: boolean };
+        setLiked(Boolean(data.liked));
+        setLikeCount(data.likes ?? 0);
+        setSaved(Boolean(data.saved));
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, [storageKey]);
+
+  const persistInteraction = (data: { liked?: boolean; likes?: number; saved?: boolean }) => {
+    if (!storageKey || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(data));
+    } catch {
+      // Ignore storage write errors
+    }
+  };
 
   const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
 
   // Native Web Share API (mobile)
   const nativeShare = async () => {
-    if (!navigator.share) return false;
+    if (!navigator.share) {
+      // Fallback to clipboard when Web Share API is unavailable (desktop browsers)
+      await copyToClipboard();
+      return;
+    }
     try {
       await navigator.share({
         title: title || 'FinancialCalcPro',
         text: description || '',
         url: currentUrl,
       });
-      return true;
     } catch {
-      return false; // User cancelled or share failed
+      // User cancelled or share failed; no-op
     }
+  };
+
+  const handleLike = () => {
+    const nextLiked = !liked;
+    const nextCount = likeCount + (nextLiked ? 1 : -1);
+    setLiked(nextLiked);
+    setLikeCount(Math.max(0, nextCount));
+    persistInteraction({ liked: nextLiked, likes: Math.max(0, nextCount), saved });
+    toast({
+      title: nextLiked ? 'Beğenildi!' : 'Beğeni kaldırıldı',
+      duration: 1500,
+    });
+  };
+
+  const handleSave = () => {
+    const nextSaved = !saved;
+    setSaved(nextSaved);
+    persistInteraction({ liked, likes: likeCount, saved: nextSaved });
+    toast({
+      title: nextSaved ? 'Kaydedildi' : 'Kayıt kaldırıldı',
+      description: nextSaved ? 'Daha sonra kolayca erişebilirsiniz.' : undefined,
+      duration: 1500,
+    });
   };
 
   const copyToClipboard = async () => {
@@ -224,12 +283,104 @@ export function ShareCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
+      className={`space-y-4 ${className}`}
     >
+      {/* Top Action Buttons: Beğen | Kaydet | Paylaş */}
+      <div className="flex items-center justify-center gap-2 flex-wrap">
+        <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="sm"
+                onClick={handleLike}
+                className={`
+                  ${
+                    liked
+                      ? 'bg-gradient-to-br from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600'
+                      : 'bg-white/90 text-slate-700 hover:bg-rose-50 border border-slate-200'
+                  }
+                  ${liked ? 'hover:shadow-[0_6px_20px_rgba(244,63,94,0.4)]' : ''}
+                  h-10 flex items-center gap-2 px-3 rounded-lg shadow-sm
+                  transition-all duration-300
+                `}
+              >
+                <Heart
+                  className={`h-4 w-4 relative z-10 ${liked ? 'fill-white text-white' : 'text-rose-500'}`}
+                />
+                <span
+                  className={`text-xs font-medium whitespace-nowrap ${liked ? 'text-white' : 'text-slate-700'}`}
+                >
+                  Beğen{likeCount > 0 ? ` (${likeCount})` : ''}
+                </span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="text-xs">{liked ? 'Beğeniyi kaldır' : 'Beğen'}</p>
+            </TooltipContent>
+          </Tooltip>
+        </motion.div>
+
+        <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="sm"
+                onClick={handleSave}
+                className={`
+                  ${
+                    saved
+                      ? 'bg-gradient-to-br from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600'
+                      : 'bg-white/90 text-slate-700 hover:bg-amber-50 border border-slate-200'
+                  }
+                  ${saved ? 'hover:shadow-[0_6px_20px_rgba(245,158,11,0.4)]' : ''}
+                  h-10 flex items-center gap-2 px-3 rounded-lg shadow-sm
+                  transition-all duration-300
+                `}
+              >
+                <Bookmark
+                  className={`h-4 w-4 relative z-10 ${saved ? 'fill-white text-white' : 'text-amber-500'}`}
+                />
+                <span
+                  className={`text-xs font-medium whitespace-nowrap ${saved ? 'text-white' : 'text-slate-700'}`}
+                >
+                  {saved ? 'Kaydedildi' : 'Kaydet'}
+                </span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="text-xs">{saved ? 'Kayıttan çıkar' : 'Daha sonra erişmek için kaydet'}</p>
+            </TooltipContent>
+          </Tooltip>
+        </motion.div>
+
+        <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="sm"
+                onClick={nativeShare}
+                className="
+                  bg-gradient-to-br from-violet-500 to-fuchsia-500
+                  hover:from-violet-600 hover:to-fuchsia-600
+                  hover:shadow-[0_6px_20px_rgba(139,92,246,0.4)]
+                  text-white h-10 flex items-center gap-2 px-3
+                  rounded-lg shadow-sm
+                  transition-all duration-300
+                "
+              >
+                <Share2 className="h-4 w-4 relative z-10" />
+                <span className="text-xs font-medium whitespace-nowrap">Paylaş</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="text-xs">Cihazınızdan paylaş</p>
+            </TooltipContent>
+          </Tooltip>
+        </motion.div>
+      </div>
+
       <Card
-        className={`
-          bg-white/95 backdrop-blur-xl shadow-2xl border-0 overflow-hidden relative
-          ${className}
-        `}
+        className="bg-white/95 backdrop-blur-xl shadow-2xl border-0 overflow-hidden relative"
       >
         {/* Animated Background Gradient */}
         <div className="absolute inset-0 bg-gradient-to-br from-violet-50 via-purple-50 to-pink-50" />
@@ -276,17 +427,6 @@ export function ShareCard({
         </CardHeader>
 
         <CardContent className="relative space-y-5 px-6 pb-6">
-          {/* Native Share Button (mobile) */}
-          {typeof navigator !== 'undefined' && 'share' in navigator && (
-            <Button
-              onClick={nativeShare}
-              className="w-full bg-gradient-to-r from-blue-500 to-violet-500 hover:from-blue-600 hover:to-violet-600 text-white shadow-lg"
-            >
-              <Share2 className="mr-2 h-4 w-4" />
-              Paylaş
-            </Button>
-          )}
-
           {/* Social Media Section */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}

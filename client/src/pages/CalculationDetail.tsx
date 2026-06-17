@@ -772,6 +772,7 @@ export default function CalculationDetail() {
                   onEmail={handleEmail}
                   onPdfExport={results ? handlePdfExport : undefined}
                   onFeedback={openFeedbackForm}
+                  slug={calculation.slug}
                 />
               )}
 

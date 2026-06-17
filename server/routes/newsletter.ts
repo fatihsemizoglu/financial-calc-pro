@@ -1,11 +1,9 @@
-import { type Express, type Request, type Response } from 'express';
-import { requireAuth, type AuthenticatedRequest } from '../lib/authMiddleware';
+import { type Express } from 'express';
 import { rateLimiter } from '../lib/rateLimiter';
 import { sendNewsletterConfirmation } from '../lib/email';
 import { getSupabase } from '../database';
 import { randomUUID } from 'crypto';
-import { logger } from '../lib/logger.js';
-import { asyncHandler, ValidationError } from '../lib/error-handler';
+import { asyncHandler } from '../lib/error-handler';
 import { validate } from '../lib/validation';
 import { z } from 'zod';
 

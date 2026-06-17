@@ -1,6 +1,18 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, TrendingUp, ChevronDown, Lightbulb, AlertTriangle, GitCompare, Share2, MessageCircle, Mail, Link as LinkIcon, Check } from 'lucide-react';
+import {
+  CheckCircle2,
+  TrendingUp,
+  ChevronDown,
+  Lightbulb,
+  AlertTriangle,
+  GitCompare,
+  Share2,
+  MessageCircle,
+  Mail,
+  Link as LinkIcon,
+  Check,
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CalcResultCharts } from './CalcResultCharts';
@@ -113,7 +125,7 @@ export function CalcDetailResult({
         {results && (
           <motion.div
             initial={isAutoCalculated ? { opacity: 0, y: 20 } : { opacity: 0, height: 0, y: 0 }}
-            animate={isAutoCalculated ? { opacity: 1, y: 0 } : { opacity: 1, height: "auto", y: 0 }}
+            animate={isAutoCalculated ? { opacity: 1, y: 0 } : { opacity: 1, height: 'auto', y: 0 }}
             exit={isAutoCalculated ? { opacity: 0, y: -20 } : { opacity: 0, height: 0 }}
             transition={{ duration: isAutoCalculated ? 0.3 : 0.2 }}
             className="overflow-hidden"
@@ -125,16 +137,16 @@ export function CalcDetailResult({
           >
             <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
               {/* Top gradient bar with pulse animation */}
-              <motion.div 
+              <motion.div
                 className="h-1.5 bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500"
                 animate={{ opacity: [0.8, 1, 0.8] }}
                 transition={{ duration: 2, repeat: Infinity }}
               />
-              
+
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-3 text-lg">
-                    <motion.div 
+                    <motion.div
                       className="p-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl"
                       whileHover={{ scale: 1.1, rotate: 5 }}
                     >
@@ -143,7 +155,9 @@ export function CalcDetailResult({
                     <div>
                       <span className="text-slate-900">Hesaplama Sonuçları</span>
                       {isAutoCalculated && (
-                        <span className="ml-2 text-xs font-normal text-slate-500">(Otomatik hesaplandı)</span>
+                        <span className="ml-2 text-xs font-normal text-slate-500">
+                          (Otomatik hesaplandı)
+                        </span>
                       )}
                     </div>
                   </CardTitle>
@@ -188,7 +202,14 @@ export function CalcDetailResult({
                               role="menu"
                             >
                               <a
-                                href={slug && results ? buildWhatsAppUrl({ title: title ?? 'Hesaplama', slug }, results) : '#'}
+                                href={
+                                  slug && results
+                                    ? buildWhatsAppUrl(
+                                        { title: title ?? 'Hesaplama', slug },
+                                        results,
+                                      )
+                                    : '#'
+                                }
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={() => setShowShareMenu(false)}
@@ -199,7 +220,11 @@ export function CalcDetailResult({
                                 <span>WhatsApp ile paylaş</span>
                               </a>
                               <a
-                                href={slug && results ? buildEmailUrl({ title: title ?? 'Hesaplama', slug }, results) : '#'}
+                                href={
+                                  slug && results
+                                    ? buildEmailUrl({ title: title ?? 'Hesaplama', slug }, results)
+                                    : '#'
+                                }
                                 onClick={() => setShowShareMenu(false)}
                                 className="flex items-center gap-3 px-4 py-3 hover:bg-blue-50 transition-colors text-sm text-slate-700 border-t border-slate-100"
                                 role="menuitem"
@@ -220,7 +245,9 @@ export function CalcDetailResult({
                                 ) : (
                                   <LinkIcon className="h-4 w-4 text-violet-600" />
                                 )}
-                                <span>{copiedLink ? 'Link kopyalandı!' : 'Sayfa linkini kopyala'}</span>
+                                <span>
+                                  {copiedLink ? 'Link kopyalandı!' : 'Sayfa linkini kopyala'}
+                                </span>
                               </button>
                             </motion.div>
                           )}
@@ -230,7 +257,7 @@ export function CalcDetailResult({
                   </div>
                 </div>
               </CardHeader>
-              
+
               <CardContent className="space-y-3 pb-6">
                 {Object.entries(results).map(([key, value], index) => {
                   const status = getValueStatus(value);
@@ -240,12 +267,17 @@ export function CalcDetailResult({
                       key={key}
                       initial={isAutoCalculated ? { opacity: 0, x: -20 } : { opacity: 0 }}
                       animate={isAutoCalculated ? { opacity: 1, x: 0 } : { opacity: 1 }}
-                      transition={{ duration: 0.3, delay: isAutoCalculated ? index * 0.1 : index * 0.05 }}
+                      transition={{
+                        duration: 0.3,
+                        delay: isAutoCalculated ? index * 0.1 : index * 0.05,
+                      }}
                       whileHover={{ scale: 1.01, x: 4 }}
                       className="group flex justify-between items-center p-3.5 sm:p-4 bg-gradient-to-r from-slate-50 to-white rounded-xl border border-slate-100 hover:border-green-200 hover:shadow-md transition-all"
                     >
                       <span className="font-medium text-slate-700 capitalize text-sm sm:text-base flex items-center gap-2">
-                        <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full border ${statusStyles[status]}`}>
+                        <span
+                          className={`inline-flex items-center justify-center w-5 h-5 rounded-full border ${statusStyles[status]}`}
+                        >
                           <StatusIcon className="w-3 h-3" />
                         </span>
                         {key.replace(/_/g, ' ')}
@@ -328,11 +360,7 @@ export function CalcDetailResult({
 
       {/* Show compare button when scenarios exist but panel is closed */}
       {scenarios.length >= 2 && !showCompare && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-4"
-        >
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
           <Button
             onClick={() => setShowCompare(true)}
             className="w-full bg-gradient-to-r from-blue-500 to-violet-500 hover:from-blue-600 hover:to-violet-600 text-white rounded-xl py-6 shadow-lg"

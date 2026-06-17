@@ -4,13 +4,13 @@ Bu dokümantasyon, FinancialCalcPro projesinin MySQL'den Supabase'e geçişi iç
 
 ## 📋 Genel Bakış
 
-| Özellik | MySQL | Supabase |
-|---------|-------|----------|
-| Database | MySQL 8.0 | PostgreSQL 15 |
-| Auth | Custom | Supabase Auth |
-| Real-time | Custom WebSocket | Built-in |
-| Storage | Local/S3 | Supabase Storage |
-| API | REST | REST + Auto-generated |
+| Özellik   | MySQL            | Supabase              |
+| --------- | ---------------- | --------------------- |
+| Database  | MySQL 8.0        | PostgreSQL 15         |
+| Auth      | Custom           | Supabase Auth         |
+| Real-time | Custom WebSocket | Built-in              |
+| Storage   | Local/S3         | Supabase Storage      |
+| API       | REST             | REST + Auto-generated |
 
 ## 🎯 Migration Stratejisi
 
@@ -26,6 +26,7 @@ Bu dokümantasyon, FinancialCalcPro projesinin MySQL'den Supabase'e geçişi iç
 ### 1. Users Tablosu
 
 **MySQL Schema:**
+
 ```sql
 CREATE TABLE users (
   id VARCHAR(36) PRIMARY KEY,
@@ -41,6 +42,7 @@ CREATE TABLE users (
 ```
 
 **Supabase Schema:**
+
 ```sql
 -- Run in Supabase SQL Editor
 CREATE TABLE users (
@@ -69,6 +71,7 @@ CREATE POLICY "Admins can manage all users" ON users
 ### 2. Categories Tablosu
 
 **MySQL Schema:**
+
 ```sql
 CREATE TABLE categories (
   id VARCHAR(36) PRIMARY KEY,
@@ -85,6 +88,7 @@ CREATE TABLE categories (
 ```
 
 **Supabase Schema:**
+
 ```sql
 CREATE TABLE categories (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -116,6 +120,7 @@ CREATE POLICY "Admins manage categories" ON categories
 ### 3. Calculations Tablosu
 
 **MySQL Schema:**
+
 ```sql
 CREATE TABLE calculations (
   id VARCHAR(36) PRIMARY KEY,
@@ -144,6 +149,7 @@ CREATE TABLE calculations (
 ```
 
 **Supabase Schema:**
+
 ```sql
 CREATE TABLE calculations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -183,13 +189,14 @@ CREATE POLICY "Admins manage calculations" ON calculations
   ));
 
 -- Full-text search index
-CREATE INDEX idx_calculations_search ON calculations 
+CREATE INDEX idx_calculations_search ON calculations
   USING gin(to_tsvector('turkish', title || ' ' || COALESCE(description, '')));
 ```
 
 ### 4. Blog Posts Tablosu
 
 **MySQL Schema:**
+
 ```sql
 CREATE TABLE blog_posts (
   id VARCHAR(36) PRIMARY KEY,
@@ -210,6 +217,7 @@ CREATE TABLE blog_posts (
 ```
 
 **Supabase Schema:**
+
 ```sql
 CREATE TABLE blog_posts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -245,6 +253,7 @@ CREATE POLICY "Admins manage blog_posts" ON blog_posts
 ### 5. Comments Tablosu
 
 **MySQL Schema:**
+
 ```sql
 CREATE TABLE comments (
   id VARCHAR(36) PRIMARY KEY,
@@ -259,6 +268,7 @@ CREATE TABLE comments (
 ```
 
 **Supabase Schema:**
+
 ```sql
 CREATE TABLE comments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -280,7 +290,7 @@ CREATE POLICY "Public approved comments read" ON comments
 -- Blog post authors can moderate
 CREATE POLICY "Authors can manage comments" ON comments
   FOR ALL USING (auth.role() = 'authenticated' AND EXISTS (
-    SELECT 1 FROM blog_posts WHERE id = comments.blog_post_id 
+    SELECT 1 FROM blog_posts WHERE id = comments.blog_post_id
     AND author = (SELECT username FROM users WHERE id = auth.uid()::uuid)
   ));
 ```
@@ -288,6 +298,7 @@ CREATE POLICY "Authors can manage comments" ON comments
 ### 6. Feedback Tablosu
 
 **MySQL Schema:**
+
 ```sql
 CREATE TABLE feedback (
   id VARCHAR(36) PRIMARY KEY,
@@ -303,6 +314,7 @@ CREATE TABLE feedback (
 ```
 
 **Supabase Schema:**
+
 ```sql
 CREATE TABLE feedback (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -340,10 +352,7 @@ import { createClient } from '@supabase/supabase-js';
 import mysql from 'mysql2/promise';
 import 'dotenv/config';
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 const mysqlPool = mysql.createPool({
   host: process.env.MYSQL_HOST,
@@ -354,55 +363,57 @@ const mysqlPool = mysql.createPool({
 
 async function migrateTable(tableName) {
   console.log(`Migrating ${tableName}...`);
-  
+
   // Fetch data from MySQL
   const [rows] = await mysqlPool.query(`SELECT * FROM ${tableName}`);
-  
+
   // Transform data types
-  const transformedRows = rows.map(row => {
+  const transformedRows = rows.map((row) => {
     const newRow = { ...row };
-    
+
     // Convert VARCHAR(36) to UUID
     if (newRow.id && typeof newRow.id === 'string' && newRow.id.match(/^[0-9a-f-]{36}$/)) {
       newRow.id = newRow.id;
     }
-    
+
     // Convert DATETIME to TIMESTAMP
-    ['created_at', 'updated_at', 'last_login', 'published_at'].forEach(field => {
+    ['created_at', 'updated_at', 'last_login', 'published_at'].forEach((field) => {
       if (newRow[field]) {
         newRow[field] = new Date(newRow[field]).toISOString();
       }
     });
-    
+
     // Convert JSON strings to JSONB
-    ['formula', 'fields', 'example_data', 'metadata'].forEach(field => {
+    ['formula', 'fields', 'example_data', 'metadata'].forEach((field) => {
       if (newRow[field] && typeof newRow[field] === 'string') {
         newRow[field] = JSON.parse(newRow[field]);
       }
     });
-    
+
     return newRow;
   });
-  
+
   // Insert to Supabase in batches
   const batchSize = 100;
   for (let i = 0; i < transformedRows.length; i += batchSize) {
     const batch = transformedRows.slice(i, i + batchSize);
     const { error } = await supabase.from(tableName).upsert(batch);
-    
+
     if (error) {
       console.error(`Error inserting ${tableName}:`, error);
     } else {
-      console.log(`Inserted ${Math.min(i + batchSize, transformedRows.length)}/${transformedRows.length} rows`);
+      console.log(
+        `Inserted ${Math.min(i + batchSize, transformedRows.length)}/${transformedRows.length} rows`,
+      );
     }
   }
-  
+
   console.log(`Completed ${tableName}`);
 }
 
 async function main() {
   const tables = ['users', 'categories', 'calculations', 'blog_posts', 'comments', 'feedback'];
-  
+
   for (const table of tables) {
     try {
       await migrateTable(table);
@@ -410,7 +421,7 @@ async function main() {
       console.error(`Failed to migrate ${table}:`, error);
     }
   }
-  
+
   await mysqlPool.end();
   console.log('Migration complete!');
 }
@@ -483,7 +494,7 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SER
 async function migrateUsers() {
   // Fetch users from MySQL
   const mysqlUsers = await fetchMySQLUsers();
-  
+
   for (const user of mysqlUsers) {
     // Create Supabase Auth user
     const { data: authUser, error } = await supabase.auth.admin.createUser({
@@ -495,7 +506,7 @@ async function migrateUsers() {
         role: user.role,
       },
     });
-    
+
     if (error) {
       console.error(`Failed to create auth user for ${user.username}:`, error);
     } else {
@@ -508,6 +519,7 @@ async function migrateUsers() {
 ## 🧪 Test Senaryoları
 
 ### 1. Database Connection Test
+
 ```javascript
 // test-connection.js
 import { createClient } from '@supabase/supabase-js';
@@ -516,28 +528,29 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANO
 
 async function testConnection() {
   const { data, error } = await supabase.from('categories').select('count').single();
-  
+
   if (error) {
     console.error('Connection failed:', error);
     process.exit(1);
   }
-  
+
   console.log('✅ Database connection successful');
   console.log(`   Categories count: ${data.count}`);
 }
 ```
 
 ### 2. RLS Policy Test
+
 ```sql
 -- Run in Supabase SQL Editor to test policies
-SELECT 
+SELECT
   'users' as table_name,
   (SELECT COUNT(*) FROM users) as total_rows,
   (SELECT COUNT(*) FROM users WHERE EXISTS (
     SELECT 1 FROM users WHERE role = 'admin'
   )) as admin_rows;
 
-SELECT 
+SELECT
   'calculations' as table_name,
   (SELECT COUNT(*) FROM calculations) as total_rows;
 ```
@@ -545,12 +558,14 @@ SELECT
 ## 📋 Migration Checklist
 
 ### Ön Hazırlık
+
 - [ ] MySQL veritabanı yedeği alındı
 - [ ] Supabase projesi oluşturuldu
 - [ ] Environment variables güncellendi
 - [ ] Test ortamı hazırlandı
 
 ### Schema Migration
+
 - [ ] Tüm tablolar oluşturuldu
 - [ ] Foreign key'ler tanımlandı
 - [ ] Index'ler oluşturuldu
@@ -558,6 +573,7 @@ SELECT
 - [ ] Full-text search index'leri eklendi
 
 ### Data Migration
+
 - [ ] Users tablosu migrate edildi
 - [ ] Categories tablosu migrate edildi
 - [ ] Calculations tablosu migrate edildi
@@ -567,24 +583,28 @@ SELECT
 - [ ] Row count doğrulaması yapıldı
 
 ### Auth Migration
+
 - [ ] Supabase Auth yapılandırıldı
 - [ ] Mevcut kullanıcılar migrate edildi
 - [ ] Login/logout testleri geçti
 - [ ] Session yönetimi çalışıyor
 
 ### Application Update
+
 - [ ] Supabase client kuruldu
 - [ ] Database queries güncellendi
 - [ ] Authentication kodları güncellendi
 - [ ] Real-time subscriptions aktif
 
 ### Testing
+
 - [ ] Unit tests geçti
 - [ ] Integration tests geçti
 - [ ] E2E tests geçti
 - [ ] Performance testleri tamamlandı
 
 ### Deployment
+
 - [ ] Production ortamına deploy edildi
 - [ ] Monitoring aktif
 - [ ] Rollback planı hazır
@@ -592,6 +612,7 @@ SELECT
 ## 🔄 Rollback Plan
 
 ### MySQL'e Geri Dönüş
+
 ```bash
 # 1. Stop Supabase writes
 # 2. Restore MySQL from backup
@@ -600,6 +621,7 @@ SELECT
 ```
 
 ### Dual Write Durdurma
+
 ```javascript
 // Config değişikliği
 const USE_SUPABASE = process.env.NODE_ENV === 'production';
@@ -611,6 +633,7 @@ const db = USE_SUPABASE ? supabase : mysqlPool;
 ## 📞 Destek
 
 Sorunlar için:
+
 1. [Supabase Docs](https://supabase.com/docs)
 2. [Supabase Discord](https://discord.gg/supabase)
 3. [PostgreSQL Docs](https://www.postgresql.org/docs/)

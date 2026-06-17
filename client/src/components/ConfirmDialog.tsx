@@ -7,8 +7,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { LucideIcon } from "lucide-react";
+} from '@/components/ui/alert-dialog';
+import { LucideIcon } from 'lucide-react';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -17,14 +17,14 @@ interface ConfirmDialogProps {
   description: string;
   confirmLabel?: string;
   cancelLabel?: string;
-  variant?: "default" | "destructive";
+  variant?: 'default' | 'destructive';
   icon?: LucideIcon;
   onConfirm: () => void;
 }
 
 /**
  * ConfirmDialog component for user confirmation actions
- * 
+ *
  * @example
  * ```tsx
  * <ConfirmDialog
@@ -44,9 +44,9 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = "Onayla",
-  cancelLabel = "İptal",
-  variant = "default",
+  confirmLabel = 'Onayla',
+  cancelLabel = 'İptal',
+  variant = 'default',
   icon: Icon,
   onConfirm,
 }: ConfirmDialogProps) {
@@ -56,25 +56,25 @@ export function ConfirmDialog({
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-3">
             {Icon && (
-              <div className={`p-2 rounded-lg ${
-                variant === "destructive" 
-                  ? "bg-red-100 text-red-600" 
-                  : "bg-violet-100 text-violet-600"
-              }`}>
+              <div
+                className={`p-2 rounded-lg ${
+                  variant === 'destructive'
+                    ? 'bg-red-100 text-red-600'
+                    : 'bg-violet-100 text-violet-600'
+                }`}
+              >
                 <Icon className="h-5 w-5" />
               </div>
             )}
             {title}
           </AlertDialogTitle>
-          <AlertDialogDescription>
-            {description}
-          </AlertDialogDescription>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
-            className={variant === "destructive" ? "bg-red-600 hover:bg-red-700" : ""}
+            className={variant === 'destructive' ? 'bg-red-600 hover:bg-red-700' : ''}
           >
             {confirmLabel}
           </AlertDialogAction>

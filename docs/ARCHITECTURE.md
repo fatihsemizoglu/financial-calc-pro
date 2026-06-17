@@ -23,13 +23,13 @@ FinancialCalcPro is a financial calculation platform built with Express.js and M
 
 ### Current State Analysis
 
-| Aspect | Current | Target |
-|--------|---------|--------|
-| Database | MySQL (financialcalc) | MySQL + DrizzleORM |
-| Auth | Custom scrypt + JWT | bcrypt + JWT + Refresh Tokens |
-| Structure | Flat storage pattern | Modular Clean Architecture |
-| Validation | Manual | Zod schema validation |
-| Logging | Console only | Winston/Pino structured logging |
+| Aspect     | Current               | Target                          |
+| ---------- | --------------------- | ------------------------------- |
+| Database   | MySQL (financialcalc) | MySQL + DrizzleORM              |
+| Auth       | Custom scrypt + JWT   | bcrypt + JWT + Refresh Tokens   |
+| Structure  | Flat storage pattern  | Modular Clean Architecture      |
+| Validation | Manual                | Zod schema validation           |
+| Logging    | Console only          | Winston/Pino structured logging |
 
 ### Key Design Goals
 
@@ -162,13 +162,17 @@ server/
 ### Directory Responsibilities
 
 #### `src/config/`
+
 Environment-based configuration with validation. All application settings are loaded from environment variables with type safety.
 
 #### `src/modules/`
+
 Feature-based modules following Domain-Driven Design. Each module is self-contained with its own controllers, services, DTOs, and entities.
 
 #### `src/shared/`
+
 Cross-cutting concerns used across all modules:
+
 - **Decorators**: Custom metadata for routes and parameters
 - **Guards**: Authorization and authentication guards
 - **Filters**: Global exception handling
@@ -176,7 +180,9 @@ Cross-cutting concerns used across all modules:
 - **Utils**: Reusable utility functions
 
 #### `src/database/`
+
 Database layer abstraction:
+
 - **drizzle/schema/**: Type-safe table definitions
 - **drizzle/migrations/**: Version-controlled schema changes
 - **drizzle/seeders/**: Initial data seeding
@@ -190,6 +196,7 @@ Database layer abstraction:
 The Auth module handles all authentication and authorization concerns.
 
 #### Module Structure
+
 ```
 auth/
 ├── controllers/
@@ -235,7 +242,7 @@ sequenceDiagram
     UserRepository->>Database: Query user
     Database-->>UserRepository: User data
     UserRepository-->>AuthService: User entity
-    
+
     alt Authentication successful
         AuthService->>TokenService: generateTokens(user)
         TokenService-->>AuthService: accessToken, refreshToken
@@ -261,6 +268,7 @@ The system will migrate from scrypt to bcrypt while maintaining backward compati
 The Mail module provides email sending capabilities using Resend.com.
 
 #### Module Structure
+
 ```
 mail/
 ├── services/
@@ -309,13 +317,10 @@ import { Resend } from 'resend';
 
 class ResendService {
   private client: Resend;
-  
+
   async sendEmail(options: SendMailOptions): Promise<void> {
-    const html = await this.templateService.render(
-      options.template,
-      options.variables
-    );
-    
+    const html = await this.templateService.render(options.template, options.variables);
+
     await this.client.emails.send({
       to: options.to,
       subject: options.subject,
@@ -331,6 +336,7 @@ class ResendService {
 The Notification module handles admin notifications and system alerts.
 
 #### Module Structure
+
 ```
 notifications/
 ├── services/
@@ -364,7 +370,7 @@ interface NotificationPayload {
 class NotificationService {
   async sendAdminNotification(payload: NotificationPayload): Promise<void> {
     const adminEmails = await this.getAdminEmails();
-    
+
     await this.mailService.send({
       to: adminEmails,
       template: 'notification',
@@ -384,6 +390,7 @@ class NotificationService {
 The Newsletter module manages newsletter subscriptions with double opt-in.
 
 #### Module Structure
+
 ```
 newsletter/
 ├── controllers/
@@ -418,7 +425,7 @@ sequenceDiagram
     SubscriptionService->>SubscriptionService: Generate confirmation token
     SubscriptionService->>MailService: Send confirmation email
     MailService-->>User: Click to confirm link
-    
+
     User->>NewsletterController: GET /newsletter/confirm?token=xxx
     NewsletterController->>SubscriptionService: confirmSubscription(token)
     SubscriptionService->>NewsletterRepository: Update to confirmed
@@ -439,8 +446,12 @@ newsletterSubscribers = mysqlTable('newsletter_subscribers', {
   unsubscribedAt: datetime('unsubscribed_at'),
   unsubscribeToken: varchar('unsubscribe_token', { length: 255 }),
   source: varchar('source', { length: 100 }),
-  createdAt: datetime('created_at').default(sql`CURRENT_TIMESTAMP`).notNull(),
-  updatedAt: datetime('updated_at').default(sql`CURRENT_TIMESTAMP`).notNull(),
+  createdAt: datetime('created_at')
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+  updatedAt: datetime('updated_at')
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
 });
 
 // newsletter_campaigns
@@ -453,7 +464,9 @@ newsletterCampaigns = mysqlTable('newsletter_campaigns', {
   sentAt: datetime('sent_at'),
   recipientCount: int('recipient_count').default(0),
   createdBy: varchar('created_by', { length: 36 }),
-  createdAt: datetime('created_at').default(sql`CURRENT_TIMESTAMP`).notNull(),
+  createdAt: datetime('created_at')
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
 });
 ```
 
@@ -492,22 +505,22 @@ flowchart LR
         B[UsersController]
         C[NewsletterController]
     end
-    
+
     subgraph Services
         D[AuthService]
         E[UserService]
         F[NewsletterService]
     end
-    
+
     subgraph Repositories
         G[UserRepository]
         H[SubscriberRepository]
     end
-    
+
     subgraph Database
         I[(MySQL)]
     end
-    
+
     A --> D
     B --> E
     C --> F
@@ -524,47 +537,47 @@ flowchart LR
 
 ### Authentication Module
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/register` | Public | User registration |
-| POST | `/api/auth/login` | Public | User login |
-| POST | `/api/auth/logout` | Public | User logout |
-| POST | `/api/auth/refresh` | Public | Refresh access token |
-| POST | `/api/auth/forgot-password` | Public | Request password reset |
-| POST | `/api/auth/reset-password` | Public | Reset password with token |
-| GET | `/api/auth/me` | JWT | Get current user |
-| PUT | `/api/auth/password` | JWT | Change password |
+| Method | Endpoint                    | Auth   | Description               |
+| ------ | --------------------------- | ------ | ------------------------- |
+| POST   | `/api/auth/register`        | Public | User registration         |
+| POST   | `/api/auth/login`           | Public | User login                |
+| POST   | `/api/auth/logout`          | Public | User logout               |
+| POST   | `/api/auth/refresh`         | Public | Refresh access token      |
+| POST   | `/api/auth/forgot-password` | Public | Request password reset    |
+| POST   | `/api/auth/reset-password`  | Public | Reset password with token |
+| GET    | `/api/auth/me`              | JWT    | Get current user          |
+| PUT    | `/api/auth/password`        | JWT    | Change password           |
 
 ### Users Module
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/api/users` | Admin | List all users |
-| GET | `/api/users/:id` | JWT | Get user by ID |
-| PUT | `/api/users/:id` | JWT | Update user |
-| DELETE | `/api/users/:id` | Admin | Delete user |
-| PUT | `/api/users/:id/role` | Admin | Update user role |
-| PUT | `/api/users/:id/status` | Admin | Toggle user status |
+| Method | Endpoint                | Auth  | Description        |
+| ------ | ----------------------- | ----- | ------------------ |
+| GET    | `/api/users`            | Admin | List all users     |
+| GET    | `/api/users/:id`        | JWT   | Get user by ID     |
+| PUT    | `/api/users/:id`        | JWT   | Update user        |
+| DELETE | `/api/users/:id`        | Admin | Delete user        |
+| PUT    | `/api/users/:id/role`   | Admin | Update user role   |
+| PUT    | `/api/users/:id/status` | Admin | Toggle user status |
 
 ### Newsletter Module
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/newsletter/subscribe` | Public | Subscribe to newsletter |
-| GET | `/api/newsletter/confirm` | Public | Confirm subscription |
-| POST | `/api/newsletter/unsubscribe` | Public | Unsubscribe |
-| GET | `/api/newsletter/unsubscribe/:token` | Public | Unsubscribe via link |
-| GET | `/api/newsletter/status` | JWT | Check subscription status |
-| POST | `/api/newsletter/send` | Admin | Send newsletter campaign |
-| GET | `/api/newsletter/subscribers` | Admin | List subscribers |
-| GET | `/api/newsletter/stats` | Admin | Get newsletter statistics |
+| Method | Endpoint                             | Auth   | Description               |
+| ------ | ------------------------------------ | ------ | ------------------------- |
+| POST   | `/api/newsletter/subscribe`          | Public | Subscribe to newsletter   |
+| GET    | `/api/newsletter/confirm`            | Public | Confirm subscription      |
+| POST   | `/api/newsletter/unsubscribe`        | Public | Unsubscribe               |
+| GET    | `/api/newsletter/unsubscribe/:token` | Public | Unsubscribe via link      |
+| GET    | `/api/newsletter/status`             | JWT    | Check subscription status |
+| POST   | `/api/newsletter/send`               | Admin  | Send newsletter campaign  |
+| GET    | `/api/newsletter/subscribers`        | Admin  | List subscribers          |
+| GET    | `/api/newsletter/stats`              | Admin  | Get newsletter statistics |
 
 ### Notifications Module
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/notifications/send` | Admin | Send admin notification |
-| GET | `/api/notifications/history` | Admin | View notification history |
+| Method | Endpoint                     | Auth  | Description               |
+| ------ | ---------------------------- | ----- | ------------------------- |
+| POST   | `/api/notifications/send`    | Admin | Send admin notification   |
+| GET    | `/api/notifications/history` | Admin | View notification history |
 
 ### Mail Module
 
@@ -630,7 +643,7 @@ declare global {
       requestId?: string;
       startTime?: number;
     }
-    
+
     interface Response {
       locals: {
         requestId?: string;
@@ -682,11 +695,11 @@ flowchart TD
     D --> E[Generate Refresh Token 7d]
     E --> F[Store Refresh Token in DB]
     F --> G[Return Both Tokens]
-    
+
     H[API Request] --> I{Access Token Valid?}
     H -->|No| J[Return 401]
     I -->|Yes| K[Process Request]
-    
+
     L[Token Refresh] --> M{Refresh Token Valid?}
     M -->|No| N[Return 401]
     M -->|Yes| O[Generate New Access Token]
@@ -717,13 +730,13 @@ export class RoleGuard implements CanActivate {
     }
 
     const { user } = context.switchToHttp().getRequest();
-    
+
     if (!user) {
       throw new ForbiddenException('User not authenticated');
     }
 
     const hasRole = requiredRoles.some((role) => user.role === role);
-    
+
     if (!hasRole) {
       throw new ForbiddenException('Insufficient permissions');
     }
@@ -807,7 +820,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const exceptionResponse = exception.getResponse();
-      
+
       if (typeof exceptionResponse === 'object') {
         message = (exceptionResponse as any).message || exception.message;
         code = (exceptionResponse as any).code || 'HTTP_ERROR';
@@ -820,11 +833,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       status = HttpStatus.INTERNAL_SERVER_ERROR;
       message = 'Internal server error';
       code = 'INTERNAL_ERROR';
-      
-      this.logger.error(
-        `Unhandled exception: ${exception.message}`,
-        exception.stack
-      );
+
+      this.logger.error(`Unhandled exception: ${exception.message}`, exception.stack);
     }
 
     response.status(status).json({
@@ -856,24 +866,24 @@ export const ERROR_CODES = {
   AUTH_TOKEN_EXPIRED: 'AUTH_TOKEN_EXPIRED',
   AUTH_TOKEN_INVALID: 'AUTH_TOKEN_INVALID',
   AUTH_UNAUTHORIZED: 'AUTH_UNAUTHORIZED',
-  
+
   // User
   USER_NOT_FOUND: 'USER_NOT_FOUND',
   USER_ALREADY_EXISTS: 'USER_ALREADY_EXISTS',
   USER_INACTIVE: 'USER_INACTIVE',
-  
+
   // Validation
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   VALIDATION_INVALID_EMAIL: 'VALIDATION_INVALID_EMAIL',
   VALIDATION_PASSWORD_WEAK: 'VALIDATION_PASSWORD_WEAK',
-  
+
   // Database
   DB_CONSTRAINT_VIOLATION: 'DB_CONSTRAINT_VIOLATION',
   DB_CONNECTION_ERROR: 'DB_CONNECTION_ERROR',
-  
+
   // Rate Limiting
   RATE_LIMIT_EXCEEDED: 'RATE_LIMIT_EXCEEDED',
-  
+
   // Newsletter
   NEWSLETTER_ALREADY_SUBSCRIBED: 'NEWSLETTER_ALREADY_SUBSCRIBED',
   NEWSLETTER_NOT_SUBSCRIBED: 'NEWSLETTER_NOT_SUBSCRIBED',
@@ -891,7 +901,7 @@ export class BaseException extends Error {
     public readonly code: string,
     public readonly message: string,
     public readonly statusCode: number,
-    public readonly details?: any
+    public readonly details?: any,
   ) {
     super(message);
     this.name = this.constructor.name;
@@ -953,15 +963,10 @@ export const loginSchema = z.object({
     .min(3, 'Username must be at least 3 characters')
     .max(50, 'Username must be at most 50 characters')
     .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores'),
-  
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters'),
-    
-  remember: z
-    .boolean()
-    .optional()
-    .default(false),
+
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+
+  remember: z.boolean().optional().default(false),
 });
 
 export type LoginDto = z.infer<typeof loginSchema>;
@@ -978,17 +983,17 @@ export function safeValidateLoginDto(data: unknown): {
   errors?: Record<string, string>;
 } {
   const result = loginSchema.safeParse(data);
-  
+
   if (result.success) {
     return { success: true, data: result.data };
   }
-  
+
   const errors: Record<string, string> = {};
   for (const issue of result.error.issues) {
     const path = issue.path.join('.');
     errors[path] = issue.message;
   }
-  
+
   return { success: false, errors };
 }
 ```
@@ -999,19 +1004,11 @@ export function safeValidateLoginDto(data: unknown): {
 // src/modules/newsletter/dto/subscribe.dto.ts
 
 export const subscribeSchema = z.object({
-  email: z
-    .string()
-    .email('Please enter a valid email address')
-    .toLowerCase(),
-  
-  source: z
-    .string()
-    .optional()
-    .default('website'),
-    
-  consent: z
-    .boolean()
-    .refine(val => val === true, 'You must accept the newsletter terms'),
+  email: z.string().email('Please enter a valid email address').toLowerCase(),
+
+  source: z.string().optional().default('website'),
+
+  consent: z.boolean().refine((val) => val === true, 'You must accept the newsletter terms'),
 });
 
 export type SubscribeDto = z.infer<typeof subscribeSchema>;
@@ -1022,7 +1019,8 @@ export type SubscribeDto = z.infer<typeof subscribeSchema>;
 ```typescript
 // Password strength validator
 
-export const passwordStrengthSchema = z.string()
+export const passwordStrengthSchema = z
+  .string()
   .min(8, 'Password must be at least 8 characters')
   .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
   .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
@@ -1060,22 +1058,18 @@ const logFormat = printf(({ level, message, timestamp, requestId, userId, ...met
   if (requestId) msg += ` [${requestId}]`;
   if (userId) msg += ` [${userId}]`;
   msg += `: ${message}`;
-  
+
   if (Object.keys(metadata).length > 0) {
     msg += ` ${JSON.stringify(metadata)}`;
   }
-  
+
   return msg;
 });
 
 // Create logger
 export const logger = winston.createLogger({
   level: process.env.LOG_LEVEL || 'info',
-  format: combine(
-    timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-    errors({ stack: true }),
-    logFormat
-  ),
+  format: combine(timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }), errors({ stack: true }), logFormat),
   defaultMeta: {
     service: 'financial-calc-pro',
     version: process.env.npm_package_version || '1.0.0',
@@ -1083,13 +1077,9 @@ export const logger = winston.createLogger({
   transports: [
     // Console transport
     new winston.transports.Console({
-      format: combine(
-        colorize(),
-        timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-        logFormat
-      ),
+      format: combine(colorize(), timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }), logFormat),
     }),
-    
+
     // Error log file
     new winston.transports.File({
       filename: path.join('logs', 'error.log'),
@@ -1097,21 +1087,18 @@ export const logger = winston.createLogger({
       maxsize: 5242880, // 5MB
       maxFiles: 5,
     }),
-    
+
     // Combined log file
     new winston.transports.File({
       filename: path.join('logs', 'combined.log'),
       maxsize: 5242880, // 5MB
       maxFiles: 5,
     }),
-    
+
     // JSON log file for production
     new winston.transports.File({
       filename: path.join('logs', 'json.log'),
-      format: combine(
-        timestamp(),
-        winston.format.json()
-      ),
+      format: combine(timestamp(), winston.format.json()),
     }),
   ],
 });
@@ -1120,20 +1107,20 @@ export const logger = winston.createLogger({
 export function requestLogger(req: Request, res: Response, next: NextFunction) {
   const startTime = Date.now();
   const requestId = crypto.randomUUID();
-  
+
   req.headers['x-request-id'] = requestId;
   res.setHeader('x-request-id', requestId);
-  
+
   logger.info('Request started', {
     requestId,
     method: req.method,
     path: req.path,
     query: req.query,
   });
-  
+
   res.on('finish', () => {
     const duration = Date.now() - startTime;
-    
+
     logger.info('Request completed', {
       requestId,
       method: req.method,
@@ -1142,21 +1129,21 @@ export function requestLogger(req: Request, res: Response, next: NextFunction) {
       duration: `${duration}ms`,
     });
   });
-  
+
   next();
 }
 ```
 
 ### Log Levels
 
-| Level | Usage |
-|-------|-------|
-| `error` | Application errors, uncaught exceptions |
-| `warn` | Warning conditions, recoverable errors |
-| `info` | Informational key events messages, |
-| `http` | HTTP request/response logs |
-| `debug` | Detailed debugging information |
-| `verbose` | Verbose output for troubleshooting |
+| Level     | Usage                                   |
+| --------- | --------------------------------------- |
+| `error`   | Application errors, uncaught exceptions |
+| `warn`    | Warning conditions, recoverable errors  |
+| `info`    | Informational key events messages,      |
+| `http`    | HTTP request/response logs              |
+| `debug`   | Detailed debugging information          |
+| `verbose` | Verbose output for troubleshooting      |
 
 ### Structured Logging
 
@@ -1165,33 +1152,33 @@ export function requestLogger(req: Request, res: Response, next: NextFunction) {
 
 async login(email: string, password: string): Promise<TokenPair> {
   logger.info('Login attempt', { email, requestId: this.requestId });
-  
+
   try {
     const user = await this.userRepository.findByEmail(email);
-    
+
     if (!user) {
       logger.warn('Login failed - user not found', { email, requestId: this.requestId });
       throw new UnauthorizedException('Invalid credentials');
     }
-    
+
     const isValid = await this.bcryptService.compare(password, user.passwordHash);
-    
+
     if (!isValid) {
       logger.warn('Login failed - invalid password', { userId: user.id, requestId: this.requestId });
       throw new UnauthorizedException('Invalid credentials');
     }
-    
+
     const tokens = await this.tokenService.generateTokens(user);
-    
+
     logger.info('Login successful', { userId: user.id, requestId: this.requestId });
-    
+
     return tokens;
   } catch (error) {
-    logger.error('Login error', { 
-      email, 
-      error: error.message, 
+    logger.error('Login error', {
+      email,
+      error: error.message,
       stack: error.stack,
-      requestId: this.requestId 
+      requestId: this.requestId
     });
     throw error;
   }
@@ -1221,8 +1208,12 @@ export const users = mysqlTable('users', {
   role: varchar('role', { length: 50 }).default('user').notNull(),
   isActive: boolean('is_active').default(true).notNull(),
   lastLogin: datetime('last_login'),
-  createdAt: datetime('created_at').default(sql`CURRENT_TIMESTAMP`).notNull(),
-  updatedAt: datetime('updated_at').default(sql`CURRENT_TIMESTAMP`).notNull(),
+  createdAt: datetime('created_at')
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+  updatedAt: datetime('updated_at')
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
 });
 ```
 
@@ -1243,33 +1234,29 @@ interface LegacyUser {
 
 async function migratePasswords() {
   const pool = getPool();
-  const [users]: [LegacyUser[]] = await pool.query('SELECT id, password, salt, password_hash FROM users');
-  
+  const [users]: [LegacyUser[]] = await pool.query(
+    'SELECT id, password, salt, password_hash FROM users',
+  );
+
   const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1, dkLen: 64 };
-  
+
   for (const user of users) {
     if (user.password_hash) continue; // Already migrated
-    
+
     if (user.salt) {
       // User has scrypt-salted password
       const { hash } = hashPassword(user.password, user.salt);
-      await pool.query(
-        'UPDATE users SET password_hash = ? WHERE id = ?',
-        [hash, user.id]
-      );
+      await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, user.id]);
     } else {
       // Legacy plain text password - migrate to bcrypt
       const bcrypt = require('bcrypt');
       const saltRounds = 12;
       const passwordHash = await bcrypt.hash(user.password, saltRounds);
-      
-      await pool.query(
-        'UPDATE users SET password_hash = ? WHERE id = ?',
-        [passwordHash, user.id]
-      );
+
+      await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, user.id]);
     }
   }
-  
+
   console.log(`Migrated ${users.length} users`);
 }
 ```
@@ -1288,8 +1275,12 @@ export const newsletterSubscribers = mysqlTable('newsletter_subscribers', {
   unsubscribedAt: datetime('unsubscribed_at'),
   unsubscribeToken: varchar('unsubscribe_token', { length: 255 }),
   source: varchar('source', { length: 100 }),
-  createdAt: datetime('created_at').default(sql`CURRENT_TIMESTAMP`).notNull(),
-  updatedAt: datetime('updated_at').default(sql`CURRENT_TIMESTAMP`).notNull(),
+  createdAt: datetime('created_at')
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+  updatedAt: datetime('updated_at')
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
 });
 
 export const newsletterCampaigns = mysqlTable('newsletter_campaigns', {
@@ -1301,7 +1292,9 @@ export const newsletterCampaigns = mysqlTable('newsletter_campaigns', {
   sentAt: datetime('sent_at'),
   recipientCount: int('recipient_count').default(0),
   createdBy: varchar('created_by', { length: 36 }),
-  createdAt: datetime('created_at').default(sql`CURRENT_TIMESTAMP`).notNull(),
+  createdAt: datetime('created_at')
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
 });
 ```
 
@@ -1329,6 +1322,7 @@ npm run db:migrate:down
 ## Implementation Phases
 
 ### Phase 1: Foundation
+
 - [ ] Set up new folder structure
 - [ ] Configure TypeScript paths
 - [ ] Set up Winston logger
@@ -1337,6 +1331,7 @@ npm run db:migrate:down
 - [ ] Set up DrizzleORM connection
 
 ### Phase 2: Auth Module
+
 - [ ] Create bcrypt service
 - [ ] Implement token service with JWT
 - [ ] Build authentication controller
@@ -1346,12 +1341,14 @@ npm run db:migrate:down
 - [ ] Migrate existing users (scrypt -> bcrypt)
 
 ### Phase 3: Mail Module
+
 - [ ] Set up Resend integration
 - [ ] Create email templates (Handlebars)
 - [ ] Implement template service
 - [ ] Add async email sending with queue
 
 ### Phase 4: Newsletter Module
+
 - [ ] Create newsletter schema
 - [ ] Implement subscription service
 - [ ] Build double opt-in flow
@@ -1359,11 +1356,13 @@ npm run db:migrate:down
 - [ ] Build admin panel endpoints
 
 ### Phase 5: Notifications Module
+
 - [ ] Create notification service
 - [ ] Implement admin notification flow
 - [ ] Add notification history tracking
 
 ### Phase 6: Migration & Testing
+
 - [ ] Migrate existing routes to modules
 - [ ] Write unit tests
 - [ ] Integration testing
@@ -1371,6 +1370,7 @@ npm run db:migrate:down
 - [ ] Documentation
 
 ### Phase 7: Deployment
+
 - [ ] CI/CD pipeline setup
 - [ ] Production environment config
 - [ ] Monitoring setup

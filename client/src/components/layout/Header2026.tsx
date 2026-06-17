@@ -1,14 +1,36 @@
-import { useState, useRef, useEffect } from "react";
-import { Link, useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import type { SiteSettings, Category } from "@shared/schema";
-import { Calculator, Menu, X, FileText, Mail, ChevronDown, Tag, Wallet, Percent, TrendingUp, Shield, Building2, Landmark, Heart, Moon, Clock, Search, ArrowRight, Clock3, Eye, Sparkles, Zap, BookOpen, PieChart, Target, Award, Users, Home } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { DarkModeToggle } from "@/components/DarkModeToggle";
-import { motion, AnimatePresence } from "framer-motion";
-import { useServiceWorker } from "@/hooks/useServiceWorker";
-import { LucideIcon } from "lucide-react";
-import { useEnhancedSearch } from "@/hooks/useEnhancedSearch";
+import { useState, useRef, useEffect } from 'react';
+import { Link, useLocation } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
+import type { SiteSettings, Category } from '@shared/schema';
+import {
+  Calculator,
+  Menu,
+  X,
+  FileText,
+  Mail,
+  ChevronDown,
+  Tag,
+  Wallet,
+  Percent,
+  TrendingUp,
+  Shield,
+  Building2,
+  Landmark,
+  Heart,
+  Moon,
+  Clock,
+  Search,
+  ArrowRight,
+  Clock3,
+  BookOpen,
+  Home,
+  type LucideIcon,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { DarkModeToggle } from '@/components/DarkModeToggle';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useServiceWorker } from '@/hooks/useServiceWorker';
+import { useEnhancedSearch } from '@/hooks/useEnhancedSearch';
 
 interface HeaderProps {
   settings?: SiteSettings;
@@ -51,52 +73,64 @@ interface BlogPost {
 
 function getCategoryIcon(slug: string): LucideIcon {
   const iconMap: Record<string, LucideIcon> = {
-    'yatirim': TrendingUp,
-    'yatırım': TrendingUp,
-    'borsa': TrendingUp,
-    'krediler': Wallet,
-    'kredi': Wallet,
-    'faiz': Percent,
-    'sigorta': Shield,
-    'vergi': Building2,
-    'muhasebe': Building2,
-    'emeklilik': Landmark,
-    'finans': Landmark,
-    'matematik': Calculator,
+    yatirim: TrendingUp,
+    yatırım: TrendingUp,
+    borsa: TrendingUp,
+    krediler: Wallet,
+    kredi: Wallet,
+    faiz: Percent,
+    sigorta: Shield,
+    vergi: Building2,
+    muhasebe: Building2,
+    emeklilik: Landmark,
+    finans: Landmark,
+    matematik: Calculator,
     'matematik-hesaplamalari': Calculator,
-    'saglik': Heart,
-    'sağlık': Heart,
-    'dini': Moon,
+    saglik: Heart,
+    sağlık: Heart,
+    dini: Moon,
     'dini-kategori': Moon,
-    'zaman': Clock,
-    'tarih': Clock,
+    zaman: Clock,
+    tarih: Clock,
   };
   return iconMap[slug.toLowerCase()] || Tag;
 }
 
 function getCategoryColor(slug: string): string {
   const colorMap: Record<string, string> = {
-    'finans': 'from-blue-500 to-cyan-500',
-    'muhasebe': 'from-emerald-500 to-teal-500',
-    'matematik': 'from-purple-500 to-violet-500',
-    'saglik': 'from-rose-500 to-pink-500',
-    'dini': 'from-amber-500 to-orange-500',
-    'zaman': 'from-indigo-500 to-blue-500',
+    finans: 'from-blue-500 to-cyan-500',
+    muhasebe: 'from-emerald-500 to-teal-500',
+    matematik: 'from-purple-500 to-violet-500',
+    saglik: 'from-rose-500 to-pink-500',
+    dini: 'from-amber-500 to-orange-500',
+    zaman: 'from-indigo-500 to-blue-500',
   };
   return colorMap[slug.toLowerCase()] || 'from-slate-500 to-gray-500';
 }
 
-const HIDDEN_CATEGORIES = ['diger-kategoriler', 'diger kategoriler', 'other-categories', 'other', 'genel'];
+const HIDDEN_CATEGORIES = [
+  'diger-kategoriler',
+  'diger kategoriler',
+  'other-categories',
+  'other',
+  'genel',
+];
 
 function getVisibleCategories(categories: Category[] | undefined): Category[] {
   if (!categories || !Array.isArray(categories)) return [];
-  return categories.filter(cat => 
-    cat && cat.slug && !HIDDEN_CATEGORIES.includes(cat.slug.toLowerCase())
+  return categories.filter(
+    (cat) => cat && cat.slug && !HIDDEN_CATEGORIES.includes(cat.slug.toLowerCase()),
   );
 }
 
 // Category Mega Menu - shows calculations for a single category
-function CategoryMegaMenu({ category, align = 'center' }: { category: Category; align?: 'left' | 'center' | 'right' }) {
+function CategoryMegaMenu({
+  category,
+  align = 'center',
+}: {
+  category: Category;
+  align?: 'left' | 'center' | 'right';
+}) {
   const { data: calculations } = useQuery<Calculation[]>({
     queryKey: [`/api/calculations/category/${category.slug}`],
     enabled: !!category.slug,
@@ -128,8 +162,10 @@ function CategoryMegaMenu({ category, align = 'center' }: { category: Category; 
       className={`absolute top-full ${positionClasses[align]} mt-3 w-[500px] z-[9999]`}
     >
       {/* Arrow */}
-      <div className={`absolute -top-2 ${arrowClasses[align]} w-4 h-4 bg-white rotate-45 border-l border-t border-slate-200`} />
-      
+      <div
+        className={`absolute -top-2 ${arrowClasses[align]} w-4 h-4 bg-white rotate-45 border-l border-t border-slate-200`}
+      />
+
       <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
         {/* Header with category color */}
         <div className={`bg-gradient-to-r ${gradient} p-4`}>
@@ -157,7 +193,9 @@ function CategoryMegaMenu({ category, align = 'center' }: { category: Category; 
                 >
                   <Link href={`/hesaplama/${calc.slug}`}>
                     <div className="group flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-all duration-200">
-                      <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform flex-shrink-0`}>
+                      <div
+                        className={`w-8 h-8 rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform flex-shrink-0`}
+                      >
                         <Calculator className="w-4 h-4 text-white" />
                       </div>
                       <span className="text-sm font-medium text-slate-700 group-hover:text-slate-900 transition-colors line-clamp-2">
@@ -180,7 +218,9 @@ function CategoryMegaMenu({ category, align = 'center' }: { category: Category; 
         {calculations && calculations.length > 0 && (
           <div className="border-t border-slate-100 p-3">
             <Link href={`/kategori/${category.slug}`}>
-              <div className={`flex items-center justify-center gap-2 py-2 rounded-xl bg-gradient-to-r ${gradient} text-white font-medium text-sm hover:shadow-lg transition-shadow`}>
+              <div
+                className={`flex items-center justify-center gap-2 py-2 rounded-xl bg-gradient-to-r ${gradient} text-white font-medium text-sm hover:shadow-lg transition-shadow`}
+              >
                 <span>Tümünü Gör ({calculations.length})</span>
                 <ArrowRight className="w-4 h-4" />
               </div>
@@ -221,8 +261,10 @@ function BlogMegaMenu({ align = 'center' }: { align?: 'left' | 'center' | 'right
       className={`absolute top-full ${positionClasses[align]} mt-3 w-[600px] z-[9999]`}
     >
       {/* Arrow */}
-      <div className={`absolute -top-2 ${arrowClasses[align]} w-4 h-4 bg-white rotate-45 border-l border-t border-slate-200`} />
-      
+      <div
+        className={`absolute -top-2 ${arrowClasses[align]} w-4 h-4 bg-white rotate-45 border-l border-t border-slate-200`}
+      />
+
       <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
         {/* Header */}
         <div className="bg-gradient-to-r from-violet-500 to-purple-500 p-4">
@@ -276,7 +318,10 @@ function BlogMegaMenu({ align = 'center' }: { align?: 'left' | 'center' | 'right
                             {post.createdAt && (
                               <span className="flex items-center gap-1">
                                 <Clock3 className="w-3 h-3" />
-                                {new Date(post.createdAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
+                                {new Date(post.createdAt).toLocaleDateString('tr-TR', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                })}
                               </span>
                             )}
                           </div>
@@ -331,20 +376,25 @@ function MobileAccordionMenu({ navItems, onClose }: { navItems: NavItem[]; onClo
                   {item.icon && <item.icon className="w-5 h-5" />}
                   <span>{item.label}</span>
                 </div>
-                <ChevronDown className={`w-4 h-4 transition-transform ${expandedItem === item.href ? 'rotate-180' : ''}`} />
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${expandedItem === item.href ? 'rotate-180' : ''}`}
+                />
               </button>
               <AnimatePresence>
                 {expandedItem === item.href && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
+                    animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2 }}
                     className="overflow-hidden"
                   >
                     <div className="pl-4 py-2 space-y-1">
                       <Link href={item.href}>
-                        <div onClick={onClose} className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors">
+                        <div
+                          onClick={onClose}
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors"
+                        >
                           <ArrowRight className="w-4 h-4" />
                           <span>Tüm {item.label}</span>
                         </div>
@@ -404,7 +454,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
 
   // Build nav items with categories in header
   const navItems: NavItem[] = [
-    { href: "/", label: "", icon: Home },
+    { href: '/', label: '', icon: Home },
     // Add categories as menu items with mega menu
     ...visibleCategories.map((cat, index) => ({
       href: `/kategori/${cat.slug}`,
@@ -414,24 +464,27 @@ export function Header2026({ settings, categories }: HeaderProps) {
       isMegaMenu: true,
       categorySlug: cat.slug,
       // First 3 categories center, rest align right
-      menuAlign: index < 3 ? 'center' : 'right' as 'left' | 'center' | 'right',
+      menuAlign: index < 3 ? 'center' : ('right' as 'left' | 'center' | 'right'),
     })),
-    { 
-      href: "/blog", 
-      label: "Blog", 
+    {
+      href: '/blog',
+      label: 'Blog',
       icon: FileText,
       isDropdown: true,
       isMegaMenu: true,
       menuAlign: 'right' as 'left' | 'center' | 'right',
     },
-    { href: "/iletisim", label: "İletişim", icon: Mail },
+    { href: '/iletisim', label: 'İletişim', icon: Mail },
   ];
 
   return (
     <>
       {isUpdateAvailable && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 60 }}>
-          <div className="bg-gradient-to-r from-blue-600 to-cyan-600 text-white p-2 text-sm flex items-center justify-between gap-4" role="status">
+          <div
+            className="bg-gradient-to-r from-blue-600 to-cyan-600 text-white p-2 text-sm flex items-center justify-between gap-4"
+            role="status"
+          >
             <span className="font-medium">Yeni bir güncelleme mevcut.</span>
             <Button
               variant="outline"
@@ -459,7 +512,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
         <motion.div
           initial={{ y: -100 }}
           animate={{ y: 0 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
           className="bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -471,12 +524,14 @@ export function Header2026({ settings, categories }: HeaderProps) {
                     <motion.img
                       whileHover={{ scale: 1.1 }}
                       src={settings.logo}
-                      alt={settings.siteName || "Logo"}
+                      alt={settings.siteName || 'Logo'}
                       className="w-10 h-10 lg:w-12 lg:h-12 object-contain rounded-xl shadow-lg"
                       onError={(e) => {
                         // Fallback to default icon if logo fails to load
                         (e.target as HTMLImageElement).style.display = 'none';
-                        const fallback = (e.target as HTMLImageElement).parentElement?.querySelector('.logo-fallback');
+                        const fallback = (
+                          e.target as HTMLImageElement
+                        ).parentElement?.querySelector('.logo-fallback');
                         if (fallback) (fallback as HTMLElement).style.display = 'flex';
                       }}
                     />
@@ -490,7 +545,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                   </motion.div>
                   <div className="hidden sm:block">
                     <span className="font-bold text-xl lg:text-2xl text-slate-900">
-                      {settings?.siteName || "FinancialCalcPro"}
+                      {settings?.siteName || 'FinancialCalcPro'}
                     </span>
                     {settings?.siteSlogan && (
                       <p className="text-xs text-slate-500">{settings.siteSlogan}</p>
@@ -522,8 +577,8 @@ export function Header2026({ settings, categories }: HeaderProps) {
                           <button
                             className={`flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-slate-700 transition-all ${
                               location === item.href
-                                ? "text-blue-600 bg-blue-50"
-                                : "text-slate-700 hover:text-blue-600 hover:bg-slate-100"
+                                ? 'text-blue-600 bg-blue-50'
+                                : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100'
                             }`}
                           >
                             {item.icon && <item.icon className="h-4 w-4" />}
@@ -532,16 +587,17 @@ export function Header2026({ settings, categories }: HeaderProps) {
                         </Link>
 
                         <AnimatePresence>
-                          {activeMenu === item.href && (
-                            item.categorySlug ? (
+                          {activeMenu === item.href &&
+                            (item.categorySlug ? (
                               <CategoryMegaMenu
-                                category={visibleCategories.find(c => c.slug === item.categorySlug)!}
+                                category={
+                                  visibleCategories.find((c) => c.slug === item.categorySlug)!
+                                }
                                 align={item.menuAlign || 'center'}
                               />
                             ) : item.label === 'Blog' ? (
                               <BlogMegaMenu align={item.menuAlign || 'center'} />
-                            ) : null
-                          )}
+                            ) : null)}
                         </AnimatePresence>
                       </div>
                     ) : (
@@ -549,11 +605,11 @@ export function Header2026({ settings, categories }: HeaderProps) {
                         <button
                           className={`flex items-center gap-2 px-3 py-2 rounded-xl font-semibold text-slate-700 transition-all ${
                             location === item.href
-                              ? "text-blue-600 bg-blue-50"
-                              : "text-slate-700 hover:text-blue-600 hover:bg-slate-100"
+                              ? 'text-blue-600 bg-blue-50'
+                              : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100'
                           }`}
                         >
-                          {item.icon && item.href === "/" ? (
+                          {item.icon && item.href === '/' ? (
                             <item.icon className="h-6 w-6 text-blue-600" />
                           ) : (
                             <>
@@ -602,12 +658,15 @@ export function Header2026({ settings, categories }: HeaderProps) {
             {mobileMenuOpen && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
+                animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 className="xl:hidden border-t border-slate-200 bg-white"
               >
                 <div className="max-w-7xl mx-auto px-4">
-                  <MobileAccordionMenu navItems={navItems} onClose={() => setMobileMenuOpen(false)} />
+                  <MobileAccordionMenu
+                    navItems={navItems}
+                    onClose={() => setMobileMenuOpen(false)}
+                  />
                 </div>
               </motion.div>
             )}
@@ -635,7 +694,10 @@ export function Header2026({ settings, categories }: HeaderProps) {
                 className="max-w-2xl mx-auto mt-20 p-4 bg-white rounded-2xl shadow-2xl"
               >
                 <div className="relative">
-                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400" aria-hidden="true" />
+                  <Search
+                    className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400"
+                    aria-hidden="true"
+                  />
                   <input
                     ref={inputRef}
                     type="search"
@@ -647,10 +709,10 @@ export function Header2026({ settings, categories }: HeaderProps) {
                     className="w-full pl-12 pr-4 py-4 bg-slate-100 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
-                
+
                 {search.query && search.results.length > 0 && (
                   <div className="mt-4 max-h-80 overflow-y-auto">
-                    {search.results.map((result, index) => (
+                    {search.results.map((result) => (
                       <button
                         key={result.item.id}
                         onClick={() => search.navigateToResult(result)}
@@ -660,9 +722,13 @@ export function Header2026({ settings, categories }: HeaderProps) {
                           <Calculator className="h-5 w-5 text-blue-500" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <span className="text-sm font-medium text-slate-900">{result.item.title}</span>
+                          <span className="text-sm font-medium text-slate-900">
+                            {result.item.title}
+                          </span>
                           {result.item.description && (
-                            <p className="text-xs text-slate-500 truncate">{result.item.description}</p>
+                            <p className="text-xs text-slate-500 truncate">
+                              {result.item.description}
+                            </p>
                           )}
                         </div>
                         <ArrowRight className="h-4 w-4 text-slate-400 flex-shrink-0" />
@@ -670,14 +736,14 @@ export function Header2026({ settings, categories }: HeaderProps) {
                     ))}
                   </div>
                 )}
-                
+
                 {search.query && search.results.length === 0 && (
                   <div className="mt-4 text-center py-8 text-slate-500">
                     <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">Sonuç bulunamadı</p>
                   </div>
                 )}
-                
+
                 {!search.query && search.history.length > 0 && (
                   <div className="mt-4">
                     <p className="text-xs text-slate-400 mb-2">Son aramalar</p>
@@ -693,7 +759,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                     ))}
                   </div>
                 )}
-                
+
                 <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
                   <span>Ctrl+K ile aç</span>
                   <button

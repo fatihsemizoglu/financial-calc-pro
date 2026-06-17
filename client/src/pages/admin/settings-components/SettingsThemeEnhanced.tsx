@@ -36,16 +36,15 @@ import {
   RotateCcw,
   Eye,
   Sparkles,
-  ChevronRight,
   Check,
   AlignLeft,
 } from 'lucide-react';
 
 export function SettingsThemeEnhanced() {
-  const { theme, setTheme, resetTheme, applyThemeToDOM, ui, setUi, hasChanges } = useSettings();
+  const { theme, setTheme, resetTheme, applyThemeToDOM, ui, setUi } = useSettings();
 
   const { toast } = useToast();
-  const [activePreviewTab, setActivePreviewTab] = useState('light');
+  const [activePreviewTab] = useState('light');
   const [showResetDialog, setShowResetDialog] = useState(false);
 
   const handleColorSchemeSelect = (scheme: ColorScheme) => {
@@ -441,7 +440,7 @@ export function SettingsThemeEnhanced() {
                     icon: AlignLeft,
                     gradient: 'from-violet-400 to-purple-500',
                   },
-                ].map((setting, i) => {
+                ].map((setting) => {
                   const Icon = setting.icon;
 
                   return (

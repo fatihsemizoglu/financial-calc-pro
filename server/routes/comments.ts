@@ -1,7 +1,7 @@
 import { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
 import { insertCommentSchema } from '@shared/schema';
-import { requireAuth, type AuthenticatedRequest } from '../lib/authMiddleware';
+import { requireAuth } from '../lib/authMiddleware';
 import { logger } from '../lib/logger.js';
 import { asyncHandler, NotFoundError } from '../lib/error-handler';
 

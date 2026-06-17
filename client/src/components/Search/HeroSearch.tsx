@@ -1,7 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
-  Mic,
   X,
   ArrowRight,
   Clock,
@@ -78,7 +77,7 @@ export function HeroSearch({
   compact = false,
   category,
 }: HeroSearchProps) {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [, setIsDropdownOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
@@ -387,13 +386,6 @@ export function HeroSearch({
       x: 0,
       transition: { delay: i * 0.05, duration: 0.2 },
     }),
-  };
-
-  const glowVariants = {
-    animate: {
-      opacity: [0.4, 0.7, 0.4],
-      scale: [1, 1.02, 1],
-    },
   };
 
   // Get badge icon and color

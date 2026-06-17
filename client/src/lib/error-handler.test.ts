@@ -159,11 +159,12 @@ describe('error-handler', () => {
     });
 
     it('should retry on failure', async () => {
-      const fn = vi.fn()
+      const fn = vi
+        .fn()
         .mockRejectedValueOnce(new Error('fail 1'))
         .mockRejectedValueOnce(new Error('fail 2'))
         .mockResolvedValue('success');
-      
+
       const result = await retry(fn, { maxAttempts: 3, baseDelay: 10 });
       expect(result).toBe('success');
       expect(fn).toHaveBeenCalledTimes(3);
@@ -171,9 +172,8 @@ describe('error-handler', () => {
 
     it('should throw after max attempts', async () => {
       const fn = vi.fn().mockRejectedValue(new Error('always fails'));
-      
-      await expect(retry(fn, { maxAttempts: 2, baseDelay: 10 }))
-        .rejects.toThrow('always fails');
+
+      await expect(retry(fn, { maxAttempts: 2, baseDelay: 10 })).rejects.toThrow('always fails');
       expect(fn).toHaveBeenCalledTimes(2);
     });
   });
@@ -186,12 +186,16 @@ describe('error-handler', () => {
     });
 
     it('should throw on error without handler', async () => {
-      const fn = async () => { throw new Error('fail'); };
+      const fn = async () => {
+        throw new Error('fail');
+      };
       await expect(safeAsync(fn)).rejects.toThrow('fail');
     });
 
     it('should return fallback with error handler', async () => {
-      const fn = async () => { throw new Error('fail'); };
+      const fn = async () => {
+        throw new Error('fail');
+      };
       const result = await safeAsync(fn, () => 'fallback');
       expect(result).toBe('fallback');
     });
@@ -199,7 +203,9 @@ describe('error-handler', () => {
 
   describe('safeAsyncNull', () => {
     it('should return null on error', async () => {
-      const fn = async () => { throw new Error('fail'); };
+      const fn = async () => {
+        throw new Error('fail');
+      };
       const result = await safeAsyncNull(fn);
       expect(result).toBeNull();
     });
@@ -248,7 +254,7 @@ describe('error-handler', () => {
     it('should create report with correct structure', () => {
       const error = new AppError('Test error', 'TEST_ERROR', 400, { field: 'test' });
       const report = createErrorReport(error, { context: 'test' });
-      
+
       expect(report.id).toMatch(/^ERR-\d+-[a-z0-9]+$/);
       expect(report.message).toBe('Test error');
       expect(report.code).toBe('TEST_ERROR');

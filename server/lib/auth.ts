@@ -272,25 +272,13 @@ export async function authenticateUser(username: string, password: string): Prom
 
     if (user.isActive !== undefined && !user.isActive) return null;
 
-    if (data.password_hash) {
-      const { valid } = await verifyPassword(password, data.password_hash);
-      if (!valid) return null;
-    } else if (data.password) {
-      const expectedPassword = data.password;
-      const suppliedPassword = password;
-
-      const valid =
-        expectedPassword.length === suppliedPassword.length &&
-        crypto.timingSafeEqual(Buffer.from(expectedPassword), Buffer.from(suppliedPassword));
-
-      if (!valid) return null;
-
-      logger.warn('Migrating plain text password to hashed format for user:', username);
-      const { hash } = await hashPassword(password);
-      await updateUserPassword(user.id, hash);
-    } else {
+    if (!data.password_hash) {
+      logger.error('User account not properly configured (missing password hash)', { username });
       return null;
     }
+
+    const { valid } = await verifyPassword(password, data.password_hash);
+    if (!valid) return null;
 
     await updateUserLastLogin(user.id);
 

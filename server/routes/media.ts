@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
-import { requireAuth, type AuthenticatedRequest } from '../lib/authMiddleware';
+import { requireAuth } from '../lib/authMiddleware';
 import { getSupabase } from '../database';
 import multer from 'multer';
 import path from 'path';
@@ -106,7 +106,6 @@ export function registerMediaRoutes(app: Express) {
     requireAuth,
     upload.single('file'),
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         if (!req.file) {
           return res.status(400).json({ error: 'No file uploaded' });
@@ -133,7 +132,6 @@ export function registerMediaRoutes(app: Express) {
     '/api/admin/media/:id',
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const mediaId = req.params.id!;
         if (!mediaId) {
@@ -170,7 +168,6 @@ export function registerMediaRoutes(app: Express) {
     requireAuth,
     upload.single('file'),
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         if (!req.file) {
           return res.status(400).json({ error: 'No file uploaded' });
@@ -197,7 +194,6 @@ export function registerMediaRoutes(app: Express) {
     '/api/media/:id',
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const success = await storage.deleteMedia(req.params.id!);
         if (!success) {
@@ -216,7 +212,6 @@ export function registerMediaRoutes(app: Express) {
     requireAuth,
     calculationUpload.single('image'),
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { calculationId, altText, caption } = req.body;
 
@@ -277,7 +272,6 @@ export function registerMediaRoutes(app: Express) {
     '/api/media/calculation/upload-url',
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { calculationId, url, altText, caption } = req.body;
 
@@ -333,7 +327,6 @@ export function registerMediaRoutes(app: Express) {
     '/api/media/calculation/:calculationId',
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { calculationId } = req.params;
         const sb = getSupabase();
@@ -362,7 +355,6 @@ export function registerMediaRoutes(app: Express) {
     '/api/media/calculation/:id',
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { id } = req.params;
         if (!id) {
@@ -404,7 +396,6 @@ export function registerMediaRoutes(app: Express) {
     '/api/media/calculation/:id/main',
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { id } = req.params;
         if (!id) {
@@ -441,7 +432,6 @@ export function registerMediaRoutes(app: Express) {
     '/api/media/calculation/:id/alt',
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { id } = req.params;
         const { altText } = req.body;
@@ -468,7 +458,6 @@ export function registerMediaRoutes(app: Express) {
     '/api/media/calculation/reorder',
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { images } = req.body as { images: { id: string; orderIndex: number }[] };
 

@@ -3,21 +3,11 @@
 // Additional tables for Auth, Newsletter, and Social Login
 // ============================================================================
 
-import {
-  mysqlTable,
-  varchar,
-  text,
-  int,
-  boolean,
-  datetime,
-  json,
-  primaryKey,
-  uniqueIndex,
-} from 'drizzle-orm/mysql-core';
-import { relations, sql } from 'drizzle-orm';
+import { mysqlTable, varchar, text, datetime, json, uniqueIndex } from 'drizzle-orm/mysql-core';
+import { relations } from 'drizzle-orm';
 
-// Import existing schema
-import { users, categories, calculations, blogPosts, comments } from './schema.js';
+// Import existing schema for type references
+import type {} from './schema.js';
 
 // ============================================================================
 // 12. REFRESH TOKENS TABLE (JWT Refresh Token Storage)
@@ -193,10 +183,7 @@ export const refreshTokensRelations = relations(refreshTokens, ({ one }) => ({
 }));
 
 // Newsletter Subscriptions Relations
-export const newsletterSubscriptionsRelations = relations(
-  newsletterSubscriptions,
-  ({ many }) => ({}),
-);
+export const newsletterSubscriptionsRelations = relations(newsletterSubscriptions, () => ({}));
 
 // Social Accounts Relations
 export const socialAccountsRelations = relations(socialAccounts, ({ one }) => ({

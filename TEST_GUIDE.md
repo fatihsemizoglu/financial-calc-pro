@@ -12,6 +12,7 @@ npm install
 ```
 
 Bu işlem şu paketleri yükler:
+
 - `vitest` - Test runner
 - `@testing-library/react` - React component testing
 - `@testing-library/jest-dom` - Jest DOM matchers
@@ -63,10 +64,9 @@ describe('utils', () => {
     it('should combine class names', () => {
       expect(cn('a', 'b')).toBe('a b');
     });
-    
+
     it('should handle conditional classes', () => {
-      expect(cn('base', true && 'conditional'))
-        .toBe('base conditional');
+      expect(cn('base', true && 'conditional')).toBe('base conditional');
     });
   });
 });
@@ -77,18 +77,13 @@ describe('utils', () => {
 ```typescript
 // src/lib/error-handler.test.ts
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { 
-  AppError, 
-  ValidationError, 
-  retry,
-  safeAsync 
-} from './error-handler';
+import { AppError, ValidationError, retry, safeAsync } from './error-handler';
 
 describe('error-handler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
-  
+
   describe('Error Classes', () => {
     it('should create ValidationError with correct defaults', () => {
       const error = new ValidationError('Invalid input', 'email');
@@ -96,13 +91,11 @@ describe('error-handler', () => {
       expect(error.statusCode).toBe(400);
     });
   });
-  
+
   describe('retry', () => {
     it('should retry on failure', async () => {
-      const fn = vi.fn()
-        .mockRejectedValueOnce(new Error('fail'))
-        .mockResolvedValue('success');
-      
+      const fn = vi.fn().mockRejectedValueOnce(new Error('fail')).mockResolvedValue('success');
+
       const result = await retry(fn, { maxAttempts: 2 });
       expect(result).toBe('success');
     });
@@ -129,11 +122,11 @@ describe('EmptyState', () => {
         onAction={vi.fn()}
       />
     );
-    
+
     expect(screen.getByText('No items')).toBeInTheDocument();
     expect(screen.getByText('Add')).toBeInTheDocument();
   });
-  
+
   it('calls onAction when button clicked', () => {
     const onAction = vi.fn();
     render(
@@ -144,7 +137,7 @@ describe('EmptyState', () => {
         onAction={onAction}
       />
     );
-    
+
     fireEvent.click(screen.getByText('Click'));
     expect(onAction).toHaveBeenCalledTimes(1);
   });
@@ -158,12 +151,18 @@ describe('EmptyState', () => {
 ```typescript
 describe('Feature/Module', () => {
   describe('Sub-feature', () => {
-    it('should do something', () => { /* ... */ });
-    it('should handle edge case', () => { /* ... */ });
+    it('should do something', () => {
+      /* ... */
+    });
+    it('should handle edge case', () => {
+      /* ... */
+    });
   });
-  
+
   describe('Error handling', () => {
-    it('should throw on invalid input', () => { /* ... */ });
+    it('should throw on invalid input', () => {
+      /* ... */
+    });
   });
 });
 ```
@@ -198,9 +197,9 @@ it('should fetch data', async () => {
 // Wait for state updates
 it('should update after async operation', async () => {
   render(<Component />);
-  
+
   await fireEvent.click(screen.getByText('Load'));
-  
+
   await waitFor(() => {
     expect(screen.getByText('Loaded')).toBeInTheDocument();
   });
@@ -219,6 +218,7 @@ coverage/
 ```
 
 Coverage hedefleri:
+
 - **Statements**: ≥ 80%
 - **Branches**: ≥ 70%
 - **Functions**: ≥ 80%
@@ -261,14 +261,17 @@ jobs:
 ## 🚨 Sorun Giderme
 
 ### "Cannot find module 'vitest'"
+
 ```bash
 npm install
 ```
 
 ### "ReferenceError: expect is not defined"
+
 `describe/it/it.each` kullanırken `import { describe, it, expect } from 'vitest'` ekleyin.
 
 ### Tests time out
+
 ```typescript
 it('should complete', async () => {
   // Use done callback for long-running tests

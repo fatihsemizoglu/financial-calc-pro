@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
-import { FolderTree } from "lucide-react";
+import { motion } from 'framer-motion';
+import { Card, CardContent } from '@/components/ui/card';
+import { FolderTree } from 'lucide-react';
 
 interface CategoryStatsProps {
   categoryCount: number;

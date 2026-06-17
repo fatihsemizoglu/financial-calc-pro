@@ -1,22 +1,27 @@
-import { Link } from "wouter";
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import type { SiteSettings, Category } from "@shared/schema";
-import { 
-  Calculator, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  ArrowRight, 
-  CheckCircle2, 
+import { Link } from 'wouter';
+import { useState } from 'react';
+import type { SiteSettings, Category } from '@shared/schema';
+import {
+  Calculator,
+  Mail,
+  Phone,
+  ArrowRight,
+  CheckCircle2,
   ChevronDown,
   Globe,
   Shield,
   Clock,
-  Zap
-} from "lucide-react";
-import { FaFacebook, FaXTwitter, FaInstagram, FaLinkedin, FaYoutube, FaTiktok } from "react-icons/fa6";
-import { motion, AnimatePresence } from "framer-motion";
+  Zap,
+} from 'lucide-react';
+import {
+  FaFacebook,
+  FaXTwitter,
+  FaInstagram,
+  FaLinkedin,
+  FaYoutube,
+  FaTiktok,
+} from 'react-icons/fa6';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface FooterProps {
   settings?: SiteSettings;
@@ -25,61 +30,105 @@ interface FooterProps {
 
 // Quick Links - Popular Calculators
 const POPULAR_CALCULATORS = [
-  { href: "/hesaplayici/kredi-hesaplama", label: "Kredi Hesaplama", badge: "Popüler" },
-  { href: "/hesaplayici/faiz-hesaplama", label: "Faiz Hesaplama", badge: null },
-  { href: "/hesaplayici/yatirim-getirisi", label: "Yatırım Getirisi", badge: "Yeni" },
-  { href: "/hesaplayici/emeklilik", label: "Emeklilik", badge: null },
-  { href: "/hesaplayici/vergi", label: "Vergi Hesaplama", badge: null },
-  { href: "/hesaplayici/doviz", label: "Döviz Çevirici", badge: null },
+  { href: '/hesaplayici/kredi-hesaplama', label: 'Kredi Hesaplama', badge: 'Popüler' },
+  { href: '/hesaplayici/faiz-hesaplama', label: 'Faiz Hesaplama', badge: null },
+  { href: '/hesaplayici/yatirim-getirisi', label: 'Yatırım Getirisi', badge: 'Yeni' },
+  { href: '/hesaplayici/emeklilik', label: 'Emeklilik', badge: null },
+  { href: '/hesaplayici/vergi', label: 'Vergi Hesaplama', badge: null },
+  { href: '/hesaplayici/doviz', label: 'Döviz Çevirici', badge: null },
 ];
 
 // Company Links
 const COMPANY_LINKS = [
-  { href: "/hakkimizda", label: "Hakkımızda" },
-  { href: "/blog", label: "Blog" },
-  { href: "/iletisim", label: "İletişim" },
-  { href: "/hakkimizda#ekibimiz", label: "Ekibimiz" },
-  { href: "/hakkimizda#misyonumuz", label: "Misyonumuz" },
+  { href: '/hakkimizda', label: 'Hakkımızda' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/iletisim', label: 'İletişim' },
+  { href: '/hakkimizda#ekibimiz', label: 'Ekibimiz' },
+  { href: '/hakkimizda#misyonumuz', label: 'Misyonumuz' },
 ];
 
 // Legal Links
 const LEGAL_LINKS = [
-  { href: "/gizlilik", label: "Gizlilik Politikası" },
-  { href: "/kullanim", label: "Kullanım Şartları" },
-  { href: "/kvkk", label: "KVKK" },
-  { href: "/cerez", label: "Çerez Politikası" },
+  { href: '/gizlilik', label: 'Gizlilik Politikası' },
+  { href: '/kullanim', label: 'Kullanım Şartları' },
+  { href: '/kvkk', label: 'KVKK' },
+  { href: '/cerez', label: 'Çerez Politikası' },
 ];
 
 // Support Links
 const SUPPORT_LINKS = [
-  { href: "/iletisim", label: "İletişim" },
-  { href: "/SSS", label: "SSS", description: "Sıkça Sorulan Sorular" },
-  { href: "/yardim", label: "Yardım Merkezi", description: "Detaylı rehberler" },
-  { href: "/geri-bildirim", label: "Geri Bildirim", description: "Görüşleriniz bizim için önemli" },
+  { href: '/iletisim', label: 'İletişim' },
+  { href: '/SSS', label: 'SSS', description: 'Sıkça Sorulan Sorular' },
+  { href: '/yardim', label: 'Yardım Merkezi', description: 'Detaylı rehberler' },
+  { href: '/geri-bildirim', label: 'Geri Bildirim', description: 'Görüşleriniz bizim için önemli' },
 ];
 
 // Social Icons
 const SOCIAL_ICONS = [
-  { key: 'socialFacebook', Icon: FaFacebook, color: 'text-blue-500', bg: 'hover:bg-blue-500/20', label: 'Facebook' },
-  { key: 'socialTwitter', Icon: FaXTwitter, color: 'text-white', bg: 'hover:bg-white/10', label: 'X (Twitter)' },
-  { key: 'socialInstagram', Icon: FaInstagram, color: 'text-pink-500', bg: 'hover:bg-pink-500/20', label: 'Instagram' },
-  { key: 'socialLinkedin', Icon: FaLinkedin, color: 'text-blue-400', bg: 'hover:bg-blue-400/20', label: 'LinkedIn' },
-  { key: 'socialYoutube', Icon: FaYoutube, color: 'text-red-500', bg: 'hover:bg-red-500/20', label: 'YouTube' },
-  { key: 'socialTiktok', Icon: FaTiktok, color: 'text-white', bg: 'hover:bg-white/10', label: 'TikTok' },
+  {
+    key: 'socialFacebook',
+    Icon: FaFacebook,
+    color: 'text-blue-500',
+    bg: 'hover:bg-blue-500/20',
+    label: 'Facebook',
+  },
+  {
+    key: 'socialTwitter',
+    Icon: FaXTwitter,
+    color: 'text-white',
+    bg: 'hover:bg-white/10',
+    label: 'X (Twitter)',
+  },
+  {
+    key: 'socialInstagram',
+    Icon: FaInstagram,
+    color: 'text-pink-500',
+    bg: 'hover:bg-pink-500/20',
+    label: 'Instagram',
+  },
+  {
+    key: 'socialLinkedin',
+    Icon: FaLinkedin,
+    color: 'text-blue-400',
+    bg: 'hover:bg-blue-400/20',
+    label: 'LinkedIn',
+  },
+  {
+    key: 'socialYoutube',
+    Icon: FaYoutube,
+    color: 'text-red-500',
+    bg: 'hover:bg-red-500/20',
+    label: 'YouTube',
+  },
+  {
+    key: 'socialTiktok',
+    Icon: FaTiktok,
+    color: 'text-white',
+    bg: 'hover:bg-white/10',
+    label: 'TikTok',
+  },
 ];
 
 // Hidden categories to exclude
-const HIDDEN_CATEGORIES = ['diger-kategoriler', 'diger kategoriler', 'other-categories', 'other', 'genel'];
+const HIDDEN_CATEGORIES = [
+  'diger-kategoriler',
+  'diger kategoriler',
+  'other-categories',
+  'other',
+  'genel',
+];
 
 export function Footer({ settings, categories }: FooterProps) {
-  const [email, setEmail] = useState("");
-  const [subscribeStatus, setSubscribeStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [email, setEmail] = useState('');
+  const [subscribeStatus, setSubscribeStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(
+    'idle',
+  );
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    
+
     setSubscribeStatus('loading');
     try {
       const response = await fetch('/api/newsletter', {
@@ -89,10 +138,10 @@ export function Footer({ settings, categories }: FooterProps) {
         },
         body: JSON.stringify({ email }),
       });
-      
+
       if (response.ok) {
         setSubscribeStatus('success');
-        setEmail("");
+        setEmail('');
       } else {
         const data = await response.json();
         alert(data.error || 'Bir hata oluştu');
@@ -106,35 +155,35 @@ export function Footer({ settings, categories }: FooterProps) {
   };
 
   const toggleSection = (section: string) => {
-    setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
+    setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
   return (
     <footer className="bg-void relative overflow-hidden mt-0">
       {/* Animated Background Elements */}
       <BackgroundEffects />
-      
+
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6 lg:gap-8 mb-12">
           {/* Brand Column */}
           <FooterBrand />
-          
+
           {/* Quick Links - Calculators */}
-          <FooterQuickLinks 
-            title="Popüler Hesaplayıcılar" 
+          <FooterQuickLinks
+            title="Popüler Hesaplayıcılar"
             icon={<Zap className="w-4 h-4 text-coral" />}
             items={POPULAR_CALCULATORS}
           />
-          
+
           {/* Categories */}
           <FooterCategories categories={categories} />
-          
+
           {/* Support */}
           <FooterSupport />
-          
+
           {/* Newsletter */}
-          <FooterNewsletter 
+          <FooterNewsletter
             email={email}
             setEmail={setEmail}
             status={subscribeStatus}
@@ -143,14 +192,14 @@ export function Footer({ settings, categories }: FooterProps) {
         </div>
 
         {/* Mobile Collapsible Sections */}
-        <MobileCollapsibleSections 
+        <MobileCollapsibleSections
           categories={categories}
           expandedSections={expandedSections}
           toggleSection={toggleSection}
         />
 
         {/* Bottom Bar */}
-        <BottomBar 
+        <BottomBar
           settings={settings}
           expandedSections={expandedSections}
           toggleSection={toggleSection}
@@ -183,7 +232,7 @@ function BackgroundEffects() {
         transition={{ duration: 1, delay: 0.4 }}
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-gradient-to-r from-coral-glow/10 to-coral/10 rounded-full blur-3xl"
       />
-      
+
       {/* Subtle Grid Pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px]" />
     </div>
@@ -193,7 +242,7 @@ function BackgroundEffects() {
 // Brand Column
 function FooterBrand() {
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
@@ -201,11 +250,8 @@ function FooterBrand() {
       className="xl:col-span-1"
     >
       <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-coral/30 transition-all duration-300 hover:bg-white/10">
-        <motion.div 
-          className="flex items-center gap-2 mb-4"
-          whileHover={{ scale: 1.02 }}
-        >
-          <motion.div 
+        <motion.div className="flex items-center gap-2 mb-4" whileHover={{ scale: 1.02 }}>
+          <motion.div
             className="w-10 h-10 bg-gradient-to-br from-coral to-coral-soft rounded-xl flex items-center justify-center shadow-lg shadow-coral/25"
             whileHover={{ rotate: 5, scale: 1.05 }}
           >
@@ -213,11 +259,11 @@ function FooterBrand() {
           </motion.div>
           <span className="font-bold text-white text-lg">FinancialCalcPro</span>
         </motion.div>
-        
+
         <p className="text-slate-400 text-sm mb-4 leading-relaxed">
           Profesyonel finansal hesaplama platformu ile doğru ve hızlı hesaplamalar yapın.
         </p>
-        
+
         {/* Trust Badges */}
         <div className="space-y-2 text-sm">
           <div className="flex items-center gap-2 text-slate-400">
@@ -239,14 +285,14 @@ function FooterBrand() {
 }
 
 // Quick Links with Badges
-function FooterQuickLinks({ 
-  title, 
-  icon, 
-  items 
-}: { 
-  title: string; 
-  icon: React.ReactNode; 
-  items: { href: string; label: string; badge?: string | null }[] 
+function FooterQuickLinks({
+  title,
+  icon,
+  items,
+}: {
+  title: string;
+  icon: React.ReactNode;
+  items: { href: string; label: string; badge?: string | null }[];
 }) {
   return (
     <motion.div
@@ -256,7 +302,7 @@ function FooterQuickLinks({
       viewport={{ once: true }}
     >
       <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-coral/30 transition-all duration-300 hover:bg-white/10">
-        <motion.h3 
+        <motion.h3
           className="font-semibold text-white text-lg mb-4 relative flex items-center gap-2"
           whileHover={{ scale: 1.02 }}
         >
@@ -264,7 +310,7 @@ function FooterQuickLinks({
           {title}
           <div className="absolute -bottom-2 left-0 w-12 h-0.5 bg-gradient-to-r from-coral to-coral-glow rounded-full" />
         </motion.h3>
-        
+
         <ul className="space-y-2">
           {items.map((item, index) => (
             <motion.li
@@ -274,8 +320,8 @@ function FooterQuickLinks({
               transition={{ delay: 0.15 + index * 0.05 }}
               viewport={{ once: true }}
             >
-              <Link 
-                href={item.href} 
+              <Link
+                href={item.href}
                 className="text-slate-400 hover:text-coral text-sm transition-all flex items-center gap-2 group"
               >
                 <span className="w-1 h-1 bg-coral/50 rounded-full group-hover:bg-coral group-hover:w-2 transition-all" />
@@ -296,9 +342,9 @@ function FooterQuickLinks({
 
 // Categories Section
 function FooterCategories({ categories }: { categories?: Category[] }) {
-  const visibleCategories = categories?.filter(
-    cat => !HIDDEN_CATEGORIES.includes(cat.slug.toLowerCase())
-  ).slice(0, 6) || [];
+  const visibleCategories =
+    categories?.filter((cat) => !HIDDEN_CATEGORIES.includes(cat.slug.toLowerCase())).slice(0, 6) ||
+    [];
 
   return (
     <motion.div
@@ -308,14 +354,14 @@ function FooterCategories({ categories }: { categories?: Category[] }) {
       viewport={{ once: true }}
     >
       <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-coral/30 transition-all duration-300 hover:bg-white/10">
-        <motion.h3 
+        <motion.h3
           className="font-semibold text-white text-lg mb-4 relative"
           whileHover={{ scale: 1.02 }}
         >
           Kategoriler
           <div className="absolute -bottom-2 left-0 w-12 h-0.5 bg-gradient-to-r from-coral to-coral-glow rounded-full" />
         </motion.h3>
-        
+
         <ul className="space-y-2">
           {visibleCategories.map((category, index) => (
             <motion.li
@@ -325,7 +371,7 @@ function FooterCategories({ categories }: { categories?: Category[] }) {
               transition={{ delay: 0.25 + index * 0.05 }}
               viewport={{ once: true }}
             >
-              <Link 
+              <Link
                 href={`/kategori/${category.slug}`}
                 className="text-slate-400 hover:text-coral text-sm transition-all flex items-center gap-2 group"
               >
@@ -335,8 +381,8 @@ function FooterCategories({ categories }: { categories?: Category[] }) {
             </motion.li>
           ))}
         </ul>
-        
-        <Link 
+
+        <Link
           href="/hesaplayicilar"
           className="inline-flex items-center gap-1 text-coral text-sm mt-4 hover:text-coral-soft transition-colors"
         >
@@ -358,14 +404,14 @@ function FooterSupport() {
       viewport={{ once: true }}
     >
       <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-coral/30 transition-all duration-300 hover:bg-white/10">
-        <motion.h3 
+        <motion.h3
           className="font-semibold text-white text-lg mb-4 relative"
           whileHover={{ scale: 1.02 }}
         >
           Destek
           <div className="absolute -bottom-2 left-0 w-12 h-0.5 bg-gradient-to-r from-coral to-coral-glow rounded-full" />
         </motion.h3>
-        
+
         <ul className="space-y-3">
           {SUPPORT_LINKS.map((link, index) => (
             <motion.li
@@ -375,7 +421,7 @@ function FooterSupport() {
               transition={{ delay: 0.35 + index * 0.05 }}
               viewport={{ once: true }}
             >
-              <Link 
+              <Link
                 href={link.href}
                 className="text-slate-400 hover:text-coral text-sm transition-colors flex items-center gap-2 group"
               >
@@ -391,15 +437,15 @@ function FooterSupport() {
 }
 
 // Newsletter Section
-function FooterNewsletter({ 
-  email, 
-  setEmail, 
-  status, 
-  onSubmit 
-}: { 
-  email: string; 
-  setEmail: (email: string) => void; 
-  status: 'idle' | 'loading' | 'success' | 'error'; 
+function FooterNewsletter({
+  email,
+  setEmail,
+  status,
+  onSubmit,
+}: {
+  email: string;
+  setEmail: (email: string) => void;
+  status: 'idle' | 'loading' | 'success' | 'error';
   onSubmit: (e: React.FormEvent) => void;
 }) {
   return (
@@ -410,16 +456,13 @@ function FooterNewsletter({
       viewport={{ once: true }}
     >
       <div className="bg-gradient-to-br from-coral/10 to-nebula/20 backdrop-blur-sm rounded-2xl p-6 border border-coral/20 hover:border-coral/40 transition-all duration-300">
-        <motion.h3 
-          className="font-semibold text-white text-lg mb-2"
-          whileHover={{ scale: 1.02 }}
-        >
+        <motion.h3 className="font-semibold text-white text-lg mb-2" whileHover={{ scale: 1.02 }}>
           Bültene Abone Olun
         </motion.h3>
         <p className="text-slate-400 text-sm mb-4">
           Yeni hesaplayıcılar ve güncellemelerden haberdar olun.
         </p>
-        
+
         <form onSubmit={onSubmit} className="space-y-3">
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
@@ -432,7 +475,7 @@ function FooterNewsletter({
               disabled={status === 'loading' || status === 'success'}
             />
           </div>
-          
+
           <motion.button
             type="submit"
             disabled={status === 'loading' || status === 'success'}
@@ -448,7 +491,7 @@ function FooterNewsletter({
               <span className="flex items-center justify-center gap-2">
                 <motion.span
                   animate={{ rotate: 360 }}
-                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                  transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
                 >
                   <Clock className="w-4 h-4" />
                 </motion.span>
@@ -464,7 +507,7 @@ function FooterNewsletter({
             )}
           </motion.button>
         </form>
-        
+
         <p className="text-xs text-slate-500 mt-3">
           Spam göndermiyoruz. Gizliliğinize saygı duyuyoruz.
         </p>
@@ -474,11 +517,10 @@ function FooterNewsletter({
 }
 
 // Mobile Collapsible Sections
-function MobileCollapsibleSections({ 
-  categories,
+function MobileCollapsibleSections({
   expandedSections,
-  toggleSection 
-}: { 
+  toggleSection,
+}: {
   categories?: Category[];
   expandedSections: Record<string, boolean>;
   toggleSection: (section: string) => void;
@@ -492,7 +534,7 @@ function MobileCollapsibleSections({
         onToggle={() => toggleSection('company')}
       >
         <ul className="space-y-2 pt-2">
-          {COMPANY_LINKS.map(link => (
+          {COMPANY_LINKS.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className="text-slate-400 hover:text-coral text-sm">
                 {link.label}
@@ -509,7 +551,7 @@ function MobileCollapsibleSections({
         onToggle={() => toggleSection('legal')}
       >
         <ul className="space-y-2 pt-2">
-          {LEGAL_LINKS.map(link => (
+          {LEGAL_LINKS.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className="text-slate-400 hover:text-coral text-sm">
                 {link.label}
@@ -526,7 +568,10 @@ function MobileCollapsibleSections({
         onToggle={() => toggleSection('contact')}
       >
         <div className="space-y-3 pt-2">
-          <a href="mailto:info@financialcalcpro.com" className="flex items-center gap-2 text-slate-400 text-sm">
+          <a
+            href="mailto:info@financialcalcpro.com"
+            className="flex items-center gap-2 text-slate-400 text-sm"
+          >
             <Mail className="w-4 h-4 text-coral" />
             info@financialcalcpro.com
           </a>
@@ -541,15 +586,15 @@ function MobileCollapsibleSections({
 }
 
 // Collapsible Section Component
-function CollapsibleSection({ 
-  title, 
-  isOpen, 
-  onToggle, 
-  children 
-}: { 
-  title: string; 
-  isOpen: boolean; 
-  onToggle: () => void; 
+function CollapsibleSection({
+  title,
+  isOpen,
+  onToggle,
+  children,
+}: {
+  title: string;
+  isOpen: boolean;
+  onToggle: () => void;
   children: React.ReactNode;
 }) {
   return (
@@ -559,10 +604,7 @@ function CollapsibleSection({
         className="w-full px-4 py-3 flex items-center justify-between text-white font-medium"
       >
         {title}
-        <motion.div
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.2 }}
-        >
+        <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown className="w-4 h-4" />
         </motion.div>
       </button>
@@ -584,11 +626,9 @@ function CollapsibleSection({
 }
 
 // Bottom Bar
-function BottomBar({ 
+function BottomBar({
   settings,
-  expandedSections,
-  toggleSection 
-}: { 
+}: {
   settings?: SiteSettings;
   expandedSections: Record<string, boolean>;
   toggleSection: (section: string) => void;
@@ -611,8 +651,8 @@ function BottomBar({
 
         {/* Mobile Legal Links */}
         <div className="hidden lg:flex items-center gap-4">
-          {LEGAL_LINKS.map(link => (
-            <Link 
+          {LEGAL_LINKS.map((link) => (
+            <Link
               key={link.href}
               href={link.href}
               className="text-slate-500 hover:text-coral text-sm transition-colors"
@@ -654,7 +694,7 @@ function BottomBar({
             {/* Dropdown */}
             <div className="absolute bottom-full right-0 mb-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
               <div className="bg-white/10 backdrop-blur-sm rounded-lg border border-white/10 p-2 min-w-[100px]">
-                {['TR', 'EN', 'DE'].map(lang => (
+                {['TR', 'EN', 'DE'].map((lang) => (
                   <button
                     key={lang}
                     className="block w-full text-left px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-white/10 rounded"

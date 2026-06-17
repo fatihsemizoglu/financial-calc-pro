@@ -9,7 +9,6 @@ import {
 } from '@/components/Contact';
 import { ContactSEO, Breadcrumb } from '@/components/EnhancedSEO';
 import type { SiteSettings } from '@shared/schema';
-import { Card, CardContent } from '@/components/ui/card';
 import { ThumbsUp, Zap, Shield, Clock } from 'lucide-react';
 
 export default function Contact() {

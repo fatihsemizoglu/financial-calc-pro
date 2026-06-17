@@ -1,6 +1,6 @@
 /**
  * Main Layout Component (2026 Redesign)
- * 
+ *
  * Provides the core page structure with:
  * - Glassmorphism 2.0 header with category menu
  * - Animated gradient mesh background
@@ -9,20 +9,20 @@
  * - Service worker update notifications
  * - Cookie consent banner
  * - Scroll to top button
- * 
+ *
  */
-import { ReactNode, useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import type { SiteSettings, Category } from "@shared/schema";
-import { Header2026 } from "./layout/Header2026";
-import { Footer2026 } from "./layout/Footer2026";
-import { UpdateBanner } from "./UpdateBanner";
-import { CookieConsent } from "@/components/CookieConsent";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUp } from "lucide-react";
-import { CalculatorWidget } from "./CalculatorWidget";
-import { BottomNav } from "./BottomNav";
-import { useCalculationNotifications } from "@/hooks/useCalculationNotifications";
+import { ReactNode, useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import type { SiteSettings, Category } from '@shared/schema';
+import { Header2026 } from './layout/Header2026';
+import { Footer2026 } from './layout/Footer2026';
+import { UpdateBanner } from './UpdateBanner';
+import { CookieConsent } from '@/components/CookieConsent';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowUp } from 'lucide-react';
+import { CalculatorWidget } from './CalculatorWidget';
+import { BottomNav } from './BottomNav';
+import { useCalculationNotifications } from '@/hooks/useCalculationNotifications';
 
 interface LayoutProps {
   children: ReactNode;
@@ -50,7 +50,7 @@ function ScrollToTopButton() {
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: 'smooth',
     });
   };
 
@@ -74,13 +74,13 @@ function ScrollToTopButton() {
 
 export function Layout({ children }: LayoutProps) {
   const { data: settings } = useQuery<SiteSettings>({
-    queryKey: ["/api/settings"],
+    queryKey: ['/api/settings'],
     staleTime: 1000 * 60 * 5,
   });
   useCalculationNotifications();
 
   const { data: categories } = useQuery<Category[]>({
-    queryKey: ["/api/categories"],
+    queryKey: ['/api/categories'],
     staleTime: 1000 * 60 * 5,
   });
 
@@ -95,7 +95,9 @@ export function Layout({ children }: LayoutProps) {
       </a>
       <div className="min-h-screen flex flex-col bg-slate-50">
         <Header2026 settings={settings} categories={categories} />
-        <main id="main-content" className="flex-1 pb-20 md:pb-0" role="main">{children}</main>
+        <main id="main-content" className="flex-1 pb-20 md:pb-0" role="main">
+          {children}
+        </main>
         <Footer2026 categories={categories} />
         <CookieConsent />
         <ScrollToTopButton />

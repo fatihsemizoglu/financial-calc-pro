@@ -1,21 +1,33 @@
-import { useState, useCallback, useEffect } from "react";
-import { motion } from "framer-motion";
-import { Calculator, Code, FileCode, Plus, Pencil, X, Sparkles, Terminal, Loader2 } from "lucide-react";
-import { slugify } from "@/lib/slugify";
-import TiptapEditor from "@/components/TiptapEditor";
-import { CalculationResultEditor } from "@/components/CalculationResultEditor";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import { useCallback } from 'react';
+import { motion } from 'framer-motion';
 import {
-  Dialog, DialogContent, DialogTitle, DialogDescription
-} from "@/components/ui/dialog";
-import { useFormValidation } from "@/hooks/useFormValidation";
-import type { Calculation, InsertCalculation, Category } from "@shared/schema";
-import { ImageManager } from "./ImageManager";
+  Calculator,
+  Code,
+  FileCode,
+  Plus,
+  Pencil,
+  X,
+  Sparkles,
+  Terminal,
+  Loader2,
+} from 'lucide-react';
+import { slugify } from '@/lib/slugify';
+import { CalculationResultEditor } from '@/components/CalculationResultEditor';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import type { Calculation, InsertCalculation, Category } from '@shared/schema';
+import { ImageManager } from './ImageManager';
 
 interface CalcFormProps {
   dialogOpen: boolean;
@@ -42,14 +54,16 @@ interface CalcFormProps {
     isMain: boolean;
   }>;
   mainImage: string | null;
-  onImagesChange: (images: Array<{
-    id: string;
-    url: string;
-    altText: string | null;
-    caption: string | null;
-    orderIndex: number;
-    isMain: boolean;
-  }>) => void;
+  onImagesChange: (
+    images: Array<{
+      id: string;
+      url: string;
+      altText: string | null;
+      caption: string | null;
+      orderIndex: number;
+      isMain: boolean;
+    }>,
+  ) => void;
   onMainImageChange: (url: string | null) => void;
   // Related articles props
   relatedArticles: Array<{
@@ -77,23 +91,51 @@ const extractKeywords = (text: string): string => {
   const cleanText = stripHtmlTags(text).toLowerCase();
   // Stop words (Türkçe ve İngilizce)
   const stopWords = new Set([
-    've', 'veya', 'ile', 'için', 'olan', 'bir', 'bu', 'şu', 'o',
-    'the', 'and', 'or', 'for', 'with', 'that', 'this', 'is', 'are',
-    'bir', 'de', 'da', 'ki', 'ne', 'nasıl', 'neden', 'how', 'what',
-    'why', 'when', 'where', 'who', 'which'
+    've',
+    'veya',
+    'ile',
+    'için',
+    'olan',
+    'bir',
+    'bu',
+    'şu',
+    'o',
+    'the',
+    'and',
+    'or',
+    'for',
+    'with',
+    'that',
+    'this',
+    'is',
+    'are',
+    'bir',
+    'de',
+    'da',
+    'ki',
+    'ne',
+    'nasıl',
+    'neden',
+    'how',
+    'what',
+    'why',
+    'when',
+    'where',
+    'who',
+    'which',
   ]);
-  
+
   const words = cleanText
     .replace(/[^\w\söçşığüÖÇŞİĞÜ]/g, ' ')
     .split(/\s+/)
-    .filter(word => word.length > 3 && !stopWords.has(word));
-  
+    .filter((word) => word.length > 3 && !stopWords.has(word));
+
   // En sık geçen kelimeleri bul
   const wordCount: Record<string, number> = {};
-  words.forEach(word => {
+  words.forEach((word) => {
     wordCount[word] = (wordCount[word] || 0) + 1;
   });
-  
+
   return Object.entries(wordCount)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8)
@@ -114,16 +156,16 @@ const generateSeoFromContent = (
   title: string,
   existingMetaTitle?: string,
   existingMetaDescription?: string,
-  existingKeywords?: string
+  existingKeywords?: string,
 ): { metaTitle: string; metaDescription: string; keywords: string } => {
   const cleanContent = stripHtmlTags(content);
-  
+
   // SEO Başlık: Başlık varsa kullan, yoksa içerikten ilk cümle
   const metaTitle = existingMetaTitle || title || cleanContent.substring(0, 60).trim();
-  
+
   // SEO Açıklama: Mevcut açıklama varsa kullan, yoksa içerikten özet
   const metaDescription = existingMetaDescription || generateExcerpt(content, 155);
-  
+
   // Anahtar Kelimeler: Mevcut varsa kullan, yoksa içerikten çıkar
   const keywords = existingKeywords || extractKeywords(content);
 
@@ -135,13 +177,13 @@ export function CalcForm({
   editingCalculation,
   categories,
   formData,
-  useGutenberg,
-  blocks,
+  useGutenberg: _useGutenberg,
+  blocks: _blocks,
   isPending,
   onOpenChange,
   onFormDataChange,
-  onUseGutenbergChange,
-  onBlocksChange,
+  onUseGutenbergChange: _onUseGutenbergChange,
+  onBlocksChange: _onBlocksChange,
   onResetForm,
   onSubmit,
   calculationId,
@@ -159,32 +201,36 @@ export function CalcForm({
   };
 
   // Açıklama değiştiğinde özet ve SEO alanlarını otomatik güncelle
-  const handleExplanationChange = useCallback((value: string) => {
-    // Eğer kullanıcı özeti manuel olarak değiştirmişse, otomatik güncelleme
-    const currentDescription = formData.description || '';
-    
-    // Yeni SEO değerlerini hesapla
-    const seoData = generateSeoFromContent(
-      value,
-      formData.title,
-      formData.metaTitle ?? undefined,
-      formData.metaDescription ?? undefined,
-      formData.keywords ?? undefined
-    );
+  const handleExplanationChange = useCallback(
+    (value: string) => {
+      // Eğer kullanıcı özeti manuel olarak değiştirmişse, otomatik güncelleme
+      const currentDescription = formData.description || '';
 
-    onFormDataChange({
-      ...formData,
-      explanation: value,
-      // Özeti otomatik güncelle (kullanıcı manuel değiştirmemişse)
-      description: formData.description === currentDescription || !formData.description
-        ? generateExcerpt(value, 200)
-        : formData.description,
-      // SEO alanlarını otomatik güncelle
-      metaTitle: seoData.metaTitle,
-      metaDescription: seoData.metaDescription,
-      keywords: seoData.keywords,
-    });
-  }, [formData, onFormDataChange]);
+      // Yeni SEO değerlerini hesapla
+      const seoData = generateSeoFromContent(
+        value,
+        formData.title,
+        formData.metaTitle ?? undefined,
+        formData.metaDescription ?? undefined,
+        formData.keywords ?? undefined,
+      );
+
+      onFormDataChange({
+        ...formData,
+        explanation: value,
+        // Özeti otomatik güncelle (kullanıcı manuel değiştirmemişse)
+        description:
+          formData.description === currentDescription || !formData.description
+            ? generateExcerpt(value, 200)
+            : formData.description,
+        // SEO alanlarını otomatik güncelle
+        metaTitle: seoData.metaTitle,
+        metaDescription: seoData.metaDescription,
+        keywords: seoData.keywords,
+      });
+    },
+    [formData, onFormDataChange],
+  );
 
   // Başlık değiştiğinde SEO başlığını güncelle
   const handleTitleChange = (title: string) => {
@@ -193,7 +239,7 @@ export function CalcForm({
       title,
       formData.metaTitle ?? undefined,
       formData.metaDescription ?? undefined,
-      formData.keywords ?? undefined
+      formData.keywords ?? undefined,
     );
 
     onFormDataChange({
@@ -211,17 +257,19 @@ export function CalcForm({
         aria-labelledby="calc-dialog-title"
       >
         <DialogTitle id="calc-dialog-title" className="sr-only">
-          {editingCalculation ? "Hesaplama Düzenle" : "Yeni Hesaplama"}
+          {editingCalculation ? 'Hesaplama Düzenle' : 'Yeni Hesaplama'}
         </DialogTitle>
         <DialogDescription className="sr-only">
-          {editingCalculation ? "Mevcut hesaplamayı düzenleyin" : "Yeni bir hesaplama aracı oluşturun"}
+          {editingCalculation
+            ? 'Mevcut hesaplamayı düzenleyin'
+            : 'Yeni bir hesaplama aracı oluşturun'}
         </DialogDescription>
         {/* Fixed Gradient Header - Violet/Purple theme for Calculations section */}
         <div className="relative flex-shrink-0 bg-gradient-to-br from-violet-900 via-purple-900 to-indigo-900 p-6 text-white">
           <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIvPjwvc3ZnPg==')] opacity-50"></div>
           <div className="absolute top-0 right-0 w-[200px] h-[200px] bg-gradient-to-br from-violet-500/30 to-purple-500/30 rounded-full blur-3xl"></div>
           <div className="absolute bottom-0 left-0 w-[150px] h-[150px] bg-gradient-to-tr from-indigo-500/20 to-purple-500/20 rounded-full blur-3xl"></div>
-          
+
           <div className="relative flex items-center justify-between">
             <div className="flex items-center gap-4">
               <motion.div
@@ -238,14 +286,12 @@ export function CalcForm({
               </motion.div>
               <div>
                 <h2 className="text-2xl font-bold bg-gradient-to-r from-white via-purple-200 to-indigo-200 bg-clip-text text-transparent">
-                  {editingCalculation ? "Hesaplama Düzenle" : "Yeni Hesaplama"}
+                  {editingCalculation ? 'Hesaplama Düzenle' : 'Yeni Hesaplama'}
                 </h2>
-                <p className="text-violet-200/80 text-sm">
-                  Hesaplama bilgilerini girin
-                </p>
+                <p className="text-violet-200/80 text-sm">Hesaplama bilgilerini girin</p>
               </div>
             </div>
-            
+
             {/* Custom X Button */}
             <button
               onClick={onResetForm}
@@ -278,7 +324,10 @@ export function CalcForm({
                   value={formData.categoryId}
                   onValueChange={(value) => onFormDataChange({ ...formData, categoryId: value })}
                 >
-                  <SelectTrigger data-testid="select-category" className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg">
+                  <SelectTrigger
+                    data-testid="select-category"
+                    className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
+                  >
                     <SelectValue placeholder="Kategori seçin" />
                   </SelectTrigger>
                   <SelectContent className="rounded-lg">
@@ -316,7 +365,7 @@ export function CalcForm({
                 <Textarea
                   id="excerpt"
                   rows={3}
-                  value={formData.description || ""}
+                  value={formData.description || ''}
                   onChange={(e) => onFormDataChange({ ...formData, description: e.target.value })}
                   placeholder="Açıklama bölümüne yazdığınız içerikten otomatik olarak oluşturulur"
                   data-testid="input-description"
@@ -326,12 +375,10 @@ export function CalcForm({
               <div className="space-y-2">
                 <Label htmlFor="explanation" className="flex items-center gap-2">
                   Açıklama
-                  <span className="text-xs text-slate-500 font-normal">
-                    (Rich Text Editor)
-                  </span>
+                  <span className="text-xs text-slate-500 font-normal">(Rich Text Editor)</span>
                 </Label>
                 <CalculationResultEditor
-                  content={formData.explanation || ""}
+                  content={formData.explanation || ''}
                   onChange={handleExplanationChange}
                 />
               </div>
@@ -350,7 +397,9 @@ export function CalcForm({
                   onClick={() => onFormDataChange({ ...formData, calculationType: 'standard' })}
                 >
                   <div className="flex items-center gap-3">
-                    <Calculator className={`h-6 w-6 ${formData.calculationType === 'standard' ? 'text-violet-500' : 'text-slate-400'}`} />
+                    <Calculator
+                      className={`h-6 w-6 ${formData.calculationType === 'standard' ? 'text-violet-500' : 'text-slate-400'}`}
+                    />
                     <div>
                       <p className="font-semibold">Standart</p>
                       <p className="text-xs text-slate-500">JSON tabanlı formül ile hesaplama</p>
@@ -366,10 +415,14 @@ export function CalcForm({
                   onClick={() => onFormDataChange({ ...formData, calculationType: 'custom_html' })}
                 >
                   <div className="flex items-center gap-3">
-                    <Code className={`h-6 w-6 ${formData.calculationType === 'custom_html' ? 'text-violet-500' : 'text-slate-400'}`} />
+                    <Code
+                      className={`h-6 w-6 ${formData.calculationType === 'custom_html' ? 'text-violet-500' : 'text-slate-400'}`}
+                    />
                     <div>
                       <p className="font-semibold">Özel HTML</p>
-                      <p className="text-xs text-slate-500">Kendi HTML/CSS/JS kodunuz ile hesaplama</p>
+                      <p className="text-xs text-slate-500">
+                        Kendi HTML/CSS/JS kodunuz ile hesaplama
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -382,7 +435,9 @@ export function CalcForm({
                   onClick={() => onFormDataChange({ ...formData, calculationType: 'python' })}
                 >
                   <div className="flex items-center gap-3">
-                    <Terminal className={`h-6 w-6 ${formData.calculationType === 'python' ? 'text-emerald-500' : 'text-slate-400'}`} />
+                    <Terminal
+                      className={`h-6 w-6 ${formData.calculationType === 'python' ? 'text-emerald-500' : 'text-slate-400'}`}
+                    />
                     <div>
                       <p className="font-semibold">Python Kodu</p>
                       <p className="text-xs text-slate-500">Python script ile hesaplama</p>
@@ -400,7 +455,7 @@ export function CalcForm({
                   <Textarea
                     id="fields"
                     rows={4}
-                    value={formData.fields || "[]"}
+                    value={formData.fields || '[]'}
                     onChange={(e) => onFormDataChange({ ...formData, fields: e.target.value })}
                     placeholder='[{"name":"tutar","label":"Tutar","type":"number"}]'
                     required={formData.calculationType === 'standard'}
@@ -413,7 +468,7 @@ export function CalcForm({
                   <Textarea
                     id="formula"
                     rows={4}
-                    value={formData.formula || "{}"}
+                    value={formData.formula || '{}'}
                     onChange={(e) => onFormDataChange({ ...formData, formula: e.target.value })}
                     placeholder='{"sonuc":"{tutar} * 1.20"}'
                     required={formData.calculationType === 'standard'}
@@ -437,7 +492,7 @@ export function CalcForm({
                   <Textarea
                     id="customHtml"
                     rows={10}
-                    value={formData.customHtml || ""}
+                    value={formData.customHtml || ''}
                     onChange={(e) => onFormDataChange({ ...formData, customHtml: e.target.value })}
                     placeholder={`<!DOCTYPE html>
 <html>
@@ -486,7 +541,7 @@ export function CalcForm({
                   <Textarea
                     id="pythonInputs"
                     rows={4}
-                    value={formData.fields || "[]"}
+                    value={formData.fields || '[]'}
                     onChange={(e) => onFormDataChange({ ...formData, fields: e.target.value })}
                     placeholder='[{"name":"tutar","label":"Tutar","type":"number"},{"name":"oran","label":"Faiz Oranı","type":"number"}]'
                     className="font-mono text-sm bg-slate-50 border-slate-200 focus:border-emerald-500 focus:ring-emerald-500 rounded-lg"
@@ -507,8 +562,10 @@ export function CalcForm({
                     <Textarea
                       id="pythonCode"
                       rows={12}
-                      value={formData.pythonCode || ""}
-                      onChange={(e) => onFormDataChange({ ...formData, pythonCode: e.target.value })}
+                      value={formData.pythonCode || ''}
+                      onChange={(e) =>
+                        onFormDataChange({ ...formData, pythonCode: e.target.value })
+                      }
                       placeholder={`# Python kodunuzu buraya yazın
 # Girdi alanlarına inputs['alan_adi'] ile erişebilirsiniz
 # Sonucu result değişkenine atayın
@@ -528,7 +585,10 @@ result = {
                   </div>
                   <div className="flex items-center gap-2 text-xs text-slate-500">
                     <Terminal className="h-4 w-4 text-emerald-500" />
-                    <span>Python 3 kullanın. Girdilere inputs dict'i ile erişin, sonucu result dict'ine atayın</span>
+                    <span>
+                      Python 3 kullanın. Girdilere inputs dict'i ile erişin, sonucu result dict'ine
+                      atayın
+                    </span>
                   </div>
                 </div>
 
@@ -542,8 +602,10 @@ result = {
                   <Textarea
                     id="pythonOutputTemplate"
                     rows={4}
-                    value={formData.outputTemplate || ""}
-                    onChange={(e) => onFormDataChange({ ...formData, outputTemplate: e.target.value })}
+                    value={formData.outputTemplate || ''}
+                    onChange={(e) =>
+                      onFormDataChange({ ...formData, outputTemplate: e.target.value })
+                    }
                     placeholder={`<div class="result">
   <p>Hesaplanan: {hesaplanan} ₺</p>
   <p>Toplam: {toplam} ₺</p>
@@ -584,7 +646,9 @@ result = {
 
             {/* Badge Selection */}
             <div className="space-y-3 p-4 bg-gradient-to-r from-violet-50 to-purple-50 rounded-xl border border-violet-100">
-              <Label className="text-sm font-semibold text-violet-800">🏷️ Rozet (Badge) Seçimi</Label>
+              <Label className="text-sm font-semibold text-violet-800">
+                🏷️ Rozet (Badge) Seçimi
+              </Label>
               <p className="text-xs text-violet-600 mb-3">
                 Rozetler, hesaplamaların ana sayfada hangi bölümlerde gösterileceğini belirler
               </p>
@@ -596,9 +660,9 @@ result = {
                     size="sm"
                     onClick={() => onFormDataChange({ ...formData, badge: null })}
                     className={`rounded-lg transition-all ${
-                      formData.badge === null || formData.badge === undefined 
-                        ? "bg-slate-800 text-white hover:bg-slate-900 shadow-md"
-                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                      formData.badge === null || formData.badge === undefined
+                        ? 'bg-slate-800 text-white hover:bg-slate-900 shadow-md'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
                     }`}
                   >
                     Rozet Yok
@@ -609,8 +673,8 @@ result = {
                     onClick={() => onFormDataChange({ ...formData, badge: 'new' })}
                     className={`rounded-lg transition-all ${
                       formData.badge === 'new'
-                        ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-md shadow-emerald-500/20"
-                        : "bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50"
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-md shadow-emerald-500/20'
+                        : 'bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50'
                     }`}
                   >
                     <span className="mr-1">✨</span> Yeni
@@ -621,8 +685,8 @@ result = {
                     onClick={() => onFormDataChange({ ...formData, badge: 'popular' })}
                     className={`rounded-lg transition-all ${
                       formData.badge === 'popular'
-                        ? "bg-orange-600 text-white hover:bg-orange-700 shadow-md shadow-orange-500/20"
-                        : "bg-white text-orange-700 border border-orange-200 hover:bg-orange-50"
+                        ? 'bg-orange-600 text-white hover:bg-orange-700 shadow-md shadow-orange-500/20'
+                        : 'bg-white text-orange-700 border border-orange-200 hover:bg-orange-50'
                     }`}
                   >
                     <span className="mr-1">🔥</span> Popüler Hesaplamalar
@@ -633,17 +697,19 @@ result = {
                     onClick={() => onFormDataChange({ ...formData, badge: 'editor_pick' })}
                     className={`rounded-lg transition-all ${
                       formData.badge === 'editor_pick'
-                        ? "bg-amber-600 text-white hover:bg-amber-700 shadow-md shadow-amber-500/20"
-                        : "bg-white text-amber-700 border border-amber-200 hover:bg-amber-50"
+                        ? 'bg-amber-600 text-white hover:bg-amber-700 shadow-md shadow-amber-500/20'
+                        : 'bg-white text-amber-700 border border-amber-200 hover:bg-amber-50'
                     }`}
                   >
                     <span className="mr-1">⭐</span> Editörün Seçtikleri
                   </Button>
                 </div>
                 <div className="text-xs text-slate-500 mt-2">
-                  <strong>🔥 Popüler:</strong> Kullanıcıların en çok kullandığı hesaplamalar (otomatik sıralanır)
+                  <strong>🔥 Popüler:</strong> Kullanıcıların en çok kullandığı hesaplamalar
+                  (otomatik sıralanır)
                   <br />
-                  <strong>⭐ Editörün Seçtikleri:</strong> Editör tarafından özel olarak seçilen hesaplamalar
+                  <strong>⭐ Editörün Seçtikleri:</strong> Editör tarafından özel olarak seçilen
+                  hesaplamalar
                 </div>
               </div>
             </div>
@@ -657,7 +723,7 @@ result = {
                   Kategoriye göre filtrelenir
                 </span>
               </div>
-              
+
               {formData.categoryId ? (
                 availableBlogPosts.length > 0 ? (
                   <div className="space-y-2">
@@ -676,9 +742,14 @@ result = {
                             onChange={(e) => {
                               const isChecked = e.target.checked;
                               const currentIds = relatedArticles.map((a) => a.blogPostId);
-                              console.log('[CalcForm Checkbox]', post.title, '- Checked:', isChecked);
+                              console.log(
+                                '[CalcForm Checkbox]',
+                                post.title,
+                                '- Checked:',
+                                isChecked,
+                              );
                               console.log('[CalcForm Checkbox] Current IDs:', currentIds);
-                              
+
                               if (isChecked) {
                                 const newIds = [...currentIds, post.id];
                                 console.log('[CalcForm Checkbox] Adding post. New IDs:', newIds);
@@ -737,7 +808,7 @@ result = {
                 <Label htmlFor="metaTitle">SEO Başlık</Label>
                 <Input
                   id="metaTitle"
-                  value={formData.metaTitle || ""}
+                  value={formData.metaTitle || ''}
                   onChange={(e) => onFormDataChange({ ...formData, metaTitle: e.target.value })}
                   placeholder="Arama motorlarında görünecek başlık"
                   className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
@@ -748,8 +819,10 @@ result = {
                 <Textarea
                   id="metaDescription"
                   rows={2}
-                  value={formData.metaDescription || ""}
-                  onChange={(e) => onFormDataChange({ ...formData, metaDescription: e.target.value })}
+                  value={formData.metaDescription || ''}
+                  onChange={(e) =>
+                    onFormDataChange({ ...formData, metaDescription: e.target.value })
+                  }
                   placeholder="Arama motorlarında görünecek açıklama"
                   className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 resize-none rounded-lg"
                 />
@@ -758,7 +831,7 @@ result = {
                 <Label htmlFor="keywords">SEO Anahtar Kelimeler</Label>
                 <Input
                   id="keywords"
-                  value={formData.keywords || ""}
+                  value={formData.keywords || ''}
                   onChange={(e) => onFormDataChange({ ...formData, keywords: e.target.value })}
                   placeholder="KDV, hesaplama, finans (virgülle ayırın)"
                   className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
@@ -772,7 +845,9 @@ result = {
         <div className="flex-shrink-0 border-t border-slate-200 bg-white px-6 py-4">
           <div className="flex items-center justify-between">
             <p className="text-xs text-slate-400">
-              {editingCalculation ? `Düzenleniyor: ${editingCalculation.title}` : 'Yeni hesaplama aracı'}
+              {editingCalculation
+                ? `Düzenleniyor: ${editingCalculation.title}`
+                : 'Yeni hesaplama aracı'}
             </p>
             <div className="flex items-center gap-2">
               <Button

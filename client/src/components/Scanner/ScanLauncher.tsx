@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { ScanModal, type PayrollFormData, type InvoiceFormData, type BankFormData } from './ScanModal';
+import {
+  ScanModal,
+  type PayrollFormData,
+  type InvoiceFormData,
+  type BankFormData,
+} from './ScanModal';
 import { ScanLine } from 'lucide-react';
 import { useLocation } from 'wouter';
 import type { DocumentType } from '@/lib/scanner/documentDispatcher';
@@ -66,8 +71,10 @@ export function ScanLauncher({
 
   const classes = {
     hero: 'inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/80 backdrop-blur-md border border-violet-200/60 shadow-sm hover:shadow-md hover:border-violet-300/80 text-sm font-semibold text-violet-700 transition-all dark:bg-slate-800/70 dark:border-violet-800/50 dark:text-violet-200 dark:hover:border-violet-700',
-    inline: 'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-600 hover:to-fuchsia-600 text-white text-sm font-medium shadow-sm hover:shadow-md transition-all',
-    compact: 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-medium transition-colors dark:bg-violet-900/30 dark:hover:bg-violet-900/50 dark:text-violet-200',
+    inline:
+      'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-600 hover:to-fuchsia-600 text-white text-sm font-medium shadow-sm hover:shadow-md transition-all',
+    compact:
+      'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-medium transition-colors dark:bg-violet-900/30 dark:hover:bg-violet-900/50 dark:text-violet-200',
   };
 
   return (

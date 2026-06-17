@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
-import { FileText, CheckCircle2, Clock } from "lucide-react";
+import { motion } from 'framer-motion';
+import { Card, CardContent } from '@/components/ui/card';
+import { FileText, CheckCircle2, Clock } from 'lucide-react';
 
 interface BlogStatsProps {
   totalCount: number;
@@ -16,7 +16,7 @@ export function BlogStats({ totalCount, publishedCount, draftCount }: BlogStatsP
       transition={{ duration: 0.5, delay: 0.1 }}
       className="grid gap-6 sm:grid-cols-1 md:grid-cols-3"
     >
-      <motion.div whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
+      <motion.div whileHover={{ y: -5 }} transition={{ type: 'spring', stiffness: 300 }}>
         <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/20">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
           <CardContent className="pt-6">
@@ -34,7 +34,7 @@ export function BlogStats({ totalCount, publishedCount, draftCount }: BlogStatsP
         </Card>
       </motion.div>
 
-      <motion.div whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
+      <motion.div whileHover={{ y: -5 }} transition={{ type: 'spring', stiffness: 300 }}>
         <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg shadow-green-500/20">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
           <CardContent className="pt-6">
@@ -52,7 +52,7 @@ export function BlogStats({ totalCount, publishedCount, draftCount }: BlogStatsP
         </Card>
       </motion.div>
 
-      <motion.div whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
+      <motion.div whileHover={{ y: -5 }} transition={{ type: 'spring', stiffness: 300 }}>
         <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/20">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
           <CardContent className="pt-6">

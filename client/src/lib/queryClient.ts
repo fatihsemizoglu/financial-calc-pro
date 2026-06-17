@@ -1,46 +1,10 @@
-import { QueryClient, QueryFunction, QueryKey } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
-
-let isRefreshing = false;
-let refreshPromise: Promise<boolean> | null = null;
+import { QueryClient, QueryFunction } from '@tanstack/react-query';
 
 async function checkResOk(res: Response): Promise<Response> {
   if (!res.ok) {
     throw new Error(`HTTP error! status: ${res.status}`);
   }
   return res;
-}
-
-async function tryRefreshToken(): Promise<boolean> {
-  if (isRefreshing && refreshPromise) {
-    return refreshPromise;
-  }
-
-  isRefreshing = true;
-  refreshPromise = (async () => {
-    try {
-      const { error } = await supabase.auth.refreshSession();
-      return !error;
-    } catch {
-      return false;
-    } finally {
-      isRefreshing = false;
-      refreshPromise = null;
-    }
-  })();
-
-  return refreshPromise;
-}
-
-async function getAuthToken(): Promise<string | null> {
-  try {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    return session?.access_token || null;
-  } catch {
-    return null;
-  }
 }
 
 function getCookie(name: string): string | null {
@@ -82,31 +46,12 @@ export async function apiRequest(
     headers['X-CSRF-Token'] = csrfToken;
   }
 
-  const token = await getAuthToken();
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const doFetch = () =>
-    fetch(constructedUrl, {
-      method,
-      headers,
-      body: data ? (data instanceof FormData ? data : JSON.stringify(data)) : undefined,
-      credentials: 'include',
-    });
-
-  let res = await doFetch();
-
-  if (res.status === 401) {
-    const refreshed = await tryRefreshToken();
-    if (refreshed) {
-      const newToken = await getAuthToken();
-      if (newToken) {
-        headers['Authorization'] = `Bearer ${newToken}`;
-      }
-      res = await doFetch();
-    }
-  }
+  const res = await fetch(constructedUrl, {
+    method,
+    headers,
+    body: data ? (data instanceof FormData ? data : JSON.stringify(data)) : undefined,
+    credentials: 'include',
+  });
 
   if (!res.ok) {
     let errorMessage = `${res.status}: `;
@@ -152,11 +97,7 @@ export const getQueryFn =
       url = `${envBase}${queryPath}`;
     }
 
-    const token = await getAuthToken();
     const headers: Record<string, string> = {};
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
 
     const res = await fetch(url, {
       credentials: 'include',
@@ -195,12 +136,6 @@ export const queryClient = new QueryClient({
     },
   },
 });
-
-// Clear any legacy cached data on app load
-if (typeof window !== 'undefined') {
-  localStorage.removeItem('fc_query_cache');
-  localStorage.removeItem('fc_query_cache_backup');
-}
 
 // Enhanced query cache persistence
 export class QueryCacheManager {
@@ -388,3 +323,50 @@ export class QueryCacheManager {
 
 // Export cache manager instance
 export const queryCacheManager = QueryCacheManager.getInstance();
+
+// Auto-persist query cache on change and hydrate on load
+if (typeof window !== 'undefined') {
+  let saveTimeout: any = null;
+  queryClient.getQueryCache().subscribe((event) => {
+    // Only persist query data on success or change
+    if (event.type === 'updated' && event.action.type === 'success') {
+      if (saveTimeout) clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(async () => {
+        try {
+          const queries = queryClient.getQueryCache().getAll();
+          const cacheData = queries
+            .filter((q) => q.state.status === 'success' && q.queryKey[0] !== '/api/admin') // don't cache admin queries
+            .map((q) => ({
+              queryKey: q.queryKey,
+              state: {
+                data: q.state.data,
+                dataUpdatedAt: q.state.dataUpdatedAt,
+              },
+            }));
+          await queryCacheManager.saveCache(cacheData);
+        } catch (err) {
+          console.warn('Failed to auto-save query cache:', err);
+        }
+      }, 1000); // Debounce saves by 1 second
+    }
+  });
+
+  // Load and hydrate cache on startup
+  (async () => {
+    try {
+      // Delay slightly to let components mount
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const cacheData = await queryCacheManager.loadCache();
+      if (cacheData && Array.isArray(cacheData)) {
+        cacheData.forEach((q: any) => {
+          queryClient.setQueryData(q.queryKey, q.state.data, {
+            updatedAt: q.state.dataUpdatedAt,
+          });
+        });
+        console.log(`🚀 Hydrated ${cacheData.length} queries from persistent cache`);
+      }
+    } catch (err) {
+      console.warn('Failed to hydrate query cache:', err);
+    }
+  })();
+}

@@ -1,8 +1,5 @@
 import { type Express, type Request, type Response } from 'express';
 import { getSupabase } from '../database';
-import { CalculationStorage } from '../storage/CalculationStorage';
-import { BlogStorage } from '../storage/BlogStorage';
-import { asyncHandler } from '../lib/asyncHandler.js';
 
 export interface SearchResult {
   id: string;
@@ -93,12 +90,16 @@ function parseCalculationRow(row: Record<string, unknown>): Record<string, unkno
   if (obj['formula'] && typeof obj['formula'] === 'string') {
     try {
       obj['formula'] = JSON.parse(obj['formula'] as string);
-    } catch {}
+    } catch {
+      /* ignore parse errors */
+    }
   }
   if (obj['fields'] && typeof obj['fields'] === 'string') {
     try {
       obj['fields'] = JSON.parse(obj['fields'] as string);
-    } catch {}
+    } catch {
+      /* ignore parse errors */
+    }
   }
   return obj;
 }
@@ -108,7 +109,9 @@ function parseBlogPostRow(row: Record<string, unknown>): Record<string, unknown>
   if (obj['tags'] && typeof obj['tags'] === 'string') {
     try {
       obj['tags'] = JSON.parse(obj['tags'] as string);
-    } catch {}
+    } catch {
+      /* ignore parse errors */
+    }
   }
   return obj;
 }

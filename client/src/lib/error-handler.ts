@@ -6,7 +6,7 @@ export class AppError extends Error {
     message: string,
     public code: string,
     public statusCode: number = 500,
-    public context?: Record<string, unknown>
+    public context?: Record<string, unknown>,
   ) {
     super(message);
     this.name = 'AppError';
@@ -14,7 +14,11 @@ export class AppError extends Error {
 }
 
 export class ValidationError extends AppError {
-  constructor(message: string, public field?: string, public value?: unknown) {
+  constructor(
+    message: string,
+    public field?: string,
+    public value?: unknown,
+  ) {
     super(message, 'VALIDATION_ERROR', 400, { field, value });
     this.name = 'ValidationError';
   }
@@ -90,12 +94,9 @@ export function generateErrorId(): string {
 /**
  * Create error report for logging/monitoring
  */
-export function createErrorReport(
-  error: Error,
-  context?: Record<string, unknown>
-): ErrorReport {
+export function createErrorReport(error: Error, context?: Record<string, unknown>): ErrorReport {
   const appError = error instanceof AppError ? error : null;
-  
+
   return {
     id: generateErrorId(),
     timestamp: new Date(),
@@ -114,7 +115,7 @@ export function createErrorReport(
  */
 export function logError(error: Error, context?: Record<string, unknown>): string {
   const report = createErrorReport(error, context);
-  
+
   // Always log to console
   console.error(`[${report.id}]`, report.message, {
     code: report.code,
@@ -122,14 +123,14 @@ export function logError(error: Error, context?: Record<string, unknown>): strin
     stack: report.stack,
     context: report.context,
   });
-  
+
   // In production, you would send to monitoring service
   // For example: Sentry, LogRocket, etc.
   if (!import.meta.env.DEV) {
     // sendToMonitoring(report);
     console.info(`[${report.id}] Error logged to monitoring service`);
   }
-  
+
   return report.id;
 }
 
@@ -150,7 +151,7 @@ export function handleApiError(error: unknown): {
       retryable: error.statusCode >= 500,
     };
   }
-  
+
   if (error instanceof TypeError && error.message.includes('fetch')) {
     return {
       message: 'Network error',
@@ -159,7 +160,7 @@ export function handleApiError(error: unknown): {
       retryable: true,
     };
   }
-  
+
   // Unknown error
   return {
     message: 'An unexpected error occurred',
@@ -201,45 +202,37 @@ export async function retry<T>(
     baseDelay?: number;
     maxDelay?: number;
     onRetry?: (error: Error, attempt: number) => void;
-  } = {}
+  } = {},
 ): Promise<T> {
-  const {
-    maxAttempts = 3,
-    baseDelay = 1000,
-    maxDelay = 10000,
-    onRetry,
-  } = options;
-  
+  const { maxAttempts = 3, baseDelay = 1000, maxDelay = 10000, onRetry } = options;
+
   let lastError: Error;
-  
+
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       return await fn();
     } catch (error) {
       lastError = error as Error;
-      
+
       if (attempt < maxAttempts) {
         const delay = Math.min(baseDelay * Math.pow(2, attempt - 1), maxDelay);
-        
+
         if (onRetry) {
           onRetry(lastError, attempt);
         }
-        
-        await new Promise(resolve => setTimeout(resolve, delay));
+
+        await new Promise((resolve) => setTimeout(resolve, delay));
       }
     }
   }
-  
+
   throw lastError!;
 }
 
 /**
  * Safe async function wrapper with error handling
  */
-export function safeAsync<T>(
-  fn: () => Promise<T>,
-  errorHandler?: (error: Error) => T
-): Promise<T> {
+export function safeAsync<T>(fn: () => Promise<T>, errorHandler?: (error: Error) => T): Promise<T> {
   return fn().catch((error) => {
     logError(error);
     if (errorHandler) {
@@ -252,9 +245,7 @@ export function safeAsync<T>(
 /**
  * Async function that returns null on error
  */
-export function safeAsyncNull<T>(
-  fn: () => Promise<T>
-): Promise<T | null> {
+export function safeAsyncNull<T>(fn: () => Promise<T>): Promise<T | null> {
   return safeAsync(fn, () => null);
 }
 
@@ -275,11 +266,11 @@ export function formatErrorForDisplay(error: Error): string {
   if (error instanceof AppError) {
     return getUserFriendlyMessage(error);
   }
-  
+
   // Truncate long error messages
   if (error.message.length > 200) {
     return error.message.substring(0, 200) + '...';
   }
-  
+
   return error.message;
 }

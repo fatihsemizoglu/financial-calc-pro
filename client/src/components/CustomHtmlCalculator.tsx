@@ -2,13 +2,12 @@ import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 
 interface CustomHtmlCalculatorProps {
   customHtml: string;
-  id?: string;
 }
 
-export function CustomHtmlCalculator({ customHtml, id }: CustomHtmlCalculatorProps) {
+export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error] = useState<string | null>(null);
   const [iframeHeight, setIframeHeight] = useState<number>(100);
   const [key, setKey] = useState(0);
   const isInitializedRef = useRef(false);

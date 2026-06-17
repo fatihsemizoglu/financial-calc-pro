@@ -1,38 +1,40 @@
-import { motion } from "framer-motion";
-import { ArrowRight, Calculator, Shield, Zap, TrendingUp, Percent, FileText } from "lucide-react";
-import { HeroSearch } from "@/components/Search/HeroSearch";
-import { useQuery } from "@tanstack/react-query";
+import { motion } from 'framer-motion';
+import { ArrowRight, Calculator, TrendingUp, Percent, FileText } from 'lucide-react';
+import { HeroSearch } from '@/components/Search/HeroSearch';
+import { useQuery } from '@tanstack/react-query';
 
 export function Hero2026() {
   // Fetch settings from server
   const { data: settings } = useQuery<any>({
-    queryKey: ["/api/settings"],
+    queryKey: ['/api/settings'],
   });
 
   // Settings values with fallbacks
-  const heroBadgeText = settings?.heroBadgeText || "Ücretsiz Hesaplama Platformu";
-  const heroTitle1 = settings?.heroTitle1 || "Tüm Hesaplamalariniz";
-  const heroTitle2 = settings?.heroTitle2 || "Tek Bir Platformda";
-  const heroDescription = settings?.heroDescription || "Profesyonel finansal hesaplama araçlari ile dogru ve hizli sonuçlar alin";
+  const heroBadgeText = settings?.heroBadgeText || 'Ücretsiz Hesaplama Platformu';
+  const heroTitle1 = settings?.heroTitle1 || 'Tüm Hesaplamalariniz';
+  const heroTitle2 = settings?.heroTitle2 || 'Tek Bir Platformda';
+  const heroDescription =
+    settings?.heroDescription ||
+    'Profesyonel finansal hesaplama araçlari ile dogru ve hizli sonuçlar alin';
 
   const features = [
     {
       icon: Calculator,
-      title: "50+ Hesaplama",
-      description: "Kredi, faiz, KDV ve daha fazlasi",
-      color: "coral",
+      title: '50+ Hesaplama',
+      description: 'Kredi, faiz, KDV ve daha fazlasi',
+      color: 'coral',
     },
     {
       icon: TrendingUp,
-      title: "Anlik Sonuç",
-      description: "Saniyeler içinde hesapla",
-      color: "emerald",
+      title: 'Anlik Sonuç',
+      description: 'Saniyeler içinde hesapla',
+      color: 'emerald',
     },
     {
       icon: FileText,
-      title: "Detayli Rapor",
-      description: "Yevmiye kayitlari ve açiklamalar",
-      color: "blue",
+      title: 'Detayli Rapor',
+      description: 'Yevmiye kayitlari ve açiklamalar',
+      color: 'blue',
     },
   ];
 
@@ -70,7 +72,7 @@ export function Hero2026() {
           transition={{
             duration: 8,
             repeat: Infinity,
-            ease: "easeInOut",
+            ease: 'easeInOut',
           }}
           className="absolute top-20 right-10 w-96 h-96 bg-gradient-to-br from-coral-400/20 to-orange-300/20 rounded-full blur-3xl"
         />
@@ -82,7 +84,7 @@ export function Hero2026() {
           transition={{
             duration: 10,
             repeat: Infinity,
-            ease: "easeInOut",
+            ease: 'easeInOut',
             delay: 2,
           }}
           className="absolute bottom-20 left-10 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-cyan-300/20 rounded-full blur-3xl"
@@ -95,7 +97,7 @@ export function Hero2026() {
           transition={{
             duration: 12,
             repeat: Infinity,
-            ease: "easeInOut",
+            ease: 'easeInOut',
             delay: 4,
           }}
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-br from-emerald-400/10 to-teal-300/10 rounded-full blur-3xl"
@@ -115,21 +117,30 @@ export function Hero2026() {
             transition={{
               duration: 6 + i * 0.5,
               repeat: Infinity,
-              ease: "easeInOut",
+              ease: 'easeInOut',
               delay: i * 0.3,
             }}
             className={`absolute opacity-20 ${
-              i === 0 ? "top-20 left-10" :
-              i === 1 ? "top-32 right-20" :
-              i === 2 ? "bottom-40 left-20" :
-              i === 3 ? "bottom-20 right-10" :
-              i === 4 ? "top-1/2 left-5" :
-              "top-1/3 right-5"
+              i === 0
+                ? 'top-20 left-10'
+                : i === 1
+                  ? 'top-32 right-20'
+                  : i === 2
+                    ? 'bottom-40 left-20'
+                    : i === 3
+                      ? 'bottom-20 right-10'
+                      : i === 4
+                        ? 'top-1/2 left-5'
+                        : 'top-1/3 right-5'
             }`}
           >
-            {i % 3 === 0 ? <Calculator className="w-8 h-8 text-coral" /> :
-             i % 3 === 1 ? <Percent className="w-8 h-8 text-blue-500" /> :
-             <TrendingUp className="w-8 h-8 text-emerald-500" />}
+            {i % 3 === 0 ? (
+              <Calculator className="w-8 h-8 text-coral" />
+            ) : i % 3 === 1 ? (
+              <Percent className="w-8 h-8 text-blue-500" />
+            ) : (
+              <TrendingUp className="w-8 h-8 text-emerald-500" />
+            )}
           </motion.div>
         ))}
       </div>
@@ -217,9 +228,9 @@ export function Hero2026() {
             className="flex items-center justify-center gap-8 md:gap-16 mb-16"
           >
             {[
-              { value: "50+", label: "Hesaplama Araci" },
-              { value: "100K+", label: "Aylik Kullanici" },
-              { value: "Free", label: "Ücretsiz Kullanim" },
+              { value: '50+', label: 'Hesaplama Araci' },
+              { value: '100K+', label: 'Aylik Kullanici' },
+              { value: 'Free', label: 'Ücretsiz Kullanim' },
             ].map((stat, index) => (
               <div key={index} className="text-center">
                 <div className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 bg-clip-text text-transparent">
@@ -235,7 +246,7 @@ export function Hero2026() {
             variants={containerVariants}
             className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto"
           >
-            {features.map((feature, index) => (
+            {features.map((feature) => (
               <motion.div
                 key={feature.title}
                 variants={itemVariants}
@@ -243,31 +254,39 @@ export function Hero2026() {
                 className="group relative bg-white rounded-2xl p-6 shadow-lg shadow-slate-200/50 border border-slate-100 hover:shadow-xl hover:shadow-slate-200/60 transition-all duration-300 overflow-hidden"
               >
                 {/* Gradient accent */}
-                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${
-                  feature.color === 'coral' ? 'from-coral-500 to-orange-500' :
-                  feature.color === 'emerald' ? 'from-emerald-500 to-teal-500' :
-                  'from-blue-500 to-cyan-500'
-                }`} />
+                <div
+                  className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${
+                    feature.color === 'coral'
+                      ? 'from-coral-500 to-orange-500'
+                      : feature.color === 'emerald'
+                        ? 'from-emerald-500 to-teal-500'
+                        : 'from-blue-500 to-cyan-500'
+                  }`}
+                />
 
                 {/* Icon */}
-                <div className={`inline-flex p-3 rounded-xl mb-4 ${
-                  feature.color === 'coral' ? 'bg-gradient-to-br from-coral-500/10 to-orange-500/10' :
-                  feature.color === 'emerald' ? 'bg-gradient-to-br from-emerald-500/10 to-teal-500/10' :
-                  'bg-gradient-to-br from-blue-500/10 to-cyan-500/10'
-                }`}>
-                  <feature.icon className={`w-6 h-6 ${
-                    feature.color === 'coral' ? 'text-coral-500' :
-                    feature.color === 'emerald' ? 'text-emerald-500' :
-                    'text-blue-500'
-                  }`} />
+                <div
+                  className={`inline-flex p-3 rounded-xl mb-4 ${
+                    feature.color === 'coral'
+                      ? 'bg-gradient-to-br from-coral-500/10 to-orange-500/10'
+                      : feature.color === 'emerald'
+                        ? 'bg-gradient-to-br from-emerald-500/10 to-teal-500/10'
+                        : 'bg-gradient-to-br from-blue-500/10 to-cyan-500/10'
+                  }`}
+                >
+                  <feature.icon
+                    className={`w-6 h-6 ${
+                      feature.color === 'coral'
+                        ? 'text-coral-500'
+                        : feature.color === 'emerald'
+                          ? 'text-emerald-500'
+                          : 'text-blue-500'
+                    }`}
+                  />
                 </div>
 
-                <h3 className="text-lg font-bold text-slate-900 mb-2">
-                  {feature.title}
-                </h3>
-                <p className="text-slate-600">
-                  {feature.description}
-                </p>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">{feature.title}</h3>
+                <p className="text-slate-600">{feature.description}</p>
 
                 {/* Hover arrow */}
                 <motion.div

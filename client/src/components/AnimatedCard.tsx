@@ -1,6 +1,6 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { cardVariants } from "@/lib/animations";
+import React from 'react';
+import { motion } from 'framer-motion';
+import { cardVariants } from '@/lib/animations';
 
 interface AnimatedCardProps {
   children: React.ReactNode;
@@ -13,7 +13,7 @@ interface AnimatedCardProps {
 
 export const AnimatedCard: React.FC<AnimatedCardProps> = ({
   children,
-  className = "",
+  className = '',
   delay = 0,
   duration = 0.5,
   hoverable = true,
@@ -24,18 +24,18 @@ export const AnimatedCard: React.FC<AnimatedCardProps> = ({
       className={`group ${className}`}
       variants={hoverable ? cardVariants : undefined}
       initial="rest"
-      whileHover={hoverable ? "hover" : undefined}
-      whileTap={hoverable ? "tap" : undefined}
+      whileHover={hoverable ? 'hover' : undefined}
+      whileTap={hoverable ? 'tap' : undefined}
       transition={{
         duration,
         delay,
-        type: "spring",
+        type: 'spring',
         damping: 12,
-        stiffness: 100
+        stiffness: 100,
       }}
       onClick={onClick}
       style={{
-        cursor: onClick ? "pointer" : "default"
+        cursor: onClick ? 'pointer' : 'default',
       }}
     >
       {children}
@@ -53,7 +53,7 @@ interface FloatingCardProps {
 
 export const FloatingCard: React.FC<FloatingCardProps> = ({
   children,
-  className = "",
+  className = '',
   delay = 0,
   duration = 0.5,
   floatDuration = 4,
@@ -62,13 +62,13 @@ export const FloatingCard: React.FC<FloatingCardProps> = ({
     <motion.div
       className={className}
       initial={{ opacity: 0, y: 20 }}
-      animate={{ 
-        opacity: 1, 
+      animate={{
+        opacity: 1,
         y: [0, -5, 5, -5, 0],
         transition: {
           opacity: { duration, delay },
-          y: { duration: floatDuration, repeat: Infinity, ease: "easeInOut", delay },
-        }
+          y: { duration: floatDuration, repeat: Infinity, ease: 'easeInOut', delay },
+        },
       }}
     >
       {children}
@@ -85,7 +85,7 @@ interface StaggeredCardProps {
 
 export const StaggeredCard: React.FC<StaggeredCardProps> = ({
   children,
-  className = "",
+  className = '',
   index = 0,
   staggerDelay = 0.1,
 }) => {
@@ -93,16 +93,16 @@ export const StaggeredCard: React.FC<StaggeredCardProps> = ({
     <motion.div
       className={className}
       initial={{ opacity: 0, y: 20 }}
-      animate={{ 
-        opacity: 1, 
+      animate={{
+        opacity: 1,
         y: 0,
         transition: {
           duration: 0.5,
           delay: index * staggerDelay,
-          type: "spring",
+          type: 'spring',
           damping: 12,
-          stiffness: 100
-        }
+          stiffness: 100,
+        },
       }}
     >
       {children}
@@ -120,7 +120,7 @@ interface PulseCardProps {
 
 export const PulseCard: React.FC<PulseCardProps> = ({
   children,
-  className = "",
+  className = '',
   delay = 0,
   duration = 0.5,
   pulseDuration = 2,
@@ -129,13 +129,13 @@ export const PulseCard: React.FC<PulseCardProps> = ({
     <motion.div
       className={className}
       initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ 
-        opacity: 1, 
+      animate={{
+        opacity: 1,
         scale: [1, 1.05, 1],
         transition: {
           opacity: { duration, delay },
-          scale: { duration: pulseDuration, repeat: Infinity, ease: "easeInOut", delay },
-        }
+          scale: { duration: pulseDuration, repeat: Infinity, ease: 'easeInOut', delay },
+        },
       }}
     >
       {children}
@@ -152,22 +152,22 @@ interface RevealCardProps {
 
 export const RevealCard: React.FC<RevealCardProps> = ({
   children,
-  className = "",
+  className = '',
   delay = 0,
   duration = 0.8,
 }) => {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}
-      animate={{ 
-        opacity: 1, 
-        clipPath: "inset(0 0 0 0)",
+      initial={{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }}
+      animate={{
+        opacity: 1,
+        clipPath: 'inset(0 0 0 0)',
         transition: {
           duration,
           delay,
-          ease: "easeOut"
-        }
+          ease: 'easeOut',
+        },
       }}
     >
       {children}
@@ -185,7 +185,7 @@ interface ParallaxCardProps {
 
 export const ParallaxCard: React.FC<ParallaxCardProps> = ({
   children,
-  className = "",
+  className = '',
   delay = 0,
   duration = 0.5,
   parallaxIntensity = 10,
@@ -194,20 +194,20 @@ export const ParallaxCard: React.FC<ParallaxCardProps> = ({
     <motion.div
       className={className}
       initial={{ opacity: 0, y: 20 }}
-      animate={{ 
-        opacity: 1, 
+      animate={{
+        opacity: 1,
         y: 0,
         transition: {
           duration,
           delay,
-          type: "spring",
+          type: 'spring',
           damping: 12,
-          stiffness: 100
-        }
+          stiffness: 100,
+        },
       }}
       variants={{
         rest: { y: 0 },
-        hover: { y: -parallaxIntensity }
+        hover: { y: -parallaxIntensity },
       }}
       whileHover="hover"
       whileTap="tap"

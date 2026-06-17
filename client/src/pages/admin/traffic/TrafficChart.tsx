@@ -1,7 +1,15 @@
-import { motion } from "framer-motion";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart3 } from "lucide-react";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { motion } from 'framer-motion';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BarChart3 } from 'lucide-react';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
 
 interface TrafficChartProps {
   chartData: Array<{
@@ -27,9 +35,7 @@ export function TrafficChart({ chartData }: TrafficChartProps) {
               </div>
               <div>
                 <CardTitle className="text-xl">Ziyaretçi Grafiği</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Son 30 günlük trafik detayları
-                </p>
+                <p className="text-sm text-muted-foreground">Son 30 günlük trafik detayları</p>
               </div>
             </div>
             <div className="flex items-center gap-4">
@@ -50,41 +56,41 @@ export function TrafficChart({ chartData }: TrafficChartProps) {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="colorVisitors" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.1} />
                 <XAxis dataKey="date" axisLine={false} tickLine={false} />
                 <YAxis axisLine={false} tickLine={false} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'white', 
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'white',
                     border: 'none',
                     borderRadius: '12px',
-                    boxShadow: '0 10px 40px rgba(0,0,0,0.1)'
+                    boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
                   }}
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="views" 
-                  stroke="#3b82f6" 
+                <Area
+                  type="monotone"
+                  dataKey="views"
+                  stroke="#3b82f6"
                   strokeWidth={3}
-                  fillOpacity={1} 
-                  fill="url(#colorViews)" 
+                  fillOpacity={1}
+                  fill="url(#colorViews)"
                   name="Görüntüleme"
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="visitors" 
-                  stroke="#10b981" 
+                <Area
+                  type="monotone"
+                  dataKey="visitors"
+                  stroke="#10b981"
                   strokeWidth={3}
-                  fillOpacity={1} 
-                  fill="url(#colorVisitors)" 
+                  fillOpacity={1}
+                  fill="url(#colorVisitors)"
                   name="Ziyaretçi"
                 />
               </AreaChart>

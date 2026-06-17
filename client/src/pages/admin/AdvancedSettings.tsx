@@ -1,43 +1,38 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { 
-  SettingsTabsList, 
-  SettingsThemeEnhanced, 
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import {
+  SettingsTabsList,
+  SettingsThemeEnhanced,
   SettingsSiteEnhanced,
   SettingsHeroEnhanced,
-  SettingsFooterEnhanced
-} from "./settings-components";
-import { RotateCcw, Save, Settings2, AlertCircle } from "lucide-react";
-import { useSettings } from "@/contexts/SettingsContext";
-import { useToast } from "@/hooks/use-toast";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+  SettingsFooterEnhanced,
+} from './settings-components';
+import { RotateCcw, Save, Settings2, AlertCircle } from 'lucide-react';
+import { useSettings } from '@/contexts/SettingsContext';
+import { useToast } from '@/hooks/use-toast';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 
 export default function AdvancedSettings() {
-  const [activeTab, setActiveTab] = useState("theme");
+  const [activeTab, setActiveTab] = useState('theme');
   const [showResetDialog, setShowResetDialog] = useState(false);
-  
+
   const { toast } = useToast();
-  const { 
-    saveSettings, 
-    resetAllSettings, 
-    hasChanges, 
-    isSaving 
-  } = useSettings();
+  const { saveSettings, resetAllSettings, hasChanges, isSaving } = useSettings();
 
   const handleSave = async () => {
     try {
       await saveSettings();
-      toast({ 
-        title: "Ayarlar kaydedildi", 
-        description: "Tüm değişiklikler başarıyla kaydedildi." 
+      toast({
+        title: 'Ayarlar kaydedildi',
+        description: 'Tüm değişiklikler başarıyla kaydedildi.',
       });
     } catch (error) {
-      toast({ 
-        title: "Kaydetme hatası", 
-        description: "Ayarlar kaydedilirken bir hata oluştu.", 
-        variant: "destructive" 
+      toast({
+        title: 'Kaydetme hatası',
+        description: 'Ayarlar kaydedilirken bir hata oluştu.',
+        variant: 'destructive',
       });
     }
   };
@@ -45,15 +40,15 @@ export default function AdvancedSettings() {
   const handleReset = () => {
     resetAllSettings();
     setShowResetDialog(false);
-    toast({ 
-      title: "Ayarlar sıfırlandı", 
-      description: "Tüm ayarlar varsayılan değerlere döndürüldü." 
+    toast({
+      title: 'Ayarlar sıfırlandı',
+      description: 'Tüm ayarlar varsayılan değerlere döndürüldü.',
     });
   };
 
   // Fetch settings from server to check loading state
   const { isLoading: isSettingsLoading } = useQuery({
-    queryKey: ["/api/settings"],
+    queryKey: ['/api/settings'],
     staleTime: 5 * 60 * 1000,
   });
 
@@ -93,21 +88,21 @@ export default function AdvancedSettings() {
             </div>
           </div>
           <div className="flex gap-3">
-            <Button 
-              variant="secondary" 
+            <Button
+              variant="secondary"
               onClick={() => setShowResetDialog(true)}
               className="bg-white/20 hover:bg-white/30 text-white border-white/30"
             >
               <RotateCcw className="mr-2 h-4 w-4" />
               Varsayılana Dön
             </Button>
-            <Button 
-              onClick={handleSave} 
+            <Button
+              onClick={handleSave}
               disabled={!hasChanges || isSaving}
               className="bg-white text-purple-600 hover:bg-white/90"
             >
               <Save className="mr-2 h-4 w-4" />
-              {isSaving ? "Kaydediliyor..." : "Değişiklikleri Kaydet"}
+              {isSaving ? 'Kaydediliyor...' : 'Değişiklikleri Kaydet'}
             </Button>
           </div>
         </div>

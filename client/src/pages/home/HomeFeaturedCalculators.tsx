@@ -1,9 +1,9 @@
-﻿import { Link } from "wouter";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Flame, Zap, Trophy } from "lucide-react";
-import { useRef } from "react";
-import type { CalculationData } from "@/lib/api";
-import { getCategoryColor } from "@/lib/categoryColors";
+﻿import { Link } from 'wouter';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { ArrowRight, Flame, Zap, Trophy } from 'lucide-react';
+import { useRef } from 'react';
+import type { CalculationData } from '@/lib/api';
+import { getCategoryColor } from '@/lib/categoryColors';
 
 interface HomeFeaturedCalculatorsProps {
   popularCalculations?: CalculationData[];
@@ -22,10 +22,10 @@ function FeaturedCard({ calc, index }: { calc: CalculationData; index: number })
         whileInView={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5, delay: index * 0.08 }}
         viewport={{ once: true }}
-        whileHover={{ 
+        whileHover={{
           scale: 1.03,
           y: -6,
-          transition: { duration: 0.3 }
+          transition: { duration: 0.3 },
         }}
         className="group relative cursor-pointer"
       >
@@ -35,7 +35,9 @@ function FeaturedCard({ calc, index }: { calc: CalculationData; index: number })
         {/* Main card */}
         <div className="relative bg-white/60 backdrop-blur-xl rounded-2xl border border-white/50 shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden">
           {/* Left gradient bar */}
-          <div className={`absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b ${categoryColor}`} />
+          <div
+            className={`absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b ${categoryColor}`}
+          />
 
           <div className="flex items-center gap-3 sm:gap-5 p-3 sm:p-5">
             {/* Number badge with 3D effect */}
@@ -48,7 +50,9 @@ function FeaturedCard({ calc, index }: { calc: CalculationData; index: number })
               <div className="relative w-10 h-10 sm:w-14 sm:h-14 flex items-center justify-center bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 rounded-xl shadow-xl overflow-hidden">
                 {/* Inner highlight */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/30 to-transparent" />
-                <span className="text-white font-black text-sm sm:text-xl relative z-10">{displayNumber}</span>
+                <span className="text-white font-black text-sm sm:text-xl relative z-10">
+                  {displayNumber}
+                </span>
               </div>
               {/* Bottom shadow */}
               <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 sm:w-12 h-1.5 sm:h-2 bg-violet-600/40 rounded-full blur-md" />
@@ -60,7 +64,9 @@ function FeaturedCard({ calc, index }: { calc: CalculationData; index: number })
                 {calc.title}
               </h3>
               <div className="flex items-center gap-2">
-                <span className={`inline-block px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold bg-gradient-to-r ${categoryColor} text-white shadow-md`}>
+                <span
+                  className={`inline-block px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold bg-gradient-to-r ${categoryColor} text-white shadow-md`}
+                >
                   {calc.category || 'Hesaplama'}
                 </span>
               </div>
@@ -101,7 +107,7 @@ function MeshBackground() {
           scale: [1, 1.2, 1],
           rotate: [0, 90, 0],
         }}
-        transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
         className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-gradient-to-r from-violet-400/20 to-fuchsia-400/20 rounded-full blur-[120px]"
       />
       <motion.div
@@ -109,30 +115,42 @@ function MeshBackground() {
           scale: [1.2, 1, 1.2],
           rotate: [90, 0, 90],
         }}
-        transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
         className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-gradient-to-r from-purple-400/20 to-pink-400/20 rounded-full blur-[100px]"
       />
     </div>
   );
 }
 
-export function HomeFeaturedCalculators({ popularCalculations, latestCalculations }: HomeFeaturedCalculatorsProps) {
-  const displayCalculations = (popularCalculations && popularCalculations.length > 0)
-    ? popularCalculations
-    : (latestCalculations ? latestCalculations.slice(0, 6) : []);
+export function HomeFeaturedCalculators({
+  popularCalculations,
+  latestCalculations,
+}: HomeFeaturedCalculatorsProps) {
+  const displayCalculations =
+    popularCalculations && popularCalculations.length > 0
+      ? popularCalculations
+      : latestCalculations
+        ? latestCalculations.slice(0, 6)
+        : [];
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start end", "end start"] });
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start end', 'end start'],
+  });
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0.8]);
 
   if (displayCalculations.length === 0) return null;
 
   return (
-    <section ref={containerRef} className="relative py-24 overflow-hidden bg-gradient-to-br from-slate-50 via-violet-50/30 to-fuchsia-50/50">
+    <section
+      ref={containerRef}
+      className="relative py-24 overflow-hidden bg-gradient-to-br from-slate-50 via-violet-50/30 to-fuchsia-50/50"
+    >
       {/* Animated background */}
       <motion.div style={{ opacity }} className="absolute inset-0">
         <MeshBackground />
-        
+
         {/* Grid pattern */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(139,130,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(139,130,246,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
 
@@ -150,7 +168,7 @@ export function HomeFeaturedCalculators({ popularCalculations, latestCalculation
               duration: Math.random() * 15 + 10,
               repeat: Infinity,
               delay: Math.random() * 5,
-              ease: "easeInOut",
+              ease: 'easeInOut',
             }}
             className="absolute rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400"
             style={{
@@ -189,9 +207,9 @@ export function HomeFeaturedCalculators({ popularCalculations, latestCalculation
               >
                 <motion.div
                   animate={{ rotate: 360, scale: [1, 1.2, 1] }}
-                  transition={{ 
-                    rotate: { duration: 4, repeat: Infinity, ease: "linear" },
-                    scale: { duration: 1.5, repeat: Infinity }
+                  transition={{
+                    rotate: { duration: 4, repeat: Infinity, ease: 'linear' },
+                    scale: { duration: 1.5, repeat: Infinity },
                   }}
                 >
                   <Trophy className="w-5 h-5 text-violet-600" />
@@ -213,7 +231,7 @@ export function HomeFeaturedCalculators({ popularCalculations, latestCalculation
               <motion.span
                 className="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent"
                 animate={{ backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
                 style={{ backgroundSize: '200% 200%' }}
               >
                 Popüler Hesaplamalar
@@ -240,8 +258,8 @@ export function HomeFeaturedCalculators({ popularCalculations, latestCalculation
             variants={{
               hidden: {},
               visible: {
-                transition: { staggerChildren: 0.08, delayChildren: 0.2 }
-              }
+                transition: { staggerChildren: 0.08, delayChildren: 0.2 },
+              },
             }}
           >
             {displayCalculations.slice(0, 6).map((calc, index) => (
@@ -249,9 +267,9 @@ export function HomeFeaturedCalculators({ popularCalculations, latestCalculation
                 key={calc.id}
                 variants={{
                   hidden: { opacity: 0, x: -30 },
-                  visible: { opacity: 1, x: 0 }
+                  visible: { opacity: 1, x: 0 },
                 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
               >
                 <FeaturedCard calc={calc} index={index} />
               </motion.div>
@@ -276,7 +294,7 @@ export function HomeFeaturedCalculators({ popularCalculations, latestCalculation
                 <motion.div
                   className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
                   animate={{ x: ['-100%', '200%'] }}
-                  transition={{ duration: 2, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
+                  transition={{ duration: 2, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}
                 />
 
                 <div className="relative flex items-center justify-center w-12 h-12 bg-white/20 rounded-xl backdrop-blur-sm">

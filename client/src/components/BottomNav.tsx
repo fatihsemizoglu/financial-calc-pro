@@ -31,17 +31,14 @@ export function BottomNav() {
       <div className="bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
         <div className="flex items-center justify-around px-2 py-1.5">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const isActive =
-              href === '/' ? location === '/' : location.startsWith(href);
+            const isActive = href === '/' ? location === '/' : location.startsWith(href);
 
             return (
               <Link key={href} href={href}>
                 <button
                   className={cn(
                     'flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 min-w-[56px]',
-                    isActive
-                      ? 'text-blue-600'
-                      : 'text-slate-400 hover:text-slate-600',
+                    isActive ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600',
                   )}
                   aria-current={isActive ? 'page' : undefined}
                 >

@@ -96,12 +96,12 @@ export function registerAdminRoutes(app: Express) {
         throw new NotFoundError('User', req.params.id);
       }
       const {
-        password,
-        salt,
-        passwordHash,
-        resetToken,
-        resetTokenExpiry,
-        verificationToken,
+        password: _password,
+        salt: _salt,
+        passwordHash: _passwordHash,
+        resetToken: _resetToken,
+        resetTokenExpiry: _resetTokenExpiry,
+        verificationToken: _verificationToken,
         ...safeUser
       } = user;
       return res.json(safeUser);

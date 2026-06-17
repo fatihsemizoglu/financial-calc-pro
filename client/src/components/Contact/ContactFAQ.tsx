@@ -1,7 +1,6 @@
-import { motion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Zap } from "lucide-react";
+import { motion } from 'framer-motion';
+import { ChevronRight, Zap } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface FAQ {
   question: string;
@@ -14,20 +13,24 @@ interface ContactFAQProps {
 
 const defaultFAQs: FAQ[] = [
   {
-    question: "Hesaplama araçlarını nasıl kullanabilirim?",
-    answer: "Hesaplama araçlarımızı kullanmak için kategoriler sayfasından ihtiyacınız olan aracı seçmeniz yeterlidir. Gerekli bilgileri girdikten sonra hesapla butonuna basarak sonuçları anında görüntüleyebilirsiniz.",
+    question: 'Hesaplama araçlarını nasıl kullanabilirim?',
+    answer:
+      'Hesaplama araçlarımızı kullanmak için kategoriler sayfasından ihtiyacınız olan aracı seçmeniz yeterlidir. Gerekli bilgileri girdikten sonra hesapla butonuna basarak sonuçları anında görüntüleyebilirsiniz.',
   },
   {
-    question: "Kredi hesaplama sonuçları güvenilir mi?",
-    answer: "Evet, tüm hesaplama araçlarımız güncel finansal formüller ve bankaların güncel faiz oranları kullanılarak hazırlanmıştır. Ancak resmi banka onayları için lütfen ilgili bankanızla iletişime geçin.",
+    question: 'Kredi hesaplama sonuçları güvenilir mi?',
+    answer:
+      'Evet, tüm hesaplama araçlarımız güncel finansal formüller ve bankaların güncel faiz oranları kullanılarak hazırlanmıştır. Ancak resmi banka onayları için lütfen ilgili bankanızla iletişime geçin.',
   },
   {
-    question: "Mobil uyumlu mu?",
-    answer: "Evet, tüm hesaplama araçlarımız ve web sitemiz tamamen mobil uyumludur. Telefon veya tabletinizden rahatlıkla kullanabilirsiniz.",
+    question: 'Mobil uyumlu mu?',
+    answer:
+      'Evet, tüm hesaplama araçlarımız ve web sitemiz tamamen mobil uyumludur. Telefon veya tabletinizden rahatlıkla kullanabilirsiniz.',
   },
   {
-    question: "Ücretsiz mi?",
-    answer: "Evet, tüm hesaplama araçlarımız tamamen ücretsizdir. Herhangi bir ücret ödemeden tüm özelliklerimizi kullanabilirsiniz.",
+    question: 'Ücretsiz mi?',
+    answer:
+      'Evet, tüm hesaplama araçlarımız tamamen ücretsizdir. Herhangi bir ücret ödemeden tüm özelliklerimizi kullanabilirsiniz.',
   },
 ];
 
@@ -42,9 +45,7 @@ export function ContactFAQ({ faqs = defaultFAQs }: ContactFAQProps) {
           </div>
           <div>
             <CardTitle className="text-2xl text-slate-900">Sık Sorulan Sorular</CardTitle>
-            <CardDescription className="text-slate-500">
-              Hızlıca cevapları bulun
-            </CardDescription>
+            <CardDescription className="text-slate-500">Hızlıca cevapları bulun</CardDescription>
           </div>
         </div>
       </CardHeader>
@@ -63,12 +64,8 @@ export function ContactFAQ({ faqs = defaultFAQs }: ContactFAQProps) {
                   <ChevronRight className="h-4 w-4 text-purple-600 group-hover:translate-x-1 transition-transform" />
                 </div>
                 <div className="flex-1">
-                  <h4 className="font-semibold text-slate-900 mb-1">
-                    {faq.question}
-                  </h4>
-                  <p className="text-sm text-slate-500 leading-relaxed">
-                    {faq.answer}
-                  </p>
+                  <h4 className="font-semibold text-slate-900 mb-1">{faq.question}</h4>
+                  <p className="text-sm text-slate-500 leading-relaxed">{faq.answer}</p>
                 </div>
               </div>
             </div>

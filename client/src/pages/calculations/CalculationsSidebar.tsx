@@ -1,23 +1,26 @@
-import { Link } from "wouter";
-import { motion } from "framer-motion";
-import { ArrowRight, Calendar, Star, TrendingUp } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import type { Calculation } from "@shared/schema";
+import { Link } from 'wouter';
+import { motion } from 'framer-motion';
+import { ArrowRight, Calendar, Star, TrendingUp } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import type { Calculation } from '@shared/schema';
 
 interface CalculationsSidebarProps {
   popularCalculations: Calculation[];
   latestCalculations: Calculation[];
 }
 
-export function CalculationsSidebar({ popularCalculations, latestCalculations }: CalculationsSidebarProps) {
+export function CalculationsSidebar({
+  popularCalculations,
+  latestCalculations,
+}: CalculationsSidebarProps) {
   const formatDate = (date: Date | string | null | undefined) => {
-    if (!date) return "-";
+    if (!date) return '-';
     const dateObj = date instanceof Date ? date : new Date(date);
-    return dateObj.toLocaleDateString("tr-TR", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
+    return dateObj.toLocaleDateString('tr-TR', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
     });
   };
 
@@ -49,7 +52,7 @@ export function CalculationsSidebar({ popularCalculations, latestCalculations }:
                     <div className="flex items-center gap-2 mt-1">
                       {calc.badge && (
                         <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                          {calc.badge === "popular" ? "🔥 Popüler" : calc.badge}
+                          {calc.badge === 'popular' ? '🔥 Popüler' : calc.badge}
                         </Badge>
                       )}
                     </div>
@@ -106,7 +109,8 @@ export function CalculationsSidebar({ popularCalculations, latestCalculations }:
         <CardContent className="p-5">
           <h3 className="font-bold text-lg mb-2">Hızlı Erişim</h3>
           <p className="text-sm text-white/80 mb-4">
-            Tüm finansal hesaplamalarınızı tek yerden yapın. Kredi, yatırım, vergi ve muhasebe hesaplamaları için profesyonel araçlar.
+            Tüm finansal hesaplamalarınızı tek yerden yapın. Kredi, yatırım, vergi ve muhasebe
+            hesaplamaları için profesyonel araçlar.
           </p>
           <Link href="/kategori/kredi">
             <span className="inline-flex items-center justify-center w-full px-4 py-2 bg-white text-blue-600 rounded-lg font-medium text-sm hover:bg-blue-50 transition-colors cursor-pointer">

@@ -15,7 +15,7 @@ export function useServiceWorker() {
     isRegistered: false,
     isUpdateAvailable: false,
     registration: null,
-    error: null
+    error: null,
   });
 
   // Development ortamında Service Worker'ı devre dışı bırak
@@ -36,32 +36,39 @@ export function useServiceWorker() {
         return;
       }
       sessionStorage.setItem(devCleanupKey, '1');
-      
+
       // Unregister all existing service workers
-      navigator.serviceWorker.getRegistrations().then(registrations => {
-        const unregisterPromises = registrations.map(registration => {
-          logger.log('Service Worker: Kayıt kaldırılıyor:', registration.scope);
-          return registration.unregister();
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) => {
+          const unregisterPromises = registrations.map((registration) => {
+            logger.log('Service Worker: Kayıt kaldırılıyor:', registration.scope);
+            return registration.unregister();
+          });
+
+          return Promise.all(unregisterPromises);
+        })
+        .then(() => {
+          // Clear all caches in development
+          if ('caches' in window) {
+            return caches.keys().then((cacheNames) => {
+              return Promise.all(
+                cacheNames.map((cacheName) => {
+                  logger.log('Service Worker: Cache siliniyor:', cacheName);
+                  return caches.delete(cacheName);
+                }),
+              );
+            }) as Promise<void>;
+          }
+          return;
+        })
+        .then(() => {
+          logger.log('Service Worker: Development temizliği tamamlandı');
+        })
+        .catch((error) => {
+          logger.error('Service Worker temizliği hatası:', error);
         });
-        
-        return Promise.all(unregisterPromises);
-      }).then(() => {
-        // Clear all caches in development
-        if ('caches' in window) {
-          return caches.keys().then(cacheNames => {
-            return Promise.all(cacheNames.map(cacheName => {
-              logger.log('Service Worker: Cache siliniyor:', cacheName);
-              return caches.delete(cacheName);
-            }));
-          }) as Promise<void>;
-        }
-        return;
-      }).then(() => {
-        logger.log('Service Worker: Development temizliği tamamlandı');
-      }).catch(error => {
-        logger.error('Service Worker temizliği hatası:', error);
-      });
-      
+
       return;
     }
 
@@ -72,25 +79,25 @@ export function useServiceWorker() {
     try {
       const registration = await navigator.serviceWorker.register('/sw.js', {
         scope: '/',
-        updateViaCache: 'none'
+        updateViaCache: 'none',
       });
 
       logger.log('Service Worker kayıt edildi:', registration);
 
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         isRegistered: true,
-        registration
+        registration,
       }));
 
       // Listen for updates
       registration.addEventListener('updatefound', () => {
         const newWorker = registration.installing;
-        
+
         if (newWorker) {
           newWorker.addEventListener('statechange', () => {
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              setState(prev => ({ ...prev, isUpdateAvailable: true }));
+              setState((prev) => ({ ...prev, isUpdateAvailable: true }));
               logger.log('Service Worker güncellemesi mevcut');
             }
           });
@@ -105,14 +112,13 @@ export function useServiceWorker() {
 
       // Check for waiting service worker
       if (registration.waiting) {
-        setState(prev => ({ ...prev, isUpdateAvailable: true }));
+        setState((prev) => ({ ...prev, isUpdateAvailable: true }));
       }
-
     } catch (error) {
       console.error('Service Worker kayıt hatası:', error);
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
-        error: error instanceof Error ? error.message : 'Bilinmeyen hata'
+        error: error instanceof Error ? error.message : 'Bilinmeyen hata',
       }));
     }
   };
@@ -127,11 +133,11 @@ export function useServiceWorker() {
     if (state.registration) {
       const result = await state.registration.unregister();
       logger.log('Service Worker kaydı silindi:', result);
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
         isRegistered: false,
         registration: null,
-        isUpdateAvailable: false
+        isUpdateAvailable: false,
       }));
     }
   };
@@ -140,7 +146,7 @@ export function useServiceWorker() {
     ...state,
     updateServiceWorker,
     unregisterServiceWorker,
-    registerServiceWorker
+    registerServiceWorker,
   };
 }
 
@@ -157,19 +163,19 @@ export function useCacheManagement() {
     if (!('caches' in window)) {
       return;
     }
-    
+
     try {
       const cacheNames = await window.caches.keys();
       setCaches(cacheNames);
-      
+
       let totalSize = 0;
       for (const cacheName of cacheNames) {
         try {
           const cache = await window.caches.open(cacheName);
           if (!cache) continue;
-          
+
           const requests = await cache.keys();
-          
+
           for (const request of requests) {
             try {
               const response = await cache.match(request);
@@ -187,7 +193,7 @@ export function useCacheManagement() {
           console.warn('Cache error:', cacheName, error);
         }
       }
-      
+
       setCacheSize(totalSize);
     } catch (error) {
       console.error('Cache bilgisi alınamadı:', error);
@@ -198,24 +204,24 @@ export function useCacheManagement() {
     if (!('caches' in window)) {
       return;
     }
-    
+
     try {
       if (cacheName) {
         await window.caches.delete(cacheName);
         logger.log(`Cache silindi: ${cacheName}`);
       } else {
         const cacheNames = await window.caches.keys();
-        await Promise.all(cacheNames.map(name => window.caches.delete(name)));
-        logger.log('Tüm cache\'ler silindi');
+        await Promise.all(cacheNames.map((name) => window.caches.delete(name)));
+        logger.log("Tüm cache'ler silindi");
       }
-      
+
       await getCacheInfo(); // Refresh cache info
     } catch (error) {
       console.error('Cache silme hatası:', error);
     }
   };
 
-const formatCacheSize = (bytes: number): string => {
+  const formatCacheSize = (bytes: number): string => {
     if (bytes === 0) return '0 B';
     const k = 1024;
     const sizes = ['B', 'KB', 'MB', 'GB'];
@@ -228,7 +234,7 @@ const formatCacheSize = (bytes: number): string => {
     cacheCount: caches.length,
     caches,
     clearCache,
-    refreshCacheInfo: getCacheInfo
+    refreshCacheInfo: getCacheInfo,
   };
 }
 
@@ -265,11 +271,11 @@ export function useOfflineStatus() {
   return {
     isOnline,
     isOffline: !isOnline,
-    wasOffline
+    wasOffline,
   };
 }
 
-  // Performance monitoring hook
+// Performance monitoring hook
 export function usePerformanceMonitoring() {
   const [metrics, setMetrics] = React.useState<{
     loadTime: number;
@@ -282,22 +288,25 @@ export function usePerformanceMonitoring() {
     // Wait for page load to complete
     const measurePerformance = (): void => {
       if ('performance' in window) {
-        const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-        
+        const navigation = performance.getEntriesByType(
+          'navigation',
+        )[0] as PerformanceNavigationTiming;
+
         if (!navigation) {
           console.warn('Navigation timing not available');
           return;
         }
-        
+
         const paint = performance.getEntriesByType('paint');
-        
+
         const loadTime = navigation.loadEventEnd - navigation.loadEventStart;
-        const domContentLoaded = navigation.domContentLoadedEventEnd - navigation.domContentLoadedEventStart;
-        
+        const domContentLoaded =
+          navigation.domContentLoadedEventEnd - navigation.domContentLoadedEventStart;
+
         let firstContentfulPaint = 0;
         let largestContentfulPaint = 0;
-        
-        paint.forEach(entry => {
+
+        paint.forEach((entry) => {
           if (entry.name === 'first-contentful-paint') {
             firstContentfulPaint = entry.startTime;
           }
@@ -312,9 +321,9 @@ export function usePerformanceMonitoring() {
                 largestContentfulPaint = entries[entries.length - 1]!.startTime;
               }
             });
-            
+
             observer.observe({ entryTypes: ['largest-contentful-paint'] });
-            
+
             // Stop observing after 10 seconds
             setTimeout(() => observer.disconnect(), 10000);
           } catch (error) {
@@ -326,16 +335,16 @@ export function usePerformanceMonitoring() {
           loadTime,
           domContentLoaded,
           firstContentfulPaint,
-          largestContentfulPaint
+          largestContentfulPaint,
         };
-        
+
         setMetrics(performanceMetrics);
-        
+
         // Send to Service Worker for potential analytics
         if ('serviceWorker' in navigator && navigator.serviceWorker?.controller) {
           navigator.serviceWorker.controller.postMessage({
             type: 'PERFORMANCE_REPORT',
-            metrics: performanceMetrics
+            metrics: performanceMetrics,
           });
         }
       }
@@ -361,9 +370,9 @@ export function useResourcePreload() {
     link.href = href;
     link.as = as;
     if (type) link.type = type;
-    
+
     document.head.appendChild(link);
-    
+
     return () => {
       if (document.head.contains(link)) {
         document.head.removeChild(link);
@@ -375,9 +384,9 @@ export function useResourcePreload() {
     const link = document.createElement('link');
     link.rel = 'prefetch';
     link.href = href;
-    
+
     document.head.appendChild(link);
-    
+
     return () => {
       if (document.head.contains(link)) {
         document.head.removeChild(link);
@@ -389,9 +398,9 @@ export function useResourcePreload() {
     const link = document.createElement('link');
     link.rel = 'preconnect';
     link.href = origin;
-    
+
     document.head.appendChild(link);
-    
+
     return () => {
       if (document.head.contains(link)) {
         document.head.removeChild(link);
@@ -402,6 +411,6 @@ export function useResourcePreload() {
   return {
     preloadResource,
     prefetchResource,
-    preconnectOrigin
+    preconnectOrigin,
   };
 }

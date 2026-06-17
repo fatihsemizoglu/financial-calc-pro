@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
-import { FileImage } from "lucide-react";
+import { motion } from 'framer-motion';
+import { Card, CardContent } from '@/components/ui/card';
+import { FileImage } from 'lucide-react';
 
 interface MediaStatsProps {
   mediaCount: number;
@@ -8,7 +8,7 @@ interface MediaStatsProps {
 
 export function MediaStats({ mediaCount }: MediaStatsProps) {
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.1 }}

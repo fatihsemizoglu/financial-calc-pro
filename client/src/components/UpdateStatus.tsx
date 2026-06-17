@@ -1,20 +1,20 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { 
-  AlertTriangle, 
-  CheckCircle, 
-  Clock, 
-  Download, 
-  RefreshCw, 
-  Settings, 
+import {
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  Download,
+  RefreshCw,
+  Settings,
   XCircle,
   ArrowRight,
   Info,
-  Wrench
+  Wrench,
 } from 'lucide-react';
 import { updateManager, UpdateNotification, UpdateProgress } from '../lib/update-notifications';
 import { cn } from '@/lib/utils';
@@ -25,10 +25,10 @@ interface UpdateStatusProps {
   compact?: boolean;
 }
 
-export function UpdateStatus({ 
-  className, 
-  showDevelopmentStatus = true, 
-  compact = false 
+export function UpdateStatus({
+  className,
+  showDevelopmentStatus = true,
+  compact = false,
 }: UpdateStatusProps) {
   const [activeUpdates, setActiveUpdates] = useState<UpdateNotification[]>([]);
   const [updateProgress, setUpdateProgress] = useState<Map<string, UpdateProgress>>(new Map());
@@ -37,7 +37,7 @@ export function UpdateStatus({
   useEffect(() => {
     // Initialize update manager
     updateManager.initializeRealtime();
-    
+
     // Load active updates
     const updates = updateManager.getActiveUpdates();
     setActiveUpdates(updates);
@@ -46,17 +46,17 @@ export function UpdateStatus({
 
     // Set up progress tracking
     const handleProgress = (progress: UpdateProgress) => {
-      setUpdateProgress(prev => new Map(prev.set(progress.updateId, progress)));
+      setUpdateProgress((prev) => new Map(prev.set(progress.updateId, progress)));
     };
 
     // Register progress callbacks for active updates
-    updates.forEach(update => {
+    updates.forEach((update) => {
       updateManager.registerProgressCallback(update.id, handleProgress);
     });
 
     return () => {
       // Cleanup callbacks
-      updates.forEach(update => {
+      updates.forEach((update) => {
         updateManager.unregisterProgressCallback(update.id, handleProgress);
       });
     };
@@ -138,14 +138,14 @@ export function UpdateStatus({
 
   if (compact) {
     return (
-      <div className={cn("flex items-center gap-2", className)}>
+      <div className={cn('flex items-center gap-2', className)}>
         {activeUpdates.length > 0 && (
           <Badge variant="secondary" className="flex items-center gap-1">
             <RefreshCw className="h-3 w-3" />
             {activeUpdates.length} update{activeUpdates.length !== 1 ? 's' : ''}
           </Badge>
         )}
-        
+
         {updateProgress.size > 0 && (
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <RefreshCw className="h-3 w-3 animate-spin" />
@@ -158,9 +158,9 @@ export function UpdateStatus({
 
   if (!isInitialized || (activeUpdates.length === 0 && updateProgress.size === 0)) {
     if (!showDevelopmentStatus) return null;
-    
+
     return (
-      <div className={cn("flex items-center gap-2 text-sm text-muted-foreground", className)}>
+      <div className={cn('flex items-center gap-2 text-sm text-muted-foreground', className)}>
         <CheckCircle className="h-4 w-4 text-green-500" />
         All systems up to date
       </div>
@@ -168,16 +168,16 @@ export function UpdateStatus({
   }
 
   return (
-    <div className={cn("space-y-4", className)}>
+    <div className={cn('space-y-4', className)}>
       {/* Active Updates */}
       {activeUpdates.map((update) => {
         const progress = updateProgress.get(update.id);
-        
+
         return (
-          <Card key={update.id} className={cn(
-            "transition-all duration-200",
-            getUpdateTypeColor(update.type)
-          )}>
+          <Card
+            key={update.id}
+            className={cn('transition-all duration-200', getUpdateTypeColor(update.type))}
+          >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
@@ -186,9 +186,7 @@ export function UpdateStatus({
                     <CardTitle className="text-sm font-medium">
                       {getUpdateTypeLabel(update.type)}
                     </CardTitle>
-                    <CardDescription className="text-xs">
-                      {update.title}
-                    </CardDescription>
+                    <CardDescription className="text-xs">{update.title}</CardDescription>
                   </div>
                 </div>
                 <Badge variant="outline" className="text-xs">
@@ -196,10 +194,10 @@ export function UpdateStatus({
                 </Badge>
               </div>
             </CardHeader>
-            
+
             <CardContent className="pt-0">
               <p className="text-sm mb-3">{update.message}</p>
-              
+
               {/* Progress Bar */}
               {progress && (
                 <div className="space-y-2 mb-3">
@@ -208,22 +206,20 @@ export function UpdateStatus({
                       {getProgressIcon(progress.phase)}
                       <span className="capitalize">{progress.phase.replace('_', ' ')}</span>
                     </div>
-                    <span className="text-muted-foreground">
-                      {progress.progress}%
-                    </span>
+                    <span className="text-muted-foreground">{progress.progress}%</span>
                   </div>
                   <Progress value={progress.progress} className="h-2" />
                   <p className="text-xs text-muted-foreground">{progress.message}</p>
                 </div>
               )}
-              
+
               {/* Actions */}
               <div className="flex gap-2">
                 {update.actions.map((action, index) => (
                   <Button
                     key={index}
                     size="sm"
-                    variant={action.primary ? "default" : "outline"}
+                    variant={action.primary ? 'default' : 'outline'}
                     disabled={action.disabled}
                     onClick={() => {
                       switch (action.action) {
@@ -250,7 +246,7 @@ export function UpdateStatus({
           </Card>
         );
       })}
-      
+
       {/* Development Status */}
       {showDevelopmentStatus && (
         <Alert>

@@ -1,11 +1,11 @@
 import React, { Suspense, lazy, ComponentType } from 'react';
 import { motion } from 'framer-motion';
-import { Loader2, Cpu, Zap } from 'lucide-react';
+import { Cpu, Zap } from 'lucide-react';
 
 // Performance Loading Component
-const PerformanceLoader = ({ message = "Yükleniyor..." }: { message?: string }) => (
+const PerformanceLoader = ({ message = 'Yükleniyor...' }: { message?: string }) => (
   <div className="flex items-center justify-center min-h-[400px] bg-gradient-to-br from-blue-50 to-purple-50">
-    <motion.div 
+    <motion.div
       className="text-center p-8"
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -14,7 +14,7 @@ const PerformanceLoader = ({ message = "Yükleniyor..." }: { message?: string })
       <div className="relative mb-6">
         <motion.div
           animate={{ rotate: 360 }}
-          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
           className="w-16 h-16 mx-auto"
         >
           <Cpu className="w-16 h-16 text-blue-500" />
@@ -27,12 +27,10 @@ const PerformanceLoader = ({ message = "Yükleniyor..." }: { message?: string })
           <Zap className="w-6 h-6 text-yellow-500" />
         </motion.div>
       </div>
-      
-      <h3 className="text-lg font-semibold text-gray-800 mb-2">
-        Performans Optimizasyonu Aktif
-      </h3>
+
+      <h3 className="text-lg font-semibold text-gray-800 mb-2">Performans Optimizasyonu Aktif</h3>
       <p className="text-sm text-gray-600 mb-4">{message}</p>
-      
+
       <div className="flex items-center justify-center gap-2 text-xs text-blue-600">
         <motion.div
           animate={{ opacity: [0.4, 1, 0.4] }}
@@ -60,11 +58,6 @@ const PerformanceLoader = ({ message = "Yükleniyor..." }: { message?: string })
 );
 
 // Error Boundary for Lazy Components using Function Component
-interface LazyErrorBoundaryState {
-  hasError: boolean;
-  error?: Error;
-}
-
 function LazyErrorBoundary({ children }: { children: React.ReactNode }) {
   const [hasError, setHasError] = React.useState<boolean>(false);
 
@@ -82,7 +75,7 @@ function LazyErrorBoundary({ children }: { children: React.ReactNode }) {
     // Guard against rapid repeated reloads to avoid reload storms
     const key = 'reload_guard_lazyloading';
     const reloadCount = parseInt(sessionStorage.getItem(key + '_count') || '0');
-    
+
     if (reloadCount < 3) {
       sessionStorage.setItem(key + '_count', String(reloadCount + 1));
       window.location.reload();
@@ -100,13 +93,9 @@ function LazyErrorBoundary({ children }: { children: React.ReactNode }) {
           <div className="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-white text-2xl">⚠</span>
           </div>
-          <h3 className="text-lg font-semibold text-red-800 mb-2">
-            Bileşen Yükleme Hatası
-          </h3>
-          <p className="text-sm text-red-600 mb-4">
-            Bu sayfa yüklenirken bir hata oluştu.
-          </p>
-          <button 
+          <h3 className="text-lg font-semibold text-red-800 mb-2">Bileşen Yükleme Hatası</h3>
+          <p className="text-sm text-red-600 mb-4">Bu sayfa yüklenirken bir hata oluştu.</p>
+          <button
             onClick={handleReload}
             className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors"
           >
@@ -123,7 +112,7 @@ function LazyErrorBoundary({ children }: { children: React.ReactNode }) {
 // Higher Order Component for Lazy Loading
 export function withLazyLoading<P extends Record<string, unknown>>(
   importFunction: () => Promise<{ default: ComponentType<P> }>,
-  loaderMessage?: string
+  loaderMessage?: string,
 ) {
   const LazyComponent = lazy(importFunction);
 
@@ -147,95 +136,77 @@ export function preloadComponent(importFunction: () => Promise<{ default: Compon
 }
 
 // Progressive loading hook
-export function useProgressiveLoading(dependencies: string[]) {
+export function useProgressiveLoading(_dependencies: string[]) {
   const [loadingStates, setLoadingStates] = React.useState<Record<string, boolean>>({});
 
   const setLoading = React.useCallback((key: string, isLoading: boolean) => {
-    setLoadingStates(prev => ({
+    setLoadingStates((prev) => ({
       ...prev,
-      [key]: isLoading
+      [key]: isLoading,
     }));
   }, []);
 
   const isAnyLoading = React.useMemo(
     () => Object.values(loadingStates).some(Boolean),
-    [loadingStates]
+    [loadingStates],
   );
 
   return {
     setLoading,
     isLoading: (key: string) => loadingStates[key] || false,
     isAnyLoading,
-    allLoadingStates: loadingStates
+    allLoadingStates: loadingStates,
   };
 }
 
 // Route-based lazy components
 export const LazyPages = {
-  Home: withLazyLoading(
-    () => import('@/pages/Home'),
-    'Ana sayfa yükleniyor...'
-  ),
-  
-  Blog: withLazyLoading(
-    () => import('@/pages/Blog'),
-    'Blog sayfası yükleniyor...'
-  ),
-  
-  BlogDetail: withLazyLoading(
-    () => import('@/pages/BlogDetail'),
-    'Blog detayı yükleniyor...'
-  ),
-  
+  Home: withLazyLoading(() => import('@/pages/Home'), 'Ana sayfa yükleniyor...'),
+
+  Blog: withLazyLoading(() => import('@/pages/Blog'), 'Blog sayfası yükleniyor...'),
+
+  BlogDetail: withLazyLoading(() => import('@/pages/BlogDetail'), 'Blog detayı yükleniyor...'),
+
   CalculationDetail: withLazyLoading(
     () => import('@/pages/CalculationDetail'),
-    'Hesaplama detayı yükleniyor...'
+    'Hesaplama detayı yükleniyor...',
   ),
-  
+
   CategoryPage: withLazyLoading(
     () => import('@/pages/CategoryPage'),
-    'Kategori sayfası yükleniyor...'
+    'Kategori sayfası yükleniyor...',
   ),
-  
-  Contact: withLazyLoading(
-    () => import('@/pages/Contact'),
-    'İletişim sayfası yükleniyor...'
-  ),
-  
+
+  Contact: withLazyLoading(() => import('@/pages/Contact'), 'İletişim sayfası yükleniyor...'),
+
   // Admin pages
   AdminDashboard: withLazyLoading(
     () => import('@/pages/admin/Dashboard'),
-    'Yönetim paneli yükleniyor...'
+    'Yönetim paneli yükleniyor...',
   ),
-  
-  AdminLogin: withLazyLoading(
-    () => import('@/pages/admin/Login'),
-    'Giriş sayfası yükleniyor...'
-  ),
-  
+
+  AdminLogin: withLazyLoading(() => import('@/pages/admin/Login'), 'Giriş sayfası yükleniyor...'),
+
   AdminBlogManagement: withLazyLoading(
     () => import('@/pages/admin/BlogManagement'),
-    'Blog yönetimi yükleniyor...'
+    'Blog yönetimi yükleniyor...',
   ),
-  
+
   AdminCalculations: withLazyLoading(
     () => import('@/pages/admin/Calculations'),
-    'Hesaplama yönetimi yükleniyor...'
+    'Hesaplama yönetimi yükleniyor...',
   ),
-  
+
   AdminCategories: withLazyLoading(
     () => import('@/pages/admin/Categories'),
-    'Kategori yönetimi yükleniyor...'
+    'Kategori yönetimi yükleniyor...',
   ),
-  
-  AdminSettings: withLazyLoading(
-    () => import('@/pages/admin/Settings'),
-    'Ayarlar yükleniyor...'
-  ),
+
+  AdminSettings: withLazyLoading(() => import('@/pages/admin/Settings'), 'Ayarlar yükleniyor...'),
 
   AdminAdvancedSettings: withLazyLoading(
     () => import('@/pages/admin/AdvancedSettings'),
-    'Gelişmiş tema ayarları yükleniyor...'
+    'Gelişmiş tema ayarları yükleniyor...',
   ),
 };
 

@@ -69,15 +69,9 @@ const FIELD_PATTERNS: Record<Exclude<InvoiceField, 'lineItems'>, RegExp[]> = {
   supplierName: [
     /(?:satıcı|satici|tedarikçi|firma|şirket|şirket\s*adı|sirket\s*adi)[\s:]+([a-zA-ZçğıöşüÇĞIİÖŞÜ\s&]{3,60})/i,
   ],
-  supplierVkn: [
-    /(?:vergi\s*kimlik(?:lik)?(?:\s*numarası)?|v\.?k\.?n\.?)[\s:]+(\d{10,11})/i,
-  ],
-  supplierTaxId: [
-    /(?:vkn|tckn|vergi\s*no)[\s:]+(\d{10,11})/i,
-  ],
-  buyerName: [
-    /(?:alıcı|alici|müşteri|musteri)[\s:]+([a-zA-ZçğıöşüÇĞIİÖŞÜ\s&]{3,60})/i,
-  ],
+  supplierVkn: [/(?:vergi\s*kimlik(?:lik)?(?:\s*numarası)?|v\.?k\.?n\.?)[\s:]+(\d{10,11})/i],
+  supplierTaxId: [/(?:vkn|tckn|vergi\s*no)[\s:]+(\d{10,11})/i],
+  buyerName: [/(?:alıcı|alici|müşteri|musteri)[\s:]+([a-zA-ZçğıöşüÇĞIİÖŞÜ\s&]{3,60})/i],
 };
 
 function findFirstNumber(patterns: RegExp[], text: string): number | null {
@@ -143,8 +137,17 @@ function computeConfidence(ext: InvoiceExtraction): { score: number; fields: Inv
 
   // Other fields
   for (const [k, v] of Object.entries(ext) as Array<[string, unknown]>) {
-    if (k === 'subtotal' || k === 'kdvTotal' || k === 'total' || k === 'kdvRate' ||
-        k === 'confidence' || k === 'rawText' || k === 'foundFields' || k === 'lineItems') continue;
+    if (
+      k === 'subtotal' ||
+      k === 'kdvTotal' ||
+      k === 'total' ||
+      k === 'kdvRate' ||
+      k === 'confidence' ||
+      k === 'rawText' ||
+      k === 'foundFields' ||
+      k === 'lineItems'
+    )
+      continue;
     if (v !== null && v !== '') {
       found.push(k as InvoiceField);
       checks++;
@@ -175,7 +178,16 @@ function computeConfidence(ext: InvoiceExtraction): { score: number; fields: Inv
  */
 export function looksLikeInvoice(text: string): boolean {
   const lower = text.toLowerCase();
-  const invoiceKeywords = ['fatura', 'kdv', 'matrah', 'tutar', 'genel toplam', 'e-fatura', 'efatura', 'irsaliye'];
+  const invoiceKeywords = [
+    'fatura',
+    'kdv',
+    'matrah',
+    'tutar',
+    'genel toplam',
+    'e-fatura',
+    'efatura',
+    'irsaliye',
+  ];
   return invoiceKeywords.filter((k) => lower.includes(k)).length >= 2;
 }
 
@@ -234,4 +246,3 @@ export function parseInvoice(rawText: string): InvoiceExtraction {
 
   return result;
 }
-

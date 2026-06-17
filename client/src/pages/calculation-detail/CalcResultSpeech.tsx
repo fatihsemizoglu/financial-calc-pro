@@ -1,11 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Volume2, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface CalcResultSpeechProps {
   results: Record<string, number | string>;
@@ -96,9 +92,10 @@ export function CalcResultSpeech({ results, title }: CalcResultSpeechProps) {
           onClick={speak}
           className={`
             flex items-center gap-2 rounded-lg transition-colors
-            ${isSpeaking
-              ? 'bg-red-50 text-red-600 hover:bg-red-100'
-              : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+            ${
+              isSpeaking
+                ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
             }
           `}
           aria-label={isSpeaking ? 'Okumayı durdur' : 'Sonuçları sesli oku'}
@@ -108,9 +105,7 @@ export function CalcResultSpeech({ results, title }: CalcResultSpeechProps) {
           ) : (
             <Volume2 className="h-4 w-4" />
           )}
-          <span className="text-xs font-medium">
-            {isSpeaking ? 'Durdur' : 'Sesli Oku'}
-          </span>
+          <span className="text-xs font-medium">{isSpeaking ? 'Durdur' : 'Sesli Oku'}</span>
         </Button>
       </TooltipTrigger>
       <TooltipContent>

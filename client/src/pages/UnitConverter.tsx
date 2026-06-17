@@ -52,7 +52,12 @@ const CATEGORIES: Category[] = [
     icon: Weight,
     gradient: 'from-emerald-500 to-green-500',
     units: [
-      { id: 'mg', label: 'Miligram (mg)', toBase: (v) => v / 1000000, fromBase: (v) => v * 1000000 },
+      {
+        id: 'mg',
+        label: 'Miligram (mg)',
+        toBase: (v) => v / 1000000,
+        fromBase: (v) => v * 1000000,
+      },
       { id: 'g', label: 'Gram (g)', toBase: (v) => v / 1000, fromBase: (v) => v * 1000 },
       { id: 'kg', label: 'Kilogram (kg)', toBase: (v) => v, fromBase: (v) => v },
       { id: 't', label: 'Ton (t)', toBase: (v) => v * 1000, fromBase: (v) => v / 1000 },
@@ -67,7 +72,12 @@ const CATEGORIES: Category[] = [
     gradient: 'from-red-500 to-orange-500',
     units: [
       { id: 'c', label: 'Celsius (°C)', toBase: (v) => v, fromBase: (v) => v },
-      { id: 'f', label: 'Fahrenheit (°F)', toBase: (v) => (v - 32) * (5 / 9), fromBase: (v) => v * (9 / 5) + 32 },
+      {
+        id: 'f',
+        label: 'Fahrenheit (°F)',
+        toBase: (v) => (v - 32) * (5 / 9),
+        fromBase: (v) => v * (9 / 5) + 32,
+      },
       { id: 'k', label: 'Kelvin (K)', toBase: (v) => v - 273.15, fromBase: (v) => v + 273.15 },
     ],
   },
@@ -159,7 +169,18 @@ export default function UnitConverter() {
     title: 'Birim Dönüştürücü | FinancialCalcPro',
     description:
       'Uzunluk, ağırlık, sıcaklık, alan, hacim ve hız birimlerini anında dönüştürün. Ücretsiz online birim dönüştürücü.',
-    keywords: ['birim dönüştürücü', 'uzunluk', 'ağırlık', 'sıcaklık', 'alan', 'hacim', 'hız', 'metre', 'kilometre', 'kilogram'],
+    keywords: [
+      'birim dönüştürücü',
+      'uzunluk',
+      'ağırlık',
+      'sıcaklık',
+      'alan',
+      'hacim',
+      'hız',
+      'metre',
+      'kilometre',
+      'kilogram',
+    ],
   });
 
   return (
@@ -232,7 +253,9 @@ export default function UnitConverter() {
             <div className={`h-1.5 bg-gradient-to-r ${category.gradient}`} />
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-3 text-xl">
-                <div className={`p-2.5 rounded-xl bg-gradient-to-br ${category.gradient} shadow-lg`}>
+                <div
+                  className={`p-2.5 rounded-xl bg-gradient-to-br ${category.gradient} shadow-lg`}
+                >
                   <category.icon className="h-5 w-5 text-white" />
                 </div>
                 {category.label} Dönüştürücü
@@ -294,7 +317,9 @@ export default function UnitConverter() {
                     </SelectContent>
                   </Select>
                   <div className="flex-1 flex items-center bg-gradient-to-r from-slate-50 to-emerald-50 border-2 border-emerald-200 rounded-lg px-4">
-                    <span className="text-xl font-bold text-emerald-700">{formatNumber(result)}</span>
+                    <span className="text-xl font-bold text-emerald-700">
+                      {formatNumber(result)}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -313,7 +338,8 @@ export default function UnitConverter() {
               {category.units.length > 3 && (
                 <div className="pt-4 border-t border-slate-100">
                   <p className="text-sm font-medium text-slate-600 mb-3">
-                    {inputValue || '0'} {category.units.find((u) => u.id === fromUnit)?.label} diğer birimlerde:
+                    {inputValue || '0'} {category.units.find((u) => u.id === fromUnit)?.label} diğer
+                    birimlerde:
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {category.units

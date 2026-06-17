@@ -1,68 +1,68 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { 
-  Calculator, Lightbulb, Sparkles, Target, TrendingUp, Zap, 
-  Search, Grid3X3, LayoutList, ArrowRight, Star, Wallet, Percent, Shield, Building2
-} from "lucide-react";
-import { SEO, Breadcrumb } from "@/components/EnhancedSEO";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Link } from "wouter";
-import type { Calculation } from "@shared/schema";
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Calculator,
+  Sparkles,
+  Target,
+  TrendingUp,
+  Search,
+  Grid3X3,
+  LayoutList,
+  ArrowRight,
+  Star,
+  Wallet,
+  Percent,
+  Shield,
+  Building2,
+} from 'lucide-react';
+import { SEO, Breadcrumb } from '@/components/EnhancedSEO';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Link } from 'wouter';
+import type { Calculation } from '@shared/schema';
 
 // Icon mapping for categories
-const categoryIcons: Record<string, React.ComponentType<{ className?: string }>> = {
-  kredi: Target,
-  yatirim: TrendingUp,
-  yatırım: TrendingUp,
-  vergi: Lightbulb,
-  muhasebe: Calculator,
-  genel: Zap,
-  finans: Building2,
-  matematik: Calculator,
-  sigorta: Shield,
-  emeklilik: Building2,
-};
+void ({} as Record<string, React.ComponentType<{ className?: string }>>);
 
 // Color mapping for categories
 const categoryColors: Record<string, string> = {
-  kredi: "from-blue-500 to-cyan-500",
-  yatirim: "from-green-500 to-emerald-500",
-  yatırım: "from-green-500 to-emerald-500",
-  vergi: "from-amber-500 to-orange-500",
-  muhasebe: "from-rose-500 to-pink-500",
-  genel: "from-indigo-500 to-blue-500",
-  finans: "from-purple-500 to-violet-500",
-  matematik: "from-cyan-500 to-teal-500",
-  sigorta: "from-red-500 to-rose-500",
-  emeklilik: "from-yellow-500 to-amber-500",
+  kredi: 'from-blue-500 to-cyan-500',
+  yatirim: 'from-green-500 to-emerald-500',
+  yatırım: 'from-green-500 to-emerald-500',
+  vergi: 'from-amber-500 to-orange-500',
+  muhasebe: 'from-rose-500 to-pink-500',
+  genel: 'from-indigo-500 to-blue-500',
+  finans: 'from-purple-500 to-violet-500',
+  matematik: 'from-cyan-500 to-teal-500',
+  sigorta: 'from-red-500 to-rose-500',
+  emeklilik: 'from-yellow-500 to-amber-500',
 };
 
 // Get icon for calculation
 const getCalcIcon = (calc: Calculation) => {
-  const title = (calc.title || "").toLowerCase();
-  const category = (calc.category || "").toLowerCase();
+  const title = (calc.title || '').toLowerCase();
+  const category = (calc.category || '').toLowerCase();
   const text = title + category;
-  
-  if (text.includes("faiz")) return Percent;
-  if (text.includes("kredi")) return Target;
-  if (text.includes("yatırım") || text.includes("yatirim")) return TrendingUp;
-  if (text.includes("tasarruf")) return Wallet;
-  if (text.includes("borsa")) return TrendingUp;
-  if (text.includes("sigorta")) return Shield;
-  if (text.includes("emeklilik")) return Building2;
+
+  if (text.includes('faiz')) return Percent;
+  if (text.includes('kredi')) return Target;
+  if (text.includes('yatırım') || text.includes('yatirim')) return TrendingUp;
+  if (text.includes('tasarruf')) return Wallet;
+  if (text.includes('borsa')) return TrendingUp;
+  if (text.includes('sigorta')) return Shield;
+  if (text.includes('emeklilik')) return Building2;
   return Calculator;
 };
 
 export default function EditorPicks() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   const { data: calculations, isLoading } = useQuery<Calculation[]>({
-    queryKey: ["/api/calculations?editor_picks=true"],
+    queryKey: ['/api/calculations?editor_picks=true'],
   });
 
   // Filter calculations by search
@@ -74,11 +74,11 @@ export default function EditorPicks() {
         title="Editörün Seçtikleri"
         description="Uzman ekibimizin özenle seçtiği en faydalı finansal hesaplama araçları. Kredi, yatırım, vergi ve muhasebe hesaplamaları için profesyonel araçlar."
         keywords={[
-          "editörün seçtikleri",
-          "önerilen hesaplamalar",
-          "en iyi hesaplama araçları",
-          "kredi hesaplama",
-          "yatırım hesaplama",
+          'editörün seçtikleri',
+          'önerilen hesaplamalar',
+          'en iyi hesaplama araçları',
+          'kredi hesaplama',
+          'yatırım hesaplama',
         ]}
         type="website"
         url={`${window.location.origin}/editor-picks`}
@@ -100,26 +100,26 @@ export default function EditorPicks() {
             transition={{ duration: 1.2, delay: 0.3 }}
             className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-gradient-to-tl from-purple-400/20 via-violet-400/15 to-transparent rounded-full blur-3xl"
           />
-          
+
           {/* Floating Stars */}
           {[...Array(20)].map((_, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0 }}
-              animate={{ 
+              animate={{
                 opacity: [0, 1, 0],
                 scale: [0.5, 1, 0.5],
-                y: [0, -20, 0]
+                y: [0, -20, 0],
               }}
-              transition={{ 
+              transition={{
                 duration: 3 + Math.random() * 2,
                 repeat: Infinity,
-                delay: Math.random() * 5
+                delay: Math.random() * 5,
               }}
               className="absolute w-1 h-1 bg-amber-400 rounded-full"
               style={{
                 left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`
+                top: `${Math.random() * 100}%`,
               }}
             />
           ))}
@@ -128,12 +128,12 @@ export default function EditorPicks() {
         <div className="relative container mx-auto px-4">
           <Breadcrumb
             items={[
-              { name: "Anasayfa", url: "/" },
-              { name: "Editörün Seçtikleri", url: "/editor-picks" },
+              { name: 'Anasayfa', url: '/' },
+              { name: 'Editörün Seçtikleri', url: '/editor-picks' },
             ]}
             className="mb-8"
           />
-          
+
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -141,10 +141,7 @@ export default function EditorPicks() {
             className="text-center max-w-4xl mx-auto"
           >
             {/* Badge */}
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              className="inline-block mb-6"
-            >
+            <motion.div whileHover={{ scale: 1.05 }} className="inline-block mb-6">
               <Badge className="px-5 py-2 bg-gradient-to-r from-amber-100 to-orange-100 border-2 border-amber-300 text-amber-900 text-sm font-semibold rounded-full shadow-lg">
                 <Sparkles className="h-4 w-4 mr-2" />
                 Editörün Seçtikleri
@@ -174,7 +171,8 @@ export default function EditorPicks() {
             >
               Uzman ekibimizin özenle seçtiği en faydalı hesaplama araçları.
               <span className="font-semibold text-amber-600"> Detaylı analizler</span> ve
-              <span className="font-semibold text-orange-600"> profesyonel çözümler</span> için hemen tıklayın.
+              <span className="font-semibold text-orange-600"> profesyonel çözümler</span> için
+              hemen tıklayın.
             </motion.p>
 
             {/* Search Bar */}
@@ -223,27 +221,25 @@ export default function EditorPicks() {
           {/* Results Header */}
           <div className="flex items-center justify-between mb-6 max-w-5xl mx-auto">
             <div className="flex items-center gap-3">
-              <h2 className="text-xl font-bold text-slate-900">
-                Editörün Seçtiği Hesaplamalar
-              </h2>
+              <h2 className="text-xl font-bold text-slate-900">Editörün Seçtiği Hesaplamalar</h2>
               <Badge variant="secondary" className="bg-amber-100 text-amber-800">
                 {filteredCalculations.length} hesaplama
               </Badge>
             </div>
-            
+
             <div className="flex items-center gap-2">
               <Button
-                variant={viewMode === "grid" ? "default" : "outline"}
+                variant={viewMode === 'grid' ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setViewMode("grid")}
+                onClick={() => setViewMode('grid')}
                 className="p-2"
               >
                 <Grid3X3 className="h-4 w-4" />
               </Button>
               <Button
-                variant={viewMode === "list" ? "default" : "outline"}
+                variant={viewMode === 'list' ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setViewMode("list")}
+                onClick={() => setViewMode('list')}
                 className="p-2"
               >
                 <LayoutList className="h-4 w-4" />
@@ -272,15 +268,20 @@ export default function EditorPicks() {
           ) : filteredCalculations.length > 0 ? (
             <>
               {/* Grid View */}
-              <div className={viewMode === "grid" 
-                ? "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-stretch max-w-5xl mx-auto" 
-                : "space-y-3 max-w-5xl mx-auto"
-              }>
+              <div
+                className={
+                  viewMode === 'grid'
+                    ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-stretch max-w-5xl mx-auto'
+                    : 'space-y-3 max-w-5xl mx-auto'
+                }
+              >
                 {filteredCalculations.map((calc, index) => {
-                  const categoryColor = categoryColors[calc.category?.toLowerCase() || ''] || "from-indigo-500 to-blue-500";
+                  const categoryColor =
+                    categoryColors[calc.category?.toLowerCase() || ''] ||
+                    'from-indigo-500 to-blue-500';
                   const IconComponent = getCalcIcon(calc);
-                  
-                  if (viewMode === "list") {
+
+                  if (viewMode === 'list') {
                     return (
                       <motion.div
                         key={calc.id}
@@ -291,7 +292,9 @@ export default function EditorPicks() {
                         <Link href={`/hesaplama/${calc.slug}`}>
                           <Card className="overflow-hidden border border-slate-200 hover:shadow-lg hover:border-amber-200 transition-all duration-300 bg-white group cursor-pointer">
                             <CardContent className="p-4 flex items-center gap-4">
-                              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${categoryColor} flex items-center justify-center flex-shrink-0 shadow-lg`}>
+                              <div
+                                className={`w-12 h-12 rounded-xl bg-gradient-to-br ${categoryColor} flex items-center justify-center flex-shrink-0 shadow-lg`}
+                              >
                                 <IconComponent className="w-6 h-6 text-white" />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -303,7 +306,9 @@ export default function EditorPicks() {
                                 </p>
                               </div>
                               <div className="flex items-center gap-2">
-                                <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] px-2">⭐ SEÇİM</Badge>
+                                <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] px-2">
+                                  ⭐ SEÇİM
+                                </Badge>
                                 <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-1 transition-all" />
                               </div>
                             </CardContent>
@@ -327,10 +332,14 @@ export default function EditorPicks() {
                           <CardContent className="p-5 flex flex-col h-full">
                             {/* Header with icon and badge */}
                             <div className="flex items-start justify-between mb-3">
-                              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${categoryColor} flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform`}>
+                              <div
+                                className={`w-12 h-12 rounded-xl bg-gradient-to-br ${categoryColor} flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform`}
+                              >
                                 <IconComponent className="w-6 h-6 text-white" />
                               </div>
-                              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] px-2 py-0.5 rounded-full shadow">⭐ SEÇİM</Badge>
+                              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] px-2 py-0.5 rounded-full shadow">
+                                ⭐ SEÇİM
+                              </Badge>
                             </div>
 
                             {/* Title */}
@@ -372,9 +381,11 @@ export default function EditorPicks() {
                 <Star className="h-12 w-12 text-amber-500" />
               </div>
               <h3 className="text-2xl font-bold text-slate-900 mb-2">Hesaplama Bulunamadı</h3>
-              <p className="text-slate-500 mb-6">Aradığınız kriterlere uygun hesaplama bulunmuyor.</p>
+              <p className="text-slate-500 mb-6">
+                Aradığınız kriterlere uygun hesaplama bulunmuyor.
+              </p>
               <Button
-                onClick={() => setSearchQuery("")}
+                onClick={() => setSearchQuery('')}
                 className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600"
               >
                 Aramayı Temizle

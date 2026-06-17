@@ -12,6 +12,7 @@ The issue was located in the `server/routes.ts` file in the admin login endpoint
 2. **Line 357-358**: When password verification failed but the plain password matched
 
 In both cases, the code was calling:
+
 ```javascript
 await storage.updateUser(user.id, { password: '' });
 ```
@@ -27,11 +28,13 @@ This was intended to clear the old plain password field after migrating to the n
 **Lines Modified**: 347-348 and 357-358
 
 **Before**:
+
 ```javascript
 await storage.updateUser(user.id, { password: '' });
 ```
 
 **After**:
+
 ```javascript
 // DO NOT clear the password field - keep it for backward compatibility
 // await storage.updateUser(user.id, { password: '' });
@@ -49,7 +52,7 @@ await storage.updateUser(user.id, { password: '' });
 
 ### Authentication Flow
 
-1. **First Login (Legacy User)**: 
+1. **First Login (Legacy User)**:
    - User has plain password but no salt/hash
    - System creates salt/hash from plain password
    - Plain password is preserved (NOT cleared)
@@ -68,6 +71,7 @@ await storage.updateUser(user.id, { password: '' });
 ### Database Schema
 
 The users table has the following relevant fields:
+
 - `password` (text): Plain password field (legacy, now preserved)
 - `password_hash` (text): Secure hash of the password
 - `salt` (text): Salt used for hashing
@@ -88,6 +92,7 @@ Created `server/test_password_fix.js` to verify the fix:
 ### Test Results
 
 ✅ **SUCCESS**: Password field is preserved and not empty
+
 - Admin user found: admin
 - Password field exists: true
 - Password hash exists: false (expected for legacy users)
@@ -96,12 +101,14 @@ Created `server/test_password_fix.js` to verify the fix:
 ## Impact Assessment
 
 ### Positive Impacts
+
 - ✅ Admin users can authenticate without manual intervention
 - ✅ No more authentication failures due to empty password fields
 - ✅ Graceful migration path for legacy users
 - ✅ Backward compatibility maintained
 
 ### Risk Mitigation
+
 - ✅ No security degradation (hash-based auth still preferred)
 - ✅ Plain password field is only used as fallback
 - ✅ Password changes still use secure hashing

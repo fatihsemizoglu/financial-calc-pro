@@ -147,9 +147,7 @@ export function CalcResultCharts({ results }: CalcResultChartsProps) {
                           outerRadius={90}
                           innerRadius={45}
                           paddingAngle={2}
-                          label={({ name, percent }) =>
-                            `${name}: %${(percent * 100).toFixed(0)}`
-                          }
+                          label={({ name, percent }) => `${name}: %${(percent * 100).toFixed(0)}`}
                           labelLine={false}
                           fontSize={11}
                         >

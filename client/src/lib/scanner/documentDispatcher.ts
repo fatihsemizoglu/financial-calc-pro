@@ -25,7 +25,11 @@ export function detectDocumentType(text: string): DocumentType {
   }
 
   // Payroll patterns
-  if (/\b(?:bordro|br[uü]t\s*[uü]cret|net\s*[öo]denen|sgk|damga\s*vergisi|gelir\s*vergisi)\b/i.test(lower)) {
+  if (
+    /\b(?:bordro|br[uü]t\s*[uü]cret|net\s*[öo]denen|sgk|damga\s*vergisi|gelir\s*vergisi)\b/i.test(
+      lower,
+    )
+  ) {
     return 'payroll';
   }
 
@@ -41,8 +45,13 @@ export async function processFile(
   onProgress?: (p: { status: string; progress: number }) => void,
 ): Promise<AnyExtraction> {
   // XML files → e-Fatura direct parse
-  if (filename.toLowerCase().endsWith('.xml') || file.type === 'application/xml' || file.type === 'text/xml') {
-    const xmlFile = file instanceof File ? file : new File([file], filename, { type: 'application/xml' });
+  if (
+    filename.toLowerCase().endsWith('.xml') ||
+    file.type === 'application/xml' ||
+    file.type === 'text/xml'
+  ) {
+    const xmlFile =
+      file instanceof File ? file : new File([file], filename, { type: 'application/xml' });
     const result = await parseEfaturaXml(xmlFile);
     if (result) {
       onProgress?.({ status: 'done', progress: 1 });

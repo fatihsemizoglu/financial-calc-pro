@@ -56,7 +56,10 @@ export async function getScans(): Promise<ScanRecord[]> {
 }
 
 export async function getScan(id: string): Promise<ScanRecord | null> {
-  const r = await tx<ScanRecord | undefined>('readonly', (s) => s.get(id) as IDBRequest<ScanRecord | undefined>);
+  const r = await tx<ScanRecord | undefined>(
+    'readonly',
+    (s) => s.get(id) as IDBRequest<ScanRecord | undefined>,
+  );
   return r ?? null;
 }
 
@@ -69,11 +72,19 @@ export async function clearScans(): Promise<void> {
 }
 
 /** Generate a tiny thumbnail (max 200px wide) data URL for previews. */
-export async function makeThumbnail(file: File | Blob, maxWidth = 200): Promise<string | undefined> {
+export async function makeThumbnail(
+  file: File | Blob,
+  maxWidth = 200,
+): Promise<string | undefined> {
   try {
     const { loadImage, preprocessImage } = await import('./imagePreprocess');
     const img = await loadImage(file);
-    const thumb = await preprocessImage(img, { maxDimension: maxWidth, grayscale: true, contrast: 1.1, brightness: 1 });
+    const thumb = await preprocessImage(img, {
+      maxDimension: maxWidth,
+      grayscale: true,
+      contrast: 1.1,
+      brightness: 1,
+    });
     return await blobToDataUrl(thumb);
   } catch {
     return undefined;

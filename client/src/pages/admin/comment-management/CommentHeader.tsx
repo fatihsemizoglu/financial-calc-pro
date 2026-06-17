@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { MessageSquare, Clock, CheckCircle2 } from "lucide-react";
+import { motion } from 'framer-motion';
+import { MessageSquare, Clock, CheckCircle2 } from 'lucide-react';
 
 interface CommentHeaderProps {
   pendingCount: number;
@@ -11,7 +11,7 @@ export function CommentHeader({ pendingCount, approvedCount }: CommentHeaderProp
     <motion.div
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+      transition={{ duration: 0.6, ease: 'easeOut' }}
       className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-900 via-amber-900 to-yellow-900 p-8 text-white"
     >
       <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIvPjwvc3ZnPg==')] opacity-50"></div>
@@ -41,15 +41,11 @@ export function CommentHeader({ pendingCount, approvedCount }: CommentHeaderProp
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-xl rounded-xl border border-white/20">
               <Clock className="h-4 w-4 text-yellow-400" />
-              <span className="text-sm font-medium text-white/90">
-                {pendingCount} Bekliyor
-              </span>
+              <span className="text-sm font-medium text-white/90">{pendingCount} Bekliyor</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-green-500/20 backdrop-blur-xl rounded-xl border border-green-500/30">
               <CheckCircle2 className="h-4 w-4 text-green-400" />
-              <span className="text-sm font-medium text-white/90">
-                {approvedCount} Onaylandı
-              </span>
+              <span className="text-sm font-medium text-white/90">{approvedCount} Onaylandı</span>
             </div>
           </div>
         </div>

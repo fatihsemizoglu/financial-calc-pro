@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { motion } from "framer-motion";
-import { Send, CheckCircle2 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
-import { sanitizeInput, validateEmail } from "@/lib/sanitize";
-import { apiRequest } from "@/lib/queryClient";
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { Send, CheckCircle2 } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { sanitizeInput, validateEmail } from '@/lib/sanitize';
+import { apiRequest } from '@/lib/queryClient';
 
 interface FormData {
   name: string;
@@ -25,14 +25,14 @@ interface ContactFormProps {
   source?: string;
 }
 
-export function ContactForm({ onSuccess, source = "iletisim" }: ContactFormProps) {
+export function ContactForm({ onSuccess, source = 'iletisim' }: ContactFormProps) {
   const { toast } = useToast();
   const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    subject: "",
-    category: "genel",
-    message: "",
+    name: '',
+    email: '',
+    subject: '',
+    category: 'genel',
+    message: '',
     source,
   });
 
@@ -46,23 +46,23 @@ export function ContactForm({ onSuccess, source = "iletisim" }: ContactFormProps
         category: data.category,
         source: data.source,
       };
-      return apiRequest("POST", "/api/feedback", feedbackData);
+      return apiRequest('POST', '/api/feedback', feedbackData);
     },
     onSuccess: () => {
       toast({
-        title: "Mesajınız Gönderildi!",
-        description: "En kısa sürede size dönüş yapacağız. Teşekkür ederiz!",
+        title: 'Mesajınız Gönderildi!',
+        description: 'En kısa sürede size dönüş yapacağız. Teşekkür ederiz!',
         duration: 5000,
-        variant: "success",
+        variant: 'success',
       });
-      setFormData({ name: "", email: "", subject: "", category: "genel", message: "" });
+      setFormData({ name: '', email: '', subject: '', category: 'genel', message: '' });
       onSuccess?.();
     },
     onError: () => {
       toast({
-        title: "Hata",
-        description: "Mesajınız gönderilemedi. Lütfen tekrar deneyin.",
-        variant: "destructive",
+        title: 'Hata',
+        description: 'Mesajınız gönderilemedi. Lütfen tekrar deneyin.',
+        variant: 'destructive',
       });
     },
   });
@@ -72,18 +72,18 @@ export function ContactForm({ onSuccess, source = "iletisim" }: ContactFormProps
 
     if (!validateEmail(formData.email)) {
       toast({
-        title: "Hata",
-        description: "Lütfen geçerli bir e-posta adresi girin.",
-        variant: "destructive",
+        title: 'Hata',
+        description: 'Lütfen geçerli bir e-posta adresi girin.',
+        variant: 'destructive',
       });
       return;
     }
 
     if (formData.message.length < 10) {
       toast({
-        title: "Hata",
-        description: "Mesajınız en az 10 karakter olmalıdır.",
-        variant: "destructive",
+        title: 'Hata',
+        description: 'Mesajınız en az 10 karakter olmalıdır.',
+        variant: 'destructive',
       });
       return;
     }
@@ -202,10 +202,7 @@ export function ContactForm({ onSuccess, source = "iletisim" }: ContactFormProps
             </p>
           </div>
 
-          <motion.div
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.99 }}
-          >
+          <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
             <Button
               type="submit"
               size="lg"
@@ -216,7 +213,7 @@ export function ContactForm({ onSuccess, source = "iletisim" }: ContactFormProps
                 <>
                   <motion.div
                     animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
                     className="mr-2 h-5 w-5 border-2 border-white/30 border-t-white rounded-full"
                   />
                   Gönderiliyor...

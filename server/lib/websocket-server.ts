@@ -1,6 +1,6 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { Server } from 'http';
-// @ts-ignore
+// @ts-expect-error - cookie module lacks bundled types
 import cookie from 'cookie';
 import { verifyAccessToken } from './auth.js';
 import { nanoid } from 'nanoid';
@@ -85,6 +85,7 @@ export class WebSocketServerManager {
 
   constructor(server: Server) {
     console.log('⏸️ WebSocket server is disabled');
+    void server;
 
     // WebSocket server disabled - using HTTP polling instead
     // To re-enable, uncomment the code below:
@@ -149,7 +150,6 @@ export class WebSocketServerManager {
 
   private async handleConnection(ws: WebSocket, request: any) {
     const connectionId = nanoid();
-    const startTime = Date.now();
 
     try {
       // Parse cookies for authentication

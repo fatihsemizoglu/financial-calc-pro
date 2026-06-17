@@ -1,9 +1,5 @@
 {
-  "watch": [
-    "server/**/*.ts",
-    "server/**/*.js",
-    "server/**/*.json"
-  ],
+  "watch": ["server/**/*.ts", "server/**/*.js", "server/**/*.json"],
   "ext": "ts,js,json",
   "ignore": [
     "server/**/*.d.ts",

@@ -35,7 +35,7 @@ export function LazyImage({
   threshold = 0.1,
   fadeTransition = true,
   blurTransition = false,
-  aspectRatio
+  aspectRatio,
 }: LazyImageProps) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isError, setIsError] = useState(false);
@@ -60,42 +60,48 @@ export function LazyImage({
   }, []);
 
   // Generate optimized image URL
-  const getOptimizedSrc = useCallback((originalSrc: string, targetWidth?: number) => {
-    if (!originalSrc) return '';
-    
-    // If it's already a data URL or external URL, return as is
-    if (originalSrc.startsWith('data:') || originalSrc.startsWith('http')) {
-      return originalSrc;
-    }
+  const getOptimizedSrc = useCallback(
+    (originalSrc: string, targetWidth?: number) => {
+      if (!originalSrc) return '';
 
-    // Build optimized URL with query parameters
-    const url = new URL(originalSrc, window.location.origin);
-    const params = new URLSearchParams();
+      // If it's already a data URL or external URL, return as is
+      if (originalSrc.startsWith('data:') || originalSrc.startsWith('http')) {
+        return originalSrc;
+      }
 
-    const w = targetWidth || width;
-    if (w) params.set('w', w.toString());
-    if (height) params.set('h', height.toString());
-    if (quality !== 85) params.set('q', quality.toString());
-    if (webp && supportsWebp) params.set('format', 'webp');
+      // Build optimized URL with query parameters
+      const url = new URL(originalSrc, window.location.origin);
+      const params = new URLSearchParams();
 
-    const paramString = params.toString();
-    return paramString ? `${url.pathname}?${paramString}` : url.pathname;
-  }, [width, height, quality, webp, supportsWebp]);
+      const w = targetWidth || width;
+      if (w) params.set('w', w.toString());
+      if (height) params.set('h', height.toString());
+      if (quality !== 85) params.set('q', quality.toString());
+      if (webp && supportsWebp) params.set('format', 'webp');
+
+      const paramString = params.toString();
+      return paramString ? `${url.pathname}?${paramString}` : url.pathname;
+    },
+    [width, height, quality, webp, supportsWebp],
+  );
 
   // Generate srcset with common breakpoints for responsive images
-  const generateSrcSet = useCallback((originalSrc: string): string | undefined => {
-    if (!originalSrc || originalSrc.startsWith('data:')) return undefined;
+  const generateSrcSet = useCallback(
+    (originalSrc: string): string | undefined => {
+      if (!originalSrc || originalSrc.startsWith('data:')) return undefined;
 
-    const breakpoints = [320, 480, 640, 768, 1024, 1280];
-    const maxWidth = width || 1280;
-    const applicableBreakpoints = breakpoints.filter((bp) => bp <= maxWidth * 2);
+      const breakpoints = [320, 480, 640, 768, 1024, 1280];
+      const maxWidth = width || 1280;
+      const applicableBreakpoints = breakpoints.filter((bp) => bp <= maxWidth * 2);
 
-    if (applicableBreakpoints.length < 2) return undefined;
+      if (applicableBreakpoints.length < 2) return undefined;
 
-    return applicableBreakpoints
-      .map((bp) => `${getOptimizedSrc(originalSrc, bp)} ${bp}w`)
-      .join(', ');
-  }, [width, getOptimizedSrc]);
+      return applicableBreakpoints
+        .map((bp) => `${getOptimizedSrc(originalSrc, bp)} ${bp}w`)
+        .join(', ');
+    },
+    [width, getOptimizedSrc],
+  );
 
   // Intersection Observer for lazy loading
   useEffect(() => {
@@ -107,7 +113,7 @@ export function LazyImage({
           observer.disconnect();
         }
       },
-      { threshold, rootMargin: '50px' }
+      { threshold, rootMargin: '50px' },
     );
 
     if (containerRef.current) {
@@ -140,13 +146,13 @@ export function LazyImage({
   // Generate placeholder
   const generatePlaceholder = () => {
     if (placeholder) return placeholder;
-    
+
     // Generate a blurred/low-quality placeholder
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     canvas.width = 40;
     canvas.height = 30;
-    
+
     if (ctx) {
       const gradient = ctx.createLinearGradient(0, 0, 40, 30);
       gradient.addColorStop(0, '#f3f4f6');
@@ -154,7 +160,7 @@ export function LazyImage({
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, 40, 30);
     }
-    
+
     return canvas.toDataURL();
   };
 
@@ -211,7 +217,7 @@ export function LazyImage({
             <div className="absolute inset-0 flex items-center justify-center">
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
               >
                 <Zap className="w-6 h-6 text-blue-500" />
               </motion.div>
@@ -230,20 +236,18 @@ export function LazyImage({
             height={height}
             loading="lazy"
             decoding="async"
-            className={`w-full h-full object-cover ${
-              fadeTransition ? '' : 'opacity-100'
-            }`}
-            initial={{ 
+            className={`w-full h-full object-cover ${fadeTransition ? '' : 'opacity-100'}`}
+            initial={{
               opacity: fadeTransition ? 0 : 1,
-              filter: blurTransition ? 'blur(10px)' : 'none'
+              filter: blurTransition ? 'blur(10px)' : 'none',
             }}
-            animate={{ 
+            animate={{
               opacity: 1,
-              filter: 'blur(0px)'
+              filter: 'blur(0px)',
             }}
-            transition={{ 
+            transition={{
               duration: fadeTransition ? 0.5 : 0,
-              ease: 'easeOut'
+              ease: 'easeOut',
             }}
           />
         )}
@@ -281,12 +285,12 @@ export function LazyImageGallery({
   columns = 3,
   gap = 4,
   aspectRatio = '1/1',
-  className = ''
+  className = '',
 }: LazyImageGalleryProps) {
   const [loadedCount, setLoadedCount] = useState(0);
 
   const handleImageLoad = useCallback(() => {
-    setLoadedCount(prev => prev + 1);
+    setLoadedCount((prev) => prev + 1);
   }, []);
 
   const gridStyle: React.CSSProperties = {
@@ -303,7 +307,9 @@ export function LazyImageGallery({
       <div className="mb-4">
         <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
           <span>Görseller yükleniyor...</span>
-          <span>{loadedCount}/{images.length}</span>
+          <span>
+            {loadedCount}/{images.length}
+          </span>
         </div>
         <div className="w-full bg-gray-200 rounded-full h-2">
           <motion.div
@@ -333,9 +339,7 @@ export function LazyImageGallery({
               blurTransition
             />
             {image.caption && (
-              <p className="text-sm text-gray-600 mt-2 text-center">
-                {image.caption}
-              </p>
+              <p className="text-sm text-gray-600 mt-2 text-center">{image.caption}</p>
             )}
           </motion.div>
         ))}
@@ -369,7 +373,7 @@ export function compressImage(
   file: File,
   maxWidth: number = 1920,
   maxHeight: number = 1080,
-  quality: number = 0.8
+  quality: number = 0.8,
 ): Promise<Blob> {
   return new Promise((resolve) => {
     const canvas = document.createElement('canvas');
@@ -379,12 +383,12 @@ export function compressImage(
     img.onload = () => {
       // Calculate new dimensions
       let { width, height } = img;
-      
+
       if (width > maxWidth) {
         height = (height * maxWidth) / width;
         width = maxWidth;
       }
-      
+
       if (height > maxHeight) {
         width = (width * maxHeight) / height;
         height = maxHeight;
@@ -395,12 +399,8 @@ export function compressImage(
 
       // Draw and compress
       ctx?.drawImage(img, 0, 0, width, height);
-      
-      canvas.toBlob(
-        (blob) => resolve(blob!),
-        'image/jpeg',
-        quality
-      );
+
+      canvas.toBlob((blob) => resolve(blob!), 'image/jpeg', quality);
     };
 
     img.src = URL.createObjectURL(file);

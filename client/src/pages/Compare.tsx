@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Calculator, Search, X, Plus, Minus, GitCompare } from 'lucide-react';
+import { Calculator, Search, X, Plus, GitCompare } from 'lucide-react';
 import { SEO, Breadcrumb } from '@/components/EnhancedSEO';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Link } from 'wouter';
-import { useCalculationsPaginated, useCategories } from '@/lib/apiQueries';
+import { useCalculationsPaginated } from '@/lib/apiQueries';
 import type { CalculationData } from '@/lib/api';
 
 const MAX_COMPARE = 3;

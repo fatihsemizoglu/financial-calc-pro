@@ -5,8 +5,6 @@
 
 const isDev = import.meta.env.DEV;
 
-type LogLevel = 'log' | 'info' | 'warn' | 'error' | 'debug';
-
 interface Logger {
   log: (...args: unknown[]) => void;
   info: (...args: unknown[]) => void;

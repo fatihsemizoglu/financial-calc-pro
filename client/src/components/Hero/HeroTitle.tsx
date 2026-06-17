@@ -1,11 +1,11 @@
-import { motion } from "framer-motion";
-import { Calculator, Percent, CreditCard, BarChart3, DollarSign, Coins } from "lucide-react";
+import { motion } from 'framer-motion';
+import { Calculator, Percent, BarChart3, DollarSign, Coins } from 'lucide-react';
 
 export function HeroTitle() {
-  const title = "Finansal Hesaplamalar Artık Çok Kolay!";
-  const subtitle = "Profesyonel finansal hesaplama araçları ile doğru ve hızlı sonuçlar alın";
+  const title = 'Finansal Hesaplamalar Artık Çok Kolay!';
+  const subtitle = 'Profesyonel finansal hesaplama araçları ile doğru ve hızlı sonuçlar alın';
 
-  const words = title.split(" ");
+  const words = title.split(' ');
 
   return (
     <div className="relative z-10 text-center mb-8">
@@ -41,10 +41,10 @@ export function HeroTitle() {
           <motion.span
             key={i}
             className="inline-block mr-3 lg:mr-4 bg-gradient-to-r from-blue-500 via-cyan-400 to-purple-500 bg-clip-text text-transparent drop-shadow-lg"
-            initial={{ opacity: 0, filter: "blur(10px)" }}
-            animate={{ opacity: 1, filter: "blur(0px)" }}
+            initial={{ opacity: 0, filter: 'blur(10px)' }}
+            animate={{ opacity: 1, filter: 'blur(0px)' }}
             transition={{ duration: 0.5, delay: i * 0.08 }}
-            style={{ willChange: "opacity, filter" }}
+            style={{ willChange: 'opacity, filter' }}
           >
             {word}
           </motion.span>
@@ -69,10 +69,10 @@ export function HeroTitle() {
         transition={{ duration: 0.6, delay: 0.9 }}
       >
         {[
-          { icon: DollarSign, label: "Kredi", color: "from-blue-400 to-indigo-500" },
-          { icon: Percent, label: "Faiz", color: "from-violet-400 to-purple-500" },
-          { icon: BarChart3, label: "Yatırım", color: "from-cyan-400 to-sky-500" },
-          { icon: Coins, label: "Döviz", color: "from-sky-400 to-blue-500" },
+          { icon: DollarSign, label: 'Kredi', color: 'from-blue-400 to-indigo-500' },
+          { icon: Percent, label: 'Faiz', color: 'from-violet-400 to-purple-500' },
+          { icon: BarChart3, label: 'Yatırım', color: 'from-cyan-400 to-sky-500' },
+          { icon: Coins, label: 'Döviz', color: 'from-sky-400 to-blue-500' },
         ].map((item, index) => (
           <motion.div
             key={index}
@@ -82,7 +82,9 @@ export function HeroTitle() {
             transition={{ duration: 0.4, delay: 1 + index * 0.1 }}
             whileHover={{ scale: 1.1, y: -3 }}
           >
-            <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${item.color} flex items-center justify-center shadow-md`}>
+            <div
+              className={`w-10 h-10 rounded-lg bg-gradient-to-br ${item.color} flex items-center justify-center shadow-md`}
+            >
               <item.icon className="h-5 w-5 text-white" />
             </div>
             <span className="text-xs text-slate-400 font-medium">{item.label}</span>

@@ -1,26 +1,42 @@
-import { Link } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
-import { Check, X, Trash2, Eye, Pencil, FileText, Users, Clock, Search, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Link } from 'wouter';
+import { motion } from 'framer-motion';
+import { useState } from 'react';
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger
-} from "@/components/ui/dropdown-menu";
-import type { BlogPost } from "@shared/schema";
+  Check,
+  X,
+  Trash2,
+  Eye,
+  Pencil,
+  FileText,
+  Users,
+  Clock,
+  Search,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import type { BlogPost } from '@shared/schema';
 
 interface BlogListProps {
   blogs: BlogPost[] | undefined;
   isLoading: boolean;
   searchTerm: string;
-  statusFilter: "all" | "published" | "draft";
+  statusFilter: 'all' | 'published' | 'draft';
   selectedIds: string[];
   onSearchChange: (value: string) => void;
-  onStatusFilterChange: (value: "all" | "published" | "draft") => void;
+  onStatusFilterChange: (value: 'all' | 'published' | 'draft') => void;
   onResetFilters: () => void;
   onSelectAll: () => void;
   onSelect: (id: string) => void;
@@ -53,28 +69,22 @@ export function BlogList({
   const ITEMS_PER_PAGE = 10;
   const [currentPage, setCurrentPage] = useState(1);
 
-  const filteredCount = blogs?.filter((blog) => {
-    const matchesSearch = blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (blog.excerpt?.toLowerCase() || "").includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" ||
-      (statusFilter === "published" && blog.published) ||
-      (statusFilter === "draft" && !blog.published);
-    return matchesSearch && matchesStatus;
-  }).length || 0;
-
   // Filter and paginate blogs
-  const filteredBlogs = blogs?.filter((blog) => {
-    const matchesSearch = blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (blog.excerpt?.toLowerCase() || "").includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" ||
-      (statusFilter === "published" && blog.published) ||
-      (statusFilter === "draft" && !blog.published);
-    return matchesSearch && matchesStatus;
-  }) || [];
+  const filteredBlogs =
+    blogs?.filter((blog) => {
+      const matchesSearch =
+        blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (blog.excerpt?.toLowerCase() || '').includes(searchTerm.toLowerCase());
+      const matchesStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'published' && blog.published) ||
+        (statusFilter === 'draft' && !blog.published);
+      return matchesSearch && matchesStatus;
+    }) || [];
 
   const displayBlogs = filteredBlogs.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
+    currentPage * ITEMS_PER_PAGE,
   );
 
   const totalPages = Math.ceil(filteredBlogs.length / ITEMS_PER_PAGE);
@@ -96,7 +106,8 @@ export function BlogList({
                 <div>
                   <CardTitle className="text-xl">Blog Yazıları</CardTitle>
                   <CardDescription>
-                    {filteredBlogs.length} yazı ({((currentPage - 1) * ITEMS_PER_PAGE) + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, filteredBlogs.length)} gösteriliyor)
+                    {filteredBlogs.length} yazı ({(currentPage - 1) * ITEMS_PER_PAGE + 1}-
+                    {Math.min(currentPage * ITEMS_PER_PAGE, filteredBlogs.length)} gösteriliyor)
                   </CardDescription>
                 </div>
               </div>
@@ -159,18 +170,28 @@ export function BlogList({
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" className="h-11 gap-2 border-slate-200">
                       <FileText className="h-4 w-4" />
-                      {statusFilter === "all" ? "Tüm Durumlar" : statusFilter === "published" ? "Yayında" : "Taslaklar"}
+                      {statusFilter === 'all'
+                        ? 'Tüm Durumlar'
+                        : statusFilter === 'published'
+                          ? 'Yayında'
+                          : 'Taslaklar'}
                       <ChevronDown className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => onStatusFilterChange("all")}>Tüm Durumlar</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onStatusFilterChange("published")}>Sadece Yayındakiler</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onStatusFilterChange("draft")}>Sadece Taslaklar</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onStatusFilterChange('all')}>
+                      Tüm Durumlar
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onStatusFilterChange('published')}>
+                      Sadece Yayındakiler
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onStatusFilterChange('draft')}>
+                      Sadece Taslaklar
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                {searchTerm || statusFilter !== "all" ? (
+                {searchTerm || statusFilter !== 'all' ? (
                   <Button
                     variant="ghost"
                     onClick={onResetFilters}
@@ -187,7 +208,10 @@ export function BlogList({
           {isLoading ? (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center justify-between p-4 border-2 border-slate-200 rounded-xl bg-white">
+                <div
+                  key={i}
+                  className="flex items-center justify-between p-4 border-2 border-slate-200 rounded-xl bg-white"
+                >
                   <div className="flex items-center gap-4">
                     <div className="p-2 bg-primary/10 rounded-md">
                       <FileText className="h-5 w-5 text-primary" />
@@ -205,10 +229,14 @@ export function BlogList({
               <div className="space-y-3">
                 <div className="flex items-center gap-4 px-4 py-2 bg-slate-100 rounded-lg mb-2 border border-slate-200">
                   <Checkbox
-                    checked={selectedIds.length === filteredBlogs.length && filteredBlogs.length > 0}
+                    checked={
+                      selectedIds.length === filteredBlogs.length && filteredBlogs.length > 0
+                    }
                     onCheckedChange={onSelectAll}
                   />
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">Tümünü Seç ({filteredBlogs.length} öğe)</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                    Tümünü Seç ({filteredBlogs.length} öğe)
+                  </span>
                 </div>
                 {displayBlogs.map((blog, index) => (
                   <motion.div
@@ -229,11 +257,13 @@ export function BlogList({
                           onCheckedChange={() => onSelect(blog.id)}
                         />
                       </div>
-                      <div className={`p-3 rounded-xl ${
-                        blog.published
-                          ? 'bg-gradient-to-br from-green-400 to-emerald-500'
-                          : 'bg-gradient-to-br from-amber-400 to-orange-500'
-                      } text-white shadow-lg shadow-current/20 hidden sm:block`}>
+                      <div
+                        className={`p-3 rounded-xl ${
+                          blog.published
+                            ? 'bg-gradient-to-br from-green-400 to-emerald-500'
+                            : 'bg-gradient-to-br from-amber-400 to-orange-500'
+                        } text-white shadow-lg shadow-current/20 hidden sm:block`}
+                      >
                         <FileText className="h-5 w-5" />
                       </div>
                       <div className="flex-1 min-w-0" onClick={() => onEdit(blog)}>
@@ -241,9 +271,14 @@ export function BlogList({
                           <h3 className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
                             {blog.title}
                           </h3>
-                          <Badge variant={blog.published ? "default" : "secondary"} className={`text-[10px] h-5 px-1.5 ${
-                            blog.published ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
-                          }`}>
+                          <Badge
+                            variant={blog.published ? 'default' : 'secondary'}
+                            className={`text-[10px] h-5 px-1.5 ${
+                              blog.published
+                                ? 'bg-green-100 text-green-700'
+                                : 'bg-amber-100 text-amber-700'
+                            }`}
+                          >
                             {blog.published ? 'Yayında' : 'Taslak'}
                           </Badge>
                         </div>
@@ -254,7 +289,9 @@ export function BlogList({
                           </span>
                           <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />
-                            {blog.createdAt ? new Date(blog.createdAt).toLocaleDateString("tr-TR") : "-"}
+                            {blog.createdAt
+                              ? new Date(blog.createdAt).toLocaleDateString('tr-TR')
+                              : '-'}
                           </span>
                         </div>
                       </div>
@@ -269,7 +306,13 @@ export function BlogList({
                           Görüntüle
                         </motion.span>
                       </Link>
-                      <Link href="#" onClick={(e) => { e.preventDefault(); onEdit(blog); }}>
+                      <Link
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onEdit(blog);
+                        }}
+                      >
                         <motion.span
                           whileHover={{ scale: 1.05 }}
                           className="text-sm text-slate-600 hover:text-blue-600 font-medium flex items-center gap-1"
@@ -278,7 +321,13 @@ export function BlogList({
                           Düzenle
                         </motion.span>
                       </Link>
-                      <Link href="#" onClick={(e) => { e.preventDefault(); onDelete(blog.id); }}>
+                      <Link
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onDelete(blog.id);
+                        }}
+                      >
                         <motion.span
                           whileHover={{ scale: 1.05 }}
                           className="text-sm text-slate-600 hover:text-red-600 font-medium flex items-center gap-1"
@@ -291,14 +340,14 @@ export function BlogList({
                   </motion.div>
                 ))}
               </div>
-              
+
               {/* Pagination */}
               {totalPages > 1 && (
                 <div className="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-slate-200">
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
                     className="border-slate-300"
                   >
@@ -311,7 +360,7 @@ export function BlogList({
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage === totalPages}
                     className="border-slate-300"
                   >
@@ -324,19 +373,21 @@ export function BlogList({
           ) : (
             <div className="text-center py-16">
               <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-100 mb-4">
-                {searchTerm || statusFilter !== "all" ? (
+                {searchTerm || statusFilter !== 'all' ? (
                   <Search className="h-10 w-10 text-slate-400" />
                 ) : (
                   <FileText className="h-10 w-10 text-slate-400" />
                 )}
               </div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">
-                {searchTerm || statusFilter !== "all" ? "Arama Sonucu Bulunamadı" : "Henüz Blog Yazısı Yok"}
+                {searchTerm || statusFilter !== 'all'
+                  ? 'Arama Sonucu Bulunamadı'
+                  : 'Henüz Blog Yazısı Yok'}
               </h3>
               <p className="text-slate-500 max-w-sm mx-auto mb-4">
-                {searchTerm || statusFilter !== "all"
-                  ? "Filtreleri değiştirmeyi veya arama terimini temizlemeyi deneyin."
-                  : "İlk blog yazınızı oluşturmak için aşağıdaki butonu kullanın."}
+                {searchTerm || statusFilter !== 'all'
+                  ? 'Filtreleri değiştirmeyi veya arama terimini temizlemeyi deneyin.'
+                  : 'İlk blog yazınızı oluşturmak için aşağıdaki butonu kullanın.'}
               </p>
             </div>
           )}

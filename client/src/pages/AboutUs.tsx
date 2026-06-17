@@ -1,4 +1,4 @@
-import { AboutUsHero, AboutUsContent } from "@/components/AboutUs";
+import { AboutUsHero, AboutUsContent } from '@/components/AboutUs';
 
 export default function AboutUs() {
   return (

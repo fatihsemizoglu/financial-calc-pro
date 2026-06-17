@@ -55,11 +55,11 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
   useEffect(() => {
     const checkSupport = () => {
       const supported = isSpeechRecognitionSupported();
-      setState(prev => ({ ...prev, isSupported: supported }));
+      setState((prev) => ({ ...prev, isSupported: supported }));
     };
-    
+
     checkSupport();
-    
+
     return () => {
       if (recognitionRef.current) {
         try {
@@ -77,7 +77,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
   // Initialize recognition
   const initializeRecognition = useCallback(() => {
     if (isInitialized.current) return;
-    
+
     const SpeechRecognitionClass = getSpeechRecognition();
     if (!SpeechRecognitionClass) {
       logger.error('SpeechRecognition not supported');
@@ -92,7 +92,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
-        setState(prev => ({ ...prev, isListening: true, error: null }));
+        setState((prev) => ({ ...prev, isListening: true, error: null }));
         onStart?.();
       };
 
@@ -104,12 +104,12 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const result = event.results[i];
           if (!result || result.length === 0) continue;
-          
+
           const alternative = result[0];
           if (!alternative) continue;
-          
+
           const transcript = alternative.transcript;
-          
+
           if (result.isFinal) {
             finalTranscript += transcript;
             confidence = Math.max(confidence, alternative.confidence);
@@ -118,7 +118,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
           }
         }
 
-        setState(prev => ({
+        setState((prev) => ({
           ...prev,
           transcript: prev.transcript + finalTranscript,
           interimTranscript,
@@ -134,7 +134,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
 
       recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
         let errorMessage = 'Bilinmeyen bir hata oluştu';
-        
+
         switch (event.error) {
           case 'no-speech':
             errorMessage = 'Konuşma algılanamadı. Tekrar deneyin.';
@@ -143,7 +143,8 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
             errorMessage = 'Mikrofon bulunamadı veya erişim reddedildi.';
             break;
           case 'not-allowed':
-            errorMessage = 'Mikrofon izni reddedildi. Lütfen tarayıcı ayarlarından mikrofon iznini etkinleştirin.';
+            errorMessage =
+              'Mikrofon izni reddedildi. Lütfen tarayıcı ayarlarından mikrofon iznini etkinleştirin.';
             break;
           case 'network':
             errorMessage = 'Ağ hatası. İnternet bağlantınızı kontrol edin.';
@@ -158,7 +159,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
             errorMessage = `Hata: ${event.error}`;
         }
 
-        setState(prev => ({
+        setState((prev) => ({
           ...prev,
           isListening: false,
           error: errorMessage,
@@ -167,10 +168,10 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
       };
 
       recognition.onend = () => {
-        setState(prev => ({ 
-          ...prev, 
+        setState((prev) => ({
+          ...prev,
           isListening: false,
-          interimTranscript: ''
+          interimTranscript: '',
         }));
         onEnd?.();
       };
@@ -179,10 +180,10 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
       isInitialized.current = true;
     } catch (error) {
       logger.error('Failed to initialize speech recognition:', error);
-      setState(prev => ({ 
-        ...prev, 
+      setState((prev) => ({
+        ...prev,
         isSupported: false,
-        error: 'Ses tanıma başlatılamadı'
+        error: 'Ses tanıma başlatılamadı',
       }));
     }
   }, [language, continuous, interimResults, onResult, onError, onStart, onEnd]);
@@ -190,17 +191,17 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
   // Start listening
   const startListening = useCallback(() => {
     // Reset state first
-    setState(prev => ({ 
-      ...prev, 
-      transcript: '', 
-      interimTranscript: '', 
-      error: null 
+    setState((prev) => ({
+      ...prev,
+      transcript: '',
+      interimTranscript: '',
+      error: null,
     }));
-    
+
     if (!isInitialized.current) {
       initializeRecognition();
     }
-    
+
     // Small delay to ensure initialization
     restartTimeoutRef.current = setTimeout(() => {
       if (recognitionRef.current) {
@@ -208,17 +209,17 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
           recognitionRef.current.start();
         } catch (e) {
           logger.error('Failed to start speech recognition:', e);
-          setState(prev => ({ 
-            ...prev, 
-            error: 'Mikrofon başlatılamadı. Lütfen mikrofon iznini kontrol edin.', 
-            isListening: false 
+          setState((prev) => ({
+            ...prev,
+            error: 'Mikrofon başlatılamadı. Lütfen mikrofon iznini kontrol edin.',
+            isListening: false,
           }));
         }
       } else {
-        setState(prev => ({ 
-          ...prev, 
-          error: 'Tarayıcınız sesli aramayı desteklemiyor.', 
-          isListening: false 
+        setState((prev) => ({
+          ...prev,
+          error: 'Tarayıcınız sesli aramayı desteklemiyor.',
+          isListening: false,
         }));
       }
     }, 100);
@@ -249,11 +250,11 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
 
   // Reset transcript
   const resetTranscript = useCallback(() => {
-    setState(prev => ({ 
-      ...prev, 
-      transcript: '', 
-      interimTranscript: '', 
-      confidence: 0 
+    setState((prev) => ({
+      ...prev,
+      transcript: '',
+      interimTranscript: '',
+      confidence: 0,
     }));
   }, []);
 
@@ -275,7 +276,10 @@ declare global {
 }
 
 // Hook for voice visualization
-export function useVoiceVisualization(isListening: boolean, audioContextRef?: React.RefObject<AudioContext>) {
+export function useVoiceVisualization(
+  isListening: boolean,
+  _audioContextRef?: React.RefObject<AudioContext>,
+) {
   const [waveformData, setWaveformData] = useState<number[]>([]);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animationRef = useRef<number>();
@@ -298,29 +302,28 @@ export function useVoiceVisualization(isListening: boolean, audioContextRef?: Re
     analyserRef.current.fftSize = 64;
 
     // Get microphone stream
-    navigator.mediaDevices.getUserMedia({ audio: true })
-      .then(stream => {
+    navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then((stream) => {
         const source = audioContext.createMediaStreamSource(stream);
         source.connect(analyserRef.current!);
-        
+
         const bufferLength = analyserRef.current!.frequencyBinCount;
         const dataArray = new Uint8Array(bufferLength);
 
         const updateWaveform = () => {
           analyserRef.current!.getByteFrequencyData(dataArray);
-          
+
           // Create normalized waveform data
-          const normalizedData = Array.from(dataArray.slice(0, 12)).map(
-            value => value / 255
-          );
-          
+          const normalizedData = Array.from(dataArray.slice(0, 12)).map((value) => value / 255);
+
           setWaveformData(normalizedData);
           animationRef.current = requestAnimationFrame(updateWaveform);
         };
 
         updateWaveform();
       })
-      .catch(err => {
+      .catch((err) => {
         console.error('Error accessing microphone:', err);
       });
 

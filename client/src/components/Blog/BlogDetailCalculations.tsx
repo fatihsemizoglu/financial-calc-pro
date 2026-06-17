@@ -1,8 +1,8 @@
-import { motion } from "framer-motion";
-import { Link } from "wouter";
-import { Calculator, ArrowRight } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { motion } from 'framer-motion';
+import { Link } from 'wouter';
+import { Calculator, ArrowRight } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 interface RelatedCalculation {
   id: string;
@@ -18,15 +18,15 @@ interface BlogDetailCalculationsProps {
 }
 
 const badgeColors: Record<string, string> = {
-  new: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  popular: "bg-amber-100 text-amber-700 border-amber-200",
-  editor_pick: "bg-violet-100 text-violet-700 border-violet-200",
+  new: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  popular: 'bg-amber-100 text-amber-700 border-amber-200',
+  editor_pick: 'bg-violet-100 text-violet-700 border-violet-200',
 };
 
 const badgeLabels: Record<string, string> = {
-  new: "Yeni",
-  popular: "Popüler",
-  editor_pick: "Editörün Seçimi",
+  new: 'Yeni',
+  popular: 'Popüler',
+  editor_pick: 'Editörün Seçimi',
 };
 
 export function BlogDetailCalculations({ calculations }: BlogDetailCalculationsProps) {
@@ -49,9 +49,7 @@ export function BlogDetailCalculations({ calculations }: BlogDetailCalculationsP
             </div>
             İlgili Hesaplamalar
           </CardTitle>
-          <CardDescription>
-            Bu yazıyla ilgili finansal hesaplama araçları
-          </CardDescription>
+          <CardDescription>Bu yazıyla ilgili finansal hesaplama araçları</CardDescription>
         </CardHeader>
         <CardContent className="p-4 space-y-3">
           {calcArray.map((calc, index) => (
@@ -76,9 +74,7 @@ export function BlogDetailCalculations({ calculations }: BlogDetailCalculationsP
                     )}
                   </div>
                   {calc.description && (
-                    <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">
-                      {calc.description}
-                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{calc.description}</p>
                   )}
                   <div className="flex items-center gap-1 mt-1 text-xs text-blue-600 font-medium opacity-0 group-hover:opacity-100 transition-opacity">
                     Hesaplamaya Git

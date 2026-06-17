@@ -1,9 +1,9 @@
-import { motion } from "framer-motion";
-import { Link } from "wouter";
-import { Clock, FileText, BookOpen, Tag, ArrowLeft, Sparkles } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import type { BlogPost } from "@shared/schema";
+import { motion } from 'framer-motion';
+import { Link } from 'wouter';
+import { Clock, FileText, BookOpen, Tag } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import type { BlogPost } from '@shared/schema';
 
 interface BlogDetailRelatedProps {
   blog: BlogPost;
@@ -13,17 +13,21 @@ interface BlogDetailRelatedProps {
 
 // Blog category color mapping
 const categoryColors: Record<string, string> = {
-  finans: "from-emerald-500 to-teal-500",
-  yatirim: "from-blue-500 to-cyan-500",
-  kredi: "from-violet-500 to-purple-500",
-  vergi: "from-amber-500 to-orange-500",
-  muhasebe: "from-rose-500 to-pink-500",
-  genel: "from-indigo-500 to-blue-500",
-  default: "from-violet-500 to-purple-500",
+  finans: 'from-emerald-500 to-teal-500',
+  yatirim: 'from-blue-500 to-cyan-500',
+  kredi: 'from-violet-500 to-purple-500',
+  vergi: 'from-amber-500 to-orange-500',
+  muhasebe: 'from-rose-500 to-pink-500',
+  genel: 'from-indigo-500 to-blue-500',
+  default: 'from-violet-500 to-purple-500',
 };
 
-export function BlogDetailRelated({ blog, relatedBlogs, calculateReadingTime }: BlogDetailRelatedProps) {
-  const categorySlug = (blog.category?.toLowerCase() || "genel") as keyof typeof categoryColors;
+export function BlogDetailRelated({
+  blog,
+  relatedBlogs,
+  calculateReadingTime,
+}: BlogDetailRelatedProps) {
+  const categorySlug = (blog.category?.toLowerCase() || 'genel') as keyof typeof categoryColors;
   const categoryColor = categoryColors[categorySlug] || categoryColors.default;
 
   return (
@@ -43,12 +47,10 @@ export function BlogDetailRelated({ blog, relatedBlogs, calculateReadingTime }: 
               </div>
               İlgili Yazılar
             </CardTitle>
-            <CardDescription>
-              Benzer konularda diğer blog yazıları
-            </CardDescription>
+            <CardDescription>Benzer konularda diğer blog yazıları</CardDescription>
           </CardHeader>
           <CardContent className="p-4 grid gap-4 sm:grid-cols-2">
-            {relatedBlogs.map((relatedBlog, index) => (
+            {relatedBlogs.map((relatedBlog) => (
               <Link key={relatedBlog.id} href={`/blog/${relatedBlog.slug}`}>
                 <motion.div
                   whileHover={{ scale: 1.02 }}
@@ -74,7 +76,9 @@ export function BlogDetailRelated({ blog, relatedBlogs, calculateReadingTime }: 
                     </h4>
                     <div className="flex items-center gap-2 mt-2 text-slate-500">
                       <Clock className="h-3 w-3" />
-                      <span className="text-xs">{calculateReadingTime(relatedBlog.content)} dk okuma</span>
+                      <span className="text-xs">
+                        {calculateReadingTime(relatedBlog.content)} dk okuma
+                      </span>
                     </div>
                   </div>
                 </motion.div>
@@ -92,10 +96,13 @@ interface BlogTagsProps {
 }
 
 export function BlogTags({ tags }: BlogTagsProps) {
-  const tagsArray = Array.isArray(tags) 
-    ? tags 
-    : typeof tags === 'string' && tags 
-      ? tags.split(',').map(t => t.trim()).filter(Boolean) 
+  const tagsArray = Array.isArray(tags)
+    ? tags
+    : typeof tags === 'string' && tags
+      ? tags
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean)
       : [];
 
   if (tagsArray.length === 0) return null;
@@ -125,7 +132,10 @@ export function BlogTags({ tags }: BlogTagsProps) {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.7 + index * 0.05 }}
               >
-                <Badge variant="secondary" className="cursor-pointer hover:bg-violet-100 transition-colors px-3 py-1">
+                <Badge
+                  variant="secondary"
+                  className="cursor-pointer hover:bg-violet-100 transition-colors px-3 py-1"
+                >
                   {tag}
                 </Badge>
               </motion.div>

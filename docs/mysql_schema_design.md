@@ -6,14 +6,14 @@ Bu dokümantasyon, FinancialCalcPro projesinin MySQL veritabanı şema tasarım�
 
 ## Teknik Özellikler
 
-| Özellik | Değer |
-|---------|-------|
-| Veritabanı Sürümü | MySQL 8.x |
-| Depolama Motoru | InnoDB |
-| Karakter Seti | utf8mb4 |
-| Karşılaştırma | utf8mb4_unicode_ci |
-| ID Formatı | UUID (VARCHAR 36) |
-| Zaman Damgası Formatı | DATETIME |
+| Özellik               | Değer              |
+| --------------------- | ------------------ |
+| Veritabanı Sürümü     | MySQL 8.x          |
+| Depolama Motoru       | InnoDB             |
+| Karakter Seti         | utf8mb4            |
+| Karşılaştırma         | utf8mb4_unicode_ci |
+| ID Formatı            | UUID (VARCHAR 36)  |
+| Zaman Damgası Formatı | DATETIME           |
 
 ## Tablo Yapısı
 
@@ -37,7 +37,7 @@ CREATE TABLE users (
     verification_token VARCHAR(255),
     salt VARCHAR(255),
     password_hash VARCHAR(255),
-    
+
     INDEX idx_username (username),
     INDEX idx_email (email),
     INDEX idx_role (role),
@@ -46,6 +46,7 @@ CREATE TABLE users (
 ```
 
 **İlişkiler:**
+
 - `calculations.user_id` → `users.id` (One-to-Many)
 - `blog_posts.user_id` → `users.id` (One-to-Many)
 - `comments.user_id` → `users.id` (One-to-Many)
@@ -68,7 +69,7 @@ CREATE TABLE categories (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
     deleted_at DATETIME,
-    
+
     INDEX idx_slug (slug),
     INDEX idx_active (is_active),
     INDEX idx_order (order_index)
@@ -76,6 +77,7 @@ CREATE TABLE categories (
 ```
 
 **İlişkiler:**
+
 - `calculations.category_id` → `categories.id` (One-to-Many)
 - `blog_posts.category_id` → `categories.id` (One-to-Many)
 
@@ -107,12 +109,12 @@ CREATE TABLE calculations (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
     deleted_at DATETIME,
-    
-    CONSTRAINT fk_calculations_category FOREIGN KEY (category_id) 
+
+    CONSTRAINT fk_calculations_category FOREIGN KEY (category_id)
         REFERENCES categories(id) ON DELETE SET NULL,
-    CONSTRAINT fk_calculations_user FOREIGN KEY (user_id) 
+    CONSTRAINT fk_calculations_user FOREIGN KEY (user_id)
         REFERENCES users(id) ON DELETE SET NULL,
-    
+
     INDEX idx_category_id (category_id),
     INDEX idx_user_id (user_id),
     INDEX idx_slug (slug),
@@ -151,12 +153,12 @@ CREATE TABLE blog_posts (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
     deleted_at DATETIME,
-    
-    CONSTRAINT fk_blog_user FOREIGN KEY (user_id) 
+
+    CONSTRAINT fk_blog_user FOREIGN KEY (user_id)
         REFERENCES users(id) ON DELETE SET NULL,
-    CONSTRAINT fk_blog_category FOREIGN KEY (category_id) 
+    CONSTRAINT fk_blog_category FOREIGN KEY (category_id)
         REFERENCES categories(id) ON DELETE SET NULL,
-    
+
     INDEX idx_user_id (user_id),
     INDEX idx_category_id (category_id),
     INDEX idx_slug (slug),
@@ -182,14 +184,14 @@ CREATE TABLE comments (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
     deleted_at DATETIME,
-    
-    CONSTRAINT fk_comments_blog_post FOREIGN KEY (blog_post_id) 
+
+    CONSTRAINT fk_comments_blog_post FOREIGN KEY (blog_post_id)
         REFERENCES blog_posts(id) ON DELETE CASCADE,
-    CONSTRAINT fk_comments_user FOREIGN KEY (user_id) 
+    CONSTRAINT fk_comments_user FOREIGN KEY (user_id)
         REFERENCES users(id) ON DELETE SET NULL,
-    CONSTRAINT fk_comments_parent FOREIGN KEY (parent_id) 
+    CONSTRAINT fk_comments_parent FOREIGN KEY (parent_id)
         REFERENCES comments(id) ON DELETE CASCADE,
-    
+
     INDEX idx_blog_post_id (blog_post_id),
     INDEX idx_user_id (user_id),
     INDEX idx_approved (approved),
@@ -213,7 +215,7 @@ CREATE TABLE feedback (
     read_at DATETIME,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
-    
+
     INDEX idx_category (category),
     INDEX idx_read (read),
     INDEX idx_created_at (created_at),
@@ -237,10 +239,10 @@ CREATE TABLE media (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
     deleted_at DATETIME,
-    
-    CONSTRAINT fk_media_user FOREIGN KEY (uploaded_by) 
+
+    CONSTRAINT fk_media_user FOREIGN KEY (uploaded_by)
         REFERENCES users(id) ON DELETE SET NULL,
-    
+
     INDEX idx_mimetype (mimetype),
     INDEX idx_uploaded_by (uploaded_by),
     INDEX idx_created_at (created_at)
@@ -260,7 +262,7 @@ CREATE TABLE traffic_stats (
     avg_session_duration INT UNSIGNED,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
-    
+
     UNIQUE KEY uk_date (date),
     INDEX idx_date (date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -298,7 +300,7 @@ CREATE TABLE site_settings (
     maintenance_mode BOOLEAN DEFAULT FALSE NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
-    
+
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
@@ -314,7 +316,7 @@ CREATE TABLE search_history (
     user_ip VARCHAR(45),
     user_session VARCHAR(255),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    
+
     INDEX idx_query (query),
     INDEX idx_search_type (search_type),
     INDEX idx_created_at (created_at),
@@ -331,7 +333,7 @@ CREATE TABLE sessions (
     data TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
-    
+
     INDEX idx_expires (expires)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
@@ -359,10 +361,12 @@ CREATE TABLE sessions (
 ## İndeks Stratejisi
 
 ### Birincil İndeksler (Primary Keys)
+
 - Tüm tablolarda `id` sütunu birincil anahtar olarak kullanılır
 - UUID formatı kullanılarak dağıtık sistemlerde benzersizlik sağlanır
 
 ### Yabancı Anahtar İndeksleri (Foreign Key Indexes)
+
 - `calculations.category_id` → Categories(id)
 - `calculations.user_id` → Users(id)
 - `blog_posts.user_id` → Users(id)
@@ -372,6 +376,7 @@ CREATE TABLE sessions (
 - `media.uploaded_by` → Users(id)
 
 ### Arama İndeksleri (Search Indexes)
+
 - `categories.slug` → URL dostu kategori adları
 - `calculations.slug` → URL dostu hesaplama adları
 - `blog_posts.slug` → URL dostu blog yazısı adları
@@ -380,6 +385,7 @@ CREATE TABLE sessions (
 - `feedback.category` + `feedback.read` → Geri bildirim filtreleme
 
 ### Sıralama İndeksleri (Ordering Indexes)
+
 - `categories.order_index` → Kategori sıralaması
 - `calculations.order_index` → Hesaplama sıralaması
 - `blog_posts.created_at` → Blog yazısı tarihi
@@ -394,6 +400,7 @@ deleted_at DATETIME NULL
 ```
 
 Bu yapı sayesinde:
+
 - Veriler kalıcı olarak silinmez
 - Geri kurtarma mümkündür
 - Denetim izi korunur
@@ -401,35 +408,35 @@ Bu yapı sayesinde:
 
 ## Varsayılan Değerler
 
-| Sütun | Varsayılan Değer |
-|-------|-----------------|
-| `is_active` | TRUE |
-| `role` | 'admin' |
-| `order_index` | 0 |
-| `published` | FALSE |
-| `featured` | FALSE |
-| `read` | FALSE |
-| `calculation_type` | 'standard' |
-| `author` | 'Admin' |
-| `site_name` | 'FinancialCalcPro' |
-| `search_type` | 'general' |
-| `feedback.category` | 'genel' |
+| Sütun               | Varsayılan Değer   |
+| ------------------- | ------------------ |
+| `is_active`         | TRUE               |
+| `role`              | 'admin'            |
+| `order_index`       | 0                  |
+| `published`         | FALSE              |
+| `featured`          | FALSE              |
+| `read`              | FALSE              |
+| `calculation_type`  | 'standard'         |
+| `author`            | 'Admin'            |
+| `site_name`         | 'FinancialCalcPro' |
+| `search_type`       | 'general'          |
+| `feedback.category` | 'genel'            |
 
 ## Drizzle ORM Yapılandırması
 
 ### drizzle.config.ts
 
 ```typescript
-import { defineConfig } from "drizzle-kit";
+import { defineConfig } from 'drizzle-kit';
 
 if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL, ensure the database is provisioned");
+  throw new Error('DATABASE_URL, ensure the database is provisioned');
 }
 
 export default defineConfig({
-  out: "./database/migrations",
-  schema: "./database/drizzle/schema.ts",
-  dialect: "mysql",
+  out: './database/migrations',
+  schema: './database/drizzle/schema.ts',
+  dialect: 'mysql',
   dbCredentials: {
     url: process.env.DATABASE_URL,
   },
@@ -489,9 +496,9 @@ npx drizzle-kit migrate
 
 ## Versiyon Geçmişi
 
-| Versiyon | Tarih | Açıklama |
-|----------|-------|----------|
-| 1.0.0 | 2026-01-27 | İlk sürüm - MySQL şema tasarımı |
+| Versiyon | Tarih      | Açıklama                        |
+| -------- | ---------- | ------------------------------- |
+| 1.0.0    | 2026-01-27 | İlk sürüm - MySQL şema tasarımı |
 
 ## Kaynaklar
 

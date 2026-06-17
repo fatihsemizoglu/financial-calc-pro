@@ -47,11 +47,7 @@ export function LazyMount({
   }, [rootMargin, shouldMount]);
 
   return (
-    <div
-      ref={ref}
-      className={className}
-      style={shouldMount ? undefined : { minHeight }}
-    >
+    <div ref={ref} className={className} style={shouldMount ? undefined : { minHeight }}>
       {shouldMount ? children : null}
     </div>
   );

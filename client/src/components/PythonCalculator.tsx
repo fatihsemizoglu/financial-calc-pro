@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { Terminal, Play, Loader2, AlertTriangle } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import type { CalculationData } from "@/lib/api";
+import { useState } from 'react';
+import { Terminal, Play, Loader2, AlertTriangle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { CalculationData } from '@/lib/api';
 
 interface PythonCalculatorProps {
   calculation: CalculationData;
@@ -19,7 +19,7 @@ export default function PythonCalculator({ calculation }: PythonCalculatorProps)
   const fields = (() => {
     if (!calculation?.fields) return [];
     if (Array.isArray(calculation.fields)) return calculation.fields;
-    if (typeof calculation.fields === "string") {
+    if (typeof calculation.fields === 'string') {
       try {
         const parsed = JSON.parse(calculation.fields.trim());
         return Array.isArray(parsed) ? parsed : [];
@@ -31,7 +31,7 @@ export default function PythonCalculator({ calculation }: PythonCalculatorProps)
   })();
 
   const handleInputChange = (name: string, value: string) => {
-    setInputs(prev => ({ ...prev, [name]: value }));
+    setInputs((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleCalculate = async () => {
@@ -40,16 +40,16 @@ export default function PythonCalculator({ calculation }: PythonCalculatorProps)
     setResult(null);
 
     try {
-      const pythonCode = calculation.pythonCode || "";
+      const pythonCode = calculation.pythonCode || '';
       const inputValues = { ...inputs };
 
       // Use Pyodide (Python in browser)
       // Load Pyodide from CDN
       const pyodideScript = await loadPyodide();
-      
+
       // Create Python runtime
       const pyodide = await pyodideScript.loadPyodide();
-      
+
       // Convert inputs to Python dict
       const inputsJson = JSON.stringify(inputValues);
       pyodide.runPython(`
@@ -58,17 +58,19 @@ inputs = json.loads('${inputsJson}')
       `);
 
       // Run user's Python code
-      const resultProxy = await pyodide.runPythonAsync(pythonCode);
-      
+      await pyodide.runPythonAsync(pythonCode);
+
       // Get result from Python
       const resultObj = pyodide.runPython(`
 result if 'result' in dir() else {}
-      `).toJs ? pyodide.runPython(`result`).toJs() : {};
+      `).toJs
+        ? pyodide.runPython(`result`).toJs()
+        : {};
 
       setResult(resultObj);
     } catch (err: any) {
-      setError(err.message || "Python kodu çalıştırılamadı");
-      console.error("Python execution error:", err);
+      setError(err.message || 'Python kodu çalıştırılamadı');
+      console.error('Python execution error:', err);
     } finally {
       setIsRunning(false);
     }
@@ -83,11 +85,11 @@ result if 'result' in dir() else {}
             <Label htmlFor={field.name}>{field.label}</Label>
             <Input
               id={field.name}
-              type={field.type === "number" ? "number" : "text"}
-              value={inputs[field.name] || ""}
+              type={field.type === 'number' ? 'number' : 'text'}
+              value={inputs[field.name] || ''}
               onChange={(e) => handleInputChange(field.name, e.target.value)}
               placeholder={field.placeholder || field.label}
-              step={field.type === "number" ? "any" : undefined}
+              step={field.type === 'number' ? 'any' : undefined}
             />
           </div>
         ))}
@@ -119,9 +121,7 @@ result if 'result' in dir() else {}
             <AlertTriangle className="h-5 w-5 text-red-600 mt-0.5" />
             <div>
               <p className="font-medium text-red-800">Python Hatası</p>
-              <pre className="text-sm text-red-700 mt-1 whitespace-pre-wrap font-mono">
-                {error}
-              </pre>
+              <pre className="text-sm text-red-700 mt-1 whitespace-pre-wrap font-mono">{error}</pre>
             </div>
           </div>
         </div>
@@ -134,19 +134,22 @@ result if 'result' in dir() else {}
             <Terminal className="h-5 w-5 text-emerald-600" />
             <h3 className="text-lg font-semibold text-emerald-800">Sonuçlar</h3>
           </div>
-          
+
           {/* Render output template with result values */}
           {calculation.outputTemplate ? (
             <div
               className="prose prose-emerald max-w-none"
               dangerouslySetInnerHTML={{
-                __html: renderTemplate(calculation.outputTemplate, result)
+                __html: renderTemplate(calculation.outputTemplate, result),
               }}
             />
           ) : (
             <div className="grid gap-3">
               {Object.entries(result).map(([key, value]) => (
-                <div key={key} className="flex items-center justify-between p-3 bg-white rounded-lg">
+                <div
+                  key={key}
+                  className="flex items-center justify-between p-3 bg-white rounded-lg"
+                >
                   <span className="text-sm font-medium text-emerald-700">{key}</span>
                   <span className="text-lg font-bold text-emerald-900">{String(value)}</span>
                 </div>
@@ -176,10 +179,10 @@ async function loadPyodide() {
   // Load script tag
   if (!(window as any).loadPyodide) {
     await new Promise<void>((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js";
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js';
       script.onload = () => resolve();
-      script.onerror = () => reject(new Error("Pyodide CDN yüklenemedi"));
+      script.onerror = () => reject(new Error('Pyodide CDN yüklenemedi'));
       document.head.appendChild(script);
     });
   }

@@ -1,4 +1,5 @@
 # FinancialCalcPro Hata Denetim Raporu
+
 **Tarih:** 10 Nisan 2026, 23:55
 **Denetimi Yapan:** Hermes Agent
 
@@ -6,12 +7,12 @@
 
 ## 1. Genel Özet
 
-| Kategori | Durum |
-|----------|-------|
-| TypeScript Hataları | ❌ 12 hata |
-| Build Durumu | ❌ Rollup bağımlılığı eksik |
-| API Endpoint'leri | ✅ Çalışır durumda |
-| Veritabanı Schema | ✅ Uyumlu |
+| Kategori            | Durum                       |
+| ------------------- | --------------------------- |
+| TypeScript Hataları | ❌ 12 hata                  |
+| Build Durumu        | ❌ Rollup bağımlılığı eksik |
+| API Endpoint'leri   | ✅ Çalışır durumda          |
+| Veritabanı Schema   | ✅ Uyumlu                   |
 
 ---
 
@@ -42,6 +43,7 @@ client/src/pages/blog/BlogFeatured.tsx(110,48): error TS2551: Property 'createdA
 ```
 
 **Aynı hata (4 adet):**
+
 - `client/src/pages/home/HomeBlog.tsx` (satır 296, 300) - 4 hata
 
 ---
@@ -93,14 +95,14 @@ Error: Cannot find module @rollup/rollup-linux-x64-gnu. npm has a bug related to
 
 Tüm API endpoint'leri Vercel uyumlu olarak çalışır durumda:
 
-| Endpoint | Metod | Durum |
-|----------|------|-------|
-| `/api/health` | GET | ✅ |
-| `/api/categories` | GET | ✅ |
-| `/api/calculations` | GET | ✅ |
-| `/api/blog-posts` | GET | ✅ |
-| `/api/admin/*` | GET/POST | ✅ |
-| `/api/auth/*` | GET/POST | ✅ |
+| Endpoint            | Metod    | Durum |
+| ------------------- | -------- | ----- |
+| `/api/health`       | GET      | ✅    |
+| `/api/categories`   | GET      | ✅    |
+| `/api/calculations` | GET      | ✅    |
+| `/api/blog-posts`   | GET      | ✅    |
+| `/api/admin/*`      | GET/POST | ✅    |
+| `/api/auth/*`       | GET/POST | ✅    |
 
 ---
 
@@ -108,16 +110,16 @@ Tüm API endpoint'leri Vercel uyumlu olarak çalışır durumda:
 
 PostgreSQL/Drizzle schema uyumlu:
 
-| Tablo | Durum |
-|-------|------|
-| `users` | ✅ |
-| `categories` | ✅ |
-| `calculations` | ✅ |
-| `blog_posts` | ✅ |
-| `comments` | ✅ |
-| `feedback` | ✅ |
-| `settings` | ✅ |
-| `newsletter` | ✅ |
+| Tablo          | Durum |
+| -------------- | ----- |
+| `users`        | ✅    |
+| `categories`   | ✅    |
+| `calculations` | ✅    |
+| `blog_posts`   | ✅    |
+| `comments`     | ✅    |
+| `feedback`     | ✅    |
+| `settings`     | ✅    |
+| `newsletter`   | ✅    |
 
 ---
 
@@ -125,36 +127,36 @@ PostgreSQL/Drizzle schema uyumlu:
 
 ### 🔴 Yüksek Öncelik
 
-| # | Düzeltme | Dosya |
-|---|----------|-------|
-| 1 | `npm install` yeniden çalıştır (rollup için) | package.json |
+| #   | Düzeltme                                     | Dosya        |
+| --- | -------------------------------------------- | ------------ |
+| 1   | `npm install` yeniden çalıştır (rollup için) | package.json |
 
 ### 🟡 Orta Öncelik
 
-| # | Düzeltme | Dosya |
-|---|----------|-------|
-| 1 | BlogPostData tipine eksik alanları ekle | `shared/types.ts` |
-| 2 | `createdAt` -> `created_at` düzeltmesi | `BlogFeatured.tsx`, `HomeBlog.tsx` |
-| 3 | Captcha response type casting ekle | `server/lib/captcha.ts` |
-| 4 | Null check ekle | `websocket-server.ts` |
+| #   | Düzeltme                                | Dosya                              |
+| --- | --------------------------------------- | ---------------------------------- |
+| 1   | BlogPostData tipine eksik alanları ekle | `shared/types.ts`                  |
+| 2   | `createdAt` -> `created_at` düzeltmesi  | `BlogFeatured.tsx`, `HomeBlog.tsx` |
+| 3   | Captcha response type casting ekle      | `server/lib/captcha.ts`            |
+| 4   | Null check ekle                         | `websocket-server.ts`              |
 
 ### 🟢 Düşük Öncelik
 
-| # | Düzeltme | Dosya |
-|---|----------|-------|
-| 1 | İsteğe bağlı null kontrolleri ekle | `websocket-server.ts` |
+| #   | Düzeltme                           | Dosya                 |
+| --- | ---------------------------------- | --------------------- |
+| 1   | İsteğe bağlı null kontrolleri ekle | `websocket-server.ts` |
 
 ---
 
 ## 7. Özet İstatistikleri
 
-| Metrik | Değer |
-|-------|-------|
-| Toplam TypeScript Hatası | 12 |
-| Kritik Build Hatası | 1 |
-| API Sorunu | 0 |
-| DB Schema Sorunu | 0 |
-| **Toplam Kritik** | **1** |
+| Metrik                   | Değer |
+| ------------------------ | ----- |
+| Toplam TypeScript Hatası | 12    |
+| Kritik Build Hatası      | 1     |
+| API Sorunu               | 0     |
+| DB Schema Sorunu         | 0     |
+| **Toplam Kritik**        | **1** |
 
 ---
 
@@ -167,4 +169,4 @@ PostgreSQL/Drizzle schema uyumlu:
 
 ---
 
-*Rapor oluşturuldu: 10 Nisan 2026*
+_Rapor oluşturuldu: 10 Nisan 2026_

@@ -1,11 +1,11 @@
-import { motion } from "framer-motion";
+import { motion } from 'framer-motion';
 
 interface VoiceWaveformProps {
   isListening?: boolean;
   className?: string;
 }
 
-export function VoiceWaveform({ isListening = true, className = "" }: VoiceWaveformProps) {
+export function VoiceWaveform({ isListening = true, className = '' }: VoiceWaveformProps) {
   return (
     <div className={`flex items-center justify-center gap-1 h-8 ${className}`}>
       {[...Array(12)].map((_, i) => (
@@ -23,7 +23,7 @@ export function VoiceWaveform({ isListening = true, className = "" }: VoiceWavef
             duration: 0.6,
             repeat: Infinity,
             delay: i * 0.07,
-            ease: "easeInOut",
+            ease: 'easeInOut',
           }}
         />
       ))}
@@ -31,25 +31,25 @@ export function VoiceWaveform({ isListening = true, className = "" }: VoiceWavef
   );
 }
 
-export function GradientVoiceButton({ 
-  isListening, 
-  onClick, 
-  size = "md" 
-}: { 
-  isListening: boolean; 
+export function GradientVoiceButton({
+  isListening,
+  onClick,
+  size = 'md',
+}: {
+  isListening: boolean;
   onClick: () => void;
-  size?: "sm" | "md" | "lg";
+  size?: 'sm' | 'md' | 'lg';
 }) {
   const sizeClasses = {
-    sm: "p-2",
-    md: "p-3",
-    lg: "p-4",
+    sm: 'p-2',
+    md: 'p-3',
+    lg: 'p-4',
   };
 
   const iconSizes = {
-    sm: "h-4 w-4",
-    md: "h-5 w-5",
-    lg: "h-6 w-6",
+    sm: 'h-4 w-4',
+    md: 'h-5 w-5',
+    lg: 'h-6 w-6',
   };
 
   return (
@@ -58,8 +58,8 @@ export function GradientVoiceButton({
       whileTap={{ scale: 0.95 }}
       onClick={onClick}
       className={`${sizeClasses[size]} rounded-xl transition-all duration-300 ${
-        isListening 
-          ? 'bg-red-500 text-white shadow-lg' 
+        isListening
+          ? 'bg-red-500 text-white shadow-lg'
           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
       }`}
     >
@@ -67,17 +67,12 @@ export function GradientVoiceButton({
         animate={isListening ? { scale: [1, 1.2, 1] } : { scale: 1 }}
         transition={{ duration: 0.5, repeat: Infinity }}
       >
-        <svg 
-          className={`${iconSizes[size]}`} 
-          fill="none" 
-          viewBox="0 0 24 24" 
-          stroke="currentColor"
-        >
-          <path 
-            strokeLinecap="round" 
-            strokeLinejoin="round" 
-            strokeWidth={2} 
-            d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" 
+        <svg className={`${iconSizes[size]}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
           />
         </svg>
       </motion.div>
@@ -92,11 +87,11 @@ export function GradientVoiceButton({
   );
 }
 
-export function VoiceStatusIndicator({ 
-  isListening, 
-  transcript 
-}: { 
-  isListening: boolean; 
+export function VoiceStatusIndicator({
+  isListening,
+  transcript,
+}: {
+  isListening: boolean;
   transcript?: string;
 }) {
   return (
@@ -109,9 +104,7 @@ export function VoiceStatusIndicator({
         <VoiceWaveform />
         <span className="text-sm font-medium">Dinliyorum...</span>
       </div>
-      {transcript && (
-        <p className="text-xs opacity-80">{transcript}</p>
-      )}
+      {transcript && <p className="text-xs opacity-80">{transcript}</p>}
     </motion.div>
   );
 }

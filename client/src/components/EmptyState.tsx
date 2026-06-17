@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { LucideIcon } from "lucide-react";
+import { Button } from '@/components/ui/button';
+import { LucideIcon } from 'lucide-react';
 
 interface EmptyStateProps {
   icon?: LucideIcon;
@@ -12,7 +12,7 @@ interface EmptyStateProps {
 
 /**
  * Empty state component for displaying when no data is available
- * 
+ *
  * @example
  * ```tsx
  * <EmptyState
@@ -30,7 +30,7 @@ export function EmptyState({
   description,
   actionLabel,
   onAction,
-  className = "",
+  className = '',
 }: EmptyStateProps) {
   return (
     <div
@@ -42,14 +42,8 @@ export function EmptyState({
         </div>
       )}
       <h3 className="text-lg font-semibold text-slate-900 mb-2">{title}</h3>
-      {description && (
-        <p className="text-slate-500 max-w-sm mb-4">{description}</p>
-      )}
-      {actionLabel && onAction && (
-        <Button onClick={onAction}>
-          {actionLabel}
-        </Button>
-      )}
+      {description && <p className="text-slate-500 max-w-sm mb-4">{description}</p>}
+      {actionLabel && onAction && <Button onClick={onAction}>{actionLabel}</Button>}
     </div>
   );
 }

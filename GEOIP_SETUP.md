@@ -50,6 +50,7 @@ npm run db:geoip-download
 **Note:** The script downloads a `.tar.gz` file. You need to extract it manually:
 
 #### Windows (with 7-Zip):
+
 ```bash
 7z x .\data\GeoLite2-City.tar.gz -o.\data\
 7z x .\data\GeoLite2-City.tar -o.\data\
@@ -57,6 +58,7 @@ move .\data\GeoLite2-City_*\GeoLite2-City.mmdb .\data\
 ```
 
 #### Linux/Mac:
+
 ```bash
 tar -xzf ./data/GeoLite2-City.tar.gz -C ./data/
 mv ./data/GeoLite2-City_*/GeoLite2-City.mmdb ./data/
@@ -76,6 +78,7 @@ npm run db:geoip-check
 ```
 
 Expected output:
+
 ```
 ✅ GeoIP database found: D:\Projeler\FinancialCalcPro\data\GeoLite2-City.mmdb
    Size: 72.45 MB
@@ -98,6 +101,7 @@ crontab -e
 ## Testing
 
 1. Start the development server:
+
    ```bash
    npm run dev
    ```
@@ -105,6 +109,7 @@ crontab -e
 2. Visit your site from different IPs (use VPN or proxy)
 
 3. Check Traffic Dashboard:
+
    ```
    http://localhost:5555/admin/trafik
    ```
@@ -114,19 +119,25 @@ crontab -e
 ## Troubleshooting
 
 ### Database not found
+
 ```
 ❌ GeoIP database not found. Set GEOIP_DB_PATH environment variable.
 ```
+
 **Solution:** Set the correct path in `.env` or download the database.
 
 ### Invalid license key
+
 ```
 ❌ Download failed: 403 Forbidden
 ```
+
 **Solution:** Check your license key in `.env` file.
 
 ### Lookup failed for specific IPs
+
 This is normal for:
+
 - Private IPs (192.168.x.x, 10.x.x.x)
 - Localhost (127.0.0.1)
 - Some VPN/proxy IPs
@@ -140,6 +151,7 @@ This is normal for:
 ## Production Deployment
 
 ### Vercel
+
 MaxMind works on Vercel Serverless Functions. Include the database file:
 
 ```json
@@ -154,6 +166,7 @@ MaxMind works on Vercel Serverless Functions. Include the database file:
 ```
 
 ### Docker
+
 ```dockerfile
 COPY data/GeoLite2-City.mmdb /app/data/
 ENV GEOIP_DB_PATH=/app/data/GeoLite2-City.mmdb

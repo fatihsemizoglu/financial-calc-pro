@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
@@ -8,15 +8,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import type { User, InsertUser } from "@shared/schema";
+} from '@/components/ui/select';
+import type { User, InsertUser } from '@shared/schema';
 
 interface UserFormProps {
   dialogOpen: boolean;
@@ -41,9 +41,9 @@ export function UserForm({
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
       <DialogContent className="max-w-md bg-white">
         <DialogHeader>
-          <DialogTitle>{editingUser ? "Kullanıcı Düzenle" : "Yeni Kullanıcı"}</DialogTitle>
+          <DialogTitle>{editingUser ? 'Kullanıcı Düzenle' : 'Yeni Kullanıcı'}</DialogTitle>
           <DialogDescription>
-            {editingUser ? "Kullanıcı bilgilerini güncelleyin" : "Yeni bir kullanıcı oluşturun"}
+            {editingUser ? 'Kullanıcı bilgilerini güncelleyin' : 'Yeni bir kullanıcı oluşturun'}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -58,7 +58,7 @@ export function UserForm({
           </div>
           <div>
             <Label htmlFor="password">
-              Şifre {editingUser && "(boş bırakın değiştirmemek için)"}
+              Şifre {editingUser && '(boş bırakın değiştirmemek için)'}
             </Label>
             <Input
               id="password"
@@ -73,7 +73,7 @@ export function UserForm({
             <Input
               id="email"
               type="email"
-              value={formData.email || ""}
+              value={formData.email || ''}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             />
           </div>
@@ -108,7 +108,7 @@ export function UserForm({
               İptal
             </Button>
             <Button type="submit" className="bg-violet-600 hover:bg-violet-700 text-white">
-              {editingUser ? "Güncelle" : "Oluştur"}
+              {editingUser ? 'Güncelle' : 'Oluştur'}
             </Button>
           </DialogFooter>
         </form>

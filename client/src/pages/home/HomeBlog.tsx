@@ -1,15 +1,29 @@
-import { useState, useRef } from "react";
-import { Link } from "wouter";
-import { motion, useInView } from "framer-motion";
-import { ChevronLeft, ChevronRight, FileText, BookOpen, ArrowRight, Star, Sparkles, Calendar, CalculatorIcon, PercentCircle, Wallet2, PiggyBankIcon, TrendingUpIcon, LandmarkIcon, Hash, Coins } from "lucide-react";
-import type { BlogPostData } from "@/lib/api";
+import { useState, useRef } from 'react';
+import { Link } from 'wouter';
+import { motion } from 'framer-motion';
+import {
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  BookOpen,
+  ArrowRight,
+  CalculatorIcon,
+  PercentCircle,
+  Wallet2,
+  PiggyBankIcon,
+  TrendingUpIcon,
+  LandmarkIcon,
+  Hash,
+  Coins,
+} from 'lucide-react';
+import type { BlogPostData } from '@/lib/api';
 
 interface HomeBlogProps {
   blogPosts?: BlogPostData[];
 }
 
 // 3D Card Effect
-function Card3D({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function Card3D({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const [rotateX, setRotateX] = useState(0);
   const [rotateY, setRotateY] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
@@ -37,7 +51,7 @@ function Card3D({ children, className = "" }: { children: React.ReactNode; class
       onMouseLeave={handleMouseLeave}
       style={{
         transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-        transformStyle: "preserve-3d",
+        transformStyle: 'preserve-3d',
       }}
       className={className}
     >
@@ -47,27 +61,27 @@ function Card3D({ children, className = "" }: { children: React.ReactNode; class
 }
 
 // Glowing Border Effect
-function GlowingBorder({ 
-  children, 
-  className = "",
-  color = "blue"
-}: { 
-  children: React.ReactNode; 
+function GlowingBorder({
+  children,
+  className = '',
+  color = 'blue',
+}: {
+  children: React.ReactNode;
   className?: string;
   color?: string;
 }) {
   const [isHovered, setIsHovered] = useState(false);
 
   const colorMap: Record<string, string> = {
-    blue: "from-blue-500 via-cyan-500 to-blue-500",
-    purple: "from-purple-500 via-pink-500 to-purple-500",
-    emerald: "from-emerald-500 via-teal-500 to-emerald-500",
-    orange: "from-orange-500 via-amber-500 to-orange-500",
-    violet: "from-violet-500 via-indigo-500 to-violet-500",
+    blue: 'from-blue-500 via-cyan-500 to-blue-500',
+    purple: 'from-purple-500 via-pink-500 to-purple-500',
+    emerald: 'from-emerald-500 via-teal-500 to-emerald-500',
+    orange: 'from-orange-500 via-amber-500 to-orange-500',
+    violet: 'from-violet-500 via-indigo-500 to-violet-500',
   };
 
   return (
-    <div 
+    <div
       className={`relative group ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -75,15 +89,15 @@ function GlowingBorder({
       {/* Animated border */}
       <motion.div
         animate={{
-          backgroundPosition: isHovered ? ["0% 50%", "100% 50%", "0% 50%"] : "0% 50%",
+          backgroundPosition: isHovered ? ['0% 50%', '100% 50%', '0% 50%'] : '0% 50%',
         }}
         transition={{
           duration: 3,
           repeat: isHovered ? Infinity : 0,
-          ease: "linear",
+          ease: 'linear',
         }}
         className={`absolute -inset-[2px] rounded-3xl bg-gradient-to-r ${colorMap[color] || colorMap.blue} opacity-0 group-hover:opacity-100 blur-sm transition-opacity duration-500`}
-        style={{ backgroundSize: "200% 200%" }}
+        style={{ backgroundSize: '200% 200%' }}
       />
       {children}
     </div>
@@ -103,10 +117,8 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
     setBlogSlide((prev) => (prev - 1 + totalBlogSlides) % totalBlogSlides);
   };
 
-  const currentBlogPosts = blogPosts?.slice(
-    blogSlide * blogItemsPerSlide,
-    (blogSlide + 1) * blogItemsPerSlide
-  ) || [];
+  const currentBlogPosts =
+    blogPosts?.slice(blogSlide * blogItemsPerSlide, (blogSlide + 1) * blogItemsPerSlide) || [];
 
   if (!blogPosts || blogPosts.length === 0) {
     return null;
@@ -124,7 +136,7 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
           transition={{
             duration: 30,
             repeat: Infinity,
-            ease: "linear",
+            ease: 'linear',
           }}
           className="absolute top-1/4 right-1/4 w-[500px] h-[500px] border border-violet-200/20 rounded-full"
         />
@@ -136,7 +148,7 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
           transition={{
             duration: 40,
             repeat: Infinity,
-            ease: "linear",
+            ease: 'linear',
           }}
           className="absolute bottom-1/4 left-1/4 w-[600px] h-[600px] border border-purple-200/20 rounded-full"
         />
@@ -148,11 +160,11 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
           transition={{
             duration: 8,
             repeat: Infinity,
-            ease: "easeInOut",
+            ease: 'easeInOut',
           }}
           className="absolute top-1/3 right-1/3 w-72 h-72 bg-gradient-to-br from-violet-200/40 to-purple-200/40 rounded-full blur-3xl"
         />
-        
+
         {/* Floating Calculator Icons */}
         {[
           { Icon: CalculatorIcon, delay: 0 },
@@ -167,20 +179,20 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
           <motion.div
             key={i}
             initial={{ opacity: 0, y: 20 }}
-            animate={{ 
+            animate={{
               opacity: [0.08, 0.2, 0.08],
               y: [0, -25, 0],
-              rotate: [0, 10, -10, 0]
+              rotate: [0, 10, -10, 0],
             }}
-            transition={{ 
+            transition={{
               duration: 7 + Math.random() * 3,
               repeat: Infinity,
               delay: item.delay,
-              ease: "easeInOut"
+              ease: 'easeInOut',
             }}
             className="absolute text-violet-300/40"
             style={{
-              left: `${8 + (i * 12)}%`,
+              left: `${8 + i * 12}%`,
               top: `${15 + (i % 4) * 20}%`,
             }}
           >
@@ -212,7 +224,7 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                 <div className="relative flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500 rounded-2xl shadow-lg">
                   <motion.div
                     animate={{ rotate: 360 }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                    transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
                   >
                     <FileText className="h-5 w-5 text-white" />
                   </motion.div>
@@ -258,9 +270,9 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {currentBlogPosts.map((post, index) => {
               const cardColors = [
-                { border: "from-violet-500 via-purple-500 to-indigo-500", glow: "purple" },
-                { border: "from-blue-500 via-cyan-500 to-teal-500", glow: "blue" },
-                { border: "from-emerald-500 via-teal-500 to-cyan-500", glow: "emerald" },
+                { border: 'from-violet-500 via-purple-500 to-indigo-500', glow: 'purple' },
+                { border: 'from-blue-500 via-cyan-500 to-teal-500', glow: 'blue' },
+                { border: 'from-emerald-500 via-teal-500 to-cyan-500', glow: 'emerald' },
               ];
               const cardColor = cardColors[index % cardColors.length]!;
 
@@ -278,7 +290,7 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                         <motion.div
                           whileHover={{ y: -10 }}
                           className="group relative h-full min-h-[420px] bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col"
-                          style={{ transformStyle: "preserve-3d" }}
+                          style={{ transformStyle: 'preserve-3d' }}
                         >
                           {/* Top Gradient Bar */}
                           <div className={`h-2 bg-gradient-to-r ${cardColor.border}`} />
@@ -288,12 +300,16 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                             <motion.div
                               initial={{ scale: 0 }}
                               whileInView={{ scale: 1 }}
-                              transition={{ delay: index * 0.1 + 0.3, type: "spring" }}
+                              transition={{ delay: index * 0.1 + 0.3, type: 'spring' }}
                               className="flex flex-col items-center bg-white rounded-xl shadow-lg overflow-hidden"
                             >
                               {/* Month */}
                               <div className="px-3 py-1 bg-gradient-to-r from-violet-500 to-purple-500 text-white text-xs font-bold uppercase">
-                                {post.created_at ? new Date(post.created_at).toLocaleDateString('tr-TR', { month: 'short' }) : 'Oca'}
+                                {post.created_at
+                                  ? new Date(post.created_at).toLocaleDateString('tr-TR', {
+                                      month: 'short',
+                                    })
+                                  : 'Oca'}
                               </div>
                               {/* Day */}
                               <div className="px-3 py-1 text-gray-900 text-lg font-bold">
@@ -302,31 +318,37 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                             </motion.div>
                           </div>
 
-                            {/* Featured Image */}
-                            <div className="relative h-48 overflow-hidden">
-                              {post.featuredImage ? (
-                                <img
-                                  src={post.featuredImage}
-                                  alt={post.title}
-                                  width={400}
-                                  height={192}
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                                />
-                              ) : (
-                              <div className={`w-full h-full bg-gradient-to-br ${cardColor.border} flex items-center justify-center`}>
+                          {/* Featured Image */}
+                          <div className="relative h-48 overflow-hidden">
+                            {post.featuredImage ? (
+                              <img
+                                src={post.featuredImage}
+                                alt={post.title}
+                                width={400}
+                                height={192}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                              />
+                            ) : (
+                              <div
+                                className={`w-full h-full bg-gradient-to-br ${cardColor.border} flex items-center justify-center`}
+                              >
                                 <FileText className="h-12 w-12 text-white/80" />
                               </div>
                             )}
                             {/* Gradient Overlay */}
-                            <div className={`absolute inset-0 bg-gradient-to-t ${cardColor.border} opacity-30 group-hover:opacity-50 transition-opacity duration-300`} />
+                            <div
+                              className={`absolute inset-0 bg-gradient-to-t ${cardColor.border} opacity-30 group-hover:opacity-50 transition-opacity duration-300`}
+                            />
                           </div>
 
                           <div className="p-6 flex-1 flex flex-col">
                             {/* Category Badge */}
                             <div className="flex items-center gap-2 mb-3">
-                              <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r ${cardColor.border} text-white shadow-md`}>
+                              <span
+                                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r ${cardColor.border} text-white shadow-md`}
+                              >
                                 {post.category || 'Genel'}
                               </span>
                               {post.badge === 'new' && (
@@ -342,9 +364,9 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                             </div>
 
                             {/* Title */}
-                            <h3 
+                            <h3
                               className="text-lg font-bold text-slate-800 mb-2 group-hover:text-violet-600 transition-colors leading-snug line-clamp-2"
-                              style={{ transform: "translateZ(20px)" }}
+                              style={{ transform: 'translateZ(20px)' }}
                             >
                               {post.title}
                             </h3>
@@ -361,7 +383,9 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                                 className="flex items-center gap-2 text-violet-600 font-bold"
                               >
                                 <span className="text-sm">Devamını Oku</span>
-                                <div className={`w-8 h-8 rounded-full bg-gradient-to-r ${cardColor.border} flex items-center justify-center shadow-md`}>
+                                <div
+                                  className={`w-8 h-8 rounded-full bg-gradient-to-r ${cardColor.border} flex items-center justify-center shadow-md`}
+                                >
                                   <ArrowRight className="h-4 w-4 text-white" />
                                 </div>
                               </motion.div>
@@ -369,7 +393,9 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                           </div>
 
                           {/* Hover Overlay Gradient */}
-                          <div className={`absolute inset-0 bg-gradient-to-br ${cardColor.border} opacity-0 group-hover:opacity-[0.03] transition-opacity duration-500 pointer-events-none`} />
+                          <div
+                            className={`absolute inset-0 bg-gradient-to-br ${cardColor.border} opacity-0 group-hover:opacity-[0.03] transition-opacity duration-500 pointer-events-none`}
+                          />
                         </motion.div>
                       </GlowingBorder>
                     </Card3D>
@@ -407,15 +433,15 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
               >
                 {/* Shine Effect */}
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-                
+
                 {/* Icon */}
                 <div className="relative flex items-center justify-center w-10 h-10 bg-white/20 rounded-xl backdrop-blur-sm">
                   <BookOpen className="h-5 w-5" />
                 </div>
-                
+
                 {/* Text */}
                 <span className="relative text-lg">Tüm Yazıları Görüntüle</span>
-                
+
                 {/* Arrow */}
                 <div className="relative flex items-center justify-center w-10 h-10 bg-white/20 rounded-xl backdrop-blur-sm group-hover:bg-white/30 transition-colors">
                   <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />

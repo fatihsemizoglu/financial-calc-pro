@@ -12,9 +12,7 @@ import {
   timestamp,
   json,
   decimal,
-  bigint,
   serial,
-  primaryKey,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';

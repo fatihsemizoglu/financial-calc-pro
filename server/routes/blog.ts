@@ -2,7 +2,7 @@ import { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
 import { insertBlogPostSchema } from '@shared/schema';
 import { requireAuth, type AuthenticatedRequest } from '../lib/authMiddleware';
-import { NotFoundError, ValidationError, handleError, asyncHandler } from '../lib/error-handler';
+import { NotFoundError, ValidationError, asyncHandler } from '../lib/error-handler';
 import { logActivity } from '../lib/activityLogger.js';
 import { getSupabase } from '../database';
 import { logger } from '../lib/logger.js';

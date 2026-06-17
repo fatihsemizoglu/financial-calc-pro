@@ -1,7 +1,7 @@
-import { forwardRef } from "react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { forwardRef } from 'react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
 interface ValidatedInputProps {
   id: string;
@@ -18,12 +18,27 @@ interface ValidatedInputProps {
 }
 
 export const ValidatedInput = forwardRef<HTMLInputElement, ValidatedInputProps>(
-  ({ id, label, value, onChange, onBlur, error, isValid, placeholder, required, type = "text", className = "" }, ref) => {
-    const borderColor = error 
-      ? "border-red-300 focus:border-red-500 focus:ring-red-500" 
-      : isValid 
-        ? "border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500" 
-        : "border-slate-200 focus:border-indigo-500 focus:ring-indigo-500";
+  (
+    {
+      id,
+      label,
+      value,
+      onChange,
+      onBlur,
+      error,
+      isValid,
+      placeholder,
+      required,
+      type = 'text',
+      className = '',
+    },
+    ref,
+  ) => {
+    const borderColor = error
+      ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
+      : isValid
+        ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500'
+        : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500';
 
     return (
       <div className={`space-y-2 ${className}`}>
@@ -32,9 +47,7 @@ export const ValidatedInput = forwardRef<HTMLInputElement, ValidatedInputProps>(
             {label}
             {required && <span className="text-red-500 ml-0.5">*</span>}
           </span>
-          {isValid && (
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-          )}
+          {isValid && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
         </Label>
         <div className="relative">
           <Input
@@ -62,7 +75,7 @@ export const ValidatedInput = forwardRef<HTMLInputElement, ValidatedInputProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
-ValidatedInput.displayName = "ValidatedInput";
+ValidatedInput.displayName = 'ValidatedInput';

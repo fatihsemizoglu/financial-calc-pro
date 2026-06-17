@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { RateLimiterMemory, RateLimiterRes } from 'rate-limiter-flexible';
+import { RateLimiterMemory } from 'rate-limiter-flexible';
 import type Redis from 'ioredis';
 import { logger } from './logger.js';
 
@@ -222,13 +222,13 @@ export function rateLimiter(type: keyof RateLimitConfigs = 'general') {
           useRedis = false;
           const rateLimiterRes = await memoryLimiters[type].consume(key);
           remainingPoints = rateLimiterRes.remainingPoints;
-          msBeforeNext = rateLimiterRes.msBeforeNext;
         }
       } else {
         const rateLimiterRes = await memoryLimiters[type].consume(key);
         remainingPoints = rateLimiterRes.remainingPoints;
-        msBeforeNext = rateLimiterRes.msBeforeNext;
       }
+
+      void msBeforeNext;
 
       res.setHeader('X-RateLimit-Limit', config.points);
       res.setHeader('X-RateLimit-Remaining', remainingPoints);
@@ -308,7 +308,7 @@ export function resetRateLimit(type: keyof RateLimitConfigs = 'general'): void {
   }
 }
 
-export async function getRateLimitStatus(type: keyof RateLimitConfigs = 'general', ip: string) {
+export async function getRateLimitStatus(type: keyof RateLimitConfigs = 'general', _ip: string) {
   const config = rateLimitConfig[type];
 
   return {

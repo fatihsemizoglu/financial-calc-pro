@@ -1,6 +1,5 @@
-import { Calculator, Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Calculator, Menu, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface AdminHeaderProps {
   sidebarOpen: boolean;

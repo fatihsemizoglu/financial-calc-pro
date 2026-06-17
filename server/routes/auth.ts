@@ -7,7 +7,6 @@ import {
   verifyPassword,
   createAccessToken,
   createRefreshToken,
-  verifyAccessToken,
   verifyRefreshToken,
   updateUserPassword as authUpdateUserPassword,
 } from '../lib/auth';
@@ -26,7 +25,6 @@ export function registerAuthRoutes(app: Express) {
     '/api/admin/login',
     rateLimiter('login'),
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { username, password } = req.body;
 
@@ -351,7 +349,6 @@ export function registerAuthRoutes(app: Express) {
     '/api/auth/forgot-password',
     rateLimiter('login'),
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { email } = req.body;
 
@@ -443,7 +440,6 @@ export function registerAuthRoutes(app: Express) {
     '/api/auth/reset-password',
     rateLimiter('login'),
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { token, newPassword } = req.body;
 
@@ -508,14 +504,13 @@ export function registerAuthRoutes(app: Express) {
     '/api/admin/change-password',
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
-      const authReq = req as AuthenticatedRequest;
       try {
         const { userId, newPassword } = req.body;
         if (!userId || !newPassword) {
           return res.status(400).json({ error: 'Missing required fields' });
         }
 
-        const { salt, hash } = await hashPassword(newPassword);
+        const { hash } = await hashPassword(newPassword);
         const success = await authUpdateUserPassword(userId, hash);
         if (success) {
           return res.json({ success: true, message: 'Password updated successfully' });

@@ -6,15 +6,17 @@
 
 **Sorun:** SEO, Sosyal, İletişim ve diğer sekmelerdeki değişiklikler kaydedilmiyordu.
 
-**Sebep:** 
+**Sebep:**
+
 - `SettingsContext.saveSettings()` bazı alanları eksik gönderiyordu
 - Server'da `SettingsStorage.updateSiteSettings()` bazı kolonları handle etmiyordu
 - Database'de eksik kolonlar vardı
 
 **Çözüm:**
+
 - `SettingsStorage.ts` güncellendi - tüm alanlar artık doğru şekilde kaydediliyor:
   - `workingHours` → `working_hours`
-  - `timeFormat` → `time_format`  
+  - `timeFormat` → `time_format`
   - `currency` → `currency`
   - `region` → `region`
   - `dateFormat` → `date_format`
@@ -24,12 +26,14 @@
 ### 2. Logo ve Favicon Yükleme Özelliği Eklendi
 
 **Özellikler:**
+
 - ✅ Dosya olarak yükleme (File Upload)
 - ✅ URL ile yükleme
 - ✅ Önizleme (yüklenen logo/favicon gösteriliyor)
 - ✅ Toast bildirimleri
 
 **Değişiklikler:**
+
 - `SettingsSiteEnhanced.tsx` - Markalama bölümüne dosya yükleme eklendi
 - `/api/media/upload` endpoint'i kullanılıyor
 
@@ -38,6 +42,7 @@
 Supabase SQL Editor'da şu dosyaları çalıştır:
 
 1. `server/migrations/005-add-site-settings-columns.sql`
+
 ```sql
 ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS working_hours VARCHAR(100);
 ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS site_language VARCHAR(10) DEFAULT 'tr';
@@ -69,14 +74,17 @@ ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS date_format VARCHAR(20);
 ## Dosya Değişiklikleri
 
 ### Client
+
 - `client/src/pages/admin/settings-components/SettingsSiteEnhanced.tsx`
   - Logo/favicon file upload eklendi
   - Önizleme eklendi
 
 ### Server
+
 - `server/storage/SettingsStorage.ts`
   - Eksik kolonlar eklendi
   - Update ve insert path'leri güncellendi
 
 ### Migrations
+
 - `server/migrations/005-add-site-settings-columns.sql` (YENİ)

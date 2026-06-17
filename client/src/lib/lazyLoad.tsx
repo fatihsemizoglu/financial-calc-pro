@@ -1,16 +1,16 @@
-import { lazy, Suspense, LazyExoticComponent, ComponentType } from 'react';
+import { lazy, LazyExoticComponent, ComponentType } from 'react';
 
 /**
  * Lazy loaded component wrapper with loading fallback
- * 
+ *
  * @param importFn - Dynamic import function
  * @param fallback - Loading fallback component or JSX
  * @returns LazyExoticComponent
- * 
+ *
  * @example
  * ```tsx
  * const Dashboard = lazyLoad(() => import('./pages/admin/Dashboard'));
- * 
+ *
  * <Suspense fallback={<LoadingSpinner />}>
  *   <Dashboard />
  * </Suspense>
@@ -18,14 +18,14 @@ import { lazy, Suspense, LazyExoticComponent, ComponentType } from 'react';
  */
 export function lazyLoad<T extends ComponentType<any>>(
   importFn: () => Promise<{ default: T }>,
-  fallback?: React.ReactNode
+  _fallback?: React.ReactNode,
 ): LazyExoticComponent<T> {
   return lazy(importFn);
 }
 
 /**
  * Preload component in background for faster subsequent loads
- * 
+ *
  * @param importFn - Dynamic import function to preload
  */
 export function preloadComponent(importFn: () => Promise<any>): void {
@@ -41,7 +41,7 @@ export function preloadComponent(importFn: () => Promise<any>): void {
 
 /**
  * Preload multiple components
- * 
+ *
  * @param importFns - Array of import functions
  */
 export function preloadComponents(importFns: Array<() => Promise<any>>): void {
@@ -68,7 +68,13 @@ export function LazyLoadingSpinner({ text = 'Yükleniyor...' }: { text?: string 
 /**
  * Skeleton loader component for content placeholders
  */
-export function SkeletonLoader({ count = 1, className = '' }: { count?: number; className?: string }) {
+export function SkeletonLoader({
+  count = 1,
+  className = '',
+}: {
+  count?: number;
+  className?: string;
+}) {
   return (
     <div className={`space-y-3 ${className}`}>
       {Array.from({ length: count }).map((_, i) => (

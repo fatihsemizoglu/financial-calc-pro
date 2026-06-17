@@ -40,11 +40,7 @@ npm install chokidar nodemon --save-dev
 
 ```json
 {
-  "watch": [
-    "server/**/*.ts",
-    "server/**/*.js", 
-    "server/**/*.json"
-  ],
+  "watch": ["server/**/*.ts", "server/**/*.js", "server/**/*.json"],
   "ext": "ts,js,json",
   "ignore": [
     "server/**/*.d.ts",
@@ -91,6 +87,7 @@ npm run dev:hot:server
 ### Development Workflow
 
 1. **Start the server with hot reload**:
+
    ```bash
    npm run dev:hot
    ```
@@ -165,7 +162,7 @@ const watchPatterns = {
   storage: [/server\/storage\/.*\.ts$/],
   middleware: [/server\/lib\/.*middleware.*\.ts$/, /server\/app\.ts$/],
   config: [/server\/lib\/.*\.ts$/],
-  all: [/.*/]
+  all: [/.*/],
 };
 ```
 
@@ -182,11 +179,13 @@ const watchPatterns = {
 The hot reload system provides several development endpoints:
 
 ### Health Check
+
 ```http
 GET /api/dev/health
 ```
 
 **Response:**
+
 ```json
 {
   "status": "healthy",
@@ -198,11 +197,13 @@ GET /api/dev/health
 ```
 
 ### Reload Status
+
 ```http
 GET /api/dev/reload-status
 ```
 
 **Response:**
+
 ```json
 {
   "totalReloads": 25,
@@ -216,11 +217,13 @@ GET /api/dev/reload-status
 ```
 
 ### Manual Reload (Testing)
+
 ```http
 POST /api/dev/manual-reload
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -260,6 +263,7 @@ private readonly watchPaths = [
 ### Automatic Rollback
 
 If a hot reload fails:
+
 1. System attempts to restore previous state
 2. Preserved connections are re-established
 3. Error is logged and reported
@@ -366,11 +370,13 @@ if (process.env.NODE_ENV === 'development') {
 ### Development Workflow
 
 1. **Use hot reload for active development**
+
    ```bash
    npm run dev:hot
    ```
 
 2. **Use standard dev server for debugging**
+
    ```bash
    npm run dev
    ```

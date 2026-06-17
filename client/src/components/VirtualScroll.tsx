@@ -31,7 +31,7 @@ export function VirtualScroll({
   className = '',
   emptyState,
   loadingState,
-  isLoading = false
+  isLoading = false,
 }: VirtualScrollProps) {
   const [scrollTop, setScrollTop] = useState(0);
   const scrollElementRef = useRef<HTMLDivElement>(null);
@@ -41,7 +41,7 @@ export function VirtualScroll({
     const startIndex = Math.floor(scrollTop / itemHeight);
     const endIndex = Math.min(
       startIndex + Math.ceil(containerHeight / itemHeight),
-      items.length - 1
+      items.length - 1,
     );
 
     return {
@@ -56,11 +56,14 @@ export function VirtualScroll({
   }, [items, visibleRange]);
 
   // Handle scroll
-  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
-    const newScrollTop = e.currentTarget.scrollTop;
-    setScrollTop(newScrollTop);
-    onScroll?.(newScrollTop);
-  }, [onScroll]);
+  const handleScroll = useCallback(
+    (e: React.UIEvent<HTMLDivElement>) => {
+      const newScrollTop = e.currentTarget.scrollTop;
+      setScrollTop(newScrollTop);
+      onScroll?.(newScrollTop);
+    },
+    [onScroll],
+  );
 
   // Total height calculation
   const totalHeight = items.length * itemHeight;
@@ -70,17 +73,17 @@ export function VirtualScroll({
   const [metrics, setMetrics] = useState({
     renderedItems: 0,
     totalItems: 0,
-    performance: 0
+    performance: 0,
   });
 
   useEffect(() => {
     const rendered = visibleRange.end - visibleRange.start + 1;
     const performance = Math.round((rendered / items.length) * 100);
-    
+
     setMetrics({
       renderedItems: rendered,
       totalItems: items.length,
-      performance: performance || 0
+      performance: performance || 0,
     });
   }, [visibleRange, items.length]);
 
@@ -89,14 +92,14 @@ export function VirtualScroll({
       <div className={`relative ${className}`} style={{ height: containerHeight }}>
         {loadingState || (
           <div className="flex items-center justify-center h-full bg-gradient-to-br from-blue-50 to-purple-50">
-            <motion.div 
+            <motion.div
               className="text-center"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
             >
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
                 className="w-12 h-12 mx-auto mb-4"
               >
                 <Database className="w-12 h-12 text-blue-500" />
@@ -137,9 +140,7 @@ export function VirtualScroll({
           <span className="text-green-600 font-medium">
             {metrics.renderedItems}/{metrics.totalItems}
           </span>
-          <span className="text-gray-500">
-            ({100 - metrics.performance}% tasarruf)
-          </span>
+          <span className="text-gray-500">({100 - metrics.performance}% tasarruf)</span>
         </div>
       </div>
 
@@ -164,7 +165,7 @@ export function VirtualScroll({
           >
             {visibleItems.map((item, index) => {
               const actualIndex = visibleRange.start + index;
-              
+
               return (
                 <motion.div
                   key={item.id}
@@ -194,7 +195,7 @@ export function VirtualCalculationList({
   onEdit,
   onDelete,
   className = '',
-  isLoading = false
+  isLoading = false,
 }: {
   calculations: any[];
   onEdit?: (calculation: any) => void;
@@ -202,52 +203,57 @@ export function VirtualCalculationList({
   className?: string;
   isLoading?: boolean;
 }) {
-  const items = useMemo(() => 
-    calculations.map(calc => ({
-      id: calc.id,
-      data: calc,
-      height: 100
-    })), [calculations]
+  const items = useMemo(
+    () =>
+      calculations.map((calc) => ({
+        id: calc.id,
+        data: calc,
+        height: 100,
+      })),
+    [calculations],
   );
 
-  const renderCalculation = useCallback((item: VirtualScrollItem) => {
-    const calculation = item.data;
-    
-    return (
-      <div className="flex items-center justify-between p-4 hover:bg-gray-50 transition-colors">
-        <div className="flex items-center gap-4">
-          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-          <div>
-            <h3 className="font-semibold text-gray-800">{calculation.title}</h3>
-            <p className="text-sm text-gray-600">{calculation.slug}</p>
-            {calculation.featured && (
-              <span className="inline-block px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full mt-1">
-                Öne Çıkan
-              </span>
+  const renderCalculation = useCallback(
+    (item: VirtualScrollItem) => {
+      const calculation = item.data;
+
+      return (
+        <div className="flex items-center justify-between p-4 hover:bg-gray-50 transition-colors">
+          <div className="flex items-center gap-4">
+            <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+            <div>
+              <h3 className="font-semibold text-gray-800">{calculation.title}</h3>
+              <p className="text-sm text-gray-600">{calculation.slug}</p>
+              {calculation.featured && (
+                <span className="inline-block px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full mt-1">
+                  Öne Çıkan
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex gap-2">
+            {onEdit && (
+              <button
+                onClick={() => onEdit(calculation)}
+                className="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors"
+              >
+                Düzenle
+              </button>
+            )}
+            {onDelete && (
+              <button
+                onClick={() => onDelete(calculation.id)}
+                className="px-3 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors"
+              >
+                Sil
+              </button>
             )}
           </div>
         </div>
-        <div className="flex gap-2">
-          {onEdit && (
-            <button
-              onClick={() => onEdit(calculation)}
-              className="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors"
-            >
-              Düzenle
-            </button>
-          )}
-          {onDelete && (
-            <button
-              onClick={() => onDelete(calculation.id)}
-              className="px-3 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors"
-            >
-              Sil
-            </button>
-          )}
-        </div>
-      </div>
-    );
-  }, [onEdit, onDelete]);
+      );
+    },
+    [onEdit, onDelete],
+  );
 
   return (
     <VirtualScroll
@@ -273,7 +279,7 @@ export function VirtualCalculationList({
 export function useVirtualInfiniteScroll<T>({
   queryKey,
   pageSize = 50,
-  itemHeight = 80
+  itemHeight = 80,
 }: {
   queryKey: string;
   pageSize?: number;
@@ -286,19 +292,19 @@ export function useVirtualInfiniteScroll<T>({
 
   const loadMore = useCallback(async () => {
     if (isLoading || !hasMore) return;
-    
+
     setIsLoading(true);
-    
+
     try {
       const response = await fetch(`${queryKey}?page=${page}&limit=${pageSize}`);
       const newItems = await response.json();
-      
+
       if (newItems.length < pageSize) {
         setHasMore(false);
       }
-      
-      setAllItems(prev => [...prev, ...newItems]);
-      setPage(prev => prev + 1);
+
+      setAllItems((prev) => [...prev, ...newItems]);
+      setPage((prev) => prev + 1);
     } catch (error) {
       console.error('Load more error:', error);
     } finally {
@@ -306,16 +312,19 @@ export function useVirtualInfiniteScroll<T>({
     }
   }, [page, pageSize, queryKey, isLoading, hasMore]);
 
-  const handleScroll = useCallback((scrollTop: number) => {
-    // Load more when near bottom
-    const threshold = itemHeight * 10; // 10 items before end
-    const totalHeight = allItems.length * itemHeight;
-    const containerHeight = 500; // Default container height
-    
-    if (scrollTop + containerHeight > totalHeight - threshold) {
-      loadMore();
-    }
-  }, [allItems.length, itemHeight, loadMore]);
+  const handleScroll = useCallback(
+    (scrollTop: number) => {
+      // Load more when near bottom
+      const threshold = itemHeight * 10; // 10 items before end
+      const totalHeight = allItems.length * itemHeight;
+      const containerHeight = 500; // Default container height
+
+      if (scrollTop + containerHeight > totalHeight - threshold) {
+        loadMore();
+      }
+    },
+    [allItems.length, itemHeight, loadMore],
+  );
 
   // Initial load
   useEffect(() => {
@@ -332,6 +341,6 @@ export function useVirtualInfiniteScroll<T>({
       setPage(1);
       setAllItems([]);
       setHasMore(true);
-    }
+    },
   };
 }

@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode, useState } from 'react';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { logError, formatErrorForDisplay } from '@/lib/error-handler';
 
 interface Props {
@@ -35,12 +35,12 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     logError(error, { componentStack: errorInfo.componentStack });
-    
+
     // Call onError callback if provided
     if (this.props.onError) {
       this.props.onError(error, errorInfo);
     }
-    
+
     // Log to console in development
     if (import.meta.env.DEV) {
       console.error('ErrorBoundary caught an error:', error, errorInfo);
@@ -69,13 +69,7 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       // Default fallback UI
-      return (
-        <DefaultErrorFallback
-          error={error}
-          errorId={errorId}
-          onReset={this.handleReset}
-        />
-      );
+      return <DefaultErrorFallback error={error} errorId={errorId} onReset={this.handleReset} />;
     }
 
     return this.props.children;
@@ -100,7 +94,7 @@ function DefaultErrorFallback({
     // Guard against rapid repeated reloads to avoid reload storms
     const key = 'reload_guard_errorboundary';
     const reloadCount = parseInt(sessionStorage.getItem(key + '_count') || '0');
-    
+
     if (reloadCount < 3) {
       sessionStorage.setItem(key + '_count', String(reloadCount + 1));
       window.location.reload();
@@ -133,15 +127,11 @@ function DefaultErrorFallback({
         </svg>
       </div>
 
-      <h2 className="mb-2 text-xl font-semibold text-gray-900">
-        Bir şeyler yanlış gitti
-      </h2>
+      <h2 className="mb-2 text-xl font-semibold text-gray-900">Bir şeyler yanlış gitti</h2>
 
       <p className="mb-4 max-w-md text-gray-600">{userMessage}</p>
 
-      {errorId && (
-        <p className="mb-4 text-sm text-gray-400">Hata ID: {errorId}</p>
-      )}
+      {errorId && <p className="mb-4 text-sm text-gray-400">Hata ID: {errorId}</p>}
 
       <div className="flex gap-3">
         <button
@@ -182,7 +172,7 @@ export function useErrorBoundary(): [
   (error: Error) => void,
   () => void,
   Error | null,
-  string | null
+  string | null,
 ] {
   const [error, setError] = React.useState<Error | null>(null);
   const [errorId, setErrorId] = React.useState<string | null>(null);
@@ -207,7 +197,7 @@ export function useErrorBoundary(): [
  */
 export function withErrorBoundary<T extends React.ComponentType<any>>(
   Component: T,
-  fallback?: Props['fallback']
+  fallback?: Props['fallback'],
 ): React.ComponentType<React.ComponentProps<T>> {
   return function WithErrorBoundaryWrapper(props: React.ComponentProps<T>) {
     return (

@@ -183,7 +183,7 @@ export class UpdateNotificationManager {
    * Display notification using appropriate UI component
    */
   private async displayNotification(notification: UpdateNotification): Promise<void> {
-    const variant = this.getNotificationVariant(notification.type);
+    this.getNotificationVariant(notification.type);
 
     switch (notification.type) {
       case 'critical':
@@ -217,7 +217,7 @@ export class UpdateNotificationManager {
    * Show critical update with modal
    */
   private async showCriticalUpdate(notification: UpdateNotification): Promise<void> {
-    const actions = notification.actions;
+    notification.actions;
 
     const result = await this.showModal({
       type: 'critical',
@@ -440,7 +440,7 @@ export class UpdateNotificationManager {
     updateId: string,
     mode: 'immediate' | 'background' | 'scheduled',
   ): Promise<void> {
-    const update = this.activeUpdates.get(updateId)!;
+    this.activeUpdates.get(updateId);
 
     // Show appropriate messaging based on mode
     if (mode === 'immediate') {
@@ -472,7 +472,7 @@ export class UpdateNotificationManager {
    */
   private async executeGenericUpdate(
     updateId: string,
-    mode: 'immediate' | 'background' | 'scheduled',
+    _mode: 'immediate' | 'background' | 'scheduled',
   ): Promise<void> {
     const phases = [
       { progress: 20, phase: 'downloading' as const, message: 'Downloading updates...' },

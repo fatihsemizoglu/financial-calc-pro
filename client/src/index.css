@@ -8,7 +8,11 @@
   }
 
   body {
-    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    font-family:
+      'Manrope',
+      system-ui,
+      -apple-system,
+      sans-serif;
     font-size: var(--font-size-base, 16px);
     line-height: var(--line-height, 1.6);
     -webkit-font-smoothing: antialiased;
@@ -24,13 +28,25 @@
   }
 
   html {
-    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    font-family:
+      'Manrope',
+      system-ui,
+      -apple-system,
+      sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6, .font-display {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-display {
     font-family: 'Fraunces', Georgia, serif;
     font-optical-sizing: auto;
-    font-variation-settings: 'opsz' 144, 'SOFT' 30;
+    font-variation-settings:
+      'opsz' 144,
+      'SOFT' 30;
     letter-spacing: -0.02em;
   }
 }
@@ -50,7 +66,9 @@
   background: white;
   border-radius: 0.5rem;
   overflow: hidden;
-  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  box-shadow:
+    0 1px 3px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1);
 }
 
 .prose table th,
@@ -498,8 +516,7 @@
   }
 
   .card-3d:hover {
-    transform: perspective(var(--perspective-card))
-      rotateX(var(--tilt-y, 5deg))
+    transform: perspective(var(--perspective-card)) rotateX(var(--tilt-y, 5deg))
       rotateY(var(--tilt-x, -5deg));
   }
 
@@ -527,19 +544,16 @@
     position: absolute;
     inset: 0;
     transform: translateZ(-1px);
-    background: linear-gradient(
-      135deg,
-      hsl(var(--color-coral)),
-      hsl(var(--color-deep-indigo))
-    );
+    background: linear-gradient(135deg, hsl(var(--color-coral)), hsl(var(--color-deep-indigo)));
     border-radius: inherit;
     z-index: -1;
   }
 
   /* Hover Lift Effect */
   .hover-lift {
-    transition: transform var(--duration-normal) var(--ease-out),
-                box-shadow var(--duration-normal) var(--ease-out);
+    transition:
+      transform var(--duration-normal) var(--ease-out),
+      box-shadow var(--duration-normal) var(--ease-out);
   }
 
   .hover-lift:hover {
@@ -712,11 +726,7 @@
     position: absolute;
     width: 300px;
     height: 300px;
-    background: radial-gradient(
-      circle,
-      hsla(var(--color-coral), 0.3) 0%,
-      transparent 70%
-    );
+    background: radial-gradient(circle, hsla(var(--color-coral), 0.3) 0%, transparent 70%);
     border-radius: 50%;
     pointer-events: none;
     transform: translate(-50%, -50%);
@@ -810,7 +820,8 @@
    ============================================= */
 
 @keyframes ambient-move {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate(-10%, -10%) rotate(0deg);
   }
   50% {
@@ -819,7 +830,8 @@
 }
 
 @keyframes float-3d {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0) rotateX(0deg);
   }
   50% {
@@ -837,7 +849,8 @@
 }
 
 @keyframes pulse-glow {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.5;
     transform: scale(1);
   }
@@ -875,7 +888,7 @@
 
 @layer utilities {
   /* Hide ugly search cancel button */
-  input[type="search"]::-webkit-search-cancel-button {
+  input[type='search']::-webkit-search-cancel-button {
     @apply hidden;
   }
 
@@ -1003,21 +1016,28 @@
     animation: stagger-fade-in var(--duration-slow) var(--ease-out) forwards;
   }
 
-  .animate-stagger > *:nth-child(1) { animation-delay: 0ms; }
-  .animate-stagger > *:nth-child(2) { animation-delay: 100ms; }
-  .animate-stagger > *:nth-child(3) { animation-delay: 200ms; }
-  .animate-stagger > *:nth-child(4) { animation-delay: 300ms; }
-  .animate-stagger > *:nth-child(5) { animation-delay: 400ms; }
-  .animate-stagger > *:nth-child(6) { animation-delay: 500ms; }
+  .animate-stagger > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  .animate-stagger > *:nth-child(2) {
+    animation-delay: 100ms;
+  }
+  .animate-stagger > *:nth-child(3) {
+    animation-delay: 200ms;
+  }
+  .animate-stagger > *:nth-child(4) {
+    animation-delay: 300ms;
+  }
+  .animate-stagger > *:nth-child(5) {
+    animation-delay: 400ms;
+  }
+  .animate-stagger > *:nth-child(6) {
+    animation-delay: 500ms;
+  }
 
   /* Shimmer Loading */
   .animate-shimmer {
-    background: linear-gradient(
-      90deg,
-      transparent,
-      hsla(0, 0%, 100%, 0.1),
-      transparent
-    );
+    background: linear-gradient(90deg, transparent, hsla(0, 0%, 100%, 0.1), transparent);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
   }

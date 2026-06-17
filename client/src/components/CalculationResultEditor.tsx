@@ -10,13 +10,30 @@ import TextAlign from '@tiptap/extension-text-align';
 import Underline from '@tiptap/extension-underline';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { Color } from '@tiptap/extension-color';
-import { Node, mergeAttributes } from '@tiptap/core';
-import { 
-  Bold, Italic, Underline as UnderlineIcon, Strikethrough, Code, 
-  List, ListOrdered, Quote, Undo, Redo, Link as LinkIcon, 
-  Image as ImageIconLucide, Table as TableIcon, AlignLeft, AlignCenter, 
-  AlignRight, AlignJustify, Heading1, Heading2, Heading3,
-  Calculator, FunctionSquare, BarChart3, Type, Sigma, Hash, AlertCircle
+import { Node } from '@tiptap/core';
+import {
+  Bold,
+  Italic,
+  Underline as UnderlineIcon,
+  Strikethrough,
+  List,
+  ListOrdered,
+  Quote,
+  Undo,
+  Redo,
+  Link as LinkIcon,
+  Image as ImageIconLucide,
+  Table as TableIcon,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Heading1,
+  Heading2,
+  Heading3,
+  Calculator,
+  FunctionSquare,
+  Type,
+  AlertCircle,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
@@ -75,12 +92,43 @@ const ImageCardNode = Node.create({
     return [{ tag: 'div.image-card' }];
   },
   renderHTML({ HTMLAttributes }) {
-    return ['div', { class: 'image-card', style: 'border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #e5e7eb; margin: 16px 0;' },
-      HTMLAttributes.imageUrl ? ['img', { src: HTMLAttributes.imageUrl, alt: HTMLAttributes.title, style: 'width: 100%; height: 200px; object-fit: cover;' }] : '',
-      ['div', { style: 'padding: 16px; background: white;' },
-        ['h3', { style: 'font-size: 20px; font-weight: 700; color: #1f2937; margin-bottom: 8px;' }, HTMLAttributes.title],
+    return [
+      'div',
+      {
+        class: 'image-card',
+        style:
+          'border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #e5e7eb; margin: 16px 0;',
+      },
+      HTMLAttributes.imageUrl
+        ? [
+            'img',
+            {
+              src: HTMLAttributes.imageUrl,
+              alt: HTMLAttributes.title,
+              style: 'width: 100%; height: 200px; object-fit: cover;',
+            },
+          ]
+        : '',
+      [
+        'div',
+        { style: 'padding: 16px; background: white;' },
+        [
+          'h3',
+          { style: 'font-size: 20px; font-weight: 700; color: #1f2937; margin-bottom: 8px;' },
+          HTMLAttributes.title,
+        ],
         ['p', { style: 'color: #6b7280;' }, HTMLAttributes.description],
-        HTMLAttributes.link ? ['a', { href: HTMLAttributes.link, style: 'display: inline-block; margin-top: 12px; color: #2563eb; font-weight: 500; text-decoration: none;' }, 'Devamını Oku →'] : '',
+        HTMLAttributes.link
+          ? [
+              'a',
+              {
+                href: HTMLAttributes.link,
+                style:
+                  'display: inline-block; margin-top: 12px; color: #2563eb; font-weight: 500; text-decoration: none;',
+              },
+              'Devamını Oku →',
+            ]
+          : '',
       ],
     ];
   },
@@ -103,33 +151,83 @@ const NoteNode = Node.create({
   },
   renderHTML({ HTMLAttributes }) {
     const colors = {
-      info: { bg: '#eff6ff', border: '#bfdbfe', icon: '#2563eb', title: '#1e40af', iconBg: '#dbeafe' },
-      warning: { bg: '#fefce8', border: '#fde047', icon: '#ca8a04', title: '#854d0e', iconBg: '#fef9c3' },
-      success: { bg: '#f0fdf4', border: '#bbf7d0', icon: '#16a34a', title: '#166534', iconBg: '#dcfce7' },
-      error: { bg: '#fef2f2', border: '#fecaca', icon: '#dc2626', title: '#991b1b', iconBg: '#fee2e2' },
+      info: {
+        bg: '#eff6ff',
+        border: '#bfdbfe',
+        icon: '#2563eb',
+        title: '#1e40af',
+        iconBg: '#dbeafe',
+      },
+      warning: {
+        bg: '#fefce8',
+        border: '#fde047',
+        icon: '#ca8a04',
+        title: '#854d0e',
+        iconBg: '#fef9c3',
+      },
+      success: {
+        bg: '#f0fdf4',
+        border: '#bbf7d0',
+        icon: '#16a34a',
+        title: '#166534',
+        iconBg: '#dcfce7',
+      },
+      error: {
+        bg: '#fef2f2',
+        border: '#fecaca',
+        icon: '#dc2626',
+        title: '#991b1b',
+        iconBg: '#fee2e2',
+      },
     };
     const c = colors[HTMLAttributes.type as keyof typeof colors] || colors.info;
-    return ['div', { class: 'note-block', style: `background: ${c.bg}; border: 1px solid ${c.border}; border-radius: 8px; padding: 16px; margin: 16px 0; display: flex; gap: 12px; align-items: flex-start;` },
-      ['div', { style: `background: ${c.iconBg}; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;` },
-        ['svg', { xmlns: 'http://www.w3.org/2000/svg', width: '18', height: '18', viewBox: '0 0 24 24', fill: 'none', stroke: c.icon, 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+    return [
+      'div',
+      {
+        class: 'note-block',
+        style: `background: ${c.bg}; border: 1px solid ${c.border}; border-radius: 8px; padding: 16px; margin: 16px 0; display: flex; gap: 12px; align-items: flex-start;`,
+      },
+      [
+        'div',
+        {
+          style: `background: ${c.iconBg}; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;`,
+        },
+        [
+          'svg',
+          {
+            xmlns: 'http://www.w3.org/2000/svg',
+            width: '18',
+            height: '18',
+            viewBox: '0 0 24 24',
+            fill: 'none',
+            stroke: c.icon,
+            'stroke-width': '2',
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+          },
           ['circle', { cx: '12', cy: '12', r: '10' }],
           ['line', { x1: '12', y1: '16', x2: '12', y2: '12' }],
           ['line', { x1: '12', y1: '8', x2: '12.01', y2: '8' }],
         ],
       ],
-      ['div', { style: 'flex: 1;' },
-        ['strong', { style: `color: ${c.title}; font-weight: 600; display: block; margin-bottom: 4px;` }, HTMLAttributes.title],
+      [
+        'div',
+        { style: 'flex: 1;' },
+        [
+          'strong',
+          { style: `color: ${c.title}; font-weight: 600; display: block; margin-bottom: 4px;` },
+          HTMLAttributes.title,
+        ],
         ['p', { style: 'color: #374151; font-size: 14px;' }, HTMLAttributes.content],
       ],
     ];
   },
 });
 
-export function CalculationResultEditor({ 
-  content, 
-  onChange, 
-  placeholder = 'Hesaplama sonuçlarınızı buraya yazın...',
-  mode = 'edit'
+export function CalculationResultEditor({
+  content,
+  onChange,
+  mode = 'edit',
 }: CalculationResultEditorProps) {
   // Custom styles for the editor content
   const customStyles = `
@@ -153,28 +251,27 @@ export function CalculationResultEditor({
     name: '',
     inputs: {},
     formula: '',
-    result: 0
+    result: 0,
   });
   const [cardData, setCardData] = useState<ImageCard>({
     id: '',
     imageUrl: '',
     title: '',
     description: '',
-    link: ''
+    link: '',
   });
   const [noteData, setNoteData] = useState<NoteData>({
     id: '',
     title: '',
     content: '',
-    type: 'info'
+    type: 'info',
   });
 
   const editor = useEditor({
     extensions: [
       ImageCardNode,
       NoteNode,
-      StarterKit.configure({
-      }),
+      StarterKit.configure({}),
       Underline,
       TextStyle,
       Color,
@@ -206,7 +303,7 @@ export function CalculationResultEditor({
 
   const setLink = useCallback(() => {
     if (!editor) return;
-    
+
     const previousUrl = editor.getAttributes('link').href;
     const url = window.prompt('URL:', previousUrl);
 
@@ -222,7 +319,7 @@ export function CalculationResultEditor({
 
   const addImage = useCallback(() => {
     if (!editor) return;
-    
+
     const url = window.prompt('Resim URL:');
     if (url) {
       editor.chain().focus().setImage({ src: url }).run();
@@ -231,7 +328,7 @@ export function CalculationResultEditor({
 
   const insertTable = useCallback(() => {
     if (!editor) return;
-    
+
     // Insert a better formatted table with styling
     const tableHtml = `
       <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-family: system-ui, sans-serif; font-size: 14px;">
@@ -256,26 +353,14 @@ export function CalculationResultEditor({
         </tbody>
       </table>
     `;
-    
+
     editor.chain().focus().insertContent(tableHtml).run();
   }, [editor]);
-
-  // Insert mathematical formula
-  const insertMathFormula = useCallback(() => {
-    if (!editor || !mathInput) return;
-    
-    // Convert simple math notation to HTML
-    const formulaHtml = `<div class="math-formula" style="background: #f1f5f9; padding: 12px; border-radius: 8px; margin: 8px 0; font-family: monospace; text-align: center; font-size: 16px;"><span>${mathInput}</span></div>`;
-    
-    editor.chain().focus().insertContent(formulaHtml).run();
-    setMathInput('');
-    setShowMathModal(false);
-  }, [editor, mathInput]);
 
   // Insert calculation block
   const insertCalculationBlock = useCallback(() => {
     if (!editor || !calcData.name) return;
-    
+
     const calcHtml = `
       <div class="calculation-block" style="background: #f0fdf4; border: 2px solid #22c55e; border-radius: 12px; padding: 16px; margin: 16px 0;">
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
@@ -283,14 +368,19 @@ export function CalculationResultEditor({
           <strong style="color: #166534; font-weight: 600;">${calcData.name}</strong>
         </div>
         <div style="background: white; border-radius: 8px; padding: 8px; margin-bottom: 8px; font-family: monospace; font-size: 13px;">
-          ${Object.entries(calcData.inputs).map(([key, value]) => `<div><span style="color: #6b7280;">${key}:</span> <span style="font-weight: 600;">${value}</span></div>`).join('')}
+          ${Object.entries(calcData.inputs)
+            .map(
+              ([key, value]) =>
+                `<div><span style="color: #6b7280;">${key}:</span> <span style="font-weight: 600;">${value}</span></div>`,
+            )
+            .join('')}
         </div>
         <div style="text-align: center; font-size: 18px; font-weight: 700; color: #15803d;">
           ${calcData.formula} = <span style="font-size: 24px;">${calcData.result}</span>
         </div>
       </div>
     `;
-    
+
     editor.chain().focus().insertContent(calcHtml).run();
     setCalcData({ id: '', name: '', inputs: {}, formula: '', result: 0 });
     setShowCalcModal(false);
@@ -299,17 +389,21 @@ export function CalculationResultEditor({
   // Insert image card using custom node
   const insertCard = useCallback(() => {
     if (!editor || !cardData.title) return;
-    
-    editor.chain().focus().insertContent({
-      type: 'imageCard',
-      attrs: {
-        imageUrl: cardData.imageUrl,
-        title: cardData.title,
-        description: cardData.description,
-        link: cardData.link,
-      },
-    }).run();
-    
+
+    editor
+      .chain()
+      .focus()
+      .insertContent({
+        type: 'imageCard',
+        attrs: {
+          imageUrl: cardData.imageUrl,
+          title: cardData.title,
+          description: cardData.description,
+          link: cardData.link,
+        },
+      })
+      .run();
+
     setCardData({ id: '', imageUrl: '', title: '', description: '', link: '' });
     setShowCardModal(false);
   }, [editor, cardData]);
@@ -317,16 +411,20 @@ export function CalculationResultEditor({
   // Insert note using custom node
   const insertNote = useCallback(() => {
     if (!editor || !noteData.title) return;
-    
-    editor.chain().focus().insertContent({
-      type: 'note',
-      attrs: {
-        type: noteData.type,
-        title: noteData.title,
-        content: noteData.content,
-      },
-    }).run();
-    
+
+    editor
+      .chain()
+      .focus()
+      .insertContent({
+        type: 'note',
+        attrs: {
+          type: noteData.type,
+          title: noteData.title,
+          content: noteData.content,
+        },
+      })
+      .run();
+
     setNoteData({ id: '', title: '', content: '', type: 'info' });
     setShowNoteModal(false);
   }, [editor, noteData]);
@@ -519,31 +617,13 @@ export function CalculationResultEditor({
           <Separator orientation="vertical" className="h-8 mx-1" />
 
           {/* Insert */}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={setLink}
-            title="Link Ekle"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={setLink} title="Link Ekle">
             <LinkIcon className="h-4 w-4" />
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={addImage}
-            title="Resim Ekle"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={addImage} title="Resim Ekle">
             <ImageIconLucide className="h-4 w-4" />
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={insertTable}
-            title="Tablo Ekle"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={insertTable} title="Tablo Ekle">
             <TableIcon className="h-4 w-4" />
           </Button>
 
@@ -574,9 +654,9 @@ export function CalculationResultEditor({
       )}
 
       {/* Editor Content */}
-      <EditorContent 
-        editor={editor} 
-        className={`bg-white ${mode === 'preview' ? 'pointer-events-none' : ''}`} 
+      <EditorContent
+        editor={editor}
+        className={`bg-white ${mode === 'preview' ? 'pointer-events-none' : ''}`}
       />
 
       {/* Mathematical Formula Modal */}
@@ -588,7 +668,7 @@ export function CalculationResultEditor({
                 <FunctionSquare className="h-5 w-5 text-blue-600" />
                 <h3 className="text-lg font-semibold">Matematiksel Formül Ekle</h3>
               </div>
-              
+
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Formül</label>
@@ -606,10 +686,14 @@ export function CalculationResultEditor({
                 <div className="bg-slate-100 p-3 rounded-lg">
                   <p className="text-sm font-medium mb-2">Örnek Formüller:</p>
                   <div className="flex flex-wrap gap-2">
-                    {['FV = PV * (1+r)^n', 'KDV = Tutar * 0.18', 'Faiz = Anapara * Oran * Süre'].map((example) => (
-                      <Badge 
-                        key={example} 
-                        variant="outline" 
+                    {[
+                      'FV = PV * (1+r)^n',
+                      'KDV = Tutar * 0.18',
+                      'Faiz = Anapara * Oran * Süre',
+                    ].map((example) => (
+                      <Badge
+                        key={example}
+                        variant="outline"
                         className="cursor-pointer hover:bg-white"
                         onClick={() => setMathInput(example)}
                       >
@@ -623,9 +707,7 @@ export function CalculationResultEditor({
                   <Button variant="outline" onClick={() => setShowMathModal(false)}>
                     İptal
                   </Button>
-                  <Button className="bg-black text-white hover:bg-gray-800">
-                    Ekle
-                  </Button>
+                  <Button className="bg-black text-white hover:bg-gray-800">Ekle</Button>
                 </div>
               </div>
             </CardContent>
@@ -642,13 +724,15 @@ export function CalculationResultEditor({
                 <Calculator className="h-5 w-5 text-green-600" />
                 <h3 className="text-lg font-semibold">Hesaplama Bloğu Ekle</h3>
               </div>
-              
+
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Hesaplama Adı</label>
                   <Input
                     value={calcData.name}
-                    onChange={(e) => setCalcData({ ...calcData, name: e.target.value, id: `calc-${Date.now()}` })}
+                    onChange={(e) =>
+                      setCalcData({ ...calcData, name: e.target.value, id: `calc-${Date.now()}` })
+                    }
                     placeholder="Örn: KDV Hesaplama"
                   />
                 </div>
@@ -658,10 +742,16 @@ export function CalculationResultEditor({
                     <label className="block text-sm font-medium mb-1">Girdi 1 Adı</label>
                     <Input
                       placeholder="Örn: Tutar"
-                      onChange={(e) => setCalcData({
-                        ...calcData,
-                        inputs: { ...calcData.inputs, [e.target.value]: calcData.inputs[Object.keys(calcData.inputs)[0] || ''] || 0 }
-                      })}
+                      onChange={(e) =>
+                        setCalcData({
+                          ...calcData,
+                          inputs: {
+                            ...calcData.inputs,
+                            [e.target.value]:
+                              calcData.inputs[Object.keys(calcData.inputs)[0] || ''] || 0,
+                          },
+                        })
+                      }
                     />
                   </div>
                   <div>
@@ -674,7 +764,7 @@ export function CalculationResultEditor({
                         if (key) {
                           setCalcData({
                             ...calcData,
-                            inputs: { ...calcData.inputs, [key]: parseFloat(e.target.value) || 0 }
+                            inputs: { ...calcData.inputs, [key]: parseFloat(e.target.value) || 0 },
                           });
                         }
                       }}
@@ -697,7 +787,9 @@ export function CalculationResultEditor({
                   <Input
                     type="number"
                     value={calcData.result}
-                    onChange={(e) => setCalcData({ ...calcData, result: parseFloat(e.target.value) || 0 })}
+                    onChange={(e) =>
+                      setCalcData({ ...calcData, result: parseFloat(e.target.value) || 0 })
+                    }
                     placeholder="1180"
                   />
                 </div>
@@ -706,7 +798,10 @@ export function CalculationResultEditor({
                   <Button variant="outline" onClick={() => setShowCalcModal(false)}>
                     İptal
                   </Button>
-                  <Button className="bg-black text-white hover:bg-gray-800" onClick={insertCalculationBlock}>
+                  <Button
+                    className="bg-black text-white hover:bg-gray-800"
+                    onClick={insertCalculationBlock}
+                  >
                     Ekle
                   </Button>
                 </div>
@@ -725,13 +820,19 @@ export function CalculationResultEditor({
                 <Type className="h-5 w-5 text-purple-600" />
                 <h3 className="text-lg font-semibold">Resimli Kart Ekle</h3>
               </div>
-              
+
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Resim URL</label>
                   <Input
                     value={cardData.imageUrl}
-                    onChange={(e) => setCardData({ ...cardData, imageUrl: e.target.value, id: `card-${Date.now()}` })}
+                    onChange={(e) =>
+                      setCardData({
+                        ...cardData,
+                        imageUrl: e.target.value,
+                        id: `card-${Date.now()}`,
+                      })
+                    }
                     placeholder="https://ornek.com/resim.jpg"
                   />
                 </div>
@@ -787,7 +888,7 @@ export function CalculationResultEditor({
                 <AlertCircle className="h-5 w-5 text-yellow-600" />
                 <h3 className="text-lg font-semibold">Not / Uyarı Ekle</h3>
               </div>
-              
+
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Not Türü</label>
@@ -796,11 +897,17 @@ export function CalculationResultEditor({
                       { type: 'info', label: 'Bilgi', color: 'bg-blue-500' },
                       { type: 'warning', label: 'Uyarı', color: 'bg-yellow-500' },
                       { type: 'success', label: 'Başarılı', color: 'bg-green-500' },
-                      { type: 'error', label: 'Hata', color: 'bg-red-500' }
+                      { type: 'error', label: 'Hata', color: 'bg-red-500' },
                     ].map((opt) => (
                       <button
                         key={opt.type}
-                        onClick={() => setNoteData({ ...noteData, type: opt.type as NoteData['type'], id: `note-${Date.now()}` })}
+                        onClick={() =>
+                          setNoteData({
+                            ...noteData,
+                            type: opt.type as NoteData['type'],
+                            id: `note-${Date.now()}`,
+                          })
+                        }
                         className={`p-2 rounded-lg border-2 transition-all ${noteData.type === opt.type ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
                       >
                         <div className={`w-4 h-4 ${opt.color} rounded-full mx-auto mb-1`} />
@@ -877,12 +984,9 @@ export function CalculationResultPreview({ content }: { content: string }) {
     .custom-table tr:nth-child(odd) td { background: white; }
     </style>
   `;
-  
+
   return (
-    <div 
-      className="max-w-none p-4"
-      dangerouslySetInnerHTML={{ __html: customStyles + content }}
-    />
+    <div className="max-w-none p-4" dangerouslySetInnerHTML={{ __html: customStyles + content }} />
   );
 }
 

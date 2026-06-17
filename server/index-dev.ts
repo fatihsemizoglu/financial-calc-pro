@@ -29,6 +29,8 @@ process.on('uncaughtException', (error) => {
 
 export async function setupVite(app: Express, server: Server) {
   logger.info('📦 Setting up Vite...');
+  // server is intentionally accepted for API parity with production setup
+  void server;
   const viteLogger = createLogger();
   const serverOptions = {
     middlewareMode: true,

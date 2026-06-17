@@ -27,7 +27,10 @@ export interface PayrollExtraction {
 }
 
 // Order matters — most specific patterns first. Each array: first match wins.
-const FIELD_PATTERNS: Record<Exclude<PayrollField, 'period' | 'employeeName' | 'companyName'>, RegExp[]> = {
+const FIELD_PATTERNS: Record<
+  Exclude<PayrollField, 'period' | 'employeeName' | 'companyName'>,
+  RegExp[]
+> = {
   gross: [
     /(?:brüt|brut)\s*(?:ücret|maaş|maas|kazanç|kazanc|gelir)?[\s:]*([\d.,]+)/i,
     /(?:toplam\s*brüt|brüt\s*toplam|brüt\s*kazanç)[\s:]*([\d.,]+)/i,
@@ -115,10 +118,24 @@ function findPeriod(text: string): string | null {
 
 function formatPeriod(month: string, year: string): string {
   const monthNum: Record<string, string> = {
-    ocak: '01', şubat: '02', subat: '02', mart: '03', nisan: '04',
-    mayıs: '05', mayis: '05', haziran: '06', temmuz: '07',
-    ağustos: '08', agustos: '08', eylül: '09', eylul: '09',
-    ekim: '10', kasım: '11', kasim: '11', aralık: '12', aralik: '12',
+    ocak: '01',
+    şubat: '02',
+    subat: '02',
+    mart: '03',
+    nisan: '04',
+    mayıs: '05',
+    mayis: '05',
+    haziran: '06',
+    temmuz: '07',
+    ağustos: '08',
+    agustos: '08',
+    eylül: '09',
+    eylul: '09',
+    ekim: '10',
+    kasım: '11',
+    kasim: '11',
+    aralık: '12',
+    aralik: '12',
   };
   const m = monthNum[month.toLowerCase()] ?? '01';
   const y = year.length === 2 ? `20${year}` : year;
@@ -140,7 +157,8 @@ function computeConfidence(ext: PayrollExtraction): { score: number; fields: Pay
 
   if (ext.gross !== null && ext.net !== null) {
     checks++;
-    const sumDeductions = (ext.sgk ?? 0) + (ext.incomeTax ?? 0) + (ext.stampTax ?? 0) + (ext.unemployment ?? 0);
+    const sumDeductions =
+      (ext.sgk ?? 0) + (ext.incomeTax ?? 0) + (ext.stampTax ?? 0) + (ext.unemployment ?? 0);
     const expectedNet = ext.gross - sumDeductions;
     const diff = Math.abs(expectedNet - ext.net);
     if (diff < Math.max(5, ext.gross * 0.02)) {
@@ -150,7 +168,14 @@ function computeConfidence(ext: PayrollExtraction): { score: number; fields: Pay
 
   // Other fields are bonus
   for (const [k, v] of Object.entries(ext) as Array<[string, number | string | null]>) {
-    if (k === 'gross' || k === 'net' || k === 'confidence' || k === 'rawText' || k === 'foundFields') continue;
+    if (
+      k === 'gross' ||
+      k === 'net' ||
+      k === 'confidence' ||
+      k === 'rawText' ||
+      k === 'foundFields'
+    )
+      continue;
     if (typeof v === 'number' && v !== null) {
       found.push(k as PayrollField);
       checks++;

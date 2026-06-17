@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
-import { Mail, Circle, AlertCircle, CheckCircle2 } from "lucide-react";
+import { motion } from 'framer-motion';
+import { Card, CardContent } from '@/components/ui/card';
+import { Mail, Circle, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 interface FeedbackStatsProps {
   totalCount: number;
@@ -16,13 +16,13 @@ export function FeedbackStats({
   suggestionCount,
 }: FeedbackStatsProps) {
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.1 }}
       className="grid gap-6 sm:grid-cols-1 md:grid-cols-4"
     >
-      <motion.div whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
+      <motion.div whileHover={{ y: -5 }} transition={{ type: 'spring', stiffness: 300 }}>
         <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
           <CardContent className="pt-6">
@@ -40,7 +40,7 @@ export function FeedbackStats({
         </Card>
       </motion.div>
 
-      <motion.div whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
+      <motion.div whileHover={{ y: -5 }} transition={{ type: 'spring', stiffness: 300 }}>
         <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-yellow-500 to-orange-600 text-white shadow-lg shadow-yellow-500/20">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
           <CardContent className="pt-6">
@@ -58,7 +58,7 @@ export function FeedbackStats({
         </Card>
       </motion.div>
 
-      <motion.div whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
+      <motion.div whileHover={{ y: -5 }} transition={{ type: 'spring', stiffness: 300 }}>
         <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-lg shadow-red-500/20">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
           <CardContent className="pt-6">
@@ -76,7 +76,7 @@ export function FeedbackStats({
         </Card>
       </motion.div>
 
-      <motion.div whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
+      <motion.div whileHover={{ y: -5 }} transition={{ type: 'spring', stiffness: 300 }}>
         <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-purple-500 to-violet-600 text-white shadow-lg shadow-purple-500/20">
           <div className="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
           <CardContent className="pt-6">

@@ -1,15 +1,13 @@
-import { useState } from "react";
-import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
-import { LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
-import { AdminSidebar } from "./admin/AdminSidebar";
-import { AdminHeader } from "./admin/AdminHeader";
-import { AdminBreadcrumb } from "./admin/AdminBreadcrumb";
-import { cn } from "@/lib/utils";
-import { ErrorBoundary } from "./ErrorBoundary";
+import { useState } from 'react';
+import { useLocation } from 'wouter';
+import { useMutation } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
+import { AdminSidebar } from './admin/AdminSidebar';
+import { AdminHeader } from './admin/AdminHeader';
+import { AdminBreadcrumb } from './admin/AdminBreadcrumb';
+import { ErrorBoundary } from './ErrorBoundary';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -22,14 +20,14 @@ function AdminContent({ children }: { children: React.ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest("POST", "/api/admin/logout", {});
+      return apiRequest('POST', '/api/admin/logout', {});
     },
     onSuccess: () => {
       toast({
-        title: "Çıkış Yapıldı",
-        description: "Başarıyla çıkış yaptınız.",
+        title: 'Çıkış Yapıldı',
+        description: 'Başarıyla çıkış yaptınız.',
       });
-      setLocation("/admin/giris");
+      setLocation('/admin/giris');
     },
   });
 
@@ -84,7 +82,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     // Guard against rapid repeated reloads to avoid reload storms
     const key = 'reload_guard_adminlayout';
     const reloadCount = parseInt(sessionStorage.getItem(key + '_count') || '0');
-    
+
     if (reloadCount < 3) {
       sessionStorage.setItem(key + '_count', String(reloadCount + 1));
       window.location.reload();

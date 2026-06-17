@@ -24,7 +24,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { processFile, type AnyExtraction, type DocumentType } from '@/lib/scanner/documentDispatcher';
+import {
+  processFile,
+  type AnyExtraction,
+  type DocumentType,
+} from '@/lib/scanner/documentDispatcher';
 import { type BankTransaction, type TransactionCategory } from '@/lib/scanner/bankStatementParser';
 import { saveScan } from '@/lib/scanner/scanHistory';
 
@@ -105,7 +109,10 @@ const DOC_TYPES: Array<{
   },
 ];
 
-const CATEGORY_LABELS: Record<TransactionCategory, { label: string; color: string; Icon: typeof Sparkles }> = {
+const CATEGORY_LABELS: Record<
+  TransactionCategory,
+  { label: string; color: string; Icon: typeof Sparkles }
+> = {
   salary: { label: 'Maaş', color: 'bg-emerald-100 text-emerald-700', Icon: TrendingUp },
   transfer: { label: 'Transfer', color: 'bg-blue-100 text-blue-700', Icon: TrendingUp },
   food: { label: 'Yemek/Market', color: 'bg-orange-100 text-orange-700', Icon: TrendingDown },
@@ -122,7 +129,15 @@ const CATEGORY_LABELS: Record<TransactionCategory, { label: string; color: strin
   other: { label: 'Diğer', color: 'bg-slate-100 text-slate-600', Icon: TrendingDown },
 };
 
-export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBankConfirm, defaultDocType = 'payroll', skipSelect = false }: ScanModalProps) {
+export function ScanModal({
+  isOpen,
+  onClose,
+  onConfirm,
+  onInvoiceConfirm,
+  onBankConfirm,
+  defaultDocType = 'payroll',
+  skipSelect = false,
+}: ScanModalProps) {
   const [step, setStep] = useState<Step>(skipSelect ? 'capture' : 'select');
   const [docType, setDocType] = useState<DocumentType>(defaultDocType);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -199,11 +214,15 @@ export function ScanModal({ isOpen, onClose, onConfirm, onInvoiceConfirm, onBank
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.drawImage(video, 0, 0);
-    canvas.toBlob(async (blob) => {
-      if (blob) {
-        await handleFile(blob, 'camera-capture.jpg');
-      }
-    }, 'image/jpeg', 0.92);
+    canvas.toBlob(
+      async (blob) => {
+        if (blob) {
+          await handleFile(blob, 'camera-capture.jpg');
+        }
+      },
+      'image/jpeg',
+      0.92,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -472,9 +491,7 @@ function DocTypeStep({
                 {badge}
               </Badge>
             </div>
-            <h4 className="font-semibold text-sm text-slate-900 dark:text-slate-100">
-              {label}
-            </h4>
+            <h4 className="font-semibold text-sm text-slate-900 dark:text-slate-100">{label}</h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{desc}</p>
             {selected === id && (
               <div className="absolute top-3 right-3 h-2 w-2 rounded-full bg-violet-500" />
@@ -525,7 +542,11 @@ function CaptureStep({
         }}
       >
         <div className="mx-auto h-16 w-16 rounded-2xl bg-gradient-to-br from-violet-500/10 to-fuchsia-500/10 flex items-center justify-center mb-4 pointer-events-none">
-          {acceptXml ? <FileCode className="h-8 w-8 text-violet-500" /> : <FileText className="h-8 w-8 text-violet-500" />}
+          {acceptXml ? (
+            <FileCode className="h-8 w-8 text-violet-500" />
+          ) : (
+            <FileText className="h-8 w-8 text-violet-500" />
+          )}
         </div>
         <p className="font-medium text-slate-900 dark:text-slate-100 pointer-events-none">
           {docType === 'payroll' && 'Bordro fotoğrafını buraya sürükle'}
@@ -535,7 +556,10 @@ function CaptureStep({
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 pointer-events-none">
           {acceptXml ? 'PNG, JPG, WebP veya XML · Maks 10MB' : 'PNG, JPG, WebP · Maks 10MB'}
         </p>
-        <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="mt-6 flex flex-col sm:flex-row gap-2 justify-center"
+          onClick={(e) => e.stopPropagation()}
+        >
           <Button
             onClick={onPickFile}
             variant="default"
@@ -593,7 +617,10 @@ function CameraStep({
         <Button variant="outline" onClick={onCancel} className="flex-1">
           İptal
         </Button>
-        <Button onClick={onCapture} className="flex-1 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white">
+        <Button
+          onClick={onCapture}
+          className="flex-1 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white"
+        >
           <Camera className="h-4 w-4 mr-2" />
           Çek
         </Button>
@@ -632,20 +659,18 @@ function ProcessingStep({
         />
       </div>
       <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
-        {docType === 'invoice' ? 'Fatura işleniyor' : docType === 'bank_statement' ? 'Ekstre işleniyor' : 'Bordro işleniyor'} ·
-        ilk seferde dil modeli indirilir
+        {docType === 'invoice'
+          ? 'Fatura işleniyor'
+          : docType === 'bank_statement'
+            ? 'Ekstre işleniyor'
+            : 'Bordro işleniyor'}{' '}
+        · ilk seferde dil modeli indirilir
       </p>
     </div>
   );
 }
 
-function ReviewStep({
-  result,
-  onRetry: _onRetry,
-}: {
-  result: AnyExtraction;
-  onRetry: () => void;
-}) {
+function ReviewStep({ result, onRetry: _onRetry }: { result: AnyExtraction; onRetry: () => void }) {
   if (result.type === 'payroll') {
     return <PayrollReview extraction={result.data} />;
   }
@@ -658,7 +683,12 @@ function ReviewStep({
 function PayrollReview({ extraction }: { extraction: any }) {
   return (
     <div className="space-y-3">
-      <ReviewHeader title="Maaş Bordrosu" confidence={extraction.confidence} found={extraction.foundFields.length} total={6} />
+      <ReviewHeader
+        title="Maaş Bordrosu"
+        confidence={extraction.confidence}
+        found={extraction.foundFields.length}
+        total={6}
+      />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {[
           { key: 'gross', label: 'Brüt Ücret', required: true },
@@ -707,7 +737,10 @@ function InvoiceReview({ extraction }: { extraction: any }) {
           </summary>
           <div className="mt-3 space-y-1.5 text-xs">
             {extraction.lineItems.slice(0, 10).map((li: any, i: number) => (
-              <div key={i} className="flex justify-between gap-2 p-2 bg-white dark:bg-slate-900 rounded">
+              <div
+                key={i}
+                className="flex justify-between gap-2 p-2 bg-white dark:bg-slate-900 rounded"
+              >
                 <span className="truncate flex-1">{li.description}</span>
                 <span className="font-medium tabular-nums">
                   {li.amount?.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺
@@ -720,7 +753,11 @@ function InvoiceReview({ extraction }: { extraction: any }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <ReadOnlyField label="Matrah (KDV hariç)" value={extraction.subtotal} />
-        <ReadOnlyField label="KDV Tutarı" value={extraction.kdvTotal} suffix={extraction.kdvRate ? `%${extraction.kdvRate}` : undefined} />
+        <ReadOnlyField
+          label="KDV Tutarı"
+          value={extraction.kdvTotal}
+          suffix={extraction.kdvRate ? `%${extraction.kdvRate}` : undefined}
+        />
         <ReadOnlyField label="Toplam (KDV dahil)" value={extraction.total} highlight />
         <ReadOnlyField label="Fatura No" value={extraction.invoiceNumber} isText />
         <ReadOnlyField label="Tarih" value={extraction.invoiceDate} isText />
@@ -785,7 +822,8 @@ function BankReview({ extraction }: { extraction: any }) {
               const meta = CATEGORY_LABELS[cat as TransactionCategory] ?? CATEGORY_LABELS.other;
               return (
                 <Badge key={cat} className={`${meta.color} text-[10px] font-medium`}>
-                  {meta.label} · {data.count} · {data.total.toLocaleString('tr-TR', { maximumFractionDigits: 0 })}₺
+                  {meta.label} · {data.count} ·{' '}
+                  {data.total.toLocaleString('tr-TR', { maximumFractionDigits: 0 })}₺
                 </Badge>
               );
             })}
@@ -817,7 +855,9 @@ function BankReview({ extraction }: { extraction: any }) {
                     <td className="py-1">
                       <Badge className={`${meta.color} text-[9px]`}>{meta.label}</Badge>
                     </td>
-                    <td className={`py-1 text-right tabular-nums font-medium ${t.amount >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                    <td
+                      className={`py-1 text-right tabular-nums font-medium ${t.amount >= 0 ? 'text-emerald-600' : 'text-red-600'}`}
+                    >
                       {t.amount.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺
                     </td>
                   </tr>
@@ -861,15 +901,15 @@ function ReviewHeader({
       <div className="flex items-center gap-2">
         <Edit3 className="h-4 w-4 text-slate-500" />
         <div>
-          <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{title} çıkarıldı</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+            {title} çıkarıldı
+          </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {found}/{total} alan doğrulandı
           </p>
         </div>
       </div>
-      <div className={`px-2.5 py-1 rounded-full text-xs font-semibold ${color}`}>
-        %{pct} güven
-      </div>
+      <div className={`px-2.5 py-1 rounded-full text-xs font-semibold ${color}`}>%{pct} güven</div>
     </div>
   );
 }
@@ -900,7 +940,11 @@ function ReadOnlyField({
     <div>
       <Label className="text-xs font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
         {label}
-        {suffix && <Badge variant="secondary" className="text-[9px]">{suffix}</Badge>}
+        {suffix && (
+          <Badge variant="secondary" className="text-[9px]">
+            {suffix}
+          </Badge>
+        )}
       </Label>
       <div
         className={`text-sm font-medium tabular-nums px-3 py-2 rounded-lg border ${

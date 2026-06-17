@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { apiRequest } from "@/lib/queryClient";
-import { Search, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { apiRequest } from '@/lib/queryClient';
+import { Search, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 
 interface SEOAnalyzerProps {
   data: {
@@ -20,18 +20,17 @@ export default function SEOAnalyzer({ data }: SEOAnalyzerProps) {
 
   const mutation = useMutation({
     mutationFn: async (payload: any) => {
-      const res = await apiRequest("POST", "/api/admin/analyze-seo", payload);
-      return res.json();
+      return apiRequest('POST', '/api/admin/analyze-seo', payload);
     },
     onSuccess: (data) => {
       setResult(data);
-    }
+    },
   });
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return "bg-green-500";
-    if (score >= 50) return "bg-yellow-500";
-    return "bg-red-500";
+    if (score >= 80) return 'bg-green-500';
+    if (score >= 50) return 'bg-yellow-500';
+    return 'bg-red-500';
   };
 
   return (
@@ -42,13 +41,17 @@ export default function SEOAnalyzer({ data }: SEOAnalyzerProps) {
             <Search className="h-5 w-5 text-primary" />
             <CardTitle className="text-lg">SEO Analiz Aracı</CardTitle>
           </div>
-          <Button 
-            size="sm" 
-            variant="outline" 
+          <Button
+            size="sm"
+            variant="outline"
             onClick={() => mutation.mutate(data)}
             disabled={mutation.isPending}
           >
-            {mutation.isPending ? <RefreshCw className="h-4 w-4 animate-spin" /> : "Şimdi Analiz Et"}
+            {mutation.isPending ? (
+              <RefreshCw className="h-4 w-4 animate-spin" />
+            ) : (
+              'Şimdi Analiz Et'
+            )}
           </Button>
         </div>
       </CardHeader>

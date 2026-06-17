@@ -2,18 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { 
-  AlertTriangle, 
-  Info, 
-  CheckCircle, 
-  X, 
-  ExternalLink, 
-  Clock, 
+import {
+  AlertTriangle,
+  Info,
+  X,
+  ExternalLink,
+  Clock,
   Shield,
   Zap,
   ArrowRight,
   Settings,
-  Wrench
+  Wrench,
 } from 'lucide-react';
 import { UpdateNotification, updateManager } from '../lib/update-notifications';
 import { cn } from '@/lib/utils';
@@ -25,11 +24,11 @@ interface UpdateBannerProps {
   maxHeight?: number;
 }
 
-export function UpdateBanner({ 
-  className, 
-  compact = false, 
+export function UpdateBanner({
+  className,
+  compact = false,
   dismissible = true,
-  maxHeight 
+  maxHeight,
 }: UpdateBannerProps) {
   const [activeUpdates, setActiveUpdates] = useState<UpdateNotification[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
@@ -50,7 +49,7 @@ export function UpdateBanner({
 
   const handleDismiss = (updateId: string) => {
     updateManager.dismissUpdate(updateId);
-    setDismissed(prev => new Set(prev).add(updateId));
+    setDismissed((prev) => new Set(prev).add(updateId));
   };
 
   const handleAction = async (action: string, updateId: string) => {
@@ -90,7 +89,10 @@ export function UpdateBanner({
     }
   };
 
-  const getVariant = (type: UpdateNotification['type'], priority: UpdateNotification['priority']) => {
+  const getVariant = (
+    type: UpdateNotification['type'],
+    priority: UpdateNotification['priority'],
+  ) => {
     if (type === 'critical' || priority === 'critical') {
       return 'destructive' as const;
     }
@@ -138,31 +140,31 @@ export function UpdateBanner({
   };
 
   // Filter out dismissed updates
-  const visibleUpdates = activeUpdates.filter(update => !dismissed.has(update.id));
+  const visibleUpdates = activeUpdates.filter((update) => !dismissed.has(update.id));
 
   if (visibleUpdates.length === 0) {
     return null;
   }
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn('space-y-2', className)}>
       {visibleUpdates.map((update) => {
         const isDismissed = dismissed.has(update.id);
         if (isDismissed) return null;
 
         return (
-          <Alert 
-            key={update.id} 
+          <Alert
+            key={update.id}
             variant={getVariant(update.type, update.priority)}
             className={cn(
-              "relative transition-all duration-200",
-              compact ? "py-2" : "py-3",
-              maxHeight && `max-h-[${maxHeight}px] overflow-hidden`
+              'relative transition-all duration-200',
+              compact ? 'py-2' : 'py-3',
+              maxHeight && `max-h-[${maxHeight}px] overflow-hidden`,
             )}
           >
             <div className="flex items-start gap-3">
               {/* Icon */}
-              <div className={cn("flex-shrink-0 mt-0.5", getUpdateTypeColor(update.type))}>
+              <div className={cn('flex-shrink-0 mt-0.5', getUpdateTypeColor(update.type))}>
                 {getUpdateIcon(update.type)}
               </div>
 
@@ -172,9 +174,7 @@ export function UpdateBanner({
                   <div className="flex-1">
                     {/* Header */}
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-medium text-sm">
-                        {getUpdateTypeLabel(update.type)}
-                      </span>
+                      <span className="font-medium text-sm">{getUpdateTypeLabel(update.type)}</span>
                       <Badge variant="outline" className="text-xs">
                         {update.priority.toUpperCase()}
                       </Badge>
@@ -186,25 +186,19 @@ export function UpdateBanner({
                     </div>
 
                     {/* Title and Message */}
-                    <h4 className={cn(
-                      "font-semibold mb-1",
-                      compact ? "text-sm" : "text-base"
-                    )}>
+                    <h4 className={cn('font-semibold mb-1', compact ? 'text-sm' : 'text-base')}>
                       {update.title}
                     </h4>
-                    
-                    <AlertDescription className={cn(
-                      "text-sm leading-relaxed",
-                      compact && "line-clamp-2"
-                    )}>
+
+                    <AlertDescription
+                      className={cn('text-sm leading-relaxed', compact && 'line-clamp-2')}
+                    >
                       {update.message}
                     </AlertDescription>
 
                     {/* Additional Info */}
                     {update.description && !compact && (
-                      <p className="text-sm mt-2 text-muted-foreground">
-                        {update.description}
-                      </p>
+                      <p className="text-sm mt-2 text-muted-foreground">{update.description}</p>
                     )}
 
                     {/* Metadata */}
@@ -216,12 +210,13 @@ export function UpdateBanner({
                             <span>~{Math.ceil(update.metadata.duration / 1000)}s</span>
                           </div>
                         )}
-                        {update.metadata.affectedModules && update.metadata.affectedModules.length > 0 && (
-                          <div className="flex items-center gap-1">
-                            <Settings className="h-3 w-3" />
-                            <span>{update.metadata.affectedModules.length} modules</span>
-                          </div>
-                        )}
+                        {update.metadata.affectedModules &&
+                          update.metadata.affectedModules.length > 0 && (
+                            <div className="flex items-center gap-1">
+                              <Settings className="h-3 w-3" />
+                              <span>{update.metadata.affectedModules.length} modules</span>
+                            </div>
+                          )}
                       </div>
                     )}
 
@@ -255,8 +250,8 @@ export function UpdateBanner({
                     {update.actions.map((action, index) => (
                       <Button
                         key={index}
-                        size={compact ? "sm" : "default"}
-                        variant={action.primary ? "default" : "outline"}
+                        size={compact ? 'sm' : 'default'}
+                        variant={action.primary ? 'default' : 'outline'}
                         className="h-8"
                         onClick={() => handleAction(action.action, update.id)}
                       >

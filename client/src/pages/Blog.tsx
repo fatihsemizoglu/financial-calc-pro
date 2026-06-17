@@ -1,10 +1,9 @@
 import { useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, FileText, Lightbulb, Sparkles, Target, TrendingUp, Zap } from 'lucide-react';
+import { BookOpen, Lightbulb, Sparkles, Target, TrendingUp, Zap } from 'lucide-react';
 import { SEO, Breadcrumb } from '@/components/EnhancedSEO';
 import { BlogHero, BlogFeatured, BlogGrid, BlogSidebar } from './blog/index';
 import { useBlogPosts, useCategories } from '@/lib/apiQueries';
-import type { BlogPostData } from '@/lib/api';
 
 const categoryIcons: Record<string, React.ComponentType<{ className?: string }>> = {
   kredi: Target,

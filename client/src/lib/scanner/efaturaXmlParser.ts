@@ -23,7 +23,11 @@ const NS = {
   invoice: 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2',
 };
 
-function readText(node: Element | null | undefined, tag: string, ns: 'cbc' | 'cac' = 'cbc'): string | null {
+function readText(
+  node: Element | null | undefined,
+  tag: string,
+  ns: 'cbc' | 'cac' = 'cbc',
+): string | null {
   if (!node) return null;
   const el = node.getElementsByTagNameNS(NS[ns], tag)[0];
   if (!el) return null;
@@ -31,7 +35,11 @@ function readText(node: Element | null | undefined, tag: string, ns: 'cbc' | 'ca
   return txt || null;
 }
 
-function readNum(node: Element | null | undefined, tag: string, ns: 'cbc' | 'cac' = 'cbc'): number | null {
+function readNum(
+  node: Element | null | undefined,
+  tag: string,
+  ns: 'cbc' | 'cac' = 'cbc',
+): number | null {
   return parseTrNumber(readText(node, tag, ns));
 }
 
@@ -55,7 +63,11 @@ function childrenByLocalName(root: Element | null, localName: string): Element[]
 }
 
 export async function parseEfaturaXml(file: File): Promise<InvoiceExtraction | null> {
-  if (!file.name.toLowerCase().endsWith('.xml') && file.type !== 'application/xml' && file.type !== 'text/xml') {
+  if (
+    !file.name.toLowerCase().endsWith('.xml') &&
+    file.type !== 'application/xml' &&
+    file.type !== 'text/xml'
+  ) {
     return null;
   }
 
@@ -74,8 +86,8 @@ export async function parseEfaturaXml(file: File): Promise<InvoiceExtraction | n
   // Supplier
   const supplier = firstChildByLocalName(root, 'AccountingSupplierParty');
   const supplierName = supplier
-    ? readText(firstChildByLocalName(supplier, 'PartyName') as Element | null, 'Name') ??
-      readText(supplier, 'RegistrationName')
+    ? (readText(firstChildByLocalName(supplier, 'PartyName') as Element | null, 'Name') ??
+      readText(supplier, 'RegistrationName'))
     : null;
   const supplierVkn =
     readText(supplier, 'VKN') ??
@@ -85,8 +97,8 @@ export async function parseEfaturaXml(file: File): Promise<InvoiceExtraction | n
   // Customer
   const customer = firstChildByLocalName(root, 'AccountingCustomerParty');
   const buyerName = customer
-    ? readText(firstChildByLocalName(customer, 'PartyName') as Element | null, 'Name') ??
-      readText(customer, 'RegistrationName')
+    ? (readText(firstChildByLocalName(customer, 'PartyName') as Element | null, 'Name') ??
+      readText(customer, 'RegistrationName'))
     : null;
 
   // Dates
@@ -106,7 +118,9 @@ export async function parseEfaturaXml(file: File): Promise<InvoiceExtraction | n
       const taxAmount = readNum(s, 'TaxAmount') ?? 0;
       kdvTotal += taxAmount;
       if (kdvRate === null) {
-        const percentEl = s.getElementsByTagNameNS(NS.cbc, 'Percent')[0] ?? s.getElementsByTagNameNS(NS.cac, 'Percent')[0];
+        const percentEl =
+          s.getElementsByTagNameNS(NS.cbc, 'Percent')[0] ??
+          s.getElementsByTagNameNS(NS.cac, 'Percent')[0];
         const percent = percentEl ? parseFloat(percentEl.textContent ?? '0') : 0;
         if (percent > 0) kdvRate = percent;
       }
@@ -115,7 +129,8 @@ export async function parseEfaturaXml(file: File): Promise<InvoiceExtraction | n
 
   // Legal monetary total
   const legalMonetary = firstChildByLocalName(root, 'LegalMonetaryTotal');
-  const subtotal = readNum(legalMonetary, 'TaxExclusiveAmount') ?? readNum(legalMonetary, 'LineExtensionAmount');
+  const subtotal =
+    readNum(legalMonetary, 'TaxExclusiveAmount') ?? readNum(legalMonetary, 'LineExtensionAmount');
   const total = readNum(legalMonetary, 'PayableAmount') ?? readNum(legalMonetary, 'GrandTotal');
   const kdvTotalFromLine = readNum(legalMonetary, 'TaxInclusiveLineExtensionAmount');
 
@@ -135,7 +150,9 @@ export async function parseEfaturaXml(file: File): Promise<InvoiceExtraction | n
       const sub = firstChildByLocalName(lineTaxTotal, 'TaxSubtotal');
       if (sub) {
         lineKdv = readNum(sub, 'TaxAmount');
-        const percentEl = sub.getElementsByTagNameNS(NS.cbc, 'Percent')[0] ?? sub.getElementsByTagNameNS(NS.cac, 'Percent')[0];
+        const percentEl =
+          sub.getElementsByTagNameNS(NS.cbc, 'Percent')[0] ??
+          sub.getElementsByTagNameNS(NS.cac, 'Percent')[0];
         if (percentEl) lineKdvRate = parseFloat(percentEl.textContent ?? '0');
       }
     }
@@ -195,6 +212,3 @@ export async function parseEfaturaXml(file: File): Promise<InvoiceExtraction | n
 
   return result;
 }
-
-
-

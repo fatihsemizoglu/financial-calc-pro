@@ -5,7 +5,7 @@ A comprehensive, reusable hero section component for FinancialCalcPro with 2025 
 ## Features
 
 - 🎨 **Animated Gradient Backgrounds** with blue-indigo-purple tones
-- 🔄 **Floating Geometric Shapes** with realistic bounce animations  
+- 🔄 **Floating Geometric Shapes** with realistic bounce animations
 - 💰 **Floating Financial Icons** (Calculator, TrendingUp, Shield)
 - ⭕ **Concentric Spinning Rings** with different speeds
 - ✨ **Particle Effects** with twinkling animations
@@ -30,31 +30,31 @@ import StandardHero from '@/components/StandardHero';
   showSearch={false}
   backgroundVariant="light"
   primaryButton={{
-    text: "Get Started",
-    href: "/get-started",
-    icon: Calculator
+    text: 'Get Started',
+    href: '/get-started',
+    icon: Calculator,
   }}
   secondaryButton={{
-    text: "Learn More", 
-    href: "/learn-more",
-    icon: ArrowRight
+    text: 'Learn More',
+    href: '/learn-more',
+    icon: ArrowRight,
   }}
-/>
+/>;
 ```
 
 ### Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `title` | `string` | Required | Main heading text |
-| `subtitle` | `string` | Required | Subtitle/description text |
-| `description` | `string` | `undefined` | Optional detailed description |
-| `showValueProps` | `boolean` | `true` | Show the 4 value proposition cards |
-| `showSearch` | `boolean` | `false` | Show search functionality |
-| `primaryButton` | `ButtonConfig` | `undefined` | Primary action button config |
-| `secondaryButton` | `ButtonConfig` | `undefined` | Secondary action button config |
-| `backgroundVariant` | `'light' \| 'dark'` | `'light'` | Background color scheme |
-| `className` | `string` | `''` | Additional CSS classes |
+| Prop                | Type                | Default     | Description                        |
+| ------------------- | ------------------- | ----------- | ---------------------------------- |
+| `title`             | `string`            | Required    | Main heading text                  |
+| `subtitle`          | `string`            | Required    | Subtitle/description text          |
+| `description`       | `string`            | `undefined` | Optional detailed description      |
+| `showValueProps`    | `boolean`           | `true`      | Show the 4 value proposition cards |
+| `showSearch`        | `boolean`           | `false`     | Show search functionality          |
+| `primaryButton`     | `ButtonConfig`      | `undefined` | Primary action button config       |
+| `secondaryButton`   | `ButtonConfig`      | `undefined` | Secondary action button config     |
+| `backgroundVariant` | `'light' \| 'dark'` | `'light'`   | Background color scheme            |
+| `className`         | `string`            | `''`        | Additional CSS classes             |
 
 ### ButtonConfig Interface
 
@@ -74,7 +74,7 @@ interface ButtonConfig {
 /* Standard light background */
 .hero-section-bg
 
-/* Standard dark background */  
+/* Standard dark background */
 .hero-section-bg-dark
 
 /* Financial themed background */
@@ -115,11 +115,12 @@ interface ButtonConfig {
 The component includes 4 pre-configured value proposition cards:
 
 1. **Güvenilir (Reliable)** - Blue theme with Shield icon
-2. **Hızlı (Fast)** - Purple theme with Zap icon  
+2. **Hızlı (Fast)** - Purple theme with Zap icon
 3. **Şeffaf (Transparent)** - Green theme with Eye icon
 4. **Ücretsiz (Free)** - Orange theme with Users icon
 
 Each card includes:
+
 - Animated icons with hover effects
 - Color-coded themes
 - Metric displays
@@ -129,6 +130,7 @@ Each card includes:
 ## Background Elements
 
 ### Animated Components
+
 - **Floating Shapes**: Bouncing gradient circles
 - **Concentric Rings**: Rotating border circles
 - **Financial Icons**: Calculator, TrendingUp, Shield
@@ -136,6 +138,7 @@ Each card includes:
 - **Gradient Overlays**: Multi-color gradients
 
 ### Animation Performance
+
 - Uses `transform` and `opacity` for smooth 60fps animations
 - Respects `prefers-reduced-motion` for accessibility
 - Optimized with hardware acceleration
@@ -144,12 +147,14 @@ Each card includes:
 ## Theme Variants
 
 ### Light Theme (`backgroundVariant="light"`)
+
 - Light gradient backgrounds (blue-50 to purple-50)
 - Dark text with gradient headings
 - Glass morphism with white/transparent backgrounds
 - Blue/purple icon themes
 
 ### Dark Theme (`backgroundVariant="dark"`)
+
 - Dark gradient backgrounds (blue-600 to purple-700)
 - White text with enhanced contrast
 - Glass morphism with dark/transparent backgrounds
@@ -158,6 +163,7 @@ Each card includes:
 ## Examples
 
 ### Financial Services Hero
+
 ```tsx
 <StandardHero
   title="Finansal Hesaplamalar Artık Çok Kolay!"
@@ -165,19 +171,20 @@ Each card includes:
   description="Güvenilir, hızlı ve şeffaf çözümler sunuyoruz"
   backgroundVariant="light"
   primaryButton={{
-    text: "Hemen Başla",
-    href: "/kategori/krediler", 
-    icon: Calculator
+    text: 'Hemen Başla',
+    href: '/kategori/krediler',
+    icon: Calculator,
   }}
   secondaryButton={{
-    text: "İletişime Geç",
-    href: "/iletisim",
-    icon: Phone
+    text: 'İletişime Geç',
+    href: '/iletisim',
+    icon: Phone,
   }}
 />
 ```
 
 ### Dark Theme Hero
+
 ```tsx
 <StandardHero
   title="Gelişmiş Finansal Araçlar"
@@ -191,6 +198,7 @@ Each card includes:
 ## Integration with Existing Pages
 
 ### Replacing Existing Hero Sections
+
 ```tsx
 // Before - Manual hero section
 <section className="py-24 bg-gradient-to-r from-blue-600 to-purple-700">
@@ -233,6 +241,7 @@ Each card includes:
 ## Customization
 
 ### Custom Animations
+
 ```css
 /* Override default animations */
 .hero-custom-animation {
@@ -240,13 +249,21 @@ Each card includes:
 }
 
 @keyframes customFloat {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  33% { transform: translateY(-10px) rotate(1deg); }
-  66% { transform: translateY(-5px) rotate(-1deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  33% {
+    transform: translateY(-10px) rotate(1deg);
+  }
+  66% {
+    transform: translateY(-5px) rotate(-1deg);
+  }
 }
 ```
 
 ### Custom Color Schemes
+
 ```css
 /* Custom color variables */
 :root {
@@ -270,16 +287,19 @@ Each card includes:
 ### Common Issues
 
 **Animations not smooth?**
+
 - Check if `transform` properties are being used
 - Verify hardware acceleration is enabled
 - Test on actual devices, not just browser dev tools
 
 **Icons not appearing?**
+
 - Verify icon imports are correct
 - Check if icon components accept `className` prop
 - Ensure icons are properly sized
 
 **Background not showing?**
+
 - Check z-index values
 - Verify CSS specificity isn't being overridden
 - Test with browser dev tools
@@ -287,16 +307,18 @@ Each card includes:
 ### Performance Issues
 
 **High CPU usage?**
+
 - Reduce number of particle effects
 - Lower blur intensity on background elements
 - Disable animations on low-end devices
 
 **Layout shifts?**
+
 - Set explicit dimensions for dynamic content
 - Use `transform` instead of changing layout properties
 - Implement proper loading states
 
 ---
 
-*Last updated: 2025-01-19*
-*Version: 1.0.0*
+_Last updated: 2025-01-19_
+_Version: 1.0.0_

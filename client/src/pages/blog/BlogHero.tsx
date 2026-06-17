@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { BookOpen } from 'lucide-react';
 import { HeroSearch } from '@/components/Search/HeroSearch';
-import { useState, useCallback } from 'react';
 
 interface Category {
   id: string;
@@ -23,18 +22,8 @@ export function BlogHero({
   categoriesList,
   selectedCategory,
   onCategorySelect,
-  searchQuery = '',
-  onSearchChange,
+  onSearchChange: _onSearchChange,
 }: BlogHeroProps) {
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
-
-  const handleSearchChange = useCallback(
-    (value: string) => {
-      onSearchChange?.(value);
-    },
-    [onSearchChange],
-  );
-
   return (
     <>
       {/* Hero Section */}

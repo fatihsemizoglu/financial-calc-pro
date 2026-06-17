@@ -1,11 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Shield, Lock, Eye, FileText, Mail, Phone } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import type { SiteSettings } from "@shared/schema";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Shield, Lock, Eye, FileText, Mail, Phone } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import type { SiteSettings } from '@shared/schema';
 
 export function PrivacyContent() {
   const { data: settings } = useQuery<SiteSettings>({
-    queryKey: ["/api/settings"],
+    queryKey: ['/api/settings'],
   });
 
   return (
@@ -20,13 +20,11 @@ export function PrivacyContent() {
         </CardHeader>
         <CardContent className="prose max-w-none text-slate-600">
           <p>
-            FinancialCalcPro olarak, gizliliğinize büyük önem veriyoruz. 
-            Bu Gizlilik Politikası, web sitemizi kullanırken kişisel verilerinizin 
-            nasıl toplandığı, kullanıldığı ve korunduğu hakkında sizi bilgilendirmek amacıyla hazırlanmıştır.
+            FinancialCalcPro olarak, gizliliğinize büyük önem veriyoruz. Bu Gizlilik Politikası, web
+            sitemizi kullanırken kişisel verilerinizin nasıl toplandığı, kullanıldığı ve korunduğu
+            hakkında sizi bilgilendirmek amacıyla hazırlanmıştır.
           </p>
-          <p>
-            Sitemizi kullanarak bu politikada belirtilen uygulamaları kabul etmiş sayılırsınız.
-          </p>
+          <p>Sitemizi kullanarak bu politikada belirtilen uygulamaları kabul etmiş sayılırsınız.</p>
         </CardContent>
       </Card>
 
@@ -90,10 +88,10 @@ export function PrivacyContent() {
         </CardHeader>
         <CardContent>
           <p className="text-slate-600">
-            Kişisel verileriniz, endüstri standardı güvenlik önlemleri kullanılarak 
-            korunmaktadır. Verileriniz şifrelenmiş bağlantılar üzerinden iletilir ve 
-            güvenli sunucularda saklanır. Ancak, internet üzerinden hiçbir veri iletimi 
-            %100 güvenli olmadığından, mutlak güvenlik garanti edilemez.
+            Kişisel verileriniz, endüstri standardı güvenlik önlemleri kullanılarak korunmaktadır.
+            Verileriniz şifrelenmiş bağlantılar üzerinden iletilir ve güvenli sunucularda saklanır.
+            Ancak, internet üzerinden hiçbir veri iletimi %100 güvenli olmadığından, mutlak güvenlik
+            garanti edilemez.
           </p>
         </CardContent>
       </Card>
@@ -105,9 +103,8 @@ export function PrivacyContent() {
         </CardHeader>
         <CardContent>
           <p className="text-slate-600">
-            Kişisel verileriniz, yasal zorunluluklar dışında üçüncü taraflarla 
-            paylaşılmamaktadır. Analiz hizmetleri için kullanılan sağlayıcılar 
-            anonim verilerle çalışmaktadır.
+            Kişisel verileriniz, yasal zorunluluklar dışında üçüncü taraflarla paylaşılmamaktadır.
+            Analiz hizmetleri için kullanılan sağlayıcılar anonim verilerle çalışmaktadır.
           </p>
         </CardContent>
       </Card>
@@ -126,15 +123,25 @@ export function PrivacyContent() {
           </p>
           <div className="space-y-3 text-slate-600">
             {settings?.contactEmail && (
-              <a href={`mailto:${settings.contactEmail}`} className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl">
+              <a
+                href={`mailto:${settings.contactEmail}`}
+                className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl"
+              >
                 <Mail className="h-4 w-4 text-green-500" />
-                <span><strong>E-posta:</strong> {settings.contactEmail}</span>
+                <span>
+                  <strong>E-posta:</strong> {settings.contactEmail}
+                </span>
               </a>
             )}
             {settings?.contactPhone && (
-              <a href={`tel:${settings.contactPhone.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl">
+              <a
+                href={`tel:${settings.contactPhone.replace(/\s/g, '')}`}
+                className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl"
+              >
                 <Phone className="h-4 w-4 text-green-500" />
-                <span><strong>Telefon:</strong> {settings.contactPhone}</span>
+                <span>
+                  <strong>Telefon:</strong> {settings.contactPhone}
+                </span>
               </a>
             )}
           </div>

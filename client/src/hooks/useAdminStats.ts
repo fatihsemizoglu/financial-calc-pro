@@ -28,11 +28,14 @@ export interface SystemHealth {
       seconds: number;
       formatted: string;
     };
-    endpoints: Record<string, {
-      requests: number;
-      avgDuration: number;
-      errorRate: number;
-    }>;
+    endpoints: Record<
+      string,
+      {
+        requests: number;
+        avgDuration: number;
+        errorRate: number;
+      }
+    >;
   };
 }
 
@@ -158,7 +161,7 @@ export function formatMemoryUsage(memory: SystemHealth['stats']['memory']): stri
  */
 export function getPerformanceGrade(
   responseTime: number,
-  errorRate: number
+  errorRate: number,
 ): { grade: string; color: string; description: string } {
   if (responseTime < 100 && errorRate < 1) {
     return { grade: 'A+', color: 'text-green-600', description: 'Mükemmel' };

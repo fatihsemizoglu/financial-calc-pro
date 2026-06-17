@@ -1,6 +1,6 @@
-import { RefreshCw } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { RefreshCw } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 interface SettingsMaintenanceProps {
   isPending: boolean;
@@ -19,15 +19,17 @@ export function SettingsMaintenance({ isPending, onPurgeCache }: SettingsMainten
       <CardContent className="flex items-center justify-between p-6">
         <div>
           <h4 className="font-bold underline text-amber-900">Önbelleği Temizle</h4>
-          <p className="text-sm text-amber-700 max-w-md">Değişiklikler hemen görünmüyorsa sunucu önbelleğini boşaltın.</p>
+          <p className="text-sm text-amber-700 max-w-md">
+            Değişiklikler hemen görünmüyorsa sunucu önbelleğini boşaltın.
+          </p>
         </div>
-        <Button 
-          onClick={onPurgeCache} 
-          disabled={isPending} 
-          variant="outline" 
+        <Button
+          onClick={onPurgeCache}
+          disabled={isPending}
+          variant="outline"
           className="border-amber-400 text-amber-700 hover:bg-amber-100"
         >
-          {isPending ? "Temizleniyor..." : "Purge Cache"}
+          {isPending ? 'Temizleniyor...' : 'Purge Cache'}
         </Button>
       </CardContent>
     </Card>

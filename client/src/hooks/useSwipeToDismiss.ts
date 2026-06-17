@@ -15,11 +15,7 @@ interface SwipeToDismissOptions {
  * Conservative: only triggers when swipe starts in the top 60px of the element,
  * only on coarse-pointer devices, and only sets inline style while tracking.
  */
-export function useSwipeToDismiss({
-  threshold = 120,
-  onDismiss,
-  ref,
-}: SwipeToDismissOptions) {
+export function useSwipeToDismiss({ threshold = 120, onDismiss, ref }: SwipeToDismissOptions) {
   const startY = useRef(0);
   const startX = useRef(0);
   const isTracking = useRef(false);

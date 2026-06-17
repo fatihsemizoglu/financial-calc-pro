@@ -1,9 +1,9 @@
-import { Globe } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import type { InsertSiteSettings } from "@shared/schema";
+import { Globe } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import type { InsertSiteSettings } from '@shared/schema';
 
 interface SettingsGeneralProps {
   formData: InsertSiteSettings;
@@ -23,39 +23,39 @@ export function SettingsGeneral({ formData, onFormDataChange }: SettingsGeneralP
         <div className="grid md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label>Site Adı</Label>
-            <Input 
-              value={formData.siteName || ""} 
-              onChange={(e) => onFormDataChange({ ...formData, siteName: e.target.value })} 
+            <Input
+              value={formData.siteName || ''}
+              onChange={(e) => onFormDataChange({ ...formData, siteName: e.target.value })}
             />
           </div>
           <div className="space-y-2">
             <Label>Site Sloganı</Label>
-            <Input 
-              value={formData.siteSlogan || ""} 
-              onChange={(e) => onFormDataChange({ ...formData, siteSlogan: e.target.value })} 
+            <Input
+              value={formData.siteSlogan || ''}
+              onChange={(e) => onFormDataChange({ ...formData, siteSlogan: e.target.value })}
             />
           </div>
         </div>
         <div className="space-y-2">
           <Label>Site Açıklaması</Label>
-          <Textarea 
-            value={formData.siteDescription || ""} 
-            onChange={(e) => onFormDataChange({ ...formData, siteDescription: e.target.value })} 
+          <Textarea
+            value={formData.siteDescription || ''}
+            onChange={(e) => onFormDataChange({ ...formData, siteDescription: e.target.value })}
           />
         </div>
         <div className="grid md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label>Logo URL</Label>
-            <Input 
-              value={formData.logo || ""} 
-              onChange={(e) => onFormDataChange({ ...formData, logo: e.target.value })} 
+            <Input
+              value={formData.logo || ''}
+              onChange={(e) => onFormDataChange({ ...formData, logo: e.target.value })}
             />
           </div>
           <div className="space-y-2">
             <Label>Meta Açıklama (SEO)</Label>
-            <Input 
-              value={formData.metaDescription || ""} 
-              onChange={(e) => onFormDataChange({ ...formData, metaDescription: e.target.value })} 
+            <Input
+              value={formData.metaDescription || ''}
+              onChange={(e) => onFormDataChange({ ...formData, metaDescription: e.target.value })}
             />
           </div>
         </div>

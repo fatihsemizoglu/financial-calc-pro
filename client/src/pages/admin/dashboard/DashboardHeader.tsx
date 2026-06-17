@@ -1,7 +1,7 @@
-import { Link } from "wouter";
-import { motion } from "framer-motion";
-import { Activity, Settings, RefreshCw, Clock, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Link } from 'wouter';
+import { motion } from 'framer-motion';
+import { Activity, Settings, RefreshCw, Clock } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface DashboardHeaderProps {
   wsConnected: boolean;
@@ -12,7 +12,7 @@ export function DashboardHeader({ wsConnected }: DashboardHeaderProps) {
     // Guard against rapid repeated reloads to avoid reload storms
     const key = 'reload_guard_dashboard';
     const reloadCount = parseInt(sessionStorage.getItem(key + '_count') || '0');
-    
+
     if (reloadCount < 3) {
       sessionStorage.setItem(key + '_count', String(reloadCount + 1));
       window.location.reload();
@@ -27,7 +27,7 @@ export function DashboardHeader({ wsConnected }: DashboardHeaderProps) {
     <motion.div
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+      transition={{ duration: 0.6, ease: 'easeOut' }}
       className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 p-8 text-white"
     >
       <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NiwwLjA1KSIvPjwvc3ZnPg==')] opacity-50"></div>
@@ -56,14 +56,20 @@ export function DashboardHeader({ wsConnected }: DashboardHeaderProps) {
 
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3 px-4 py-2 bg-white/10 backdrop-blur-xl rounded-xl border border-white/20">
-              <div className={`w-2.5 h-2.5 rounded-full ${wsConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`}></div>
+              <div
+                className={`w-2.5 h-2.5 rounded-full ${wsConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`}
+              ></div>
               <span className="text-sm font-medium text-white/90">
                 {wsConnected ? 'Canlı Bağlantı' : 'Çevrimdışı'}
               </span>
             </div>
 
             <Link href="/admin/ayarlar">
-              <Button variant="ghost" size="sm" className="text-white/90 hover:bg-white/10 border border-white/20">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-white/90 hover:bg-white/10 border border-white/20"
+              >
                 <Settings className="h-4 w-4 mr-2" />
                 Ayarlar
               </Button>
@@ -83,7 +89,7 @@ export function DashboardHeader({ wsConnected }: DashboardHeaderProps) {
         <div className="flex flex-wrap items-center gap-6 text-sm">
           <div className="flex items-center gap-2 text-purple-200/70">
             <Clock className="h-4 w-4" />
-            <span>Son güncelleme: {new Date().toLocaleTimeString("tr-TR")}</span>
+            <span>Son güncelleme: {new Date().toLocaleTimeString('tr-TR')}</span>
           </div>
 
           {wsConnected && (

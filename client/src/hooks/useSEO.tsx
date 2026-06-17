@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Helmet } from "react-helmet-async";
+import { useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 
 // Extend Window interface for gtag
 declare global {
@@ -14,7 +14,7 @@ export interface SEOData {
   keywords?: string[];
   image?: string;
   url?: string;
-  type?: "website" | "article" | "product" | "profile";
+  type?: 'website' | 'article' | 'product' | 'profile';
   publishedTime?: string;
   modifiedTime?: string;
   author?: string;
@@ -25,7 +25,7 @@ export interface SEOData {
   canonical?: string;
   noindex?: boolean;
   nofollow?: boolean;
-  twitterCard?: "summary" | "summary_large_image" | "app" | "player";
+  twitterCard?: 'summary' | 'summary_large_image' | 'app' | 'player';
   twitterSite?: string;
   twitterCreator?: string;
   // Schema.org yapılandırılmış veri
@@ -38,23 +38,23 @@ export interface SEOData {
 }
 
 export interface SchemaOrgData {
-  "@context": string;
-  "@type": string;
+  '@context': string;
+  '@type': string;
   name: string;
   description?: string;
   url?: string;
   logo?: string;
   image?: string | string[];
   author?: {
-    "@type": string;
+    '@type': string;
     name: string;
     url?: string;
   };
   publisher?: {
-    "@type": string;
+    '@type': string;
     name: string;
     logo?: {
-      "@type": string;
+      '@type': string;
       url: string;
       width?: number;
       height?: number;
@@ -63,28 +63,28 @@ export interface SchemaOrgData {
   datePublished?: string;
   dateModified?: string;
   mainEntityOfPage?: {
-    "@type": string;
-    "@id": string;
+    '@type': string;
+    '@id': string;
   };
   breadcrumb?: {
-    "@type": string;
+    '@type': string;
     itemListElement: Array<{
-      "@type": string;
+      '@type': string;
       position: number;
       name: string;
       item: string;
     }>;
   };
   potentialAction?: {
-    "@type": string;
+    '@type': string;
     target: {
-      "@type": string;
+      '@type': string;
       urlTemplate: string;
     };
-    "query-input": string;
+    'query-input': string;
   };
   contactPoint?: {
-    "@type": string;
+    '@type': string;
     telephone?: string;
     contactType?: string;
     email?: string;
@@ -92,7 +92,7 @@ export interface SchemaOrgData {
     availableLanguage?: string;
   };
   address?: {
-    "@type": string;
+    '@type': string;
     streetAddress?: string;
     addressLocality?: string;
     addressRegion?: string;
@@ -101,14 +101,14 @@ export interface SchemaOrgData {
   };
   sameAs?: string[];
   aggregateRating?: {
-    "@type": string;
+    '@type': string;
     ratingValue: number;
     reviewCount: number;
     bestRating?: number;
     worstRating?: number;
   };
   offers?: {
-    "@type": string;
+    '@type': string;
     price?: string;
     priceCurrency?: string;
     availability?: string;
@@ -118,144 +118,152 @@ export interface SchemaOrgData {
 
 // Varsayılan SEO ayarları
 const defaultSEO: Partial<SEOData> = {
-  siteName: "FinancialCalcPro",
-  locale: "tr_TR",
-  type: "website",
-  twitterCard: "summary_large_image",
-  twitterSite: "@financialcalcpro",
-  image: "/og-image.png",
-  keywords: ["finansal hesaplama", "kredi hesaplama", "faiz hesaplama", "yatırım", "muhasebe", "vergi hesaplama"]
+  siteName: 'FinancialCalcPro',
+  locale: 'tr_TR',
+  type: 'website',
+  twitterCard: 'summary_large_image',
+  twitterSite: '@financialcalcpro',
+  image: '/og-image.png',
+  keywords: [
+    'finansal hesaplama',
+    'kredi hesaplama',
+    'faiz hesaplama',
+    'yatırım',
+    'muhasebe',
+    'vergi hesaplama',
+  ],
 };
 
 export function useSEO(seoData: Partial<SEOData> = {}) {
   const mergedSEO = { ...defaultSEO, ...seoData };
-  
-  const fullTitle = mergedSEO.title 
-    ? `${mergedSEO.title} | ${mergedSEO.siteName}` 
+
+  const fullTitle = mergedSEO.title
+    ? `${mergedSEO.title} | ${mergedSEO.siteName}`
     : mergedSEO.siteName;
 
   const canonicalUrl = mergedSEO.canonical || mergedSEO.url || window.location.href;
 
   // Schema.org yapılandırılmış veri oluştur
   const generateWebsiteSchema = (): SchemaOrgData => ({
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: mergedSEO.siteName || "FinancialCalcPro",
-    description: mergedSEO.description || "Profesyonel finansal hesaplama platformu",
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: mergedSEO.siteName || 'FinancialCalcPro',
+    description: mergedSEO.description || 'Profesyonel finansal hesaplama platformu',
     url: canonicalUrl,
     potentialAction: {
-      "@type": "SearchAction",
+      '@type': 'SearchAction',
       target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${window.location.origin}/arama?q={search_term_string}`
+        '@type': 'EntryPoint',
+        urlTemplate: `${window.location.origin}/arama?q={search_term_string}`,
       },
-      "query-input": "required name=search_term_string"
+      'query-input': 'required name=search_term_string',
     },
     publisher: {
-      "@type": "Organization",
-      name: "FinancialCalcPro",
+      '@type': 'Organization',
+      name: 'FinancialCalcPro',
       logo: {
-        "@type": "ImageObject",
+        '@type': 'ImageObject',
         url: `${window.location.origin}/logo.png`,
         width: 300,
-        height: 100
-      }
+        height: 100,
+      },
     },
     sameAs: [
-      "https://facebook.com/financialcalcpro",
-      "https://twitter.com/financialcalcpro",
-      "https://linkedin.com/company/financialcalcpro",
-      "https://instagram.com/financialcalcpro"
+      'https://facebook.com/financialcalcpro',
+      'https://twitter.com/financialcalcpro',
+      'https://linkedin.com/company/financialcalcpro',
+      'https://instagram.com/financialcalcpro',
     ],
     contactPoint: {
-      "@type": "ContactPoint",
-      telephone: "+90-555-123-4567",
-      contactType: "customer service",
-      email: "info@financialcalcpro.com",
-      areaServed: "TR",
-      availableLanguage: "Turkish"
-    }
+      '@type': 'ContactPoint',
+      telephone: '+90-555-123-4567',
+      contactType: 'customer service',
+      email: 'info@financialcalcpro.com',
+      areaServed: 'TR',
+      availableLanguage: 'Turkish',
+    },
   });
 
   const generateArticleSchema = (): SchemaOrgData => ({
-    "@context": "https://schema.org",
-    "@type": "Article",
-    name: mergedSEO.title || "",
-    description: mergedSEO.description || "",
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    name: mergedSEO.title || '',
+    description: mergedSEO.description || '',
     url: canonicalUrl,
     image: mergedSEO.image ? [mergedSEO.image] : undefined,
     author: {
-      "@type": "Person",
-      name: mergedSEO.author || "FinancialCalcPro Editörü",
-      url: `${window.location.origin}/author`
+      '@type': 'Person',
+      name: mergedSEO.author || 'FinancialCalcPro Editörü',
+      url: `${window.location.origin}/author`,
     },
     publisher: {
-      "@type": "Organization",
-      name: "FinancialCalcPro",
+      '@type': 'Organization',
+      name: 'FinancialCalcPro',
       logo: {
-        "@type": "ImageObject",
+        '@type': 'ImageObject',
         url: `${window.location.origin}/logo.png`,
         width: 300,
-        height: 100
-      }
+        height: 100,
+      },
     },
     datePublished: mergedSEO.publishedTime,
     dateModified: mergedSEO.modifiedTime || mergedSEO.publishedTime,
     mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": canonicalUrl
-    }
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+    },
   });
 
   const generateBreadcrumbSchema = () => {
     if (!mergedSEO.breadcrumbs?.length) return null;
-    
+
     return {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
       itemListElement: mergedSEO.breadcrumbs.map((crumb, index) => ({
-        "@type": "ListItem",
+        '@type': 'ListItem',
         position: index + 1,
         name: crumb.name,
-        item: crumb.url
-      }))
+        item: crumb.url,
+      })),
     };
   };
 
   const generateOrganizationSchema = (): SchemaOrgData => ({
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "FinancialCalcPro",
-    description: "Profesyonel finansal hesaplama platformu - Kredi, faiz, yatırım ve daha fazla hesaplama aracı",
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'FinancialCalcPro',
+    description:
+      'Profesyonel finansal hesaplama platformu - Kredi, faiz, yatırım ve daha fazla hesaplama aracı',
     url: window.location.origin,
     logo: `${window.location.origin}/logo.png`,
     contactPoint: {
-      "@type": "ContactPoint",
-      telephone: "+90-555-123-4567",
-      contactType: "customer service",
-      email: "info@financialcalcpro.com",
-      areaServed: "TR",
-      availableLanguage: "Turkish"
+      '@type': 'ContactPoint',
+      telephone: '+90-555-123-4567',
+      contactType: 'customer service',
+      email: 'info@financialcalcpro.com',
+      areaServed: 'TR',
+      availableLanguage: 'Turkish',
     },
     address: {
-      "@type": "PostalAddress",
-      addressLocality: "İstanbul",
-      addressCountry: "Turkey"
+      '@type': 'PostalAddress',
+      addressLocality: 'İstanbul',
+      addressCountry: 'Turkey',
     },
     sameAs: [
-      "https://facebook.com/financialcalcpro",
-      "https://twitter.com/financialcalcpro",
-      "https://linkedin.com/company/financialcalcpro",
-      "https://instagram.com/financialcalcpro"
-    ]
+      'https://facebook.com/financialcalcpro',
+      'https://twitter.com/financialcalcpro',
+      'https://linkedin.com/company/financialcalcpro',
+      'https://instagram.com/financialcalcpro',
+    ],
   });
 
   // Schema seçimi
   const getSchemaData = () => {
     if (mergedSEO.schema) return mergedSEO.schema;
-    
+
     switch (mergedSEO.type) {
-      case "article":
+      case 'article':
         return generateArticleSchema();
       default:
         return generateWebsiteSchema();
@@ -264,10 +272,10 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
 
   const robotsContent = () => {
     const robots = [];
-    if (mergedSEO.noindex) robots.push("noindex");
-    if (mergedSEO.nofollow) robots.push("nofollow");
-    if (robots.length === 0) robots.push("index", "follow");
-    return robots.join(", ");
+    if (mergedSEO.noindex) robots.push('noindex');
+    if (mergedSEO.nofollow) robots.push('nofollow');
+    if (robots.length === 0) robots.push('index', 'follow');
+    return robots.join(', ');
   };
 
   useEffect(() => {
@@ -275,7 +283,7 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
     if (typeof window !== 'undefined' && window.gtag) {
       window.gtag('config', 'GA_MEASUREMENT_ID', {
         page_title: fullTitle,
-        page_location: canonicalUrl
+        page_location: canonicalUrl,
       });
     }
   }, [fullTitle, canonicalUrl]);
@@ -286,12 +294,10 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
         {/* Temel Meta Etiketleri */}
         <title>{fullTitle}</title>
         <meta name="description" content={mergedSEO.description} />
-        {mergedSEO.keywords && (
-          <meta name="keywords" content={mergedSEO.keywords.join(", ")} />
-        )}
+        {mergedSEO.keywords && <meta name="keywords" content={mergedSEO.keywords.join(', ')} />}
         <meta name="robots" content={robotsContent()} />
         <link rel="canonical" href={canonicalUrl} />
-        
+
         {/* Open Graph Etiketleri */}
         <meta property="og:title" content={mergedSEO.title || mergedSEO.siteName} />
         <meta property="og:description" content={mergedSEO.description} />
@@ -301,45 +307,45 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
         <meta property="og:locale" content={mergedSEO.locale} />
         {mergedSEO.image && <meta property="og:image" content={mergedSEO.image} />}
         {mergedSEO.image && <meta property="og:image:alt" content={mergedSEO.title} />}
-        {mergedSEO.publishedTime && <meta property="article:published_time" content={mergedSEO.publishedTime} />}
-        {mergedSEO.modifiedTime && <meta property="article:modified_time" content={mergedSEO.modifiedTime} />}
+        {mergedSEO.publishedTime && (
+          <meta property="article:published_time" content={mergedSEO.publishedTime} />
+        )}
+        {mergedSEO.modifiedTime && (
+          <meta property="article:modified_time" content={mergedSEO.modifiedTime} />
+        )}
         {mergedSEO.author && <meta property="article:author" content={mergedSEO.author} />}
         {mergedSEO.section && <meta property="article:section" content={mergedSEO.section} />}
-        {mergedSEO.tags?.map(tag => (
+        {mergedSEO.tags?.map((tag) => (
           <meta key={tag} property="article:tag" content={tag} />
         ))}
-        
+
         {/* Twitter Card Etiketleri */}
         <meta name="twitter:card" content={mergedSEO.twitterCard} />
         <meta name="twitter:title" content={mergedSEO.title || mergedSEO.siteName} />
         <meta name="twitter:description" content={mergedSEO.description} />
         {mergedSEO.twitterSite && <meta name="twitter:site" content={mergedSEO.twitterSite} />}
-        {mergedSEO.twitterCreator && <meta name="twitter:creator" content={mergedSEO.twitterCreator} />}
+        {mergedSEO.twitterCreator && (
+          <meta name="twitter:creator" content={mergedSEO.twitterCreator} />
+        )}
         {mergedSEO.image && <meta name="twitter:image" content={mergedSEO.image} />}
-        
+
         {/* Schema.org Yapılandırılmış Veri */}
-        <script type="application/ld+json">
-          {JSON.stringify(getSchemaData())}
-        </script>
-        
+        <script type="application/ld+json">{JSON.stringify(getSchemaData())}</script>
+
         {/* Breadcrumb Schema */}
         {generateBreadcrumbSchema() && (
-          <script type="application/ld+json">
-            {JSON.stringify(generateBreadcrumbSchema())}
-          </script>
+          <script type="application/ld+json">{JSON.stringify(generateBreadcrumbSchema())}</script>
         )}
-        
+
         {/* Organization Schema */}
-        <script type="application/ld+json">
-          {JSON.stringify(generateOrganizationSchema())}
-        </script>
-        
+        <script type="application/ld+json">{JSON.stringify(generateOrganizationSchema())}</script>
+
         {/* Diğer Meta Etiketleri */}
         <meta name="theme-color" content="#3b82f6" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="format-detection" content="telephone=no" />
-        
+
         {/* Prefetch ve Preload */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -347,7 +353,7 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
       </Helmet>
     ),
     seoData: mergedSEO,
-    generateSchema: getSchemaData
+    generateSchema: getSchemaData,
   };
 }
 
@@ -365,30 +371,30 @@ export const seoUtils = {
   // Meta açıklama oluştur
   generateMetaDescription: (content: string, maxLength: number = 160): string => {
     const cleanContent = content.replace(/<[^>]*>/g, ''); // HTML etiketlerini kaldır
-    return cleanContent.length <= maxLength 
-      ? cleanContent 
+    return cleanContent.length <= maxLength
+      ? cleanContent
       : cleanContent.substring(0, maxLength - 3) + '...';
   },
 
   // Anahtar kelime yoğunluğu hesapla
   calculateKeywordDensity: (content: string, keyword: string): number => {
     const words = content.toLowerCase().split(/\s+/);
-    const keywordCount = words.filter(word => word.includes(keyword.toLowerCase())).length;
+    const keywordCount = words.filter((word) => word.includes(keyword.toLowerCase())).length;
     return (keywordCount / words.length) * 100;
   },
 
   // Başlık optimizasyonu kontrol et
   validateTitle: (title: string) => {
     const warnings = [];
-    if (title.length < 30) warnings.push("Başlık çok kısa (30 karakterden az)");
-    if (title.length > 60) warnings.push("Başlık çok uzun (60 karakterden fazla)");
-    if (!/[A-Z]/.test(title)) warnings.push("Başlık büyük harf içermiyor");
+    if (title.length < 30) warnings.push('Başlık çok kısa (30 karakterden az)');
+    if (title.length > 60) warnings.push('Başlık çok uzun (60 karakterden fazla)');
+    if (!/[A-Z]/.test(title)) warnings.push('Başlık büyük harf içermiyor');
     return {
       isValid: warnings.length === 0,
       warnings,
-      score: Math.max(0, 100 - warnings.length * 25)
+      score: Math.max(0, 100 - warnings.length * 25),
     };
-  }
+  },
 };
 
 export default useSEO;

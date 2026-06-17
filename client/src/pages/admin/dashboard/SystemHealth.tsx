@@ -1,4 +1,4 @@
-import { Crown, Flame, Activity, Database } from "lucide-react";
+import { Crown, Flame, Activity, Database } from 'lucide-react';
 
 interface SystemHealthProps {
   systemHealth: {
@@ -36,7 +36,9 @@ export function SystemHealth({ systemHealth, wsConnected }: SystemHealthProps) {
           <span className="text-xs font-medium text-slate-600">Sistem</span>
           <Activity className="h-4 w-4 text-violet-500" />
         </div>
-        <div className="text-2xl font-bold text-slate-900">{wsConnected ? 'Aktif' : 'Çevr.dışı'}</div>
+        <div className="text-2xl font-bold text-slate-900">
+          {wsConnected ? 'Aktif' : 'Çevr.dışı'}
+        </div>
         <div className="text-xs text-slate-500">WebSocket</div>
       </div>
 

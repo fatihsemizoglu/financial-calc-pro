@@ -28,10 +28,15 @@ describe('utils', () => {
     });
 
     it('should handle mixed inputs', () => {
-      const result = cn('a', ['b', 'c'], {
-        d: true,
-        e: false,
-      }, 'f');
+      const result = cn(
+        'a',
+        ['b', 'c'],
+        {
+          d: true,
+          e: false,
+        },
+        'f',
+      );
       expect(result).toBe('a b c d f');
     });
 

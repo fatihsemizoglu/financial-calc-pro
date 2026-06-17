@@ -1,5 +1,3 @@
-import { Router } from 'express';
-
 // Sitemap generator service
 export class SitemapService {
   private baseUrl = process.env.BASE_URL || 'https://financialcalcpro.vercel.app';

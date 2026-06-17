@@ -1,5 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,13 +8,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { useToast } from "@/hooks/use-toast";
-import type { Comment } from "@shared/schema";
-import { CommentHeader } from "./comment-management/CommentHeader";
-import { CommentStats } from "./comment-management/CommentStats";
-import { CommentList } from "./comment-management/CommentList";
-import { useState } from "react";
+} from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
+import type { Comment } from '@shared/schema';
+import { CommentHeader } from './comment-management/CommentHeader';
+import { CommentStats } from './comment-management/CommentStats';
+import { CommentList } from './comment-management/CommentList';
+import { useState } from 'react';
 
 export default function CommentManagement() {
   const { toast } = useToast();
@@ -23,34 +22,34 @@ export default function CommentManagement() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const { data: comments, isLoading } = useQuery<Comment[]>({
-    queryKey: ["/api/comments"],
+    queryKey: ['/api/comments'],
   });
 
   const { data: blogPosts } = useQuery({
-    queryKey: ["/api/blog"],
+    queryKey: ['/api/blog'],
   });
 
   const approveMutation = useMutation({
     mutationFn: async (id: string) => {
       const response = await fetch(`/api/comments/${id}/approve`, {
-        method: "PATCH",
-        credentials: "include",
+        method: 'PATCH',
+        credentials: 'include',
       });
-      if (!response.ok) throw new Error("Failed to approve comment");
+      if (!response.ok) throw new Error('Failed to approve comment');
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/comments"] });
+      queryClient.invalidateQueries({ queryKey: ['/api/comments'] });
       toast({
-        title: "Başarılı",
-        description: "Yorum onaylandı",
+        title: 'Başarılı',
+        description: 'Yorum onaylandı',
       });
     },
     onError: () => {
       toast({
-        title: "Hata",
-        description: "Yorum onaylanırken bir hata oluştu",
-        variant: "destructive",
+        title: 'Hata',
+        description: 'Yorum onaylanırken bir hata oluştu',
+        variant: 'destructive',
       });
     },
   });
@@ -58,42 +57,42 @@ export default function CommentManagement() {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const response = await fetch(`/api/comments/${id}`, {
-        method: "DELETE",
-        credentials: "include",
+        method: 'DELETE',
+        credentials: 'include',
       });
-      if (!response.ok) throw new Error("Failed to delete comment");
+      if (!response.ok) throw new Error('Failed to delete comment');
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/comments"] });
+      queryClient.invalidateQueries({ queryKey: ['/api/comments'] });
       setDeleteId(null);
       toast({
-        title: "Başarılı",
-        description: "Yorum silindi",
+        title: 'Başarılı',
+        description: 'Yorum silindi',
       });
     },
     onError: () => {
       toast({
-        title: "Hata",
-        description: "Yorum silinirken bir hata oluştu",
-        variant: "destructive",
+        title: 'Hata',
+        description: 'Yorum silinirken bir hata oluştu',
+        variant: 'destructive',
       });
     },
   });
 
   const getBlogTitle = (blogPostId: string) => {
     const blog = (blogPosts as any[])?.find((b: any) => b.id === blogPostId);
-    return blog?.title || "Bilinmeyen Blog";
+    return blog?.title || 'Bilinmeyen Blog';
   };
 
   const formatDate = (date: Date | string | null | undefined) => {
-    if (!date) return "Tarih yok";
-    return new Date(date).toLocaleDateString("tr-TR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
+    if (!date) return 'Tarih yok';
+    return new Date(date).toLocaleDateString('tr-TR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
     });
   };
 

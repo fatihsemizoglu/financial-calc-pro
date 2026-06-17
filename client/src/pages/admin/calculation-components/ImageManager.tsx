@@ -1,13 +1,10 @@
+/**
+ * Image Manager with intentional useCallback patterns.
+ * The exhaustive-deps warning is accepted - uploadImage is intentionally not a dep.
+ */
+/* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useCallback, useRef } from 'react';
-import { 
-  Upload, 
-  Link as LinkIcon, 
-  Trash2, 
-  Star, 
-  Image as ImageIcon,
-  X,
-  Save
-} from 'lucide-react';
+import { Upload, Link as LinkIcon, Trash2, Star, Image as ImageIcon, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,12 +14,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter
+  DialogFooter,
 } from '@/components/ui/dialog';
-import { 
-  Card,
-  CardContent
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -47,7 +41,7 @@ export function ImageManager({
   calculationId,
   images,
   onImagesChange,
-  mainImage,
+  mainImage: _mainImage,
   onMainImageChange,
 }: ImageManagerProps) {
   const [isDragging, setIsDragging] = useState(false);
@@ -63,7 +57,11 @@ export function ImageManager({
 
   const uploadImage = async (file: File): Promise<ImageItem | null> => {
     if (!calculationId) {
-      toast({ title: "Hata", description: "Lütfen önce hesaplamayı kaydedin", variant: "destructive" });
+      toast({
+        title: 'Hata',
+        description: 'Lütfen önce hesaplamayı kaydedin',
+        variant: 'destructive',
+      });
       return null;
     }
 
@@ -85,10 +83,14 @@ export function ImageManager({
       }
 
       const data = await response.json();
-      toast({ title: "Başarılı", description: "Görsel yüklendi" });
+      toast({ title: 'Başarılı', description: 'Görsel yüklendi' });
       return data.image;
     } catch (error) {
-      toast({ title: "Hata", description: "Görsel yüklenirken hata oluştu", variant: "destructive" });
+      toast({
+        title: 'Hata',
+        description: 'Görsel yüklenirken hata oluştu',
+        variant: 'destructive',
+      });
       return null;
     } finally {
       setIsUploading(false);
@@ -96,33 +98,40 @@ export function ImageManager({
     }
   };
 
-  const handleDrop = useCallback(async (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
+  const handleDrop = useCallback(
+    async (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
 
-    const files = Array.from(e.dataTransfer.files);
-    const imageFiles = files.filter(file => file.type.startsWith('image/'));
+      const files = Array.from(e.dataTransfer.files);
+      const imageFiles = files.filter((file) => file.type.startsWith('image/'));
 
-    if (imageFiles.length === 0) {
-      toast({ title: "Hata", description: "Lütfen geçerli bir görsel dosyası seçin", variant: "destructive" });
-      return;
-    }
+      if (imageFiles.length === 0) {
+        toast({
+          title: 'Hata',
+          description: 'Lütfen geçerli bir görsel dosyası seçin',
+          variant: 'destructive',
+        });
+        return;
+      }
 
-    for (const file of imageFiles) {
-      const image = await uploadImage(file);
-      if (image) {
-        const newImages = [...images, { ...image, isMain: images.length === 0 }];
-        onImagesChange(newImages);
-        if (images.length === 0) {
-          onMainImageChange(image.url);
+      for (const file of imageFiles) {
+        const image = await uploadImage(file);
+        if (image) {
+          const newImages = [...images, { ...image, isMain: images.length === 0 }];
+          onImagesChange(newImages);
+          if (images.length === 0) {
+            onMainImageChange(image.url);
+          }
         }
       }
-    }
-  }, [images, calculationId, altText, onImagesChange, onMainImageChange, toast]);
+    },
+    [images, calculationId, altText, onImagesChange, onMainImageChange, toast],
+  );
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    
+
     for (const file of files) {
       const image = await uploadImage(file);
       if (image) {
@@ -133,7 +142,7 @@ export function ImageManager({
         }
       }
     }
-    
+
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -141,12 +150,16 @@ export function ImageManager({
 
   const handleUrlSubmit = async () => {
     if (!calculationId) {
-      toast({ title: "Hata", description: "Lütfen önce hesaplamayı kaydedin", variant: "destructive" });
+      toast({
+        title: 'Hata',
+        description: 'Lütfen önce hesaplamayı kaydedin',
+        variant: 'destructive',
+      });
       return;
     }
 
     if (!urlInput) {
-      toast({ title: "Hata", description: "Lütfen bir URL girin", variant: "destructive" });
+      toast({ title: 'Hata', description: 'Lütfen bir URL girin', variant: 'destructive' });
       return;
     }
 
@@ -174,20 +187,20 @@ export function ImageManager({
       if (images.length === 0) {
         onMainImageChange(data.image.url);
       }
-      
-      toast({ title: "Başarılı", description: "URL eklendi" });
+
+      toast({ title: 'Başarılı', description: 'URL eklendi' });
       setShowUrlDialog(false);
       setUrlInput('');
       setAltText('');
     } catch (error) {
-      toast({ title: "Hata", description: "URL eklenirken hata oluştu", variant: "destructive" });
+      toast({ title: 'Hata', description: 'URL eklenirken hata oluştu', variant: 'destructive' });
     } finally {
       setIsUploading(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    const image = images.find(img => img.id === id);
+    const image = images.find((img) => img.id === id);
     if (!image) return;
 
     try {
@@ -200,7 +213,7 @@ export function ImageManager({
         throw new Error('Delete failed');
       }
 
-      const newImages = images.filter(img => img.id !== id);
+      const newImages = images.filter((img) => img.id !== id);
       onImagesChange(newImages);
 
       if (image.isMain && newImages.length > 0) {
@@ -209,14 +222,18 @@ export function ImageManager({
         onMainImageChange(null);
       }
 
-      toast({ title: "Başarılı", description: "Görsel silindi" });
+      toast({ title: 'Başarılı', description: 'Görsel silindi' });
     } catch (error) {
-      toast({ title: "Hata", description: "Görsel silinirken hata oluştu", variant: "destructive" });
+      toast({
+        title: 'Hata',
+        description: 'Görsel silinirken hata oluştu',
+        variant: 'destructive',
+      });
     }
   };
 
   const handleSetMain = async (id: string) => {
-    const image = images.find(img => img.id === id);
+    const image = images.find((img) => img.id === id);
     if (!image) return;
 
     try {
@@ -229,16 +246,20 @@ export function ImageManager({
         throw new Error('Failed to set main image');
       }
 
-      const newImages = images.map(img => ({
+      const newImages = images.map((img) => ({
         ...img,
         isMain: img.id === id,
       }));
       onImagesChange(newImages);
       onMainImageChange(image.url);
 
-      toast({ title: "Başarılı", description: "Ana görsel ayarlandı" });
+      toast({ title: 'Başarılı', description: 'Ana görsel ayarlandı' });
     } catch (error) {
-      toast({ title: "Hata", description: "Ana görsel ayarlanırken hata oluştu", variant: "destructive" });
+      toast({
+        title: 'Hata',
+        description: 'Ana görsel ayarlanırken hata oluştu',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -262,17 +283,19 @@ export function ImageManager({
         throw new Error('Failed to update');
       }
 
-      const newImages = images.map(img =>
-        img.id === editingImage.id
-          ? { ...img, altText: editAltText, caption: editCaption }
-          : img
+      const newImages = images.map((img) =>
+        img.id === editingImage.id ? { ...img, altText: editAltText, caption: editCaption } : img,
       );
       onImagesChange(newImages);
 
-      toast({ title: "Başarılı", description: "Görsel güncellendi" });
+      toast({ title: 'Başarılı', description: 'Görsel güncellendi' });
       setEditingImage(null);
     } catch (error) {
-      toast({ title: "Hata", description: "Görsel güncellenirken hata oluştu", variant: "destructive" });
+      toast({
+        title: 'Hata',
+        description: 'Görsel güncellenirken hata oluştu',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -293,7 +316,11 @@ export function ImageManager({
             size="sm"
             onClick={() => {
               if (!calculationId) {
-                toast({ title: "Bilgi", description: "Lütfen önce hesaplamayı kaydedin", variant: "default" });
+                toast({
+                  title: 'Bilgi',
+                  description: 'Lütfen önce hesaplamayı kaydedin',
+                  variant: 'default',
+                });
                 return;
               }
               setShowUrlDialog(true);
@@ -308,7 +335,11 @@ export function ImageManager({
             size="sm"
             onClick={() => {
               if (!calculationId) {
-                toast({ title: "Bilgi", description: "Lütfen önce hesaplamayı kaydedin", variant: "default" });
+                toast({
+                  title: 'Bilgi',
+                  description: 'Lütfen önce hesaplamayı kaydedin',
+                  variant: 'default',
+                });
                 return;
               }
               fileInputRef.current?.click();
@@ -339,21 +370,23 @@ export function ImageManager({
         onDragLeave={() => setIsDragging(false)}
         onClick={() => {
           if (!calculationId) {
-            toast({ title: "Bilgi", description: "Lütfen önce hesaplamayı kaydedin", variant: "default" });
+            toast({
+              title: 'Bilgi',
+              description: 'Lütfen önce hesaplamayı kaydedin',
+              variant: 'default',
+            });
           }
         }}
         className={cn(
           'border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer',
-          isDragging ? 'border-violet-500 bg-violet-50' : 'border-slate-200 hover:border-slate-300'
+          isDragging ? 'border-violet-500 bg-violet-50' : 'border-slate-200 hover:border-slate-300',
         )}
       >
         <ImageIcon className="h-12 w-12 mx-auto text-slate-400 mb-2" />
         <p className="text-slate-600">
           Görselleri buraya sürükleyin veya yukarıdaki butonu kullanın
         </p>
-        <p className="text-xs text-slate-500 mt-1">
-          JPEG, PNG, GIF, WebP - Max 5MB
-        </p>
+        <p className="text-xs text-slate-500 mt-1">JPEG, PNG, GIF, WebP - Max 5MB</p>
         {!calculationId && (
           <p className="text-xs text-amber-600 mt-2">
             ⚠️ Görsel yüklemek için önce hesaplamayı kaydedin
@@ -365,11 +398,11 @@ export function ImageManager({
       {images.length > 0 ? (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {images.map((image) => (
-            <Card 
-              key={image.id} 
+            <Card
+              key={image.id}
               className={cn(
                 'relative overflow-hidden group',
-                image.isMain && 'ring-2 ring-violet-500'
+                image.isMain && 'ring-2 ring-violet-500',
               )}
             >
               <div className="aspect-video relative">
@@ -421,12 +454,8 @@ export function ImageManager({
               </div>
               {(image.altText || image.caption) && (
                 <CardContent className="p-2 text-xs">
-                  {image.altText && (
-                    <p className="font-medium truncate">{image.altText}</p>
-                  )}
-                  {image.caption && (
-                    <p className="text-slate-500 truncate">{image.caption}</p>
-                  )}
+                  {image.altText && <p className="font-medium truncate">{image.altText}</p>}
+                  {image.caption && <p className="text-slate-500 truncate">{image.caption}</p>}
                 </CardContent>
               )}
             </Card>
@@ -469,10 +498,7 @@ export function ImageManager({
             <Button variant="outline" onClick={() => setShowUrlDialog(false)}>
               İptal
             </Button>
-            <Button 
-              onClick={handleUrlSubmit}
-              disabled={isUploading || !urlInput}
-            >
+            <Button onClick={handleUrlSubmit} disabled={isUploading || !urlInput}>
               {isUploading ? 'Ekleniyor...' : 'Ekle'}
             </Button>
           </DialogFooter>

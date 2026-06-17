@@ -250,13 +250,17 @@ export class CalculationStorage implements ICalculationStorage {
     let fields: unknown = row['fields'];
     try {
       if (typeof row['fields'] === 'string') fields = JSON.parse(row['fields'] as string);
-    } catch {}
+    } catch {
+      // ignore parse errors and keep raw fields value
+    }
 
     let exampleData: unknown = row['example_data'];
     try {
       if (typeof row['example_data'] === 'string')
         exampleData = JSON.parse(row['example_data'] as string);
-    } catch {}
+    } catch {
+      // ignore parse errors and keep raw example_data value
+    }
 
     const categories = row['categories'] as Record<string, unknown> | undefined;
 

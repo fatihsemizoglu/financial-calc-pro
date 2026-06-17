@@ -1,11 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Shield, Lock, Eye, FileText, Cookie, Mail, Phone, MapPin } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import type { SiteSettings } from "@shared/schema";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Shield, Lock, Eye, FileText, Cookie, Mail, Phone, MapPin } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import type { SiteSettings } from '@shared/schema';
 
 export function KVKKContent() {
   const { data: settings } = useQuery<SiteSettings>({
-    queryKey: ["/api/settings"],
+    queryKey: ['/api/settings'],
   });
 
   return (
@@ -20,9 +20,9 @@ export function KVKKContent() {
         </CardHeader>
         <CardContent className="prose max-w-none text-slate-600">
           <p>
-            Bu Gizlilik Politikası, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") 
-            kapsamında, platformumuz üzerinden toplanan kişisel verilerin işlenmesi, korunması 
-            ve saklanması hakkında bilgi vermek amacıyla hazırlanmıştır.
+            Bu Gizlilik Politikası, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK")
+            kapsamında, platformumuz üzerinden toplanan kişisel verilerin işlenmesi, korunması ve
+            saklanması hakkında bilgi vermek amacıyla hazırlanmıştır.
           </p>
         </CardContent>
       </Card>
@@ -50,9 +50,7 @@ export function KVKKContent() {
           </div>
           <div className="p-4 bg-green-50 rounded-xl">
             <h3 className="font-semibold text-slate-900 mb-2">İşlem Güvenliği Bilgileri</h3>
-            <p className="text-sm text-slate-600">
-              IP adresi, çerez kayıtları, tarayıcı bilgileri
-            </p>
+            <p className="text-sm text-slate-600">IP adresi, çerez kayıtları, tarayıcı bilgileri</p>
           </div>
         </CardContent>
       </Card>
@@ -98,9 +96,7 @@ export function KVKKContent() {
           </div>
           <div className="p-4 bg-blue-50 rounded-xl">
             <h3 className="font-semibold text-slate-900 mb-2">Performans Çerezleri</h3>
-            <p className="text-sm text-slate-600">
-              Site kullanımını analiz etmek için kullanılır.
-            </p>
+            <p className="text-sm text-slate-600">Site kullanımını analiz etmek için kullanılır.</p>
           </div>
           <div className="p-4 bg-green-50 rounded-xl">
             <h3 className="font-semibold text-slate-900 mb-2">İşlevsellik Çerezleri</h3>
@@ -126,11 +122,25 @@ export function KVKKContent() {
             <li>Kişisel verileriniz işlenmişse buna ilişkin bilgi talep etme</li>
             <li>Kişisel verilerin işlenme amacını öğrenme</li>
             <li>Yurt içinde veya yurt dışında aktarıldığı 3. kişileri bilme</li>
-            <li>Kişisel verilerin eksik veya yanlış işlenmiş olması hâlinde düzeltilmesini isteme</li>
-            <li>KVKK'da öngörülen şartlar çerçevesinde kişisel verilerin silinmesini veya yok edilmesini isteme</li>
-            <li>Yapılan işlemlerin, kişisel verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme</li>
-            <li>İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi sonucu aleyhinize bir sonuç doğmasına itiraz etme</li>
-            <li>Kişisel verilerin kanuna aykırı olarak işlenmesi sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+            <li>
+              Kişisel verilerin eksik veya yanlış işlenmiş olması hâlinde düzeltilmesini isteme
+            </li>
+            <li>
+              KVKK'da öngörülen şartlar çerçevesinde kişisel verilerin silinmesini veya yok
+              edilmesini isteme
+            </li>
+            <li>
+              Yapılan işlemlerin, kişisel verilerin aktarıldığı üçüncü kişilere bildirilmesini
+              isteme
+            </li>
+            <li>
+              İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi sonucu
+              aleyhinize bir sonuç doğmasına itiraz etme
+            </li>
+            <li>
+              Kişisel verilerin kanuna aykırı olarak işlenmesi sebebiyle zarara uğramanız hâlinde
+              zararın giderilmesini talep etme
+            </li>
           </ul>
         </CardContent>
       </Card>
@@ -145,25 +155,38 @@ export function KVKKContent() {
         </CardHeader>
         <CardContent>
           <p className="text-slate-600 mb-4">
-            KVKK kapsamındaki haklarınızı kullanmak veya sorularınız için bizimle iletişime geçebilirsiniz:
+            KVKK kapsamındaki haklarınızı kullanmak veya sorularınız için bizimle iletişime
+            geçebilirsiniz:
           </p>
           <div className="space-y-3 text-slate-600">
             {settings?.contactEmail && (
-              <a href={`mailto:${settings.contactEmail}`} className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl">
+              <a
+                href={`mailto:${settings.contactEmail}`}
+                className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl"
+              >
                 <Mail className="h-4 w-4 text-green-500" />
-                <span><strong>E-posta:</strong> {settings.contactEmail}</span>
+                <span>
+                  <strong>E-posta:</strong> {settings.contactEmail}
+                </span>
               </a>
             )}
             {settings?.contactPhone && (
-              <a href={`tel:${settings.contactPhone.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl">
+              <a
+                href={`tel:${settings.contactPhone.replace(/\s/g, '')}`}
+                className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl"
+              >
                 <Phone className="h-4 w-4 text-green-500" />
-                <span><strong>Telefon:</strong> {settings.contactPhone}</span>
+                <span>
+                  <strong>Telefon:</strong> {settings.contactPhone}
+                </span>
               </a>
             )}
             {settings?.contactAddress && (
               <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-xl">
                 <MapPin className="h-4 w-4 text-green-500" />
-                <span><strong>Adres:</strong> {settings.contactAddress}</span>
+                <span>
+                  <strong>Adres:</strong> {settings.contactAddress}
+                </span>
               </div>
             )}
           </div>
@@ -177,7 +200,7 @@ export function KVKKContent() {
         </CardHeader>
         <CardContent>
           <p className="text-slate-600">
-            Bu Gizlilik Politikası, yasal düzenlemelerdeki değişiklikler veya iş süreçlerimizin 
+            Bu Gizlilik Politikası, yasal düzenlemelerdeki değişiklikler veya iş süreçlerimizin
             gelişmesi nedeniyle güncellenebilir. Güncellemeler bu sayfada yayınlanacaktır.
           </p>
         </CardContent>

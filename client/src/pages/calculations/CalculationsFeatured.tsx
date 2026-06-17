@@ -1,9 +1,9 @@
-import { Link } from "wouter";
-import { motion } from "framer-motion";
-import { ArrowRight, Calculator, Star, Zap } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import type { Calculation } from "@shared/schema";
+import { Link } from 'wouter';
+import { motion } from 'framer-motion';
+import { ArrowRight, Calculator, Star, Zap } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import type { Calculation } from '@shared/schema';
 
 interface CalculationsFeaturedProps {
   featuredCalculation: Calculation;
@@ -24,7 +24,7 @@ export function CalculationsFeatured({ featuredCalculation }: CalculationsFeatur
             <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-500 via-transparent to-transparent" />
             <div className="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-cyan-500 via-transparent to-transparent" />
           </div>
-          
+
           {/* Floating Icons */}
           <div className="absolute top-6 right-6 w-24 h-24 bg-white/10 backdrop-blur-xl rounded-2xl flex items-center justify-center">
             <Calculator className="h-12 w-12 text-white/80" />
@@ -71,8 +71,8 @@ export function CalculationsFeatured({ featuredCalculation }: CalculationsFeatur
                 transition={{ delay: 0.5 }}
               >
                 <Link href={`/hesaplama/${featuredCalculation.slug}`}>
-                  <Button 
-                    size="lg" 
+                  <Button
+                    size="lg"
                     className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white border-0 shadow-lg shadow-blue-500/25"
                   >
                     Hesaplamaya Başla

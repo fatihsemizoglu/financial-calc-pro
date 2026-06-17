@@ -1,23 +1,25 @@
 import crypto from 'crypto';
-import { getPool } from '../database';
-import crypto from 'crypto';
+import { getSupabase } from './database.js';
+import { hashPassword } from './lib/auth.js';
 
 // Migration script to update existing users with password_hash and salt fields
 async function migrateUserPasswords() {
   try {
     console.log('Starting password migration...');
     
-    // Get all users who have plain passwords but no hash/salt
-    const db = drizzle.getDatabase();
-    const migratedUsers = await db
-      .select()
-      .from(users)
-      .where(users.passwordHash.isNull())
-      .where(users.salt.isNull())
-      .where(users.password.isNotNull())
-      .run();
+    const sb = getSupabase();
     
-    if (!migratedUsers || migratedUsers.length === 0) {
+    // Get all users
+    const { data: allUsers, error: fetchError } = await sb.from('users').select('*');
+    
+    if (fetchError) {
+      throw fetchError;
+    }
+    
+    // Filter users who have plaintext passwords but no hash/salt
+    const migratedUsers = (allUsers || []).filter(user => user.password && !user.password_hash);
+    
+    if (migratedUsers.length === 0) {
       console.log('No users need migration.');
       return;
     }
@@ -26,16 +28,18 @@ async function migrateUserPasswords() {
     
     for (const user of migratedUsers) {
       try {
-        // Hash the existing plain password
-        const { hash, salt } = hashPassword(user.password);
+        // Hash the existing plain password using our standard auth hashing function
+        const { hash, salt } = await hashPassword(user.password);
         
         // Update the user with hash and salt
-        await db
-          .update(users)
-          .set(users.passwordHash, hash)
-          .set(users.salt, salt)
-          .where(users.id.eq(user.id))
-          .run();
+        const { error: updateError } = await sb
+          .from('users')
+          .update({ password_hash: hash, salt })
+          .eq('id', user.id);
+          
+        if (updateError) {
+          throw updateError;
+        }
         
         console.log(`Migrated user: ${user.username}`);
       } catch (error) {
@@ -49,13 +53,6 @@ async function migrateUserPasswords() {
     console.error('Migration failed:', error);
     process.exit(1);
   }
-}
-
-// Helper function to hash password
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.createHmac('sha256', salt).update(password).digest('hex');
-  return { hash, salt };
 }
 
 // Run the migration

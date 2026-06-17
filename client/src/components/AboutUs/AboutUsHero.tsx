@@ -1,7 +1,7 @@
-import { Users, Target } from "lucide-react";
-import { motion } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
-import { SEO } from "@/components/SEO";
+import { Users, Target } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Badge } from '@/components/ui/badge';
+import { SEO } from '@/components/SEO';
 
 export function AboutUsHero() {
   return (
@@ -54,10 +54,7 @@ export function AboutUsHero() {
             transition={{ duration: 0.8 }}
             className="text-center max-w-4xl mx-auto"
           >
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              className="inline-block mb-6"
-            >
+            <motion.div whileHover={{ scale: 1.05 }} className="inline-block mb-6">
               <Badge className="px-6 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-sm font-semibold rounded-full shadow-lg shadow-blue-500/25">
                 <Users className="h-4 w-4 mr-2" />
                 Hakkimizda

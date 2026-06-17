@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
-import { Calculator, Lightbulb, Sparkles } from "lucide-react";
+import { motion } from 'framer-motion';
+import { Badge } from '@/components/ui/badge';
+import { Calculator, Lightbulb } from 'lucide-react';
 
 interface Category {
   id: string;
@@ -64,10 +64,7 @@ export function CalculationsHero({
             transition={{ duration: 0.8 }}
             className="text-center max-w-4xl mx-auto"
           >
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              className="inline-block mb-6"
-            >
+            <motion.div whileHover={{ scale: 1.05 }} className="inline-block mb-6">
               <Badge className="px-6 py-2 bg-gradient-to-r from-blue-100 to-cyan-100 border-2 border-blue-300 text-blue-900 text-sm font-semibold rounded-full">
                 <Calculator className="h-4 w-4 mr-2" />
                 Hesaplama Araçları
@@ -123,7 +120,7 @@ export function CalculationsHero({
                       className={`group flex items-center gap-2 px-5 py-2.5 rounded-full border-2 transition-all duration-300 ${
                         selectedCategory === category.id
                           ? `bg-gradient-to-r ${category.color} text-white border-transparent shadow-lg scale-105`
-                          : "bg-white border-slate-200 hover:border-blue-300"
+                          : 'bg-white border-slate-200 hover:border-blue-300'
                       }`}
                     >
                       <Icon className="h-4 w-4" />

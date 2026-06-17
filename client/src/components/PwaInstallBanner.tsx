@@ -108,9 +108,7 @@ export function PwaInstallBanner() {
                   <Smartphone className="h-5 w-5 text-violet-600" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-slate-900 text-sm">
-                    Uygulamayı yükle
-                  </p>
+                  <p className="font-semibold text-slate-900 text-sm">Uygulamayı yükle</p>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Hızlı erişim ve çevrimdışı hesaplama için ana ekrana ekle.
                   </p>

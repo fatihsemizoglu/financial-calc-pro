@@ -9,15 +9,7 @@ import type {
   TrafficStats,
   SiteSettings,
   InsertUser,
-  InsertCategory,
-  InsertCalculation,
-  InsertBlogPost,
-  InsertComment,
-  InsertFeedback,
-  InsertMedia,
-  InsertTrafficStats,
-  InsertSiteSettings,
-} from "@shared/schema";
+} from '@shared/schema';
 
 // ============================================================================
 // Type Guards
@@ -290,9 +282,9 @@ export const IMAGE_MIME_TYPES = [
 /**
  * Check if MIME type is an image
  */
-export function isImageMimeType(value: unknown): value is typeof IMAGE_MIME_TYPES[number] {
+export function isImageMimeType(value: unknown): value is (typeof IMAGE_MIME_TYPES)[number] {
   if (!isString(value)) return false;
-  return IMAGE_MIME_TYPES.includes(value as typeof IMAGE_MIME_TYPES[number]);
+  return IMAGE_MIME_TYPES.includes(value as (typeof IMAGE_MIME_TYPES)[number]);
 }
 
 /**
@@ -435,8 +427,9 @@ export type ValueOf<T> = T[keyof T];
 /**
  * Create a strict object type from a union
  */
-export type StrictUnion<T> = 
-  T extends unknown ? (k: T) => void extends (k: infer U) => void ? U : never : never;
+export type StrictUnion<T> = T extends unknown
+  ? (k: T) => void extends (k: infer U) => void ? U : never
+  : never;
 
 // ============================================================================
 // Form Validation Helpers
@@ -472,7 +465,7 @@ export function createValidationError(field: string, message: string): Validatio
 export function validateWithGuard<T>(
   value: unknown,
   guard: (val: unknown) => val is T,
-  fieldName: string
+  fieldName: string,
 ): ValidationResult<T> {
   if (!guard(value)) {
     return {
@@ -514,6 +507,8 @@ export interface PaginatedResponse<T> {
 export function isApiResponse<T>(obj: unknown): obj is ApiResponse<T> {
   if (!obj || typeof obj !== 'object') return false;
   const response = obj as ApiResponse<T>;
-  return typeof response.success === 'boolean' &&
-    (response.data !== undefined || response.error !== undefined);
+  return (
+    typeof response.success === 'boolean' &&
+    (response.data !== undefined || response.error !== undefined)
+  );
 }

@@ -26,5 +26,6 @@ UPDATE feedback SET source = 'iletisim' WHERE source IS NULL;
 ## After Migration
 
 The admin panel will show:
+
 - **Kategori** column with color-coded badges (Genel, Öneri, İstek, Şikayet, Yardım, İş Birliği)
 - **Kaynak** column showing where the message originated (📧 İletişim, 🔢 Hesaplama, 📝 Blog)

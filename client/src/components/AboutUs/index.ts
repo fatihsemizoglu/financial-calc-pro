@@ -1,2 +1,2 @@
-export { AboutUsHero } from "./AboutUsHero";
-export { AboutUsContent } from "./AboutUsContent";
+export { AboutUsHero } from './AboutUsHero';
+export { AboutUsContent } from './AboutUsContent';

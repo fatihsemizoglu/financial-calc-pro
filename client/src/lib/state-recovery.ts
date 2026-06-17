@@ -2,7 +2,7 @@ import React from 'react';
 
 /**
  * State Backup and Recovery System
- * 
+ *
  * Provides comprehensive state management that survives:
  * - Hot reloads and development updates
  * - Page refreshes and browser crashes
@@ -18,7 +18,7 @@ export interface AppState {
   currentRoute: string;
   routeParams: Record<string, string>;
   scrollPosition: { x: number; y: number };
-  
+
   // UI state
   theme: 'light' | 'dark' | 'system';
   sidebarCollapsed: boolean;
@@ -29,24 +29,27 @@ export interface AppState {
     message: string;
     timestamp: number;
   }>;
-  
+
   // Form states
-  forms: Record<string, {
-    data: Record<string, any>;
-    errors: Record<string, string>;
-    touched: Record<string, boolean>;
-    isValid: boolean;
-    lastModified: number;
-  }>;
-  
+  forms: Record<
+    string,
+    {
+      data: Record<string, any>;
+      errors: Record<string, string>;
+      touched: Record<string, boolean>;
+      isValid: boolean;
+      lastModified: number;
+    }
+  >;
+
   // User preferences
   preferences: Record<string, any>;
-  
+
   // Application-specific state
   calculations: Record<string, any>;
   searchFilters: Record<string, any>;
   pagination: Record<string, { page: number; pageSize: number }>;
-  
+
   // Metadata
   version: string;
   lastBackup: number;
@@ -116,7 +119,7 @@ class SimpleCompression {
     let hash = 0;
     for (let i = 0; i < data.length; i++) {
       const char = data.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash = hash & hash; // Convert to 32-bit integer
     }
     return hash.toString(16);
@@ -158,9 +161,10 @@ export class StateManager {
   private async initializeState(): Promise<void> {
     try {
       // Check if this is a page reload vs fresh load
-      const navigationEntries = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-      const isPageReload = navigationEntries.length > 0 && 
-                           navigationEntries[0]?.type === 'reload';
+      const navigationEntries = performance.getEntriesByType(
+        'navigation',
+      ) as PerformanceNavigationTiming[];
+      const isPageReload = navigationEntries.length > 0 && navigationEntries[0]?.type === 'reload';
 
       if (isPageReload) {
         console.log('🔄 Page reload detected, prioritizing state recovery');
@@ -170,7 +174,7 @@ export class StateManager {
       const emergencyBackup = sessionStorage.getItem('fc_emergency_backup');
       if (emergencyBackup) {
         try {
-          const decompressed = this.options.compressionEnabled 
+          const decompressed = this.options.compressionEnabled
             ? SimpleCompression.decompress(emergencyBackup)
             : emergencyBackup;
           const state = JSON.parse(decompressed);
@@ -186,11 +190,11 @@ export class StateManager {
       // Try regular state backup
       const savedState = localStorage.getItem(STORAGE_KEYS.CURRENT_STATE);
       if (savedState) {
-        const decompressed = this.options.compressionEnabled 
+        const decompressed = this.options.compressionEnabled
           ? SimpleCompression.decompress(savedState)
           : savedState;
         const parsedState = JSON.parse(decompressed);
-        
+
         // For reloads, merge with current page state
         if (isPageReload) {
           const currentPageState = this.getCurrentPageState();
@@ -203,7 +207,7 @@ export class StateManager {
         } else {
           this.currentState = parsedState;
         }
-        
+
         console.log('💾 State initialized from storage');
       } else {
         // Initialize fresh state
@@ -254,10 +258,10 @@ export class StateManager {
 
       // Store backup
       await this.storeBackup(backup);
-      
+
       // Update current state
       this.currentState = stateToBackup;
-      
+
       console.log('💾 State backed up successfully');
       return backup.id;
     } catch (error) {
@@ -269,11 +273,13 @@ export class StateManager {
   /**
    * Recover state from backup
    */
-  async recoverState(options: {
-    backupId?: string;
-    timestamp?: number;
-    fallbackToLatest?: boolean;
-  } = {}): Promise<Partial<AppState> | null> {
+  async recoverState(
+    options: {
+      backupId?: string;
+      timestamp?: number;
+      fallbackToLatest?: boolean;
+    } = {},
+  ): Promise<Partial<AppState> | null> {
     try {
       let backup: StateBackup | null = null;
 
@@ -300,7 +306,7 @@ export class StateManager {
       // Apply backup
       this.currentState = backup.state;
       await this.persistCurrentState();
-      
+
       console.log('✅ State recovered successfully');
       return backup.state;
     } catch (error) {
@@ -309,7 +315,7 @@ export class StateManager {
     }
   }
 
-/**
+  /**
    * Get available backups
    */
   async getAvailableBackups(): Promise<StateBackup[]> {
@@ -331,8 +337,8 @@ export class StateManager {
   async deleteBackup(backupId: string): Promise<boolean> {
     try {
       const backups = await this.getAvailableBackups();
-      const filtered = backups.filter(b => b.id !== backupId);
-      
+      const filtered = backups.filter((b) => b.id !== backupId);
+
       await this.storeBackups(filtered);
       console.log(`🗑️ Backup ${backupId} deleted`);
       return true;
@@ -350,10 +356,10 @@ export class StateManager {
       localStorage.removeItem(STORAGE_KEYS.STATE_BACKUPS);
       localStorage.removeItem(STORAGE_KEYS.CURRENT_STATE);
       localStorage.removeItem(STORAGE_KEYS.LAST_BACKUP);
-      
+
       this.currentState = {};
       this.backupQueue = [];
-      
+
       console.log('🧹 All backups cleared');
     } catch (error) {
       console.error('❌ Failed to clear backups:', error);
@@ -368,7 +374,7 @@ export class StateManager {
       const currentSize = JSON.stringify(this.currentState).length;
       const backups = await this.getAvailableBackups();
       const backupsSize = backups.reduce((sum, backup) => sum + backup.size, 0);
-      
+
       return {
         current: currentSize,
         backups: backupsSize,
@@ -432,10 +438,8 @@ export class StateManager {
   private emergencyBackup(): void {
     try {
       const data = JSON.stringify(this.currentState);
-      const compressed = this.options.compressionEnabled 
-        ? SimpleCompression.compress(data)
-        : data;
-      
+      const compressed = this.options.compressionEnabled ? SimpleCompression.compress(data) : data;
+
       sessionStorage.setItem('fc_emergency_backup', compressed);
       localStorage.setItem(STORAGE_KEYS.LAST_BACKUP, Date.now().toString());
     } catch (error) {
@@ -449,13 +453,13 @@ export class StateManager {
   private async storeBackup(backup: StateBackup): Promise<void> {
     try {
       const backups = await this.getAvailableBackups();
-      
+
       // Add new backup
       backups.unshift(backup);
-      
+
       // Limit number of backups
       const limited = backups.slice(0, this.options.maxBackups);
-      
+
       await this.storeBackups(limited);
       localStorage.setItem(STORAGE_KEYS.LAST_BACKUP, backup.timestamp.toString());
     } catch (error) {
@@ -471,17 +475,17 @@ export class StateManager {
     if (!backups || backups.length === 0) {
       return;
     }
-    
+
     try {
       const serialized = JSON.stringify(backups);
-      const compressed = this.options.compressionEnabled 
+      const compressed = this.options.compressionEnabled
         ? SimpleCompression.compress(serialized)
         : serialized;
-      
+
       localStorage.setItem(STORAGE_KEYS.STATE_BACKUPS, compressed);
     } catch (error) {
       console.error('❌ Failed to store backups:', error);
-      
+
       // If storage is full, try to remove oldest backups
       if (error instanceof Error && error.name === 'QuotaExceededError') {
         await this.handleStorageOverflow();
@@ -494,24 +498,25 @@ export class StateManager {
    */
   private async handleStorageOverflow(): Promise<void> {
     console.log('🔄 Handling storage overflow...');
-    
+
     try {
       // Remove oldest backups until we have space
       const backups = await this.getAvailableBackups();
       const sorted = backups.sort((a, b) => b.timestamp - a.timestamp);
-      
-      while (sorted.length > 2) { // Keep at least 2 backups
+
+      while (sorted.length > 2) {
+        // Keep at least 2 backups
         sorted.pop();
-        
+
         if (!sorted || sorted.length === 0) {
           break;
         }
-        
+
         const serialized = JSON.stringify(sorted);
-        const compressed = this.options.compressionEnabled 
+        const compressed = this.options.compressionEnabled
           ? SimpleCompression.compress(serialized)
           : serialized;
-        
+
         try {
           localStorage.setItem(STORAGE_KEYS.STATE_BACKUPS, compressed);
           break; // Success, exit loop
@@ -530,10 +535,8 @@ export class StateManager {
   private async persistCurrentState(): Promise<void> {
     try {
       const data = JSON.stringify(this.currentState);
-      const compressed = this.options.compressionEnabled 
-        ? SimpleCompression.compress(data)
-        : data;
-      
+      const compressed = this.options.compressionEnabled ? SimpleCompression.compress(data) : data;
+
       localStorage.setItem(STORAGE_KEYS.CURRENT_STATE, compressed);
       localStorage.setItem(STORAGE_KEYS.STATE_VERSION, this.options.version || '1.0.0');
     } catch (error) {
@@ -546,7 +549,7 @@ export class StateManager {
    */
   private async getBackupById(id: string): Promise<StateBackup | null> {
     const backups = await this.getAvailableBackups();
-    const found = backups?.find(b => b.id === id);
+    const found = backups?.find((b) => b.id === id);
     return found || null;
   }
 
@@ -555,14 +558,14 @@ export class StateManager {
    */
   private async getBackupByTimestamp(timestamp: number): Promise<StateBackup | null> {
     const backups = await this.getAvailableBackups();
-    
+
     if (!backups || backups.length === 0) {
       return null;
     }
-    
+
     let closest = backups[0]!;
     let minDiff = Math.abs(backups[0]!.timestamp - timestamp);
-    
+
     for (const backup of backups) {
       const diff = Math.abs(backup.timestamp - timestamp);
       if (diff < minDiff) {
@@ -570,7 +573,7 @@ export class StateManager {
         closest = backup;
       }
     }
-    
+
     return closest || null;
   }
 
@@ -579,7 +582,7 @@ export class StateManager {
    */
   private async getLatestBackup(): Promise<StateBackup | null> {
     const backups = await this.getAvailableBackups();
-    return (backups && backups.length > 0) ? backups[0] ?? null : null;
+    return backups && backups.length > 0 ? (backups[0] ?? null) : null;
   }
 
   /**
@@ -591,7 +594,7 @@ export class StateManager {
       if (!backup.id || !backup.timestamp || !backup.state) {
         return false;
       }
-      
+
       // Check checksum
       const stateData = JSON.stringify(backup.state);
       const calculatedChecksum = SimpleCompression.calculateChecksum(stateData);
@@ -599,14 +602,14 @@ export class StateManager {
         console.warn('⚠️ Backup checksum mismatch');
         return false;
       }
-      
+
       // Check if backup is not too old (7 days)
       const maxAge = 7 * 24 * 60 * 60 * 1000;
       if (Date.now() - backup.timestamp > maxAge) {
         console.warn('⚠️ Backup is too old');
         return false;
       }
-      
+
       return true;
     } catch (error) {
       console.error('❌ Backup validation error:', error);
@@ -664,7 +667,7 @@ export class StateManager {
   private extractRouteParams(path: string): Record<string, string> {
     // Simple parameter extraction - enhance as needed
     const params: Record<string, string> = {};
-    
+
     try {
       // Extract numeric IDs from path
       const matches = path?.match(/\/(\d+)/g) || [];
@@ -676,7 +679,7 @@ export class StateManager {
     } catch (error) {
       console.warn('Route parameter extraction failed:', error);
     }
-    
+
     return params;
   }
 
@@ -696,9 +699,9 @@ export class StateManager {
 /**
  * State Recovery Hook for React components
  */
-export function useStateRecovery(queryClient?: QueryClient) {
+export function useStateRecovery(_queryClient?: QueryClient) {
   const stateManager = React.useMemo(() => new StateManager(), []);
-  
+
   const [isRecovering, setIsRecovering] = React.useState(false);
   const [recoveredState, setRecoveredState] = React.useState<Partial<AppState> | null>(null);
 

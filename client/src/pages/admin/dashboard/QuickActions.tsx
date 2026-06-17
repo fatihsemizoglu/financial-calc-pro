@@ -1,8 +1,8 @@
-import { Link } from "wouter";
-import { motion } from "framer-motion";
-import { ChevronRight, Mail, MessageSquare, Users, Calculator, FileText } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Link } from 'wouter';
+import { motion } from 'framer-motion';
+import { ChevronRight, Mail, MessageSquare, Users, Calculator, FileText } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 interface QuickAction {
   href: string;
@@ -54,7 +54,9 @@ export function QuickActions({ quickActions }: QuickActionsProps) {
                     whileTap={{ scale: 0.98 }}
                     className="group flex items-center gap-3 p-4 rounded-xl border border-slate-100 hover:border-purple-200 bg-slate-50/50 hover:bg-purple-50/30 transition-all cursor-pointer"
                   >
-                    <div className={`p-2.5 rounded-lg bg-gradient-to-br ${colorMap[action.color] || 'from-gray-500 to-gray-600'} shadow-lg`}>
+                    <div
+                      className={`p-2.5 rounded-lg bg-gradient-to-br ${colorMap[action.color] || 'from-gray-500 to-gray-600'} shadow-lg`}
+                    >
                       <Icon className="h-5 w-5 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -62,7 +64,10 @@ export function QuickActions({ quickActions }: QuickActionsProps) {
                       <div className="text-xs text-slate-500">{action.desc}</div>
                     </div>
                     {action.badge !== null && action.badge > 0 && (
-                      <Badge variant={action.badgeColor === "destructive" ? "destructive" : "secondary"} className="animate-pulse text-xs">
+                      <Badge
+                        variant={action.badgeColor === 'destructive' ? 'destructive' : 'secondary'}
+                        className="animate-pulse text-xs"
+                      >
                         {action.badge}
                       </Badge>
                     )}

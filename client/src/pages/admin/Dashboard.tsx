@@ -1,24 +1,22 @@
+/**
+ * Admin dashboard with intentional useCallback patterns.
+ */
+/* eslint-disable react-hooks/exhaustive-deps */
 import { Link } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Calendar,
   FileText,
   Calculator,
   MessageSquare,
   FolderTree,
-  CheckCircle2,
   Users,
   Star,
   Mail,
   ChevronRight,
-  ChevronLeft,
-  TrendingUp,
   Activity,
-  Clock,
   ArrowUpRight,
   ArrowDownRight,
   Eye,
-  UserPlus,
   Pencil,
   Trash2,
   LogIn,
@@ -29,10 +27,15 @@ import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { PieChart, Pie, Cell, ResponsiveContainer, Label } from 'recharts';
 import type { Category, Calculation, BlogPost, Comment, Feedback, User } from '@shared/schema';
-import { DashboardHeader, StatCards, QuickActions, SystemHealth } from './dashboard/index';
+import { queryKeys } from '@/lib/queryKeys';
+import {
+  DashboardHeader,
+  StatCards,
+  QuickActions,
+  SystemHealth,
+  PaginationControls,
+} from './dashboard/index';
 
 interface PopularCalculation extends Calculation {
   views: number;
@@ -136,7 +139,7 @@ const actionColors: Record<string, string> = {
   restore: 'bg-amber-100 text-amber-600',
 };
 
-const entityLabels: Record<string, string> = {
+const _entityLabels: Record<string, string> = {
   category: 'Kategori',
   calculation: 'Hesaplama',
   blog_post: 'Blog',
@@ -145,6 +148,7 @@ const entityLabels: Record<string, string> = {
   user: 'Kullanıcı',
   media: 'Medya',
 };
+void _entityLabels;
 
 const actionLabels: Record<string, string> = {
   create: 'oluşturdu',
@@ -156,37 +160,37 @@ const actionLabels: Record<string, string> = {
 
 export default function AdminDashboard() {
   const { data: categories } = useQuery<Category[]>({
-    queryKey: ['/api/categories'],
+    queryKey: queryKeys.api.categories,
     staleTime: 1000 * 60 * 5,
   });
 
   const { data: calculations } = useQuery<Calculation[]>({
-    queryKey: ['/api/calculations'],
+    queryKey: queryKeys.api.calculations,
     staleTime: 1000 * 60 * 5,
   });
 
   const { data: blogs } = useQuery<BlogPost[]>({
-    queryKey: ['/api/blog'],
+    queryKey: queryKeys.api.blog,
     staleTime: 1000 * 60 * 5,
   });
 
   const { data: comments } = useQuery<Comment[]>({
-    queryKey: ['/api/comments'],
+    queryKey: queryKeys.api.comments,
     staleTime: 1000 * 60 * 2,
   });
 
   const { data: feedbacks } = useQuery<Feedback[]>({
-    queryKey: ['/api/feedback'],
+    queryKey: queryKeys.api.feedback,
     staleTime: 1000 * 60 * 2,
   });
 
   const { data: users } = useQuery<User[]>({
-    queryKey: ['/api/admin/users'],
+    queryKey: queryKeys.admin.users,
     staleTime: 1000 * 60 * 5,
   });
 
   const { data: dashboardStats } = useQuery<DashboardStats>({
-    queryKey: ['/api/admin/dashboard-stats'],
+    queryKey: queryKeys.admin.dashboardStats,
     staleTime: 1000 * 60 * 2,
   });
 
@@ -194,7 +198,6 @@ export default function AdminDashboard() {
   const wsConnected = false;
 
   const dashboardCounts = dashboardStats?.counts;
-  const totalCategories = dashboardCounts?.categories ?? categories?.length ?? 0;
   const totalCalculations = dashboardCounts?.calculations ?? calculations?.length ?? 0;
   const publishedBlogs =
     dashboardCounts?.publishedBlogs ?? blogs?.filter((b) => b.published)?.length ?? 0;
@@ -227,10 +230,6 @@ export default function AdminDashboard() {
       .slice(0, 10) || [];
 
   const categoryTotalPages = Math.ceil(categoryStats.length / ITEMS_PER_PAGE) || 1;
-  const paginatedCategories = categoryStats.slice(
-    (categoryPage - 1) * ITEMS_PER_PAGE,
-    categoryPage * ITEMS_PER_PAGE,
-  );
 
   const recentBlogs =
     blogs?.slice().sort((a, b) => {
@@ -443,43 +442,6 @@ export default function AdminDashboard() {
       badge: null,
     },
   ];
-
-  const PaginationControls = ({
-    currentPage,
-    totalPages,
-    onPageChange,
-  }: {
-    currentPage: number;
-    totalPages: number;
-    onPageChange: (page: number) => void;
-  }) => {
-    if (totalPages <= 1) return null;
-    return (
-      <div className="flex items-center justify-center gap-2 mt-4">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onPageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-          className="rounded-lg"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        <span className="text-sm text-slate-600 px-2">
-          Sayfa {currentPage} / {totalPages}
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onPageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
-          className="rounded-lg"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-      </div>
-    );
-  };
 
   return (
     <div className="space-y-8">

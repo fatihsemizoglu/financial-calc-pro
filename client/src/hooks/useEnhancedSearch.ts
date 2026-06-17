@@ -1,7 +1,10 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { fuzzySearch, getSuggestions, type SearchResult as FuzzySearchResult } from '@/lib/search/fuzzySearch';
-import { normalizeTurkish } from '@/lib/search/turkishNormalize';
+import {
+  fuzzySearch,
+  getSuggestions,
+  type SearchResult as FuzzySearchResult,
+} from '@/lib/search/fuzzySearch';
 import logger from '@/lib/logger';
 import type { Calculation, Category } from '@shared/schema';
 
@@ -27,12 +30,12 @@ interface SearchResult {
 }
 
 export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
-  const { 
-    maxResults = 8, 
+  const {
+    maxResults = 8,
     debounceMs = 150,
     enableFuzzy = true,
     enableHistory = true,
-    enableSuggestions = true 
+    enableSuggestions = true,
   } = options;
 
   const [query, setQuery] = useState('');
@@ -41,7 +44,7 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  const { data: calculations, isLoading: isCalculationsLoading } = useQuery<Calculation[]>({
+  const { data: calculations } = useQuery<Calculation[]>({
     queryKey: ['/api/calculations'],
     staleTime: 5 * 60 * 1000, // 5 dakika boyunca fresh tut
   });
@@ -75,12 +78,15 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
     if (!debouncedQuery.trim() || !calculations || calculations.length === 0) {
       return [];
     }
-    
+
     // Search debug logging removed in production
     // console.log('Search: Searching for:', debouncedQuery, 'in', calculations.length, 'calculations');
-    
+
     if (enableFuzzy) {
-      const searchResults = fuzzySearch(debouncedQuery, calculations, { maxResults, threshold: 0.1 });
+      const searchResults = fuzzySearch(debouncedQuery, calculations, {
+        maxResults,
+        threshold: 0.1,
+      });
       console.log('Search: Fuzzy results:', searchResults.length);
       return searchResults.map((r: FuzzySearchResult) => ({
         item: r.item as Calculation,
@@ -89,9 +95,9 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
         matchedTerms: r.matchedTerms || [],
       }));
     }
-    
+
     const filteredResults = calculations
-      .filter(calc => {
+      .filter((calc) => {
         const queryLower = debouncedQuery.toLowerCase();
         const titleMatch = calc.title.toLowerCase().includes(queryLower);
         const descMatch = calc.description?.toLowerCase().includes(queryLower);
@@ -99,96 +105,122 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
         return titleMatch || descMatch || catMatch;
       })
       .slice(0, maxResults)
-      .map(item => ({
+      .map((item) => ({
         item,
         score: 1,
         matchType: 'exact' as const,
         matchedTerms: [] as string[],
       }));
-    
+
     console.log('Search: Filtered results:', filteredResults.length);
     return filteredResults;
   }, [debouncedQuery, calculations, maxResults, enableFuzzy]);
 
   const suggestions = useMemo((): string[] => {
-    if (!enableSuggestions || !debouncedQuery.trim() || debouncedQuery.length < 2 || !calculations) {
+    if (
+      !enableSuggestions ||
+      !debouncedQuery.trim() ||
+      debouncedQuery.length < 2 ||
+      !calculations
+    ) {
       return [];
     }
     return getSuggestions(debouncedQuery, calculations, 5);
   }, [debouncedQuery, calculations, enableSuggestions]);
 
-  const saveToHistory = useCallback((searchQuery: string, resultCount: number = 0) => {
-    if (!enableHistory || !searchQuery.trim()) return;
-    
-    const updated = [
-      { query: searchQuery, timestamp: Date.now(), resultCount },
-      ...history.filter(h => h.query !== searchQuery)
-    ].slice(0, 10);
-    
-    setHistory(updated);
-    localStorage.setItem('searchHistory', JSON.stringify(updated));
-  }, [history, enableHistory]);
+  const saveToHistory = useCallback(
+    (searchQuery: string, resultCount: number = 0) => {
+      if (!enableHistory || !searchQuery.trim()) return;
+
+      const updated = [
+        { query: searchQuery, timestamp: Date.now(), resultCount },
+        ...history.filter((h) => h.query !== searchQuery),
+      ].slice(0, 10);
+
+      setHistory(updated);
+      localStorage.setItem('searchHistory', JSON.stringify(updated));
+    },
+    [history, enableHistory],
+  );
 
   const clearHistory = useCallback(() => {
     setHistory([]);
     localStorage.removeItem('searchHistory');
   }, []);
 
-  const executeSearch = useCallback((searchQuery?: string) => {
-    const q = searchQuery || query;
-    if (!q.trim()) return;
-    saveToHistory(q, results.length);
-    window.location.href = `/arama?q=${encodeURIComponent(q)}`;
-  }, [query, results.length, saveToHistory]);
+  const executeSearch = useCallback(
+    (searchQuery?: string) => {
+      const q = searchQuery || query;
+      if (!q.trim()) return;
+      saveToHistory(q, results.length);
+      window.location.href = `/arama?q=${encodeURIComponent(q)}`;
+    },
+    [query, results.length, saveToHistory],
+  );
 
-  const navigateToResult = useCallback((result: SearchResult) => {
-    saveToHistory(query, 1);
-    window.location.href = `/hesaplama/${result.item.slug}`;
-  }, [query, saveToHistory]);
+  const navigateToResult = useCallback(
+    (result: SearchResult) => {
+      saveToHistory(query, 1);
+      window.location.href = `/hesaplama/${result.item.slug}`;
+    },
+    [query, saveToHistory],
+  );
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    const totalItems = results.length + suggestions.length + (enableHistory ? history.length : 0) + 1;
-    
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        setFocusedIndex(prev => (prev + 1) % totalItems);
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        setFocusedIndex(prev => (prev - 1 + totalItems) % totalItems);
-        break;
-      case 'Enter':
-        e.preventDefault();
-        if (focusedIndex === 0) {
-          executeSearch();
-        } else if (focusedIndex <= results.length) {
-          const result = results[focusedIndex - 1];
-          if (result) navigateToResult(result);
-        } else if (focusedIndex <= results.length + suggestions.length) {
-          const suggestionIndex = focusedIndex - results.length - 1;
-          const suggestion = suggestions[suggestionIndex];
-          if (suggestion) {
-            setQuery(suggestion);
-            executeSearch(suggestion);
-          }
-        } else if (enableHistory) {
-          const historyIndex = focusedIndex - results.length - suggestions.length - 1;
-          if (historyIndex < history.length) {
-            const histItem = history[historyIndex];
-            if (histItem) {
-              setQuery(histItem.query);
-              saveToHistory(histItem.query, histItem.resultCount || 0);
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      const totalItems =
+        results.length + suggestions.length + (enableHistory ? history.length : 0) + 1;
+
+      switch (e.key) {
+        case 'ArrowDown':
+          e.preventDefault();
+          setFocusedIndex((prev) => (prev + 1) % totalItems);
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          setFocusedIndex((prev) => (prev - 1 + totalItems) % totalItems);
+          break;
+        case 'Enter':
+          e.preventDefault();
+          if (focusedIndex === 0) {
+            executeSearch();
+          } else if (focusedIndex <= results.length) {
+            const result = results[focusedIndex - 1];
+            if (result) navigateToResult(result);
+          } else if (focusedIndex <= results.length + suggestions.length) {
+            const suggestionIndex = focusedIndex - results.length - 1;
+            const suggestion = suggestions[suggestionIndex];
+            if (suggestion) {
+              executeSearch(suggestion);
+            }
+          } else if (enableHistory) {
+            const historyIndex = focusedIndex - results.length - suggestions.length - 1;
+            if (historyIndex < history.length) {
+              const histItem = history[historyIndex];
+              if (histItem) {
+                setQuery(histItem.query);
+                saveToHistory(histItem.query, histItem.resultCount || 0);
+              }
             }
           }
-        }
-        break;
-      case 'Escape':
-        setFocusedIndex(-1);
-        setIsSearchOpen(false);
-        break;
-    }
-  }, [results, suggestions, history, query, enableHistory, executeSearch, navigateToResult, saveToHistory]);
+          break;
+        case 'Escape':
+          setFocusedIndex(-1);
+          setIsSearchOpen(false);
+          break;
+      }
+    },
+    [
+      results,
+      suggestions,
+      history,
+      focusedIndex,
+      enableHistory,
+      executeSearch,
+      navigateToResult,
+      saveToHistory,
+    ],
+  );
 
   const openSearch = useCallback(() => {
     setIsSearchOpen(true);

@@ -352,7 +352,12 @@ export const db = {
         params.set('search', options.search);
       }
       const response = await fetch(`${API_BASE_URL}/calculations?${params.toString()}`);
-      return handleResponse<{ data: CalculationData[]; total: number; page: number; limit: number }>(response);
+      return handleResponse<{
+        data: CalculationData[];
+        total: number;
+        page: number;
+        limit: number;
+      }>(response);
     },
 
     getById: async (id: string) => {

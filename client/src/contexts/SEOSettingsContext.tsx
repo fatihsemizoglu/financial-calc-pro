@@ -62,7 +62,9 @@ export function SEOProvider({ children }: SEOProviderProps) {
             ? JSON.parse(serverSettings.seo)
             : serverSettings.seo;
         setSeoState((prev) => ({ ...prev, ...seoData }));
-      } catch (e) {}
+      } catch {
+        // Ignore parse errors and keep previous SEO state
+      }
     }
   }, [serverSettings]);
 

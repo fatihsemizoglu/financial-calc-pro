@@ -75,7 +75,10 @@ export default function EmbedWidget() {
       return left;
     };
     const parseFactor = (): number => {
-      if (tokens[pos] === '-') { pos++; return -parseFactor(); }
+      if (tokens[pos] === '-') {
+        pos++;
+        return -parseFactor();
+      }
       if (tokens[pos] === '(') {
         pos++;
         const val = parseExpr();
@@ -100,8 +103,11 @@ export default function EmbedWidget() {
         Object.entries(formData).forEach(([field, value]) => {
           result = result.replace(new RegExp(`\\{${field}\\}`, 'g'), value);
         });
-        try { calculated[key] = safeEval(result); }
-        catch { calculated[key] = 'Hata'; }
+        try {
+          calculated[key] = safeEval(result);
+        } catch {
+          calculated[key] = 'Hata';
+        }
       });
       setResults(calculated);
     } catch {
@@ -123,7 +129,9 @@ export default function EmbedWidget() {
     if (!hasCalculated.current) return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(calculate, 300);
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
   }, [formData, calculate]);
 
   if (isLoading) {
@@ -173,7 +181,9 @@ export default function EmbedWidget() {
                 <input
                   type={field.type === 'number' ? 'number' : 'text'}
                   value={formData[field.name] || ''}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, [field.name]: e.target.value }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, [field.name]: e.target.value }))
+                  }
                   placeholder={field.placeholder || ''}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                 />
@@ -193,7 +203,10 @@ export default function EmbedWidget() {
                     </span>
                     <span className="text-sm font-bold bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent">
                       {typeof value === 'number'
-                        ? value.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                        ? value.toLocaleString('tr-TR', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })
                         : value}
                     </span>
                   </div>
@@ -205,7 +218,11 @@ export default function EmbedWidget() {
 
         {/* Footer link */}
         <a
-          href={typeof window !== 'undefined' ? window.location.origin : 'https://financialcalcpro.vercel.app'}
+          href={
+            typeof window !== 'undefined'
+              ? window.location.origin
+              : 'https://financialcalcpro.vercel.app'
+          }
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-center gap-1 mt-3 text-xs text-slate-500 hover:text-blue-600 transition-colors"

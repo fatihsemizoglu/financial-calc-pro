@@ -13,10 +13,7 @@ import {
   ChevronRight,
   Home,
   Shield,
-  Image,
-  Activity,
   CalendarDays,
-  Trash2,
   Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';

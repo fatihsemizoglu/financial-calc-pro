@@ -1,9 +1,9 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, X, FileText, Clock, Calendar, User } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { useState, useMemo } from "react";
-import type { BlogPost } from "@shared/schema";
+import { motion, AnimatePresence } from 'framer-motion';
+import { Search, X, FileText, Calendar, ArrowRight } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { useState, useMemo } from 'react';
+import type { BlogPost } from '@shared/schema';
 
 interface BlogSearchBarProps {
   blogs: BlogPost[];
@@ -13,12 +13,12 @@ interface BlogSearchBarProps {
   placeholder?: string;
 }
 
-export function BlogSearchBar({ 
-  blogs, 
-  value, 
-  onChange, 
+export function BlogSearchBar({
+  blogs,
+  value,
+  onChange,
   onSelect,
-  placeholder = "Blog yazılarında ara..."
+  placeholder = 'Blog yazılarında ara...',
 }: BlogSearchBarProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
@@ -27,40 +27,43 @@ export function BlogSearchBar({
   const filteredBlogs = useMemo(() => {
     if (!value.trim()) return [];
     const query = value.toLowerCase();
-    return blogs.filter(blog => 
-      blog.title.toLowerCase().includes(query) ||
-      (blog.excerpt?.toLowerCase() || "").includes(query) ||
-      (blog.category?.toLowerCase() || "").includes(query)
-    ).slice(0, 6);
+    return blogs
+      .filter(
+        (blog) =>
+          blog.title.toLowerCase().includes(query) ||
+          (blog.excerpt?.toLowerCase() || '').includes(query) ||
+          (blog.category?.toLowerCase() || '').includes(query),
+      )
+      .slice(0, 6);
   }, [blogs, value]);
 
   const formatDate = (date: Date | string | null | undefined) => {
-    if (!date) return "-";
+    if (!date) return '-';
     const dateObj = date instanceof Date ? date : new Date(date);
-    return dateObj.toLocaleDateString("tr-TR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric"
+    return dateObj.toLocaleDateString('tr-TR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
     });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     const items = filteredBlogs.length;
-    
+
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault();
-        setFocusedIndex(prev => Math.min(prev + 1, items - 1));
+        setFocusedIndex((prev) => Math.min(prev + 1, items - 1));
         break;
       case 'ArrowUp':
         e.preventDefault();
-        setFocusedIndex(prev => Math.max(prev - 1, 0));
+        setFocusedIndex((prev) => Math.max(prev - 1, 0));
         break;
       case 'Enter':
         e.preventDefault();
         if (focusedIndex >= 0 && filteredBlogs[focusedIndex]) {
           onSelect(filteredBlogs[focusedIndex]);
-          onChange("");
+          onChange('');
         }
         break;
       case 'Escape':
@@ -72,18 +75,18 @@ export function BlogSearchBar({
 
   const dropdownVariants = {
     hidden: { opacity: 0, y: -10, scale: 0.95 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
+    visible: {
+      opacity: 1,
+      y: 0,
       scale: 1,
-      transition: { duration: 0.2, ease: "easeOut" }
+      transition: { duration: 0.2, ease: 'easeOut' },
     },
-    exit: { 
-      opacity: 0, 
-      y: -10, 
+    exit: {
+      opacity: 0,
+      y: -10,
       scale: 0.95,
-      transition: { duration: 0.15, ease: "easeIn" }
-    }
+      transition: { duration: 0.15, ease: 'easeIn' },
+    },
   };
 
   return (
@@ -94,11 +97,11 @@ export function BlogSearchBar({
         transition={{ duration: 0.2 }}
       >
         <div className="absolute -inset-1 bg-gradient-to-r from-violet-400 via-purple-400 to-indigo-400 rounded-2xl blur opacity-15" />
-        
+
         <div className="relative glass-card rounded-2xl p-2">
           <div className="relative flex items-center gap-2">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-violet-500" />
-            
+
             <Input
               type="text"
               placeholder={placeholder}
@@ -112,14 +115,14 @@ export function BlogSearchBar({
               onKeyDown={handleKeyDown}
               className="pl-12 pr-28 py-4 text-base bg-transparent border-0 focus:ring-0 placeholder:text-slate-400 rounded-xl"
             />
-            
+
             <div className="absolute right-3 flex items-center gap-2">
               {value && (
                 <motion.button
                   initial={{ opacity: 0, scale: 0 }}
                   animate={{ opacity: 1, scale: 1 }}
                   onClick={() => {
-                    onChange("");
+                    onChange('');
                     setFocusedIndex(-1);
                   }}
                   className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
@@ -127,7 +130,7 @@ export function BlogSearchBar({
                   <X className="h-4 w-4" />
                 </motion.button>
               )}
-              
+
               <Button
                 size="sm"
                 className="bg-gradient-to-r from-violet-500 to-purple-600 text-white px-4 py-2 rounded-lg font-medium text-sm shadow-lg hover:shadow-xl transition-all"
@@ -137,7 +140,7 @@ export function BlogSearchBar({
                     const firstBlog = filteredBlogs[0];
                     if (firstBlog) {
                       onSelect(firstBlog);
-                      onChange("");
+                      onChange('');
                     }
                   }
                 }}
@@ -170,39 +173,39 @@ export function BlogSearchBar({
                     <motion.button
                       key={blog.id}
                       className={`w-full flex items-start gap-3 p-3 rounded-xl transition-all ${
-                        focusedIndex === idx 
-                          ? 'bg-violet-100' 
-                          : 'hover:bg-violet-50'
+                        focusedIndex === idx ? 'bg-violet-100' : 'hover:bg-violet-50'
                       }`}
                       onMouseEnter={() => setFocusedIndex(idx)}
                       onClick={() => {
                         onSelect(blog);
-                        onChange("");
+                        onChange('');
                       }}
                     >
-                      <div className={`w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 ${
-                        focusedIndex === idx 
-                          ? 'bg-violet-500' 
-                          : 'bg-violet-100'
-                      } flex items-center justify-center`}>
+                      <div
+                        className={`w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 ${
+                          focusedIndex === idx ? 'bg-violet-500' : 'bg-violet-100'
+                        } flex items-center justify-center`}
+                      >
                         {blog.featuredImage ? (
-                          <img 
-                            src={blog.featuredImage} 
+                          <img
+                            src={blog.featuredImage}
                             alt={blog.title}
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <FileText className={`h-5 w-5 ${
-                            focusedIndex === idx ? 'text-white' : 'text-violet-500'
-                          }`} />
+                          <FileText
+                            className={`h-5 w-5 ${
+                              focusedIndex === idx ? 'text-white' : 'text-violet-500'
+                            }`}
+                          />
                         )}
                       </div>
                       <div className="flex-1 text-left min-w-0">
-                        <p className={`font-medium line-clamp-1 ${
-                          focusedIndex === idx 
-                            ? 'text-violet-700' 
-                            : 'text-slate-700'
-                        }`}>
+                        <p
+                          className={`font-medium line-clamp-1 ${
+                            focusedIndex === idx ? 'text-violet-700' : 'text-slate-700'
+                          }`}
+                        >
                           {blog.title}
                         </p>
                         <div className="flex items-center gap-2 mt-1 text-xs text-slate-500">
@@ -218,10 +221,7 @@ export function BlogSearchBar({
                         </div>
                       </div>
                       {focusedIndex === idx && (
-                        <motion.div
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                        >
+                        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
                           <ArrowRight className="h-4 w-4 text-violet-500" />
                         </motion.div>
                       )}
@@ -242,6 +242,3 @@ export function BlogSearchBar({
     </div>
   );
 }
-
-// Helper import for ArrowRight
-import { ArrowRight } from "lucide-react";

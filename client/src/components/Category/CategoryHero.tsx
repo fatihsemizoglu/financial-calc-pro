@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Sparkles, Calculator, ArrowDown } from 'lucide-react';
+import { Sparkles, ArrowDown } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { CategorySearch } from '@/components/Search/CategorySearch';
 import React from 'react';

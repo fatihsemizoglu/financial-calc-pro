@@ -45,27 +45,102 @@ export interface BankStatementExtraction {
 const CATEGORY_KEYWORDS: Array<{ category: TransactionCategory; patterns: RegExp[] }> = [
   {
     category: 'salary',
-    patterns: [/\bmaa[şs]\w*/i, /\bmaa[şs]\s*ödemesi/i, /\bsalary\b/i, /\b(?:net|br[uü]t)\s*[öo]dem/i, /\bpersonel\s*[öo]demesi/i, /\b[iı]ş[uü]cret/i],
+    patterns: [
+      /\bmaa[şs]\w*/i,
+      /\bmaa[şs]\s*ödemesi/i,
+      /\bsalary\b/i,
+      /\b(?:net|br[uü]t)\s*[öo]dem/i,
+      /\bpersonel\s*[öo]demesi/i,
+      /\b[iı]ş[uü]cret/i,
+    ],
   },
   {
     category: 'transfer',
-    patterns: [/\b(?:eft|fast|havale)\b/i, /\bg[öo]nder[ıi]c[ıi]\b/i, /\bal[ıi]c[ıi]\b/i, /\bvirman\b/i, /\btransfer\b/i],
+    patterns: [
+      /\b(?:eft|fast|havale)\b/i,
+      /\bg[öo]nder[ıi]c[ıi]\b/i,
+      /\bal[ıi]c[ıi]\b/i,
+      /\bvirman\b/i,
+      /\btransfer\b/i,
+    ],
   },
   {
     category: 'food',
-    patterns: [/\bmarket\b/i, /\bmigros\b/i, /\ba101\b/i, /\bbim\b/i, /\bcarrefour\b/i, /\byemeksepeti\b/i, /\bgetir\b/i, /\btrendyol\s*yemek\b/i, /\bşok\b/i, /\bo[ğg]uz[ıi]?\b/i, /\bstarbucks\b/i, /\bmcdonald\b/i, /\bburger\b/i, /\bpizza\b/i, /\bkafe\b/i, /\brestor[an]n?\b/i],
+    patterns: [
+      /\bmarket\b/i,
+      /\bmigros\b/i,
+      /\ba101\b/i,
+      /\bbim\b/i,
+      /\bcarrefour\b/i,
+      /\byemeksepeti\b/i,
+      /\bgetir\b/i,
+      /\btrendyol\s*yemek\b/i,
+      /\bşok\b/i,
+      /\bo[ğg]uz[ıi]?\b/i,
+      /\bstarbucks\b/i,
+      /\bmcdonald\b/i,
+      /\bburger\b/i,
+      /\bpizza\b/i,
+      /\bkafe\b/i,
+      /\brestor[an]n?\b/i,
+    ],
   },
   {
     category: 'transport',
-    patterns: [/\bakaryak[ıi]t\b/i, /\bopet\b/i, /\bpetrol\s*ofisi\b/i, /\bbp\b/i, /\bshell\b/i, /\buber\b/i, /\bbitaksi\b/i, /\btaksi\b/i, /\bmetro\b/i, /\biett\b/i, /\bkkart\b/i, /\boto[ğg]ol\b/i, /\bopla[şs]\b/i, /\bulas[ıi]m\b/i],
+    patterns: [
+      /\bakaryak[ıi]t\b/i,
+      /\bopet\b/i,
+      /\bpetrol\s*ofisi\b/i,
+      /\bbp\b/i,
+      /\bshell\b/i,
+      /\buber\b/i,
+      /\bbitaksi\b/i,
+      /\btaksi\b/i,
+      /\bmetro\b/i,
+      /\biett\b/i,
+      /\bkkart\b/i,
+      /\boto[ğg]ol\b/i,
+      /\bopla[şs]\b/i,
+      /\bulas[ıi]m\b/i,
+    ],
   },
   {
     category: 'bill',
-    patterns: [/\belektrik\b/i, /\bck\s*enerji\b/i, /\beda[şs]\b/i, /\bbedas\b/i, /\bsu\s*faturas[ıi]\b/i, /\bisk[iı]\b/i, /\bdo[ğg]algaz\b/i, /\b[ıi]gdas\b/i, /\binternet\b/i, /\bt[üu]rkcell\b/i, /\bvodafone\b/i, /\bturk\s*telekom\b/i, /\bfiber\b/i, /\by[ıi]ld[ıi]z\s*kablo\b/i, /\bd[ıi]g[ıi]t[üu]rk\b/i, /\bnfatura\b/i],
+    patterns: [
+      /\belektrik\b/i,
+      /\bck\s*enerji\b/i,
+      /\beda[şs]\b/i,
+      /\bbedas\b/i,
+      /\bsu\s*faturas[ıi]\b/i,
+      /\bisk[iı]\b/i,
+      /\bdo[ğg]algaz\b/i,
+      /\b[ıi]gdas\b/i,
+      /\binternet\b/i,
+      /\bt[üu]rkcell\b/i,
+      /\bvodafone\b/i,
+      /\bturk\s*telekom\b/i,
+      /\bfiber\b/i,
+      /\by[ıi]ld[ıi]z\s*kablo\b/i,
+      /\bd[ıi]g[ıi]t[üu]rk\b/i,
+      /\bnfatura\b/i,
+    ],
   },
   {
     category: 'shopping',
-    patterns: [/\btrendyol\b/i, /\bhepsiburada\b/i, /\bn11\b/i, /\bgittigidiyor\b/i, /\bamazon\b/i, /\bal[ıi][şs]ver[ıi]ş\b/i, /\bmoda\b/i, /\bg[ıi]y[ıi]m\b/i, /\bzek[ıi]\b/i, /\blc\s*waikiki\b/i, /\bkoton\b/i, /\bmavi\b/i],
+    patterns: [
+      /\btrendyol\b/i,
+      /\bhepsiburada\b/i,
+      /\bn11\b/i,
+      /\bgittigidiyor\b/i,
+      /\bamazon\b/i,
+      /\bal[ıi][şs]ver[ıi]ş\b/i,
+      /\bmoda\b/i,
+      /\bg[ıi]y[ıi]m\b/i,
+      /\bzek[ıi]\b/i,
+      /\blc\s*waikiki\b/i,
+      /\bkoton\b/i,
+      /\bmavi\b/i,
+    ],
   },
   {
     category: 'rent',
@@ -73,7 +148,16 @@ const CATEGORY_KEYWORDS: Array<{ category: TransactionCategory; patterns: RegExp
   },
   {
     category: 'tax',
-    patterns: [/\bvergi\b/i, /\bg[iı]b\b/i, /\bmaliye\b/i, /\bsgk\b/i, /\bba[ğg]kur\b/i, /\be[ğg]tim\s*vergisi/i, /\bmotorlu\s*ta[şs][ıi]t/i, /\btapu\s*harc[ıi]\b/i],
+    patterns: [
+      /\bvergi\b/i,
+      /\bg[iı]b\b/i,
+      /\bmaliye\b/i,
+      /\bsgk\b/i,
+      /\bba[ğg]kur\b/i,
+      /\be[ğg]tim\s*vergisi/i,
+      /\bmotorlu\s*ta[şs][ıi]t/i,
+      /\btapu\s*harc[ıi]\b/i,
+    ],
   },
   {
     category: 'atm',
@@ -81,11 +165,31 @@ const CATEGORY_KEYWORDS: Array<{ category: TransactionCategory; patterns: RegExp
   },
   {
     category: 'subscription',
-    patterns: [/\babone[li]?l[ıi]k\b/i, /\bnetflix\b/i, /\bspotify\b/i, /\byoutube\b/i, /\bdisney\b/i, /\bexxen\b/i, /\bblutv\b/i, /\bapple\b/i, /\bgoogle\s*(?:one|play)/i, /\bmicrosoft\b/i, /\bgithub\b/i],
+    patterns: [
+      /\babone[li]?l[ıi]k\b/i,
+      /\bnetflix\b/i,
+      /\bspotify\b/i,
+      /\byoutube\b/i,
+      /\bdisney\b/i,
+      /\bexxen\b/i,
+      /\bblutv\b/i,
+      /\bapple\b/i,
+      /\bgoogle\s*(?:one|play)/i,
+      /\bmicrosoft\b/i,
+      /\bgithub\b/i,
+    ],
   },
   {
     category: 'health',
-    patterns: [/\beczane\b/i, /\bhastane\b/i, /\bt[ıi]p\b/i, /\bdoktor\b/i, /\bsa[ğg]l[ıi]k\b/i, /\bmedikal\b/i, /\bsigorta\b/i],
+    patterns: [
+      /\beczane\b/i,
+      /\bhastane\b/i,
+      /\bt[ıi]p\b/i,
+      /\bdoktor\b/i,
+      /\bsa[ğg]l[ıi]k\b/i,
+      /\bmedikal\b/i,
+      /\bsigorta\b/i,
+    ],
   },
   {
     category: 'education',
@@ -93,7 +197,15 @@ const CATEGORY_KEYWORDS: Array<{ category: TransactionCategory; patterns: RegExp
   },
   {
     category: 'entertainment',
-    patterns: [/\bsinema\b/i, /\btheater\b/i, /\bkonser\b/i, /\bbileti\b/i, /\b[eE]\s*glence\b/i, /\bkumar\b/i, /\bcasino\b/i],
+    patterns: [
+      /\bsinema\b/i,
+      /\btheater\b/i,
+      /\bkonser\b/i,
+      /\bbileti\b/i,
+      /\b[eE]\s*glence\b/i,
+      /\bkumar\b/i,
+      /\bcasino\b/i,
+    ],
   },
 ];
 
@@ -139,10 +251,13 @@ function detectBank(text: string): string | null {
 // Common Turkish bank header patterns
 const HEADER_PATTERNS = {
   iban: /(?:iban[\s:]*|tr[\s:]*)?tr\d{2}\s*\d{4}\s*\d{4}\s*\d{4}\s*\d{4}\s*\d{4}\s*\d{2}/i,
-  period: /(?:d[öo]nem|tarih\s*aral[ıi][ğg][ıi])[\s:]*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\s*[-–]\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})/i,
-  opening: /(?:d[öo]nem\s*ba[şs][ıi]|a[çc][ıi]l[ıi]\s*bakiye|ba[şs]lang[ıi][çc]\s*bakiye)[\s:]*([\d.,-]+)/i,
+  period:
+    /(?:d[öo]nem|tarih\s*aral[ıi][ğg][ıi])[\s:]*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\s*[-–]\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})/i,
+  opening:
+    /(?:d[öo]nem\s*ba[şs][ıi]|a[çc][ıi]l[ıi]\s*bakiye|ba[şs]lang[ıi][çc]\s*bakiye)[\s:]*([\d.,-]+)/i,
   closing: /(?:d[öo]nem\s*son[ıi]|kapan[ıi]\u015f\s*bakiye|son\s*bakiye)[\s:]*([\d.,-]+)/i,
-  accountHolder: /(?:hesap\s*sahibi|ad[ıi]\s*soyad[ıi]|m[üu]\u015fteri)[\s:]+([a-zA-Z\u00e7\u011f\u0131\u00f6\u015f\u00fc\u00c7\u011e\u0130\u00d6\u015e\u00dc\s]{3,50})/i,
+  accountHolder:
+    /(?:hesap\s*sahibi|ad[ıi]\s*soyad[ıi]|m[üu]\u015fteri)[\s:]+([a-zA-Z\u00e7\u011f\u0131\u00f6\u015f\u00fc\u00c7\u011e\u0130\u00d6\u015e\u00dc\s]{3,50})/i,
 };
 
 export function looksLikeBankStatement(text: string): boolean {
@@ -173,8 +288,10 @@ export function parseBankStatement(rawText: string): BankStatementExtraction {
   if (periodMatch) {
     const d1 = parseTrDate(periodMatch[1]);
     const d2 = parseTrDate(periodMatch[2]);
-    if (d1) periodStart = `${d1.getFullYear()}-${String(d1.getMonth() + 1).padStart(2, '0')}-${String(d1.getDate()).padStart(2, '0')}`;
-    if (d2) periodEnd = `${d2.getFullYear()}-${String(d2.getMonth() + 1).padStart(2, '0')}-${String(d2.getDate()).padStart(2, '0')}`;
+    if (d1)
+      periodStart = `${d1.getFullYear()}-${String(d1.getMonth() + 1).padStart(2, '0')}-${String(d1.getDate()).padStart(2, '0')}`;
+    if (d2)
+      periodEnd = `${d2.getFullYear()}-${String(d2.getMonth() + 1).padStart(2, '0')}-${String(d2.getDate()).padStart(2, '0')}`;
   }
 
   const openingBalance = parseTrNumber(text.match(HEADER_PATTERNS.opening)?.[1]) ?? null;
@@ -232,7 +349,10 @@ function findFirstStringBank(text: string, pattern: RegExp): string | null {
 }
 
 function extractTransactions(text: string): BankTransaction[] {
-  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  const lines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
   const txs: BankTransaction[] = [];
   const seen = new Set<string>();
   const MAX_TX = 200;
@@ -246,7 +366,12 @@ function extractTransactions(text: string): BankTransaction[] {
     if (txs.length >= MAX_TX) break;
 
     // Skip header/footer/empty lines
-    if (/^(?:tarih|hesap|iban|bakiye|ekstre|banka|şube|müşteri|no[\s:]|sayfa|toplam|devir)/i.test(line)) continue;
+    if (
+      /^(?:tarih|hesap|iban|bakiye|ekstre|banka|şube|müşteri|no[\s:]|sayfa|toplam|devir)/i.test(
+        line,
+      )
+    )
+      continue;
     if (line.length < 10) continue;
 
     // Try to extract date at start
@@ -329,5 +454,3 @@ function extractTransactions(text: string): BankTransaction[] {
 
   return txs;
 }
-
-

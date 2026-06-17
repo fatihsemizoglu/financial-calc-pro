@@ -48,12 +48,6 @@ function mysqlDateToPg(mysqlDate: string | null): string | null {
   return mysqlDate.replace(' ', 'T');
 }
 
-function escapeHtmlForPg(html: string | null): string | null {
-  if (!html) return null;
-  // PostgreSQL handles HTML content fine in TEXT columns
-  return html;
-}
-
 // ============================================================
 // MIGRATION FUNCTIONS
 // ============================================================

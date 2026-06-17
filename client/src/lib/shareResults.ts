@@ -55,7 +55,10 @@ function humanizeKey(key: string): string {
 }
 
 /** Build a WhatsApp share URL for a calculation result. */
-export function buildWhatsAppUrl(calculation: Pick<Calculation, 'title' | 'slug'>, results: Record<string, number | string>): string {
+export function buildWhatsAppUrl(
+  calculation: Pick<Calculation, 'title' | 'slug'>,
+  results: Record<string, number | string>,
+): string {
   const lines = [
     `*${calculation.title}* — Sonuçlar`,
     '',
@@ -70,7 +73,10 @@ export function buildWhatsAppUrl(calculation: Pick<Calculation, 'title' | 'slug'
 }
 
 /** Build a mailto: URL for a calculation result. */
-export function buildEmailUrl(calculation: Pick<Calculation, 'title' | 'slug'>, results: Record<string, number | string>): string {
+export function buildEmailUrl(
+  calculation: Pick<Calculation, 'title' | 'slug'>,
+  results: Record<string, number | string>,
+): string {
   const subject = encodeURIComponent(`${calculation.title} — Hesaplama Sonucu`);
   const body = encodeURIComponent(
     [

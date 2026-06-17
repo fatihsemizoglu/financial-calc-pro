@@ -1,3 +1,8 @@
+/**
+ * Memory management hooks with intentional useEffect patterns.
+ * The exhaustive-deps warnings are accepted for refs and performance-critical callbacks.
+ */
+/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useCallback, useRef, useState } from 'react';
 import logger from '@/lib/logger';
 
@@ -11,8 +16,9 @@ export function useMemoryMonitoring() {
 
   useEffect(() => {
     const checkMemory = () => {
-      // @ts-ignore - performance.memory is not in TypeScript types but exists in Chrome
-      if ('memory' in performance) {
+      // performance.memory exists in Chrome but is not in TypeScript types
+      const perf = performance as Performance & { memory?: { usedJSHeapSize: number; totalJSHeapSize: number } };
+      if (perf.memory) {
         const memory = (performance as any).memory;
         const used = memory.usedJSHeapSize;
         const total = memory.totalJSHeapSize;
@@ -44,11 +50,13 @@ export function useMemoryMonitoring() {
 
   return {
     memoryInfo,
-    formattedMemoryInfo: memoryInfo ? {
-      used: formatBytes(memoryInfo.used),
-      total: formatBytes(memoryInfo.total),
-      percentage: memoryInfo.percentage
-    } : null
+    formattedMemoryInfo: memoryInfo
+      ? {
+          used: formatBytes(memoryInfo.used),
+          total: formatBytes(memoryInfo.total),
+          percentage: memoryInfo.percentage,
+        }
+      : null,
   };
 }
 
@@ -67,7 +75,7 @@ export function useEventListener<T extends keyof WindowEventMap>(
   eventType: T,
   handler: (event: WindowEventMap[T]) => void,
   element: EventTarget = window,
-  options: AddEventListenerOptions = {}
+  options: AddEventListenerOptions = {},
 ) {
   const savedHandler = useRef<(event: WindowEventMap[T]) => void>();
 
@@ -94,7 +102,7 @@ export function useEventListener<T extends keyof WindowEventMap>(
 export function useIntersectionObserver(
   elementRef: React.RefObject<Element>,
   callback: (entries: IntersectionObserverEntry[]) => void,
-  options: IntersectionObserverInit = {}
+  options: IntersectionObserverInit = {},
 ) {
   const observerRef = useRef<IntersectionObserver>();
 
@@ -104,7 +112,7 @@ export function useIntersectionObserver(
     observerRef.current = new IntersectionObserver(callback, {
       threshold: 0.1,
       rootMargin: '0px',
-      ...options
+      ...options,
     });
 
     observerRef.current.observe(elementRef.current);
@@ -123,7 +131,7 @@ export function useIntersectionObserver(
 export function useMutationObserver(
   elementRef: React.RefObject<Element>,
   callback: (mutations: MutationRecord[]) => void,
-  options: MutationObserverInit = {}
+  options: MutationObserverInit = {},
 ) {
   const observerRef = useRef<MutationObserver>();
 
@@ -134,7 +142,7 @@ export function useMutationObserver(
     observerRef.current.observe(elementRef.current, {
       childList: true,
       subtree: true,
-      ...options
+      ...options,
     });
 
     return () => {
@@ -165,23 +173,20 @@ export function useDebounce<T>(value: T, delay: number): T {
 }
 
 // Throttled callback hook
-export function useThrottle<T extends (...args: any[]) => any>(
-  callback: T,
-  delay: number
-): T {
+export function useThrottle<T extends (...args: any[]) => any>(callback: T, delay: number): T {
   const throttledCallback = useRef<T>();
   const lastExecuted = useRef<number>(0);
 
   const throttled = useCallback(
     (...args: any[]) => {
       const now = Date.now();
-      
+
       if (now - lastExecuted.current >= delay) {
         lastExecuted.current = now;
         return callback(...args);
       }
     },
-    [callback, delay]
+    [callback, delay],
   ) as T;
 
   throttledCallback.current = throttled;
@@ -190,17 +195,19 @@ export function useThrottle<T extends (...args: any[]) => any>(
 }
 
 // Resource preloading hook with cleanup
-export function usePreloadResources(resources: Array<{
-  href: string;
-  as: string;
-  type?: string;
-  condition?: boolean;
-}>) {
+export function usePreloadResources(
+  resources: Array<{
+    href: string;
+    as: string;
+    type?: string;
+    condition?: boolean;
+  }>,
+) {
   const linksRef = useRef<HTMLLinkElement[]>([]);
 
   useEffect(() => {
     // Clear existing preload links
-    linksRef.current.forEach(link => {
+    linksRef.current.forEach((link) => {
       if (document.head.contains(link)) {
         document.head.removeChild(link);
       }
@@ -208,14 +215,14 @@ export function usePreloadResources(resources: Array<{
     linksRef.current = [];
 
     // Add new preload links
-    resources.forEach(resource => {
+    resources.forEach((resource) => {
       if (resource.condition !== false) {
         const link = document.createElement('link');
         link.rel = 'preload';
         link.href = resource.href;
         link.as = resource.as;
         if (resource.type) link.type = resource.type;
-        
+
         document.head.appendChild(link);
         linksRef.current.push(link);
       }
@@ -223,7 +230,7 @@ export function usePreloadResources(resources: Array<{
 
     return () => {
       // Cleanup on unmount
-      linksRef.current.forEach(link => {
+      linksRef.current.forEach((link) => {
         if (document.head.contains(link)) {
           document.head.removeChild(link);
         }
@@ -237,7 +244,7 @@ export function usePreloadResources(resources: Array<{
 export function useComponentLifecycle(
   componentName: string,
   onMount?: () => void,
-  onUnmount?: () => void
+  onUnmount?: () => void,
 ) {
   useEffect(() => {
     logger.debug(`🟢 ${componentName} monte edildi`);
@@ -280,11 +287,13 @@ export function useMemoryLeakDetector(threshold: number = 50) {
 
     return () => {
       unmountCount.current++;
-      
+
       const difference = mountCount.current - unmountCount.current;
-      
+
       if (difference > threshold) {
-        console.warn(`⚠️ Potansiyel memory leak tespit edildi! Mount: ${mountCount.current}, Unmount: ${unmountCount.current}`);
+        console.warn(
+          `⚠️ Potansiyel memory leak tespit edildi! Mount: ${mountCount.current}, Unmount: ${unmountCount.current}`,
+        );
       }
     };
   }, [threshold]);
@@ -292,7 +301,7 @@ export function useMemoryLeakDetector(threshold: number = 50) {
   return {
     mountCount: counts.mount,
     unmountCount: counts.unmount,
-    difference: counts.mount - counts.unmount
+    difference: counts.mount - counts.unmount,
   };
 }
 
@@ -326,14 +335,14 @@ export function useWeakMapCache<K extends object, V>() {
 // Performance observer hook
 export function usePerformanceObserver(
   entryTypes: string[],
-  callback: (entries: PerformanceObserverEntryList) => void
+  callback: (entries: PerformanceObserverEntryList) => void,
 ) {
   const observerRef = useRef<PerformanceObserver>();
 
   useEffect(() => {
     if ('PerformanceObserver' in window) {
       observerRef.current = new PerformanceObserver(callback);
-      
+
       try {
         observerRef.current.observe({ entryTypes });
       } catch (error) {

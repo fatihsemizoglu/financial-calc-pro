@@ -10,6 +10,7 @@
 **FinancialCalcPro** is a comprehensive financial calculator and content management platform built with modern web technologies.
 
 ### Tech Stack
+
 - **Frontend:** React 18.3.1 + TypeScript + Vite
 - **UI Framework:** Radix UI + Tailwind CSS + Framer Motion
 - **Backend:** Express.js (Node.js) + TypeScript (tsx)
@@ -19,6 +20,7 @@
 - **External Services:** Supabase integration
 
 ### Key Features
+
 1. **Financial Calculators** - Multiple calculator types with custom HTML calculator support
 2. **Content Management System** - Blog management, categories, calculations
 3. **Admin Dashboard** - Traffic analytics, feedback management, content scheduling
@@ -81,6 +83,7 @@ npm run check            # TypeScript type check
 ## 📊 Current Status
 
 ### Completed Features ✅
+
 - [x] Admin authentication & authorization
 - [x] Admin sidebar navigation
 - [x] Blog management (CRUD operations)
@@ -99,6 +102,7 @@ npm run check            # TypeScript type check
 - [x] reCAPTCHA v3 protection
 
 ### In Progress / To Be Done 🚧
+
 - [ ] Complete TypeScript strict mode compliance
 - [ ] Performance optimization (HMR, bundle size)
 - [ ] Additional calculator types
@@ -110,24 +114,25 @@ npm run check            # TypeScript type check
 
 ## 🗂️ Key Documentation Files
 
-| File | Purpose |
-|------|---------|
-| `README.md` | Project overview (needs update) |
-| `API_DOCUMENTATION.md` | Backend API reference |
-| `ADMIN_ACCESS_GUIDE.md` | Admin setup & access |
-| `DESIGN_ELEMENTS_INVENTORY.md` | UI component catalog |
-| `design_guidelines.md` | Design standards |
-| `design_spec_2026.md` | 2026 design specifications |
-| `SUPABASE_INTEGRATION_GUIDE.md` | Supabase setup |
-| `State_Persistence_Implementation_Guide.md` | Data persistence |
-| `COMPREHENSIVE_ERROR_REPORT_2026.md` | Known issues |
-| `REFACTORING_PLAN.md` | Refactoring roadmap |
+| File                                        | Purpose                         |
+| ------------------------------------------- | ------------------------------- |
+| `README.md`                                 | Project overview (needs update) |
+| `API_DOCUMENTATION.md`                      | Backend API reference           |
+| `ADMIN_ACCESS_GUIDE.md`                     | Admin setup & access            |
+| `DESIGN_ELEMENTS_INVENTORY.md`              | UI component catalog            |
+| `design_guidelines.md`                      | Design standards                |
+| `design_spec_2026.md`                       | 2026 design specifications      |
+| `SUPABASE_INTEGRATION_GUIDE.md`             | Supabase setup                  |
+| `State_Persistence_Implementation_Guide.md` | Data persistence                |
+| `COMPREHENSIVE_ERROR_REPORT_2026.md`        | Known issues                    |
+| `REFACTORING_PLAN.md`                       | Refactoring roadmap             |
 
 ---
 
 ## 🔐 Environment Setup
 
 **Required `.env` variables:**
+
 ```env
 SUPABASE_URL=
 SUPABASE_ANON_KEY=
@@ -163,6 +168,7 @@ See `.env.example` for full template.
 ## 📝 Active Session Notes
 
 ### 13 Nisan 2026
+
 - **Session 1:** Initial project context analysis
   - Created QWEN.md for persistent project memory
   - Project has 562+ TSX files, extensive component library
@@ -191,6 +197,7 @@ See `.env.example` for full template.
 ## 🚨 Known Issues (Summary)
 
 See `COMPREHENSIVE_ERROR_REPORT_2026.md` for full details:
+
 - TypeScript strict mode violations
 - Some HMR performance issues in development
 - Bundle size optimization needed
@@ -201,6 +208,7 @@ See `COMPREHENSIVE_ERROR_REPORT_2026.md` for full details:
 ## 💡 Working Conventions
 
 ### Code Style
+
 - TypeScript with strict mode preferred
 - Functional components with hooks
 - shadcn-style UI component patterns
@@ -208,12 +216,14 @@ See `COMPREHENSIVE_ERROR_REPORT_2026.md` for full details:
 - Framer Motion for animations
 
 ### Git Workflow
+
 - Feature branches for new work
 - Commit frequently with descriptive messages
 - Test before committing changes
 - Update documentation with feature changes
 
 ### Testing
+
 - Use Vitest for unit tests
 - React Testing Library for component tests
 - Run tests: `npm test` (when available)
@@ -243,4 +253,4 @@ When returning to this project:
 
 ---
 
-*This file should be updated after each significant work session.*
+_This file should be updated after each significant work session._

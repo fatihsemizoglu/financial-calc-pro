@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - MySQL 8.0+
 - npm or yarn
 
@@ -109,14 +109,14 @@ Client will start at: `http://localhost:5173`
 
 ## Available Scripts
 
-| Command | Description |
-|---------|-------------|
+| Command              | Description                              |
+| -------------------- | ---------------------------------------- |
 | `npm run dev:server` | Start development server with hot reload |
-| `npm run dev:client` | Start Vite development server |
-| `npm run build` | Build for production |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format code with Prettier |
+| `npm run dev:client` | Start Vite development server            |
+| `npm run build`      | Build for production                     |
+| `npm run start`      | Start production server                  |
+| `npm run lint`       | Run ESLint                               |
+| `npm run format`     | Format code with Prettier                |
 
 ---
 
@@ -124,42 +124,42 @@ Client will start at: `http://localhost:5173`
 
 ### Authentication
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/auth/register` | Register new user |
-| POST | `/auth/login` | Login user |
-| POST | `/auth/refresh` | Refresh access token |
-| POST | `/auth/logout` | Logout user |
-| POST | `/auth/forgot-password` | Request password reset |
-| POST | `/auth/reset-password` | Reset password |
-| POST | `/auth/change-password` | Change password (auth required) |
-| GET | `/auth/me` | Get current user (auth required) |
+| Method | Endpoint                | Description                      |
+| ------ | ----------------------- | -------------------------------- |
+| POST   | `/auth/register`        | Register new user                |
+| POST   | `/auth/login`           | Login user                       |
+| POST   | `/auth/refresh`         | Refresh access token             |
+| POST   | `/auth/logout`          | Logout user                      |
+| POST   | `/auth/forgot-password` | Request password reset           |
+| POST   | `/auth/reset-password`  | Reset password                   |
+| POST   | `/auth/change-password` | Change password (auth required)  |
+| GET    | `/auth/me`              | Get current user (auth required) |
 
 ### Social Auth
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/auth/google` | Google OAuth redirect |
-| GET | `/auth/google/callback` | Google OAuth callback |
-| GET | `/auth/github` | GitHub OAuth redirect |
-| GET | `/auth/github/callback` | GitHub OAuth callback |
-| GET | `/auth/social/accounts` | Get connected accounts |
-| POST | `/auth/social/disconnect/:provider` | Disconnect account |
+| Method | Endpoint                            | Description            |
+| ------ | ----------------------------------- | ---------------------- |
+| GET    | `/auth/google`                      | Google OAuth redirect  |
+| GET    | `/auth/google/callback`             | Google OAuth callback  |
+| GET    | `/auth/github`                      | GitHub OAuth redirect  |
+| GET    | `/auth/github/callback`             | GitHub OAuth callback  |
+| GET    | `/auth/social/accounts`             | Get connected accounts |
+| POST   | `/auth/social/disconnect/:provider` | Disconnect account     |
 
 ### Newsletter
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/newsletter/subscribe` | Subscribe to newsletter |
-| GET | `/newsletter/confirm/:token` | Confirm subscription |
-| GET | `/newsletter/unsubscribe/:token` | Unsubscribe |
-| GET | `/newsletter/stats` | Get stats (admin) |
+| Method | Endpoint                         | Description             |
+| ------ | -------------------------------- | ----------------------- |
+| POST   | `/newsletter/subscribe`          | Subscribe to newsletter |
+| GET    | `/newsletter/confirm/:token`     | Confirm subscription    |
+| GET    | `/newsletter/unsubscribe/:token` | Unsubscribe             |
+| GET    | `/newsletter/stats`              | Get stats (admin)       |
 
 ### Health
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/health` | Health check |
+| Method | Endpoint  | Description  |
+| ------ | --------- | ------------ |
+| GET    | `/health` | Health check |
 
 ---
 
@@ -224,6 +224,7 @@ mysql -u root -p -e "SHOW DATABASES;"
 ## Production Deployment
 
 1. Build the project:
+
    ```bash
    npm run build
    ```
@@ -234,6 +235,7 @@ mysql -u root -p -e "SHOW DATABASES;"
    - Configure proper database credentials
 
 3. Start production server:
+
    ```bash
    npm run start
    ```

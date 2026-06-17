@@ -1,16 +1,25 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, Mic, X, ArrowRight, Clock, Sparkles, Calculator, TrendingUp, Zap, Command } from "lucide-react";
-import { useEnhancedSearch } from "@/hooks/useEnhancedSearch";
-import { useVoiceSearch } from "@/hooks/useVoiceSearch";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Search,
+  Mic,
+  X,
+  ArrowRight,
+  Clock,
+  Sparkles,
+  Calculator,
+  TrendingUp,
+  Command,
+} from 'lucide-react';
+import { useEnhancedSearch } from '@/hooks/useEnhancedSearch';
+import { useVoiceSearch } from '@/hooks/useVoiceSearch';
+import { Input } from '@/components/ui/input';
+import { useState, useRef, useEffect } from 'react';
 
 export function SearchBar() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  
+
   const {
     query,
     setQuery,
@@ -25,7 +34,13 @@ export function SearchBar() {
     handleKeyDown,
   } = useEnhancedSearch({ maxResults: 8, debounceMs: 100, enableHistory: true });
 
-  const { isListening, startListening, stopListening, interimTranscript, isSupported: isVoiceSupported } = useVoiceSearch({
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    interimTranscript,
+    isSupported: isVoiceSupported,
+  } = useVoiceSearch({
     onResult: (transcript, isFinal) => {
       if (transcript) {
         setQuery(transcript);
@@ -36,11 +51,8 @@ export function SearchBar() {
     },
     onError: (error) => {
       console.error('Voice search error:', error);
-    }
+    },
   });
-
-  // Sesli arama sırasında interim sonuçları göster
-  const displayQuery = isListening && interimTranscript ? interimTranscript : query;
 
   // Dropdown'u aç/kapat - query veya history varsa veya açık ise göster
   const showDropdown = isDropdownOpen || query.length > 0 || history.length > 0;
@@ -56,25 +68,29 @@ export function SearchBar() {
 
   const dropdownVariants = {
     hidden: { opacity: 0, y: -10, scale: 0.95 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
+    visible: {
+      opacity: 1,
+      y: 0,
       scale: 1,
-      transition: { duration: 0.2, ease: "easeOut" }
+      transition: { duration: 0.2, ease: 'easeOut' },
     },
-    exit: { 
-      opacity: 0, 
-      y: -10, 
+    exit: {
+      opacity: 0,
+      y: -10,
       scale: 0.95,
-      transition: { duration: 0.15, ease: "easeIn" }
-    }
+      transition: { duration: 0.15, ease: 'easeIn' },
+    },
   };
 
   // Dışarı tıklandığında dropdown'u kapat
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node) &&
-          inputRef.current && !inputRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node) &&
+        inputRef.current &&
+        !inputRef.current.contains(event.target as Node)
+      ) {
         setIsDropdownOpen(false);
       }
     };
@@ -85,7 +101,14 @@ export function SearchBar() {
 
   // Log results for debugging
   useEffect(() => {
-    console.log('SearchBar: Query changed:', query, 'Results:', results.length, 'isDropdownOpen:', isDropdownOpen);
+    console.log(
+      'SearchBar: Query changed:',
+      query,
+      'Results:',
+      results.length,
+      'isDropdownOpen:',
+      isDropdownOpen,
+    );
   }, [query, results, isDropdownOpen]);
 
   // Input'a odaklandığında dropdown'u aç
@@ -116,11 +139,11 @@ export function SearchBar() {
         transition={{ duration: 0.2 }}
       >
         <div className="absolute -inset-1 bg-gradient-to-r from-violet-400 via-purple-400 to-indigo-400 rounded-3xl blur opacity-20" />
-        
+
         <div className="relative glass-card rounded-3xl p-2 md:p-3">
           <div className="relative flex items-center gap-2">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 md:h-6 md:w-6 text-violet-500" />
-            
+
             <Input
               ref={inputRef}
               id="site-search"
@@ -138,7 +161,7 @@ export function SearchBar() {
               className="pl-12 pr-28 py-4 md:py-5 text-base md:text-lg bg-transparent border-0 focus:ring-0 placeholder:text-slate-400 rounded-2xl"
               autoComplete="off"
             />
-            
+
             <div className="absolute right-2 md:right-3 flex items-center gap-1">
               {query && (
                 <motion.button
@@ -154,15 +177,15 @@ export function SearchBar() {
                   <X className="h-4 w-4" />
                 </motion.button>
               )}
-              
+
               {isVoiceSupported && (
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={isListening ? stopListening : startListening}
                   className={`p-2.5 md:p-3 rounded-xl transition-all duration-300 ${
-                    isListening 
-                      ? 'bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-lg animate-pulse' 
+                    isListening
+                      ? 'bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-lg animate-pulse'
                       : 'bg-violet-100 text-violet-600 hover:bg-violet-200'
                   }`}
                   title={isListening ? 'Dinlemeyi durdur' : 'Sesli arama'}
@@ -170,7 +193,7 @@ export function SearchBar() {
                   <Mic className={`h-4 w-4 md:h-5 md:w-5 ${isListening ? 'animate-pulse' : ''}`} />
                 </motion.button>
               )}
-              
+
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -186,7 +209,7 @@ export function SearchBar() {
           </div>
 
           <AnimatePresence>
-            {(
+            {
               <motion.div
                 variants={dropdownVariants}
                 initial="hidden"
@@ -196,46 +219,50 @@ export function SearchBar() {
               >
                 {/* Debug Info - Her zaman göster */}
                 <div className="p-2 bg-yellow-50 text-xs text-yellow-700 border-b border-yellow-200">
-                  DEBUG: Query: "{query}" | Results: {results.length} | isDropdownOpen: {isDropdownOpen ? 'true' : 'false'} | showDropdown: {showDropdown ? 'true' : 'false'}
+                  DEBUG: Query: "{query}" | Results: {results.length} | isDropdownOpen:{' '}
+                  {isDropdownOpen ? 'true' : 'false'} | showDropdown:{' '}
+                  {showDropdown ? 'true' : 'false'}
                 </div>
-                
+
                 {/* Arama Sonuçları - Her zaman göster */}
                 {query.length > 0 && results.length > 0 && (
                   <div className="p-3 border-b border-violet-200/30">
                     <div className="flex items-center gap-2 mb-2 px-2">
                       <Sparkles className="h-4 w-4 text-violet-500" />
-                      <span className="text-xs font-semibold text-violet-600">Sonuçlar ({results.length})</span>
+                      <span className="text-xs font-semibold text-violet-600">
+                        Sonuçlar ({results.length})
+                      </span>
                     </div>
                     <div className="space-y-1">
                       {results.map((result, idx) => (
                         <motion.button
                           key={result.item.id}
                           className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${
-                            focusedIndex === idx + 1 
-                              ? 'bg-violet-100 shadow-sm' 
+                            focusedIndex === idx + 1
+                              ? 'bg-violet-100 shadow-sm'
                               : 'hover:bg-violet-50'
                           }`}
                           onClick={() => handleResultClick(result)}
                           whileHover={{ x: 2 }}
                         >
-                          <div className={`p-2 rounded-lg ${
-                            focusedIndex === idx + 1 
-                              ? 'bg-violet-500 text-white' 
-                              : 'bg-violet-100 text-violet-600'
-                          }`}>
+                          <div
+                            className={`p-2 rounded-lg ${
+                              focusedIndex === idx + 1
+                                ? 'bg-violet-500 text-white'
+                                : 'bg-violet-100 text-violet-600'
+                            }`}
+                          >
                             <Calculator className="h-4 w-4" />
                           </div>
                           <div className="flex-1 text-left">
-                            <p className={`font-medium text-sm ${
-                              focusedIndex === idx + 1 
-                                ? 'text-violet-700' 
-                                : 'text-slate-700'
-                            }`}>
+                            <p
+                              className={`font-medium text-sm ${
+                                focusedIndex === idx + 1 ? 'text-violet-700' : 'text-slate-700'
+                              }`}
+                            >
                               {result.item.title}
                             </p>
-                            <p className="text-xs text-slate-500">
-                              {result.item.category}
-                            </p>
+                            <p className="text-xs text-slate-500">{result.item.category}</p>
                           </div>
                           {result.score > 0.8 && (
                             <span className="text-xs text-green-500 font-medium bg-green-50 px-2 py-1 rounded-full">
@@ -267,7 +294,7 @@ export function SearchBar() {
                       <span className="text-xs font-semibold text-violet-600">Öneriler</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {suggestions.map((suggestion, idx) => (
+                      {suggestions.map((suggestion) => (
                         <motion.button
                           key={suggestion}
                           className="px-3 py-1.5 text-sm rounded-full border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 transition-colors"
@@ -328,10 +355,12 @@ export function SearchBar() {
                   <div className="p-3">
                     <div className="flex items-center gap-2 mb-3 px-2">
                       <TrendingUp className="h-4 w-4 text-violet-500" />
-                      <span className="text-xs font-semibold text-violet-600">Popüler Aramalar</span>
+                      <span className="text-xs font-semibold text-violet-600">
+                        Popüler Aramalar
+                      </span>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      {popularSearches.map((search, idx) => (
+                      {popularSearches.map((search) => (
                         <motion.button
                           key={search.term}
                           className="flex items-center gap-2 px-3 py-2 text-sm rounded-xl border border-slate-200 hover:bg-violet-50 hover:border-violet-200 transition-all text-left"
@@ -354,15 +383,21 @@ export function SearchBar() {
                 <div className="flex items-center justify-between px-4 py-2 bg-slate-50 border-t border-violet-200/30">
                   <div className="flex gap-2 text-xs text-slate-500">
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-slate-200 rounded text-[10px] font-mono">↑↓</kbd>
+                      <kbd className="px-1.5 py-0.5 bg-slate-200 rounded text-[10px] font-mono">
+                        ↑↓
+                      </kbd>
                       <span className="hidden sm:inline">Navigasyon</span>
                     </span>
                     <span className="hidden sm:flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-slate-200 rounded text-[10px] font-mono">↵</kbd>
+                      <kbd className="px-1.5 py-0.5 bg-slate-200 rounded text-[10px] font-mono">
+                        ↵
+                      </kbd>
                       <span>Seç</span>
                     </span>
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-slate-200 rounded text-[10px] font-mono">esc</kbd>
+                      <kbd className="px-1.5 py-0.5 bg-slate-200 rounded text-[10px] font-mono">
+                        esc
+                      </kbd>
                       <span className="hidden sm:inline">Kapat</span>
                     </span>
                   </div>
@@ -379,7 +414,7 @@ export function SearchBar() {
                   )}
                 </div>
               </motion.div>
-            )}
+            }
           </AnimatePresence>
 
           {/* Sesli Arama Göstergesi */}
@@ -395,7 +430,9 @@ export function SearchBar() {
                   <VoiceWaveform />
                   <div className="text-center">
                     <span className="text-white font-medium block">Dinliyorum...</span>
-                    <span className="text-white/70 text-sm">{interimTranscript || 'Konuşmaya başlayın'}</span>
+                    <span className="text-white/70 text-sm">
+                      {interimTranscript || 'Konuşmaya başlayın'}
+                    </span>
                   </div>
                   <motion.button
                     whileHover={{ scale: 1.1 }}
@@ -429,7 +466,7 @@ function VoiceWaveform() {
             duration: 0.6,
             repeat: Infinity,
             delay: i * 0.08,
-            ease: "easeInOut",
+            ease: 'easeInOut',
           }}
         />
       ))}

@@ -90,15 +90,11 @@ export default function Calculations() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   // Server-side pagination with category and search filters
-  const { data: paginatedData, isLoading } = useCalculationsPaginated(
-    currentPage,
-    ITEMS_PER_PAGE,
-    {
-      category: selectedCategory !== 'all' ? selectedCategory : undefined,
-      search: searchQuery || undefined,
-    },
-  );
-  const { data: categories, isLoading: isCategoriesLoading } = useCategories();
+  const { data: paginatedData, isLoading } = useCalculationsPaginated(currentPage, ITEMS_PER_PAGE, {
+    category: selectedCategory !== 'all' ? selectedCategory : undefined,
+    search: searchQuery || undefined,
+  });
+  const { data: categories } = useCategories();
   const { data: recentCalculations } = useRecentCalculations(5);
 
   const paginatedCalculations = paginatedData?.data || [];

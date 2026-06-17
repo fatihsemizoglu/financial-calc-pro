@@ -24,7 +24,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { UpdateNotification, UpdateProgress, updateManager } from '../lib/update-notifications';
-import { cn } from '@/lib/utils';
 
 interface UpdateModalProps {
   update: UpdateNotification | null;
@@ -85,23 +84,23 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
           setHasError(true);
         }
         break;
-      
+
       case 'update_later':
         updateManager.dismissUpdate(update.id);
         onAction?.('update_later');
         onClose();
         break;
-      
+
       case 'dismiss':
         updateManager.dismissUpdate(update.id);
         onAction?.('dismiss');
         onClose();
         break;
-      
+
       case 'learn_more':
         onAction?.('learn_more');
         break;
-      
+
       case 'retry':
         setHasError(false);
         await handleAction('update_now');
@@ -129,7 +128,7 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
 
   const getUpdateTypeLabel = () => {
     if (!update) return 'Update';
-    
+
     switch (update.type) {
       case 'critical':
         return 'Critical Security Update';
@@ -148,7 +147,7 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
 
   const getUpdateTypeDescription = () => {
     if (!update) return '';
-    
+
     switch (update.type) {
       case 'critical':
         return 'This update contains important security patches that should be applied immediately to protect your data.';
@@ -167,7 +166,7 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
 
   const getPriorityColor = () => {
     if (!update) return 'default';
-    
+
     switch (update.priority) {
       case 'critical':
         return 'bg-red-100 text-red-800 border-red-200';
@@ -197,9 +196,7 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
                   {update.priority.toUpperCase()}
                 </Badge>
               </DialogTitle>
-              <DialogDescription className="mt-2">
-                {getUpdateTypeDescription()}
-              </DialogDescription>
+              <DialogDescription className="mt-2">{getUpdateTypeDescription()}</DialogDescription>
             </div>
           </div>
         </DialogHeader>
@@ -209,17 +206,13 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
           <div className="space-y-3">
             <h4 className="font-semibold text-sm">{update.title}</h4>
             <p className="text-sm text-muted-foreground">{update.message}</p>
-            
-            {update.description && (
-              <p className="text-sm">{update.description}</p>
-            )}
+
+            {update.description && <p className="text-sm">{update.description}</p>}
 
             {/* Version/Metadata Info */}
             {update.metadata && (
               <div className="text-xs text-muted-foreground space-y-1">
-                {update.metadata.version && (
-                  <div>Version: {update.metadata.version}</div>
-                )}
+                {update.metadata.version && <div>Version: {update.metadata.version}</div>}
                 {update.metadata.duration && (
                   <div>Estimated time: {Math.ceil(update.metadata.duration / 1000)}s</div>
                 )}
@@ -237,22 +230,28 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
                 <span className="text-sm font-medium">Update Progress</span>
                 <span className="text-sm text-muted-foreground">{progress.progress}%</span>
               </div>
-              
+
               <Progress value={progress.progress} className="h-2" />
-              
+
               <div className="flex items-center gap-2 text-sm">
                 {progress.phase === 'initializing' && <Loader2 className="h-4 w-4 animate-spin" />}
-                {progress.phase === 'downloading' && <Download className="h-4 w-4 animate-bounce" />}
+                {progress.phase === 'downloading' && (
+                  <Download className="h-4 w-4 animate-bounce" />
+                )}
                 {progress.phase === 'applying' && <Loader2 className="h-4 w-4 animate-spin" />}
-                {progress.phase === 'verifying' && <CheckCircle className="h-4 w-4 animate-pulse" />}
-                {progress.phase === 'completed' && <CheckCircle className="h-4 w-4 text-green-500" />}
+                {progress.phase === 'verifying' && (
+                  <CheckCircle className="h-4 w-4 animate-pulse" />
+                )}
+                {progress.phase === 'completed' && (
+                  <CheckCircle className="h-4 w-4 text-green-500" />
+                )}
                 {progress.phase === 'failed' && <XCircle className="h-4 w-4 text-red-500" />}
-                
+
                 <span className="capitalize">{progress.phase.replace('_', ' ')}</span>
               </div>
-              
+
               <p className="text-xs text-muted-foreground">{progress.message}</p>
-              
+
               {progress.estimatedTime && (
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Clock className="h-3 w-3" />
@@ -267,11 +266,10 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
             <Alert variant="destructive">
               <XCircle className="h-4 w-4" />
               <AlertDescription>
-                The update failed to complete. You can retry the update or dismiss this notification.
+                The update failed to complete. You can retry the update or dismiss this
+                notification.
                 {progress?.canRollback && (
-                  <div className="mt-2 text-sm">
-                    A rollback is available if needed.
-                  </div>
+                  <div className="mt-2 text-sm">A rollback is available if needed.</div>
                 )}
               </AlertDescription>
             </Alert>
@@ -292,8 +290,8 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
             <Alert>
               <Shield className="h-4 w-4" />
               <AlertDescription>
-                During maintenance, some features may be temporarily unavailable. 
-                Your work will be preserved automatically.
+                During maintenance, some features may be temporarily unavailable. Your work will be
+                preserved automatically.
               </AlertDescription>
             </Alert>
           )}
@@ -305,7 +303,7 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
             {update.actions.map((action, index) => {
               const isPrimary = action.primary || action.action === 'update_now';
               const isDestructive = action.action === 'dismiss' || action.action === 'update_later';
-              
+
               return (
                 <Button
                   key={index}
@@ -321,20 +319,16 @@ export function UpdateModal({ update, isOpen, onClose, onAction }: UpdateModalPr
                 </Button>
               );
             })}
-            
+
             {/* Retry button for failed updates */}
-            {hasError && !update.actions.find(a => a.action === 'retry') && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleAction('retry')}
-              >
+            {hasError && !update.actions.find((a) => a.action === 'retry') && (
+              <Button variant="outline" size="sm" onClick={() => handleAction('retry')}>
                 <ArrowRight className="h-4 w-4 mr-2" />
                 Retry Update
               </Button>
             )}
           </div>
-          
+
           {/* Close button */}
           {!isUpdating && (
             <Button variant="ghost" onClick={onClose}>

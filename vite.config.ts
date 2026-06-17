@@ -1,8 +1,8 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import path from "path";
-import dotenv from "dotenv";
-import { visualizer } from "rollup-plugin-visualizer";
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import dotenv from 'dotenv';
+import { visualizer } from 'rollup-plugin-visualizer';
 
 // Load environment variables for build time injection
 // In Vercel, these come from platform environment variables
@@ -17,7 +17,7 @@ function getDefineConfig() {
 
   // Hardcode for testing - ensure it's in the bundle
   define['import.meta.env.VITE_API_URL'] = JSON.stringify(
-    process.env.VITE_API_URL || 'https://financialcalcpro.vercel.app/api'
+    process.env.VITE_API_URL || 'https://financialcalcpro.vercel.app/api',
   );
 
   // Log for debugging
@@ -32,58 +32,63 @@ function getDefineConfig() {
 export default defineConfig({
   plugins: [
     react(),
-    ...(process.env.NODE_ENV !== "production" &&
-    process.env.REPL_ID !== undefined
+    ...(process.env.NODE_ENV !== 'production' && process.env.REPL_ID !== undefined
       ? [
-          await import("@replit/vite-plugin-cartographer").then((m) =>
-            m.cartographer(),
-          ),
-          await import("@replit/vite-plugin-dev-banner").then((m) =>
-            m.devBanner(),
-          ),
+          await import('@replit/vite-plugin-cartographer').then((m) => m.cartographer()),
+          await import('@replit/vite-plugin-dev-banner').then((m) => m.devBanner()),
         ]
       : []),
   ],
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "client", "src"),
-      "@shared": path.resolve(import.meta.dirname, "shared"),
-      "@assets": path.resolve(import.meta.dirname, "attached_assets"),
+      '@': path.resolve(import.meta.dirname, 'client', 'src'),
+      '@shared': path.resolve(import.meta.dirname, 'shared'),
+      '@assets': path.resolve(import.meta.dirname, 'attached_assets'),
       // Force single React instance to avoid hook errors
-      "react": path.resolve(import.meta.dirname, "node_modules", "react"),
-      "react-dom": path.resolve(import.meta.dirname, "node_modules", "react-dom"),
-      "react/jsx-runtime": path.resolve(import.meta.dirname, "node_modules", "react", "jsx-runtime.js"),
-      "react/jsx-dev-runtime": path.resolve(import.meta.dirname, "node_modules", "react", "jsx-dev-runtime.js"),
+      react: path.resolve(import.meta.dirname, 'node_modules', 'react'),
+      'react-dom': path.resolve(import.meta.dirname, 'node_modules', 'react-dom'),
+      'react/jsx-runtime': path.resolve(
+        import.meta.dirname,
+        'node_modules',
+        'react',
+        'jsx-runtime.js',
+      ),
+      'react/jsx-dev-runtime': path.resolve(
+        import.meta.dirname,
+        'node_modules',
+        'react',
+        'jsx-dev-runtime.js',
+      ),
     },
     dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
   },
   // Inject environment variables at build time
   define: getDefineConfig(),
-  
-  root: path.resolve(import.meta.dirname, "client"),
-  cacheDir: path.resolve(import.meta.dirname, "node_modules/.vite"),
+
+  root: path.resolve(import.meta.dirname, 'client'),
+  cacheDir: path.resolve(import.meta.dirname, 'node_modules/.vite'),
   server: {
     port: 5555,
-    host: "127.0.0.1",
-    
+    host: '127.0.0.1',
+
     // ✅ HMR Configuration - Enable for faster development
     hmr: {
       protocol: process.env.HMR_PROTOCOL || 'ws',
       host: process.env.HMR_HOST || 'localhost',
       port: process.env.HMR_PORT ? parseInt(process.env.HMR_PORT) : 5555,
     },
-    
+
     fs: {
       strict: true,
-      deny: ["**/.*"],
+      deny: ['**/.*'],
     },
-    
+
     watch: {
       usePolling: false,
       interval: 500,
-      ignored: ["**/node_modules/**", "**/dist/**", "**/.git/**"],
+      ignored: ['**/node_modules/**', '**/dist/**', '**/.git/**'],
     },
-    
+
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:5555',
@@ -102,15 +107,10 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: [
-      "react",
-      "react-dom",
-      "react/jsx-runtime",
-      "react/jsx-dev-runtime",
-    ],
+    include: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
   },
   build: {
-    outDir: path.resolve(import.meta.dirname, "dist/public"),
+    outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
     // Performance optimizations
     target: 'esnext',
@@ -124,7 +124,7 @@ export default defineConfig({
           filename: 'dist/stats.html', // Analiz dosyası
           gzipSize: true, // Gzip boyutunu hesaplar
           brotliSize: true, // Brotli boyutunu hesaplar
-        })
+        }),
       ],
       output: {
         // Manual chunk splitting for better caching
@@ -146,7 +146,7 @@ export default defineConfig({
             './client/src/components/ui/card.tsx',
             './client/src/components/ui/dialog.tsx',
             './client/src/components/ui/input.tsx',
-          ]
+          ],
         },
         // Optimize chunk names for better caching
         chunkFileNames: 'assets/js/[name]-[hash].js',
@@ -162,12 +162,15 @@ export default defineConfig({
             return 'assets/fonts/[name]-[hash][extname]';
           }
           return 'assets/[name]-[hash][extname]';
-        }
+        },
       },
       // External dependencies - don't bundle CDN resources
-      external: process.env.NODE_ENV === 'production' ? [
-        // Add any CDN externals here if needed
-      ] : [],
+      external:
+        process.env.NODE_ENV === 'production'
+          ? [
+              // Add any CDN externals here if needed
+            ]
+          : [],
     },
     // Chunk size warnings
     chunkSizeWarningLimit: 1000,

@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { Calculator, TrendingUp, BarChart3, PieChart as PieChartIcon } from "lucide-react";
+import { motion } from 'framer-motion';
+import { Calculator, TrendingUp, BarChart3, PieChart as PieChartIcon } from 'lucide-react';
 
 export function LoginBackground() {
   return (
@@ -19,7 +19,7 @@ export function LoginBackground() {
             className="absolute inset-0 bg-gradient-to-br from-violet-400/20 to-purple-300/10 rounded-full"
           />
         </motion.div>
-        
+
         {/* Sol taraf mavi daire */}
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
@@ -36,7 +36,7 @@ export function LoginBackground() {
 
         {/* Alt gradient overlay */}
         <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-violet-950/80 via-purple-900/50 to-transparent"></div>
-        
+
         {/* Floating Icons */}
         <motion.div
           initial={{ opacity: 0, y: 100 }}
@@ -101,12 +101,12 @@ export function LoginBackground() {
         >
           <motion.div
             animate={{ rotate: 360 }}
-            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
             className="absolute inset-0 rounded-3xl border border-white/10"
           />
           <Calculator className="h-16 w-16 text-white drop-shadow-lg" />
         </motion.div>
-        
+
         {/* Başlık */}
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
@@ -116,7 +116,7 @@ export function LoginBackground() {
         >
           Finansal Hesaplamalar
         </motion.h2>
-        
+
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -125,7 +125,7 @@ export function LoginBackground() {
         >
           Tüm hesaplama araçlarınızı tek bir panelden yönetin
         </motion.p>
-        
+
         {/* Dekoratif İstatistik Kartları */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -134,9 +134,9 @@ export function LoginBackground() {
           className="flex gap-4 justify-center flex-wrap"
         >
           {[
-            { icon: "100+", label: "Hesaplama" },
-            { icon: "50+", label: "Blog Yazısı" },
-            { icon: "10+", label: "Kategori" },
+            { icon: '100+', label: 'Hesaplama' },
+            { icon: '50+', label: 'Blog Yazısı' },
+            { icon: '10+', label: 'Kategori' },
           ].map((item, index) => (
             <motion.div
               key={index}
@@ -152,7 +152,7 @@ export function LoginBackground() {
           ))}
         </motion.div>
       </motion.div>
-      
+
       {/* Bottom branding */}
       <motion.div
         initial={{ opacity: 0 }}

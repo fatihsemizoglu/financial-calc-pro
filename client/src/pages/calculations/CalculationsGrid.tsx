@@ -1,40 +1,50 @@
-import { Link } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Calculator, Search, CreditCard, TrendingUp, Wallet, BarChart3, Percent, Shield, Building2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import type { Calculation } from "@shared/schema";
+import { Link } from 'wouter';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowRight,
+  Calculator,
+  Search,
+  CreditCard,
+  TrendingUp,
+  Wallet,
+  BarChart3,
+  Percent,
+  Shield,
+  Building2,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import type { Calculation } from '@shared/schema';
 
 // Icon mapping
 const getIcon = (calc: Calculation) => {
-  const title = (calc.title || "").toLowerCase();
-  const category = (calc.category || "").toLowerCase();
+  const title = (calc.title || '').toLowerCase();
+  const category = (calc.category || '').toLowerCase();
   const text = title + category;
-  
-  if (text.includes("faiz")) return Percent;
-  if (text.includes("kredi")) return CreditCard;
-  if (text.includes("yatırım") || text.includes("yatirim")) return TrendingUp;
-  if (text.includes("tasarruf")) return Wallet;
-  if (text.includes("borsa")) return BarChart3;
-  if (text.includes("sigorta")) return Shield;
-  if (text.includes("emeklilik")) return Building2;
+
+  if (text.includes('faiz')) return Percent;
+  if (text.includes('kredi')) return CreditCard;
+  if (text.includes('yatırım') || text.includes('yatirim')) return TrendingUp;
+  if (text.includes('tasarruf')) return Wallet;
+  if (text.includes('borsa')) return BarChart3;
+  if (text.includes('sigorta')) return Shield;
+  if (text.includes('emeklilik')) return Building2;
   return Calculator;
 };
 
 // Color mapping for categories
 const categoryColors: Record<string, string> = {
-  kredi: "from-blue-500 to-cyan-500",
-  yatirim: "from-green-500 to-emerald-500",
-  yatırım: "from-green-500 to-emerald-500",
-  vergi: "from-amber-500 to-orange-500",
-  muhasebe: "from-rose-500 to-pink-500",
-  genel: "from-indigo-500 to-blue-500",
-  finans: "from-purple-500 to-violet-500",
-  matematik: "from-cyan-500 to-teal-500",
-  sigorta: "from-red-500 to-rose-500",
-  emeklilik: "from-yellow-500 to-amber-500",
+  kredi: 'from-blue-500 to-cyan-500',
+  yatirim: 'from-green-500 to-emerald-500',
+  yatırım: 'from-green-500 to-emerald-500',
+  vergi: 'from-amber-500 to-orange-500',
+  muhasebe: 'from-rose-500 to-pink-500',
+  genel: 'from-indigo-500 to-blue-500',
+  finans: 'from-purple-500 to-violet-500',
+  matematik: 'from-cyan-500 to-teal-500',
+  sigorta: 'from-red-500 to-rose-500',
+  emeklilik: 'from-yellow-500 to-amber-500',
 };
 
 interface CalculationsGridProps {
@@ -61,18 +71,19 @@ export function CalculationsGrid({
   onSearchChange,
   onCategoryChange,
 }: CalculationsGridProps) {
-  const filteredCalculations = calculations?.filter((calc) => {
-    const matchesCategory =
-      selectedCategory === "all" ||
-      calc.category === selectedCategory ||
-      calc.categoryId === selectedCategory ||
-      (calc.category?.toLowerCase() || "").includes(selectedCategory.toLowerCase());
-    const matchesSearch =
-      !searchQuery ||
-      calc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (calc.description?.toLowerCase() || "").includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  }) || [];
+  const filteredCalculations =
+    calculations?.filter((calc) => {
+      const matchesCategory =
+        selectedCategory === 'all' ||
+        calc.category === selectedCategory ||
+        calc.categoryId === selectedCategory ||
+        (calc.category?.toLowerCase() || '').includes(selectedCategory.toLowerCase());
+      const matchesSearch =
+        !searchQuery ||
+        calc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (calc.description?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    }) || [];
 
   return (
     <div className="lg:col-span-2">
@@ -81,9 +92,9 @@ export function CalculationsGrid({
           <Calculator className="h-5 w-5 text-white" />
         </div>
         <h2 className="text-2xl font-bold text-slate-900">
-          {selectedCategory === "all"
-            ? "Tüm Hesaplamalar"
-            : categoriesList.find((c) => c.id === selectedCategory)?.name + " Hesaplamaları"}
+          {selectedCategory === 'all'
+            ? 'Tüm Hesaplamalar'
+            : categoriesList.find((c) => c.id === selectedCategory)?.name + ' Hesaplamaları'}
         </h2>
         <Badge variant="secondary" className="ml-auto bg-slate-100">
           {filteredCalculations.length}
@@ -111,7 +122,8 @@ export function CalculationsGrid({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-stretch">
           <AnimatePresence>
             {filteredCalculations.map((calc, index) => {
-              const categoryColor = categoryColors[calc.category?.toLowerCase() || ''] || "from-indigo-500 to-blue-500";
+              const categoryColor =
+                categoryColors[calc.category?.toLowerCase() || ''] || 'from-indigo-500 to-blue-500';
               const IconComponent = getIcon(calc);
 
               return (
@@ -129,18 +141,26 @@ export function CalculationsGrid({
                       <CardContent className="p-3 sm:p-5 flex flex-col h-full">
                         {/* Header with icon and badge */}
                         <div className="flex items-start justify-between mb-2 sm:mb-3">
-                          <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br ${categoryColor} flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform`}>
+                          <div
+                            className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br ${categoryColor} flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform`}
+                          >
                             <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                           </div>
                           <div className="flex gap-1">
-                            {calc.badge === "new" && (
-                              <Badge className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full shadow">Yeni</Badge>
+                            {calc.badge === 'new' && (
+                              <Badge className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full shadow">
+                                Yeni
+                              </Badge>
                             )}
-                            {calc.badge === "popular" && (
-                              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full shadow">🔥</Badge>
+                            {calc.badge === 'popular' && (
+                              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full shadow">
+                                🔥
+                              </Badge>
                             )}
-                            {calc.badge === "editor_pick" && (
-                              <Badge className="bg-gradient-to-r from-violet-500 to-purple-500 text-white text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full shadow">⭐</Badge>
+                            {calc.badge === 'editor_pick' && (
+                              <Badge className="bg-gradient-to-r from-violet-500 to-purple-500 text-white text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full shadow">
+                                ⭐
+                              </Badge>
                             )}
                           </div>
                         </div>
@@ -187,12 +207,12 @@ export function CalculationsGrid({
             <p className="text-slate-500 mb-4">
               {searchQuery
                 ? `"${searchQuery}" için sonuç bulunamadı`
-                : "Bu kategoride henüz hesaplama yok"}
+                : 'Bu kategoride henüz hesaplama yok'}
             </p>
             <Button
               onClick={() => {
-                onSearchChange("");
-                onCategoryChange("all");
+                onSearchChange('');
+                onCategoryChange('all');
               }}
             >
               Tümünü Göster

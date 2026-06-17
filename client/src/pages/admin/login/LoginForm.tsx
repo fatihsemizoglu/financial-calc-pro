@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { Lock, User, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,26 +15,33 @@ interface LoginFormProps {
   onLoginSuccess: () => void;
 }
 
+const loginFormSchema = z.object({
+  username: z.string().trim().min(1, 'Kullanıcı adı veya e-posta zorunludur.'),
+  password: z.string().min(1, 'Şifre zorunludur.'),
+});
+
+type LoginFormValues = z.infer<typeof loginFormSchema>;
+
 export function LoginForm({ onLoginSuccess }: LoginFormProps) {
   const { toast } = useToast();
   const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    username: '',
-    password: '',
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginFormSchema),
+    defaultValues: {
+      username: '',
+      password: '',
+    },
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (isSubmitting) return;
-
-    setIsSubmitting(true);
-
+  const onSubmit = async (values: LoginFormValues) => {
     try {
-      await login(formData.username, formData.password);
+      await login(values.username, values.password);
       toast({
         title: 'Giriş Başarılı',
         description: 'Yönetim paneline yönlendiriliyorsunuz...',
@@ -43,13 +53,11 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
         description: error?.message || 'E-posta veya şifre hatalı.',
         variant: 'destructive',
       });
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
       {/* Username */}
       <motion.div
         initial={{ opacity: 0, x: -20 }}
@@ -66,14 +74,18 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
             id="username"
             type="text"
             placeholder="Kullanıcı adınızı veya e-postanızı girin"
-            value={formData.username}
-            onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-            required
             autoComplete="username"
             data-testid="input-username"
+            aria-invalid={!!errors.username}
+            {...register('username')}
             className="border-slate-200 focus:border-violet-500 focus:ring-violet-500 h-12 bg-white transition-all duration-300 group-hover:shadow-lg group-hover:shadow-purple-500/10"
           />
         </div>
+        {errors.username && (
+          <p className="text-sm text-red-600" role="alert">
+            {errors.username.message}
+          </p>
+        )}
       </motion.div>
 
       {/* Password */}
@@ -93,10 +105,9 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
             type={showPassword ? 'text' : 'password'}
             placeholder="Şifrenizi girin"
             autoComplete="current-password"
-            value={formData.password}
-            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            required
             data-testid="input-password"
+            aria-invalid={!!errors.password}
+            {...register('password')}
             className="border-slate-200 focus:border-violet-500 focus:ring-violet-500 h-12 pr-10 bg-white transition-all duration-300 group-hover:shadow-lg group-hover:shadow-purple-500/10"
           />
           <motion.button
@@ -109,6 +120,11 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
             {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
           </motion.button>
         </div>
+        {errors.password && (
+          <p className="text-sm text-red-600" role="alert">
+            {errors.password.message}
+          </p>
+        )}
       </motion.div>
 
       {/* Remember Me */}

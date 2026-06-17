@@ -33,7 +33,6 @@ export function useCalculationNotifications() {
 
     // New calculation detected
     if (latestCalc.id !== lastKnownIdRef.current) {
-      const previousId = lastKnownIdRef.current;
       lastKnownIdRef.current = latestCalc.id;
 
       toast({

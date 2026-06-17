@@ -2,7 +2,7 @@
 
 **Rapor Tarihi:** 10 Nisan 2026  
 **Proje Sürümü:** 1.0.0  
-**Analiz Kapsamı:** Frontend, Backend, Database, Security, Performance  
+**Analiz Kapsamı:** Frontend, Backend, Database, Security, Performance
 
 ---
 
@@ -11,12 +11,13 @@
 FinancialCalcPro, React + Express + Supabase tabanlı profesyonel bir finansal hesaplama platformudur. Proje **genel olarak iyi yapılandırılmış** olmakla birlikte, production öncesi ele alınması gereken **4 kritik, 8 yüksek, 6 orta ve 4 düşük** öncelikli sorun içermektedir.
 
 ### 📈 Proje Sağlığı
-| Kategori | Durum | Sorun Sayısı |
-|----------|-------|--------------|
-| 🔴 Kritik | Production'ı engeller | 4 |
-| 🟠 Yüksek | Core fonksiyonaliteyi etkiler | 8 |
-| 🟡 Orta | Performance/UX sorunları | 6 |
-| 🟢 Düşük | Best practice ihlalleri | 4 |
+
+| Kategori  | Durum                         | Sorun Sayısı |
+| --------- | ----------------------------- | ------------ |
+| 🔴 Kritik | Production'ı engeller         | 4            |
+| 🟠 Yüksek | Core fonksiyonaliteyi etkiler | 8            |
+| 🟡 Orta   | Performance/UX sorunları      | 6            |
+| 🟢 Düşük  | Best practice ihlalleri       | 4            |
 
 **Genel Durum:** %65 Production-Ready  
 **Tahmini Düzeltme Süresi:** 6-8 saat
@@ -44,6 +45,7 @@ FinancialCalcPro, React + Express + Supabase tabanlı profesyonel bir finansal h
 **📍 Konum:** `server/src/` dizini (~40+ dosya)
 
 **⚠️ Sorun:**
+
 - `server/src/` altında **tamamen işlevsiz** bir MVC uygulaması var
 - ~40 dosya unused (controllers, services, repositories, middleware, vb.)
 - Bu kod compile edilmiyor, çalışmıyor
@@ -51,6 +53,7 @@ FinancialCalcPro, React + Express + Supabase tabanlı profesyonel bir finansal h
 - Repo boyutunu gereksiz artırıyor
 
 **📋 Örnek Dosyalar:**
+
 ```
 server/src/app.ts
 server/src/index.ts
@@ -62,6 +65,7 @@ server/src/modules/mail/services/templates.service.ts
 ```
 
 **💥 Etkisi:**
+
 - Kod tabanı karışıklığı
 - Git repo boyutu artışı
 - Yanlış anlaşılma riski (yeni developerlar hangi kodu kullanmalı?)
@@ -69,6 +73,7 @@ server/src/modules/mail/services/templates.service.ts
 **✅ Önerilen Çözüm:**
 
 **Seçenek 1: Tamamen Sil (Önerilen)**
+
 ```bash
 # Önce yedek al
 git add .
@@ -82,6 +87,7 @@ git commit -m "chore: remove unused server/src directory"
 ```
 
 **Seçenek 2: Archive Et**
+
 ```bash
 # Git'e taşı (history'de kalır ama ana branch'te görünmez)
 git mv server/src/ archived-server-mvc/
@@ -95,6 +101,7 @@ git commit -m "chore: archive unused server/src code"
 **📍 Konum:** `server/lib/auth.ts`
 
 **⚠️ Sorun:**
+
 ```typescript
 // Standart JWT library yerine custom HMAC implementation
 export function createAccessToken(userId: string, role: string): string {
@@ -106,6 +113,7 @@ export function createAccessToken(userId: string, role: string): string {
 ```
 
 **Problemler:**
+
 1. ❌ **Standard JWT library kullanılmıyor** - `jsonwebtoken` package var ama kullanılmıyor
 2. ❌ **Token validation edge case'leri** eksik olabilir
 3. ❌ **Token refresh güvenliği** - Refresh token type validation yok
@@ -113,11 +121,13 @@ export function createAccessToken(userId: string, role: string): string {
 5. ❌ **Algoritma agility yok** - Sadece HMAC-SHA256
 
 **💥 Güvenlik Riskleri:**
+
 - Token replay saldırıları mümkün
 - Library'deki güvenlik patch'lerinden faydalanılamıyor
 - Custom implementation'da bug olma ihtimali
 
 **✅ Önerilen Çözüm:**
+
 ```typescript
 // server/lib/auth.ts - jsonwebtoken kullan
 import jwt from 'jsonwebtoken';
@@ -125,16 +135,12 @@ import jwt from 'jsonwebtoken';
 const JWT_SECRET = process.env.JWT_SECRET!;
 
 export function createAccessToken(userId: string, role: string): string {
-  return jwt.sign(
-    { userId, role, type: 'access' },
-    JWT_SECRET,
-    {
-      expiresIn: '15m',
-      issuer: 'financialcalcpro',
-      audience: 'financialcalcpro-users',
-      algorithm: 'HS256'
-    }
-  );
+  return jwt.sign({ userId, role, type: 'access' }, JWT_SECRET, {
+    expiresIn: '15m',
+    issuer: 'financialcalcpro',
+    audience: 'financialcalcpro-users',
+    algorithm: 'HS256',
+  });
 }
 
 export function verifyAccessToken(token: string) {
@@ -142,7 +148,7 @@ export function verifyAccessToken(token: string) {
     return jwt.verify(token, JWT_SECRET, {
       issuer: 'financialcalcpro',
       audience: 'financialcalcpro-users',
-      algorithms: ['HS256']
+      algorithms: ['HS256'],
     });
   } catch {
     return null;
@@ -178,18 +184,21 @@ catch (error) {
 ```
 
 **Problemler:**
+
 - ❌ **1378+ console.log/error/warn** kullanımı (logging standartı yok)
 - ❌ **Sensitive data logging** riski (request body'leri loglanıyor)
 - ❌ **Inconsistent error handling** - Bazı hatalar sadece log'lanıyor
 - ❌ **Error response standardization** yok
 
 **💥 Etkisi:**
+
 - Production log'ları çok gürültülü
 - Sensitive information leak riski
 - Debugging zor
 - Monitoring zor
 
 **✅ Önerilen Çözüm:**
+
 ```typescript
 // 1. Structured logging kullan
 import { logger } from '../server/lib/logger';
@@ -198,9 +207,9 @@ import { logger } from '../server/lib/logger';
 console.error('Failed to fetch categories:', error);
 
 // ✅ İyi
-logger.error('Failed to fetch categories', { 
+logger.error('Failed to fetch categories', {
   error: error.message,
-  stack: error.stack 
+  stack: error.stack
 });
 
 // 2. Production'da debug log'ları kaldır
@@ -211,7 +220,7 @@ if (process.env.NODE_ENV === 'development') {
 // 3. Consistent error handling
 catch (error) {
   logger.error('API Error', { error: error.message });
-  res.status(500).json({ 
+  res.status(500).json({
     error: 'Internal server error',
     code: 'INTERNAL_ERROR'
   });
@@ -228,6 +237,7 @@ catch (error) {
 **📍 Konum:** `server/lib/auth.ts` - `authenticateUser()` fonksiyonu
 
 **⚠️ Sorun:**
+
 ```typescript
 // Eski plaintext password'ler hala destekleniyor
 if (data.salt && data.password_hash) {
@@ -237,14 +247,12 @@ if (data.salt && data.password_hash) {
   // ❌ Plaintext password kontrolü!
   const expectedPassword = data.password;
   const suppliedPassword = password;
-  const valid = expectedPassword.length === suppliedPassword.length &&
-                crypto.timingSafeEqual(
-                  Buffer.from(expectedPassword),
-                  Buffer.from(suppliedPassword)
-                );
-  
+  const valid =
+    expectedPassword.length === suppliedPassword.length &&
+    crypto.timingSafeEqual(Buffer.from(expectedPassword), Buffer.from(suppliedPassword));
+
   if (!valid) return null;
-  
+
   // Migration denemesi
   logger.warn('Migrating plain text password to hashed format for user:', username);
   const { salt, hash } = hashPassword(password);
@@ -253,11 +261,13 @@ if (data.salt && data.password_hash) {
 ```
 
 **Problemler:**
+
 1. ❌ **Plaintext password authentication** hala aktif
 2. ❌ **Auto-migration** her login denemesinde çalışıyor
 3. ❌ **Security vulnerability** - eski kullanıcılar plaintext ile giriş yapabiliyor
 
 **💥 Güvenlik Riskleri:**
+
 - Database breach durumunda tüm plaintext password'ler açıkta
 - Compliance sorunları (GDPR, KVKK)
 - Best practice ihlali
@@ -265,6 +275,7 @@ if (data.salt && data.password_hash) {
 **✅ Önerilen Çözüm:**
 
 **Seçenek 1: Plaintext Desteğini Kaldır (Önerilen)**
+
 ```typescript
 // Sadece hashed password destekle
 if (!data.salt || !data.password_hash) {
@@ -277,23 +288,23 @@ if (!valid) return null;
 ```
 
 **Migration Scripti:**
+
 ```bash
 # Tüm plaintext password'leri hash'le
 npx tsx server/migrate-passwords.js
 ```
 
 **Seçenek 2: Zorunlu Migration (Daha Yumuşak)**
+
 ```typescript
 if (data.password && (!data.salt || !data.password_hash)) {
   // İlk ve son migration
   const { salt, hash } = hashPassword(password);
   await updateUserPassword(user.id, salt, hash);
-  
+
   // Plaintext password'i sil
-  await sb.from('users')
-    .update({ password: null })
-    .eq('id', data.id);
-  
+  await sb.from('users').update({ password: null }).eq('id', data.id);
+
   logger.info('Migrated user from plaintext', { userId: data.id });
 }
 ```
@@ -310,17 +321,20 @@ if (data.password && (!data.salt || !data.password_hash)) {
 **📍 Konum:** Tüm proje (1378+ kullanım)
 
 **⚠️ Sorun:**
+
 - Frontend: 30+ console.log/error/warn
-- Backend: 50+ console.log/error/warn  
+- Backend: 50+ console.log/error/warn
 - API: 20+ console.log/error/warn
 - Build config: console.log (vite.config.ts)
 
 **💥 Etkisi:**
+
 - Production log noise
 - Performance impact (özellikle large object stringify)
 - Sensitive data exposure risk
 
 **✅ Çözüm:**
+
 - Winston/logger kullan
 - Production'da console.log'u disable et
 - Log levels kullan (error, warn, info, debug)
@@ -334,6 +348,7 @@ if (data.password && (!data.salt || !data.password_hash)) {
 **📍 Konum:** Routes, API handlers, Storage methods
 
 **⚠️ Sorun:**
+
 ```typescript
 // Bazı yerlerde error swallow ediliyor
 catch (error) {
@@ -352,6 +367,7 @@ catch (error) {
 ```
 
 **✅ Çözüm:**
+
 - Standardized error class oluştur
 - Consistent error responses
 - User-friendly error messages
@@ -366,6 +382,7 @@ catch (error) {
 **📍 Konum:** `server/lib/auth.ts` - `verifyAccessToken()`
 
 **⚠️ Sorun:**
+
 ```typescript
 // Refresh token ile access token ayırt edilmiyor
 export function verifyAccessToken(token: string) {
@@ -377,10 +394,12 @@ export function verifyAccessToken(token: string) {
 ```
 
 **💥 Güvenlik Riski:**
+
 - Refresh token, access token olarak kullanılabilir mi?
 - Token type confusion attacks
 
 **✅ Çözüm:**
+
 ```typescript
 export function verifyAccessToken(token: string) {
   const payload = verify(token);
@@ -400,12 +419,14 @@ export function verifyAccessToken(token: string) {
 **📍 Konum:** Storage methods
 
 **⚠️ Sorunlar:**
+
 - N+1 query patterns可能存在
 - Missing indexes
 - No query result caching
 - Pagination eksikliği (search endpoint)
 
 **✅ Çözüm:**
+
 - Query optimization
 - Index review
 - Implement pagination
@@ -420,18 +441,21 @@ export function verifyAccessToken(token: string) {
 **📍 Konum:** `vite.config.ts`
 
 **⚠️ Sorun:**
+
 ```typescript
 // Hardcoded fallback URLs
 define['import.meta.env.VITE_API_URL'] = JSON.stringify(
-  process.env.VITE_API_URL || 'https://financialcalcpro.vercel.app/api'
+  process.env.VITE_API_URL || 'https://financialcalcpro.vercel.app/api',
 );
 ```
 
 **Problemler:**
+
 - Hardcoded URLs production'da sorun çıkarabilir
 - Environment variable override edilemiyor
 
 **✅ Çözüm:**
+
 - Require env vars in production
 - Better fallback handling
 - Validation
@@ -445,11 +469,13 @@ define['import.meta.env.VITE_API_URL'] = JSON.stringify(
 **📍 Konum:** `package.json`
 
 **⚠️ Sorunlar:**
+
 - `bcrypt` installed but custom scrypt implementation kullanılıyor
 - `express-session` var ama custom JWT kullanılıyor
 - `pg` installed but Supabase kullanılıyor
 
 **✅ Çözüm:**
+
 ```bash
 # Remove unused
 npm uninstall bcrypt express-session pg
@@ -468,11 +494,13 @@ npm outdated
 **📍 Konum:** `client/src/App.tsx`
 
 **⚠️ Sorun:**
+
 - Global error boundary yok
 - Lazy loading fallback'ler eksik
 - Network error handling insufficient
 
 **✅ Çözüm:**
+
 - Add ErrorBoundary component
 - Better loading states
 - Network retry logic
@@ -486,11 +514,13 @@ npm outdated
 **📍 Konum:** `server/lib/websocket-server.js`, `server/lib/sse-handler.js`
 
 **⚠️ Sorunlar:**
+
 - Connection pooling yok
 - Reconnect logic eksik olabilir
 - Message queue yok
 
 **✅ Çözüm:**
+
 - Connection management
 - Auto-reconnect
 - Message buffering
@@ -504,6 +534,7 @@ npm outdated
 ### 13. 📝 TYPESCRIPT STRICT MODE
 
 **Mevcut:**
+
 ```json
 {
   "noUnusedLocals": false,
@@ -513,6 +544,7 @@ npm outdated
 ```
 
 **Öneri:**
+
 ```json
 {
   "noUnusedLocals": true,
@@ -530,11 +562,13 @@ npm outdated
 **📍 Konum:** Multiple storage files
 
 **Sorun:**
+
 - Benzer CRUD operations tekrarlanıyor
 - Error handling code duplicate
 - Validation logic scattered
 
 **Çözüm:**
+
 - Base storage class
 - Shared validation
 - DRY principle
@@ -546,11 +580,13 @@ npm outdated
 ### 15. 📝 API DOCUMENTATION
 
 **Sorun:**
+
 - API endpoints doc'suz
 - Request/response schemas incomplete
 - No OpenAPI/Swagger
 
 **Çözüm:**
+
 - Add JSDoc to routes
 - Generate OpenAPI spec
 - Add request/response examples
@@ -562,16 +598,19 @@ npm outdated
 ### 16. 📝 TESTING COVERAGE
 
 **Mevcut:**
+
 - `server/lib/auth.test.ts` - Auth tests
 - `server/test/auth.test.ts` - Duplicate auth tests
 - Limited test coverage
 
 **Sorun:**
+
 - Low test coverage (<20%)
 - No E2E tests
 - No integration tests
 
 **Çözüm:**
+
 - Increase unit test coverage
 - Add integration tests
 - Setup CI/CD test pipeline
@@ -583,11 +622,13 @@ npm outdated
 ### 17. 📝 LOG ROTATION
 
 **Sorun:**
+
 - Log rotation yok
 - Disk space management yok
 - Log aggregation yok
 
 **Çözüm:**
+
 - Winston daily rotate file
 - Log retention policy
 - External log service integration
@@ -599,11 +640,13 @@ npm outdated
 ### 18. 📝 HEALTH CHECK ENDPOINT
 
 **Sorun:**
+
 - Comprehensive health check yok
 - Database connectivity check yok
 - External service checks yok
 
 **Çözüm:**
+
 ```typescript
 app.get('/api/health', async (req, res) => {
   const health = {
@@ -611,10 +654,10 @@ app.get('/api/health', async (req, res) => {
     database: await checkDatabase(),
     supabase: await checkSupabase(),
     uptime: process.uptime(),
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   };
-  
-  const isHealthy = Object.values(health).every(v => v !== 'unhealthy');
+
+  const isHealthy = Object.values(health).every((v) => v !== 'unhealthy');
   res.status(isHealthy ? 200 : 503).json(health);
 });
 ```
@@ -628,6 +671,7 @@ app.get('/api/health', async (req, res) => {
 ### 19. 🔧 CODE COMMENTS
 
 **Sorun:**
+
 - Complex logic'te comments eksik
 - Business reasoning undocumented
 - No JSDoc for public APIs
@@ -639,11 +683,13 @@ app.get('/api/health', async (req, res) => {
 ### 20. 🔧 GIT HOOKS
 
 **Sorun:**
+
 - Pre-commit hooks yok
 - Linting otomatik değil
 - No automated checks
 
 **Çözüm:**
+
 - Setup husky
 - Pre-commit lint
 - Pre-push test
@@ -655,11 +701,13 @@ app.get('/api/health', async (req, res) => {
 ### 21. 🔧 PERFORMANCE MONITORING
 
 **Sorun:**
+
 - No APM integration
 - Performance metrics yok
 - No alerting
 
 **Çözüm:**
+
 - Integrate monitoring service
 - Add custom metrics
 - Setup alerts
@@ -671,11 +719,13 @@ app.get('/api/health', async (req, res) => {
 ### 22. 🔧 ACCESSIBILITY (a11y)
 
 **Sorun:**
+
 - ARIA labels incomplete
 - Keyboard navigation untested
 - Screen reader compatibility unknown
 
 **Çözüm:**
+
 - Run axe-core
 - Fix a11y violations
 - Add e2e a11y tests
@@ -687,24 +737,28 @@ app.get('/api/health', async (req, res) => {
 ## 📋 ÖNCELİKLENDİRİLMİŞ AKSIYON PLANI
 
 ### Phase 1: Critical Fixes (2-3 saat) 🔴
+
 1. ✅ Remove/archive `server/src/` directory
 2. ✅ Migrate to standard JWT library
 3. ✅ Remove console.log, use logger
 4. ✅ Remove plaintext password support
 
 ### Phase 2: Security Hardening (2-3 saat) 🟠
+
 5. ✅ Standardize error handling
 6. ✅ Add token type validation
 7. ✅ Fix VITE hardcoded values
 8. ✅ Remove unused dependencies
 
 ### Phase 3: Performance & Quality (3-4 saat) 🟡
+
 9. ✅ Optimize database queries
 10. ✅ Add error boundaries
 11. ✅ Enable TypeScript strict mode
 12. ✅ Add health check endpoint
 
 ### Phase 4: Testing & Documentation (4-6 saat) 🟢
+
 13. ✅ Increase test coverage
 14. ✅ Add API documentation
 15. ✅ Setup git hooks
@@ -715,6 +769,7 @@ app.get('/api/health', async (req, res) => {
 ## 🎯 SONUÇ VE ÖNERİLER
 
 ### Mevcut Durum
+
 - ✅ **Architecture:** Solid, well-structured
 - ✅ **Security:** Good foundation, needs hardening
 - ✅ **Performance:** Acceptable, optimization needed
@@ -722,6 +777,7 @@ app.get('/api/health', async (req, res) => {
 - ⚠️ **Testing:** Insufficient coverage
 
 ### Production Readiness Checklist
+
 - [ ] Fix all 🔴 critical issues
 - [ ] Fix all 🟠 high priority issues
 - [ ] Run security audit
@@ -734,6 +790,7 @@ app.get('/api/health', async (req, res) => {
 - [ ] Rollback plan
 
 ### Tahminler
+
 - **Critical fixes:** 2-3 saat
 - **All high priority:** 5-6 saat
 - **All medium priority:** 6-8 saat
@@ -741,6 +798,7 @@ app.get('/api/health', async (req, res) => {
 - **Total estimated time:** 18-23 saat
 
 ### Son Karar
+
 **Production'a geçmeden önce Phase 1 ve Phase 2 mutlaka tamamlanmalı.**  
 Phase 3 ve 4 ilk production sonrası iterasyonda ele alınabilir.
 
@@ -755,16 +813,19 @@ Phase 3 ve 4 ilk production sonrası iterasyonda ele alınabilir.
 ## 📎 EKLER
 
 ### A. Kullanılan Araçlar
+
 - Code grep & pattern matching
 - File structure analysis
 - Security pattern detection
 - Dependency audit
 
 ### B. Referanslar
+
 - OWASP Top 10 Security Guidelines
 - Node.js Best Practices
 - React Performance Optimization
 - TypeScript Strict Mode Guide
 
 ### C. İletişim
+
 Sorularınız için proje repository'sini inceleyin veya development team ile iletişime geçin.

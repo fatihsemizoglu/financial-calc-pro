@@ -47,10 +47,10 @@ export function useCalculationHistory() {
     setHistory((prev) => {
       // Remove existing entry with same slug to avoid duplicates
       const filtered = prev.filter((e) => e.slug !== entry.slug);
-      const updated: HistoryEntry[] = [
-        { ...entry, timestamp: Date.now() },
-        ...filtered,
-      ].slice(0, MAX_ENTRIES);
+      const updated: HistoryEntry[] = [{ ...entry, timestamp: Date.now() }, ...filtered].slice(
+        0,
+        MAX_ENTRIES,
+      );
       saveHistory(updated);
       return updated;
     });

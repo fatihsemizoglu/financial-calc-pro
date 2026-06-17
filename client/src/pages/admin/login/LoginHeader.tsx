@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { Calculator } from "lucide-react";
+import { motion } from 'framer-motion';
+import { Calculator } from 'lucide-react';
 
 export function LoginHeader() {
   return (
@@ -10,7 +10,7 @@ export function LoginHeader() {
       className="mb-8"
     >
       <div className="flex items-center gap-3 mb-6">
-        <motion.div 
+        <motion.div
           whileHover={{ rotate: 360 }}
           transition={{ duration: 0.5 }}
           className="p-3 bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600 rounded-2xl shadow-lg shadow-purple-500/30"
@@ -24,12 +24,8 @@ export function LoginHeader() {
           <p className="text-sm text-slate-500 mt-1">Yönetim Paneli</p>
         </div>
       </div>
-      <h2 className="text-2xl font-semibold text-slate-900 mb-2">
-        Hoş Geldiniz
-      </h2>
-      <p className="text-slate-600">
-        Devam etmek için giriş yapın
-      </p>
+      <h2 className="text-2xl font-semibold text-slate-900 mb-2">Hoş Geldiniz</h2>
+      <p className="text-slate-600">Devam etmek için giriş yapın</p>
     </motion.div>
   );
 }

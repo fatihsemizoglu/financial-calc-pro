@@ -1,11 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileText, Scale, AlertTriangle, CheckCircle, Mail, Phone } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import type { SiteSettings } from "@shared/schema";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { FileText, AlertTriangle, CheckCircle, Mail, Phone } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import type { SiteSettings } from '@shared/schema';
 
 export function TermsContent() {
   const { data: settings } = useQuery<SiteSettings>({
-    queryKey: ["/api/settings"],
+    queryKey: ['/api/settings'],
   });
 
   return (
@@ -20,12 +20,10 @@ export function TermsContent() {
         </CardHeader>
         <CardContent className="prose max-w-none text-slate-600">
           <p>
-            FinancialCalcPro web sitesini ve hizmetlerini kullanarak, bu Kullanım Şartları'nı 
+            FinancialCalcPro web sitesini ve hizmetlerini kullanarak, bu Kullanım Şartları'nı
             okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan etmiş sayılırsınız.
           </p>
-          <p>
-            Bu şartları kabul etmiyorsanız, lütfen sitemizi kullanmayınız.
-          </p>
+          <p>Bu şartları kabul etmiyorsanız, lütfen sitemizi kullanmayınız.</p>
         </CardContent>
       </Card>
 
@@ -39,8 +37,8 @@ export function TermsContent() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-slate-600">
-            FinancialCalcPro, finansal hesaplama araçları sunan bir platformdur. 
-            Sitemizi kullanırken aşağıdaki kurallara uymanız gerekmektedir:
+            FinancialCalcPro, finansal hesaplama araçları sunan bir platformdur. Sitemizi
+            kullanırken aşağıdaki kurallara uymanız gerekmektedir:
           </p>
           <ul className="list-disc list-inside space-y-2 text-slate-600">
             <li>Hesaplama araçlarını yalnızca yasal amaçlarla kullanabilirsiniz</li>
@@ -62,16 +60,16 @@ export function TermsContent() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-slate-600">
-            FinancialCalcPro'da sunulan hesaplama araçları ve bilgiler, yalnızca 
-            genel bilgilendirme amaçlıdır. Bu araçların kullanımı sonucunda elde 
-            edilen sonuçlar doğruluğu garanti edilmez.
+            FinancialCalcPro'da sunulan hesaplama araçları ve bilgiler, yalnızca genel bilgilendirme
+            amaçlıdır. Bu araçların kullanımı sonucunda elde edilen sonuçlar doğruluğu garanti
+            edilmez.
           </p>
           <div className="bg-amber-50 p-4 rounded-xl border border-amber-200">
             <p className="text-sm font-semibold text-amber-800">Önemli Uyarı:</p>
             <p className="text-sm text-amber-700 mt-1">
-              Sitemizdeki hesaplama araçları, profesyonel finansal, hukuki veya 
-              vergi danışmanlığı hizmetlerinin yerine geçmez. Önemli kararlar 
-              almadan önce uzman bir profesyonele danışmanızı öneririz.
+              Sitemizdeki hesaplama araçları, profesyonel finansal, hukuki veya vergi danışmanlığı
+              hizmetlerinin yerine geçmez. Önemli kararlar almadan önce uzman bir profesyonele
+              danışmanızı öneririz.
             </p>
           </div>
         </CardContent>
@@ -84,9 +82,9 @@ export function TermsContent() {
         </CardHeader>
         <CardContent>
           <p className="text-slate-600">
-            Sitemizdeki tüm içerik, tasarımlar, logolar ve yazılımlar FinancialCalcPro'nun 
-            veya lisans verenlerinin mülkiyetindedir. İçeriklerimiz, kaynak gösterilmeden 
-            kopyalanamaz, dağıtılamaz veya ticari amaçlarla kullanılamaz.
+            Sitemizdeki tüm içerik, tasarımlar, logolar ve yazılımlar FinancialCalcPro'nun veya
+            lisans verenlerinin mülkiyetindedir. İçeriklerimiz, kaynak gösterilmeden kopyalanamaz,
+            dağıtılamaz veya ticari amaçlarla kullanılamaz.
           </p>
         </CardContent>
       </Card>
@@ -98,9 +96,9 @@ export function TermsContent() {
         </CardHeader>
         <CardContent>
           <p className="text-slate-600">
-            Sitemiz, üçüncü taraf web sitelerine bağlantılar içerebilir. Bu bağlantılar 
-            yalnızca kolaylık sağlamak amacıyla sunulmaktadır. FinancialCalcPro, 
-            bu sitelerin içeriği veya gizlilik uygulamaları üzerinde kontrol sahibi değildir.
+            Sitemiz, üçüncü taraf web sitelerine bağlantılar içerebilir. Bu bağlantılar yalnızca
+            kolaylık sağlamak amacıyla sunulmaktadır. FinancialCalcPro, bu sitelerin içeriği veya
+            gizlilik uygulamaları üzerinde kontrol sahibi değildir.
           </p>
         </CardContent>
       </Card>
@@ -112,10 +110,9 @@ export function TermsContent() {
         </CardHeader>
         <CardContent>
           <p className="text-slate-600">
-            FinancialCalcPro, bu Kullanım Şartları'nı herhangi bir zamanda 
-            değiştirme hakkını saklı tutar. Değişiklikler bu sayfada yayınlandığı 
-            andan itibaren geçerli olacaktır. Sitemizi kullanmaya devam etmeniz, 
-            güncellenmiş şartları kabul ettiğiniz anlamına gelir.
+            FinancialCalcPro, bu Kullanım Şartları'nı herhangi bir zamanda değiştirme hakkını saklı
+            tutar. Değişiklikler bu sayfada yayınlandığı andan itibaren geçerli olacaktır. Sitemizi
+            kullanmaya devam etmeniz, güncellenmiş şartları kabul ettiğiniz anlamına gelir.
           </p>
         </CardContent>
       </Card>
@@ -129,20 +126,28 @@ export function TermsContent() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-slate-600 mb-4">
-            Kullanım şartları hakkında sorularınız için:
-          </p>
+          <p className="text-slate-600 mb-4">Kullanım şartları hakkında sorularınız için:</p>
           <div className="space-y-3 text-slate-600">
             {settings?.contactEmail && (
-              <a href={`mailto:${settings.contactEmail}`} className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl">
+              <a
+                href={`mailto:${settings.contactEmail}`}
+                className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl"
+              >
                 <Mail className="h-4 w-4 text-green-500" />
-                <span><strong>E-posta:</strong> {settings.contactEmail}</span>
+                <span>
+                  <strong>E-posta:</strong> {settings.contactEmail}
+                </span>
               </a>
             )}
             {settings?.contactPhone && (
-              <a href={`tel:${settings.contactPhone.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl">
+              <a
+                href={`tel:${settings.contactPhone.replace(/\s/g, '')}`}
+                className="flex items-center gap-2 hover:text-green-600 transition-colors p-3 bg-slate-50 rounded-xl"
+              >
                 <Phone className="h-4 w-4 text-green-500" />
-                <span><strong>Telefon:</strong> {settings.contactPhone}</span>
+                <span>
+                  <strong>Telefon:</strong> {settings.contactPhone}
+                </span>
               </a>
             )}
           </div>

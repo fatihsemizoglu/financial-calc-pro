@@ -1,8 +1,8 @@
-import { motion } from "framer-motion";
-import { Sparkles, Calendar, TrendingUp } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Breadcrumb } from "@/components/EnhancedSEO";
-import type { Calculation } from "@shared/schema";
+import { motion } from 'framer-motion';
+import { Sparkles, Calendar } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Breadcrumb } from '@/components/EnhancedSEO';
+import type { Calculation } from '@shared/schema';
 
 interface CalcDetailHeaderProps {
   calculation: Calculation;
@@ -20,14 +20,19 @@ export function CalcDetailHeader({
   categorySlug,
 }: CalcDetailHeaderProps) {
   const CategoryIcon = categoryIcon;
-  const createdDate = calculation.createdAt ? new Date(calculation.createdAt).toLocaleDateString("tr-TR", { year: "numeric", month: "long" }) : null;
+  const createdDate = calculation.createdAt
+    ? new Date(calculation.createdAt).toLocaleDateString('tr-TR', {
+        year: 'numeric',
+        month: 'long',
+      })
+    : null;
 
   return (
     <>
       <Breadcrumb
         items={[
-          { name: "Ana Sayfa", url: "/" },
-          { name: calculation.category || "Hesaplamalar", url: `/kategori/${categorySlug}` },
+          { name: 'Ana Sayfa', url: '/' },
+          { name: calculation.category || 'Hesaplamalar', url: `/kategori/${categorySlug}` },
           { name: calculation.title, url: `/hesaplama/${slug}` },
         ]}
         className="container mx-auto px-4 pt-6 relative z-10"
@@ -65,7 +70,7 @@ export function CalcDetailHeader({
               <motion.div
                 initial={{ scale: 0, rotate: -180 }}
                 animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
+                transition={{ type: 'spring', stiffness: 200, delay: 0.2 }}
                 className={`p-3 bg-gradient-to-br ${categoryColor} rounded-2xl shadow-xl`}
               >
                 <CategoryIcon className="h-8 w-8 text-white" />
@@ -73,19 +78,25 @@ export function CalcDetailHeader({
             </div>
 
             {/* Category Badge */}
-            <motion.div 
-              whileHover={{ scale: 1.05 }} 
+            <motion.div
+              whileHover={{ scale: 1.05 }}
               className="inline-flex items-center gap-2 mx-auto block mb-4"
             >
               <Badge
                 className={`px-4 py-1.5 bg-gradient-to-r ${categoryColor} text-white text-sm font-semibold rounded-full shadow-lg`}
               >
                 <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-                {calculation.category || "Hesaplama"}
+                {calculation.category || 'Hesaplama'}
               </Badge>
               {calculation.badge && (
                 <Badge className="px-3 py-1.5 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs font-semibold rounded-full shadow-md">
-                  {calculation.badge === 'popular' ? '🔥 Popüler' : calculation.badge === 'new' ? '✨ Yeni' : calculation.badge === 'editor_pick' ? '⭐ Editörün Seçimi' : calculation.badge}
+                  {calculation.badge === 'popular'
+                    ? '🔥 Popüler'
+                    : calculation.badge === 'new'
+                      ? '✨ Yeni'
+                      : calculation.badge === 'editor_pick'
+                        ? '⭐ Editörün Seçimi'
+                        : calculation.badge}
                 </Badge>
               )}
             </motion.div>
@@ -127,7 +138,7 @@ export function CalcDetailHeader({
               className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto text-center"
             >
               {calculation.description ||
-                "Profesyonel hesaplama aracımız ile doğru ve güvenilir sonuçlar alın."}
+                'Profesyonel hesaplama aracımız ile doğru ve güvenilir sonuçlar alın.'}
             </motion.p>
 
             {/* Decorative line */}

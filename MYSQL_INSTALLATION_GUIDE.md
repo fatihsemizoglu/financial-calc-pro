@@ -3,10 +3,12 @@
 ## 1. MySQL İndirme ve Kurulum
 
 ### Adım 1: MySQL Installer İndirme
+
 1. https://dev.mysql.com/downloads/installer/ adresine gidin
 2. **mysql-installer-community-8.0.x.x.msi** dosyasını indirin (≈435 MB)
 
 ### Adım 2: MySQL Kurulumu
+
 1. İndirilen .msi dosyasını çalıştırın
 2. **Developer Default** veya **Full** seçeneğini seçin
 3. Kurulum sihirbazını takip edin
@@ -14,6 +16,7 @@
 5. Kurulum tamamlanana kadar bekleyin
 
 ### Adım 3: MySQL Servisini Başlatma
+
 ```cmd
 # MySQL servisini başlat
 net start mysql
@@ -38,6 +41,7 @@ MySQL Workbench, veritabanı yönetimi için görsel bir arayüz sağlar:
 ## 3. Veritabanı Oluşturma
 
 ### MySQL Workbench ile:
+
 1. **Navigator** panelinde **Schemas** sekmesine gidin
 2. Boş alana sağ tıklayın
 3. **Create Schema** seçin
@@ -45,6 +49,7 @@ MySQL Workbench, veritabanı yönetimi için görsel bir arayüz sağlar:
 5. **Apply** butonuna tıklayın
 
 ### Komut Satırı ile:
+
 ```cmd
 # MySQL'e bağlan
 mysql -u root -p
@@ -61,12 +66,14 @@ EXIT;
 ## 4. Migration Scripti Çalıştırma
 
 ### MySQL Workbench ile:
+
 1. `financial_calc_pro` veritabanını seçin
 2. **File** → **Open SQL Script**
 3. `database/migrations/001_initial.sql` dosyasını seçin
 4. **Execute** (▶️) butonuna tıklayın
 
 ### Komut Satırı ile:
+
 ```cmd
 # Migration scriptini çalıştır
 mysql -u root -p financial_calc_pro < database/migrations/001_initial.sql
@@ -82,6 +89,7 @@ cp .env.example .env
 ```
 
 `.env` dosyasını düzenleyin:
+
 ```env
 DB_HOST=localhost
 DB_PORT=3306
@@ -107,14 +115,17 @@ npm run dev
 ## 7. Sorun Giderme
 
 ### "Access denied for user" hatası:
+
 - MySQL şifrenizi kontrol edin
 - MySQL servisinin çalıştığını doğrulayın: `net start mysql`
 
 ### "Can't connect to MySQL server" hatası:
+
 - MySQL servisinin çalıştığını kontrol edin
 - Port 3306'un açık olduğunu doğrulayın
 
 ### "Unknown database" hatası:
+
 - Veritabanının oluşturulduğunu kontrol edin
 - `SHOW DATABASES;` komutu ile listeyi görün
 
@@ -135,11 +146,13 @@ net start mysql
 ## 9. Yedekleme ve Geri Yükleme
 
 ### Yedekleme:
+
 ```cmd
 mysqldump -u root -p financial_calc_pro > backup.sql
 ```
 
 ### Geri Yükleme:
+
 ```cmd
 mysql -u root -p financial_calc_pro < backup.sql
 ```

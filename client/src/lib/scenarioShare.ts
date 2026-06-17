@@ -46,7 +46,10 @@ export function readScenariosFromUrl(search: string = window.location.search): S
 }
 
 /** Build a shareable URL containing the encoded scenarios. */
-export function buildShareUrl(scenarios: ScenarioSnapshot[], origin: string = window.location.origin + window.location.pathname): string {
+export function buildShareUrl(
+  scenarios: ScenarioSnapshot[],
+  origin: string = window.location.origin + window.location.pathname,
+): string {
   const encoded = encodeScenarios(scenarios);
   if (!encoded) return origin;
   const url = new URL(origin);

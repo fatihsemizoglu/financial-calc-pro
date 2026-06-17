@@ -4,18 +4,18 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { 
-  Loader2, 
-  Download, 
-  Settings, 
-  CheckCircle, 
-  XCircle, 
-  Clock, 
+import {
+  Loader2,
+  Download,
+  Settings,
+  CheckCircle,
+  XCircle,
+  Clock,
   RefreshCw,
   Zap,
   AlertTriangle,
   Pause,
-  Play
+  Play,
 } from 'lucide-react';
 import { UpdateProgress as UpdateProgressType, updateManager } from '../lib/update-notifications';
 import { cn } from '@/lib/utils';
@@ -37,7 +37,7 @@ export function UpdateProgress({
   interactive = false,
   compact = false,
   onComplete,
-  onError
+  onError,
 }: UpdateProgressProps) {
   const [progress, setProgress] = useState<UpdateProgressType | null>(null);
   const [isPaused, setIsPaused] = useState(false);
@@ -48,7 +48,7 @@ export function UpdateProgress({
     const handleProgress = (progressData: UpdateProgressType) => {
       if (progressData.updateId === updateId) {
         setProgress(progressData);
-        
+
         if (progressData.canRollback !== undefined) {
           setCanRollback(progressData.canRollback);
         }
@@ -136,34 +136,46 @@ export function UpdateProgress({
       // In a real implementation, this would trigger a rollback
       console.log(`Rolling back update ${updateId}`);
       // Simulate rollback process
-      setProgress(prev => prev ? {
-        ...prev,
-        phase: 'verifying',
-        message: 'Rolling back changes...',
-        progress: 50
-      } : null);
-      
+      setProgress((prev) =>
+        prev
+          ? {
+              ...prev,
+              phase: 'verifying',
+              message: 'Rolling back changes...',
+              progress: 50,
+            }
+          : null,
+      );
+
       setTimeout(() => {
-        setProgress(prev => prev ? {
-          ...prev,
-          phase: 'completed',
-          message: 'Rollback completed successfully',
-          progress: 100
-        } : null);
+        setProgress((prev) =>
+          prev
+            ? {
+                ...prev,
+                phase: 'completed',
+                message: 'Rollback completed successfully',
+                progress: 100,
+              }
+            : null,
+        );
       }, 2000);
     } catch (error) {
       console.error('Rollback failed:', error);
-      setProgress(prev => prev ? {
-        ...prev,
-        phase: 'failed',
-        message: 'Rollback failed'
-      } : null);
+      setProgress((prev) =>
+        prev
+          ? {
+              ...prev,
+              phase: 'failed',
+              message: 'Rollback failed',
+            }
+          : null,
+      );
     }
   };
 
   if (!progress) {
     return (
-      <div className={cn("flex items-center justify-center p-4", className)}>
+      <div className={cn('flex items-center justify-center p-4', className)}>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
           Waiting for update progress...
@@ -173,43 +185,34 @@ export function UpdateProgress({
   }
 
   return (
-    <Card className={cn(
-      "transition-all duration-300",
-      compact && "p-3",
-      className
-    )}>
+    <Card className={cn('transition-all duration-300', compact && 'p-3', className)}>
       {showHeader && (
-        <CardHeader className={cn("pb-3", compact && "pb-2")}>
+        <CardHeader className={cn('pb-3', compact && 'pb-2')}>
           <div className="flex items-center justify-between">
-            <CardTitle className={cn(
-              "flex items-center gap-2",
-              compact ? "text-sm" : "text-base"
-            )}>
+            <CardTitle className={cn('flex items-center gap-2', compact ? 'text-sm' : 'text-base')}>
               {getPhaseIcon(progress.phase)}
-              <span className={getPhaseColor(progress.phase)}>
-                {getPhaseLabel(progress.phase)}
-              </span>
+              <span className={getPhaseColor(progress.phase)}>{getPhaseLabel(progress.phase)}</span>
             </CardTitle>
-            
+
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className={cn(
-                "text-xs",
-                progress.phase === 'completed' && "bg-green-100 text-green-800 border-green-200",
-                progress.phase === 'failed' && "bg-red-100 text-red-800 border-red-200",
-                (progress.phase === 'initializing' || progress.phase === 'downloading' || 
-                 progress.phase === 'applying' || progress.phase === 'verifying') && 
-                 "bg-blue-100 text-blue-800 border-blue-200"
-              )}>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'text-xs',
+                  progress.phase === 'completed' && 'bg-green-100 text-green-800 border-green-200',
+                  progress.phase === 'failed' && 'bg-red-100 text-red-800 border-red-200',
+                  (progress.phase === 'initializing' ||
+                    progress.phase === 'downloading' ||
+                    progress.phase === 'applying' ||
+                    progress.phase === 'verifying') &&
+                    'bg-blue-100 text-blue-800 border-blue-200',
+                )}
+              >
                 {progress.progress}%
               </Badge>
-              
+
               {interactive && progress.phase !== 'completed' && progress.phase !== 'failed' && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handlePause}
-                  className="h-8 w-8 p-0"
-                >
+                <Button variant="ghost" size="sm" onClick={handlePause} className="h-8 w-8 p-0">
                   {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                 </Button>
               )}
@@ -217,40 +220,35 @@ export function UpdateProgress({
           </div>
         </CardHeader>
       )}
-      
-      <CardContent className={cn(compact ? "pt-0" : "pt-0")}>
+
+      <CardContent className={cn(compact ? 'pt-0' : 'pt-0')}>
         {/* Progress Bar */}
         <div className="space-y-3">
-          <Progress 
-            value={progress.progress} 
+          <Progress
+            value={progress.progress}
             className={cn(
-              "h-2",
-              progress.phase === 'failed' && "bg-red-100",
-              progress.phase === 'completed' && "bg-green-100"
+              'h-2',
+              progress.phase === 'failed' && 'bg-red-100',
+              progress.phase === 'completed' && 'bg-green-100',
             )}
           />
-          
+
           {/* Progress Message */}
           <div className="flex items-center gap-2">
             {getPhaseIcon(progress.phase)}
-            <span className={cn(
-              "text-sm",
-              getPhaseColor(progress.phase)
-            )}>
-              {progress.message}
-            </span>
+            <span className={cn('text-sm', getPhaseColor(progress.phase))}>{progress.message}</span>
           </div>
-          
+
           {/* Estimated Time */}
-          {progress.estimatedTime && progress.phase !== 'completed' && progress.phase !== 'failed' && (
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Clock className="h-3 w-3" />
-              <span>
-                Estimated time remaining: {Math.ceil(progress.estimatedTime / 1000)}s
-              </span>
-            </div>
-          )}
-          
+          {progress.estimatedTime &&
+            progress.phase !== 'completed' &&
+            progress.phase !== 'failed' && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Clock className="h-3 w-3" />
+                <span>Estimated time remaining: {Math.ceil(progress.estimatedTime / 1000)}s</span>
+              </div>
+            )}
+
           {/* Additional Details */}
           {!compact && (
             <div className="space-y-2 text-xs text-muted-foreground">
@@ -259,7 +257,7 @@ export function UpdateProgress({
             </div>
           )}
         </div>
-        
+
         {/* Error State */}
         {progress.phase === 'failed' && (
           <Alert variant="destructive" className="mt-3">
@@ -282,7 +280,7 @@ export function UpdateProgress({
             </AlertDescription>
           </Alert>
         )}
-        
+
         {/* Success State */}
         {progress.phase === 'completed' && (
           <Alert className="mt-3 border-green-200 bg-green-50">
@@ -290,13 +288,11 @@ export function UpdateProgress({
             <AlertDescription className="text-sm text-green-800">
               <div className="font-medium mb-1">Update Complete</div>
               <div>{progress.message}</div>
-              <div className="mt-1 text-xs">
-                All changes have been successfully applied.
-              </div>
+              <div className="mt-1 text-xs">All changes have been successfully applied.</div>
             </AlertDescription>
           </Alert>
         )}
-        
+
         {/* Interactive Controls */}
         {interactive && (
           <div className="flex gap-2 mt-3">
@@ -311,7 +307,7 @@ export function UpdateProgress({
                   {isPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
                   {isPaused ? 'Resume' : 'Pause'}
                 </Button>
-                
+
                 {canRollback && (
                   <Button
                     variant="outline"

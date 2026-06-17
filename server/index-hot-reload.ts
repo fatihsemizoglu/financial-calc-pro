@@ -10,8 +10,7 @@ import viteConfig from '../vite.config.js';
 import runApp from './app';
 
 // Import hot reload system
-import { hotReload } from './lib/hot-reload';
-import { SessionPersistence } from './lib/hot-reload';
+import { hotReload, SessionPersistence } from './lib/hot-reload';
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (reason, promise) => {
@@ -188,7 +187,7 @@ function broadcastReloadStatus(app: Express, payload: any) {
 // Enhanced error handler for development
 function setupDevErrorHandling(app: Express) {
   // Development error handler with stack traces
-  app.use((err: any, req: any, res: any, next: any) => {
+  app.use((err: any, req: any, res: any, _next: any) => {
     console.error('🚨 Development Error:', {
       message: err.message,
       stack: err.stack,

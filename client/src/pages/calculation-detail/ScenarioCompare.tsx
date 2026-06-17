@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Trash2, TrendingUp, TrendingDown, Minus, GitCompare, Share2, Check } from 'lucide-react';
+import {
+  X,
+  Trash2,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  GitCompare,
+  Share2,
+  Check,
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -44,7 +53,9 @@ function DiffIndicator({ a, b }: { a: number | string; b: number | string }) {
   if (isZero) return <Minus className="h-3 w-3 text-slate-400" />;
 
   return (
-    <span className={`inline-flex items-center gap-0.5 text-xs font-semibold ${isPositive ? 'text-emerald-600' : 'text-red-600'}`}>
+    <span
+      className={`inline-flex items-center gap-0.5 text-xs font-semibold ${isPositive ? 'text-emerald-600' : 'text-red-600'}`}
+    >
       {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
       {diff}
     </span>
@@ -63,9 +74,7 @@ export function ScenarioCompare({ scenarios, onRemove, onClose }: ScenarioCompar
   };
 
   // Collect all unique result keys across all scenarios
-  const allKeys = Array.from(
-    new Set(scenarios.flatMap((s) => Object.keys(s.results)))
-  );
+  const allKeys = Array.from(new Set(scenarios.flatMap((s) => Object.keys(s.results))));
 
   return (
     <motion.div
@@ -149,10 +158,7 @@ export function ScenarioCompare({ scenarios, onRemove, onClose }: ScenarioCompar
                     Sonuç
                   </th>
                   {scenarios.map((s, i) => (
-                    <th
-                      key={s.id}
-                      className="text-right py-2 px-2 font-semibold min-w-[100px]"
-                    >
+                    <th key={s.id} className="text-right py-2 px-2 font-semibold min-w-[100px]">
                       <span
                         className={`inline-block bg-gradient-to-r ${COLORS[i % COLORS.length]} bg-clip-text text-transparent`}
                       >
@@ -195,7 +201,7 @@ export function ScenarioCompare({ scenarios, onRemove, onClose }: ScenarioCompar
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2,
                                   })
-                                : val ?? '-'}
+                                : (val ?? '-')}
                             </td>
                           );
                         })}

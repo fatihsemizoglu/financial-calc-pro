@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { LucideIcon, ArrowRight } from "lucide-react";
+import { motion } from 'framer-motion';
+import { LucideIcon, ArrowRight } from 'lucide-react';
 
 interface CalculatorCardProps {
   icon: LucideIcon;
@@ -25,7 +25,7 @@ export function CalculatorCard2026({
       transition={{ duration: 0.5, delay: index * 0.1 }}
       whileHover={{
         y: -8,
-        boxShadow: "0 25px 50px -12px rgba(255, 107, 107, 0.25)",
+        boxShadow: '0 25px 50px -12px rgba(255, 107, 107, 0.25)',
       }}
       onClick={onClick}
       className="group relative glass-medium rounded-2xl p-6 cursor-pointer overflow-hidden"
@@ -35,7 +35,7 @@ export function CalculatorCard2026({
         <div
           className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl"
           style={{
-            background: "linear-gradient(135deg, hsl(0 100% 67% / 0.3), hsl(238 60% 50% / 0.3))",
+            background: 'linear-gradient(135deg, hsl(0 100% 67% / 0.3), hsl(238 60% 50% / 0.3))',
           }}
         />
       </div>
@@ -61,9 +61,7 @@ export function CalculatorCard2026({
         </h3>
 
         {/* Description */}
-        <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
-          {description}
-        </p>
+        <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{description}</p>
 
         {/* Arrow Indicator */}
         <motion.div
@@ -81,10 +79,10 @@ export function CalculatorCard2026({
         <div
           className="absolute inset-0 rounded-2xl border-2 border-transparent"
           style={{
-            background: "linear-gradient(135deg, hsl(0 100% 67%), hsl(238 60% 50%)) border-box",
-            mask: "linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)",
-            maskComposite: "exclude",
-            WebkitMaskComposite: "xor",
+            background: 'linear-gradient(135deg, hsl(0 100% 67%), hsl(238 60% 50%)) border-box',
+            mask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
+            maskComposite: 'exclude',
+            WebkitMaskComposite: 'xor',
           }}
         />
       </div>
@@ -97,7 +95,7 @@ interface FeaturedCardProps {
   icon: LucideIcon;
   title: string;
   subtitle: string;
-  stats: { label: string; value: string; trend?: "up" | "down" | "neutral" };
+  stats: { label: string; value: string; trend?: 'up' | 'down' | 'neutral' };
   onClick?: () => void;
   className?: string;
 }
@@ -108,7 +106,7 @@ export function FeaturedCalculatorCard({
   subtitle,
   stats,
   onClick,
-  className = "",
+  className = '',
 }: FeaturedCardProps) {
   return (
     <motion.div
@@ -116,7 +114,7 @@ export function FeaturedCalculatorCard({
       animate={{ opacity: 1, scale: 1 }}
       whileHover={{
         scale: 1.02,
-        boxShadow: "0 25px 50px -12px rgba(255, 107, 107, 0.35)",
+        boxShadow: '0 25px 50px -12px rgba(255, 107, 107, 0.35)',
       }}
       onClick={onClick}
       className={`group relative glass-strong rounded-3xl p-8 cursor-pointer overflow-hidden ${className}`}
@@ -130,7 +128,7 @@ export function FeaturedCalculatorCard({
           rotate: [0, 360],
           scale: [1, 1.1, 1],
         }}
-        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
         className="absolute -top-10 -right-10 w-32 h-32 rounded-full border border-slate-200"
       />
 
@@ -155,24 +153,22 @@ export function FeaturedCalculatorCard({
         {/* Stats */}
         <div className="flex items-center gap-4 p-4 rounded-xl bg-white/5">
           <div>
-            <p className="text-xs text-muted-foreground uppercase tracking-wider">
-              {stats.label}
-            </p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider">{stats.label}</p>
             <p className="text-xl font-bold text-foreground">{stats.value}</p>
           </div>
           {stats.trend && (
             <div
               className={`flex items-center gap-1 px-2 py-1 rounded-lg text-sm font-medium ${
-                stats.trend === "up"
-                  ? "bg-success/20 text-success"
-                  : stats.trend === "down"
-                  ? "bg-error/20 text-error"
-                  : "bg-muted/20 text-muted-foreground"
+                stats.trend === 'up'
+                  ? 'bg-success/20 text-success'
+                  : stats.trend === 'down'
+                    ? 'bg-error/20 text-error'
+                    : 'bg-muted/20 text-muted-foreground'
               }`}
             >
-              {stats.trend === "up" && "↑"}
-              {stats.trend === "down" && "↓"}
-              {stats.trend === "neutral" && "→"}
+              {stats.trend === 'up' && '↑'}
+              {stats.trend === 'down' && '↓'}
+              {stats.trend === 'neutral' && '→'}
             </div>
           )}
         </div>
@@ -192,12 +188,7 @@ export function FeaturedCalculatorCard({
 
 function TrendingUpIcon({ className }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"

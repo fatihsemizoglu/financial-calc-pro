@@ -1,8 +1,8 @@
-import { motion } from "framer-motion";
-import { Image as ImageIcon, Copy, Trash2, FileImage, Loader2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { motion } from 'framer-motion';
+import { Image as ImageIcon, Copy, Trash2, FileImage, Loader2 } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 interface MediaItem {
   id: number;
@@ -33,9 +33,7 @@ export function MediaGrid({ media, isLoading, onCopyUrl, onDelete }: MediaGridPr
               </div>
               <div>
                 <CardTitle className="text-xl">Tüm Görseller</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  {media?.length || 0} görsel bulundu
-                </p>
+                <p className="text-sm text-muted-foreground">{media?.length || 0} görsel bulundu</p>
               </div>
             </div>
             <Badge variant="secondary" className="px-3 py-1 bg-violet-100 text-violet-700">
@@ -60,20 +58,30 @@ export function MediaGrid({ media, isLoading, onCopyUrl, onDelete }: MediaGridPr
                 >
                   <Card className="group relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300">
                     <CardContent className="p-0 aspect-square">
-                      <img 
-                        src={item.url} 
+                      <img
+                        src={item.url}
                         alt={item.filename}
                         className="w-full h-full object-cover transition-transform group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-end justify-end p-3 gap-2">
                         <div className="flex gap-2">
                           <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                            <Button size="icon" variant="secondary" className="h-8 w-8" onClick={() => onCopyUrl(item.url)}>
+                            <Button
+                              size="icon"
+                              variant="secondary"
+                              className="h-8 w-8"
+                              onClick={() => onCopyUrl(item.url)}
+                            >
                               <Copy className="h-4 w-4" />
                             </Button>
                           </motion.div>
                           <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                            <Button size="icon" variant="destructive" className="h-8 w-8" onClick={() => onDelete(item.id)}>
+                            <Button
+                              size="icon"
+                              variant="destructive"
+                              className="h-8 w-8"
+                              onClick={() => onDelete(item.id)}
+                            >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </motion.div>

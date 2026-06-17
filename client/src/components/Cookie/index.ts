@@ -1,2 +1,2 @@
-export { CookieHero } from "./CookieHero";
-export { CookieContent } from "./CookieContent";
+export { CookieHero } from './CookieHero';
+export { CookieContent } from './CookieContent';

@@ -9,6 +9,7 @@ This document outlines the complete Supabase integration for both backend and fr
 ### 1. Database Connection
 
 **File**: `server/database.ts`
+
 - Replaced MySQL connection with Supabase client
 - Uses Supabase URL and anonymous key for database operations
 - Maintains backward compatibility with existing storage patterns
@@ -16,6 +17,7 @@ This document outlines the complete Supabase integration for both backend and fr
 ### 2. Storage Layer
 
 **File**: `server/storage/index.ts`
+
 - Updated to use Supabase client (`pool` from `database.ts`)
 - All storage operations now use Supabase queries
 - Maintains the same API interface for existing code
@@ -23,6 +25,7 @@ This document outlines the complete Supabase integration for both backend and fr
 ### 3. Routes and API
 
 **File**: `server/routes.ts`
+
 - All database operations use Supabase client
 - Authentication system integrated with Supabase
 - Real-time features available through Supabase Realtime
@@ -30,6 +33,7 @@ This document outlines the complete Supabase integration for both backend and fr
 ### 4. Authentication
 
 **File**: `server/lib/auth.ts`
+
 - Supabase authentication integration
 - Session management through Supabase
 - JWT tokens for API authentication
@@ -39,6 +43,7 @@ This document outlines the complete Supabase integration for both backend and fr
 ### 1. Supabase Client
 
 **File**: `client/src/lib/supabase.ts`
+
 - Centralized Supabase client configuration
 - Database operations organized by entity type
 - Authentication helpers
@@ -48,6 +53,7 @@ This document outlines the complete Supabase integration for both backend and fr
 ### 2. Authentication Context
 
 **File**: `client/src/contexts/AuthContext.tsx`
+
 - Updated to use Supabase authentication
 - Real-time auth state management
 - Session persistence
@@ -55,11 +61,13 @@ This document outlines the complete Supabase integration for both backend and fr
 ### 3. Query Management
 
 **File**: `client/src/lib/queryClient.ts`
+
 - Enhanced with Supabase query functions
 - Optimized caching and invalidation
 - Error handling for Supabase operations
 
 **File**: `client/src/lib/supabaseQueries.ts`
+
 - React Query hooks for all entities
 - Optimistic updates
 - Automatic cache invalidation
@@ -165,6 +173,7 @@ This document outlines the complete Supabase integration for both backend and fr
 ## Real-time Features
 
 ### Database Changes
+
 ```sql
 -- Enable real-time for all tables
 ALTER PUBLICATION supabase_realtime ADD TABLE users;
@@ -179,6 +188,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE traffic_stats;
 ```
 
 ### Frontend Subscriptions
+
 ```typescript
 import { realtime } from '../lib/supabase';
 
@@ -194,6 +204,7 @@ realtime.unsubscribe(subscription);
 ## Storage Integration
 
 ### File Upload
+
 ```typescript
 import { storage } from '../lib/supabase';
 
@@ -210,6 +221,7 @@ await storage.delete('media', 'path/to/file.jpg');
 ## Authentication Flow
 
 ### Sign In
+
 ```typescript
 import { auth } from '../lib/supabase';
 
@@ -224,16 +236,17 @@ const user = await auth.getCurrentUser();
 ```
 
 ### Protected Routes
+
 ```typescript
 import { useAuth } from '../contexts/AuthContext';
 
 function ProtectedComponent() {
   const { user, isAuthenticated } = useAuth();
-  
+
   if (!isAuthenticated) {
     return <div>Unauthorized</div>;
   }
-  
+
   return <div>Welcome {user.username}!</div>;
 }
 ```
@@ -241,6 +254,7 @@ function ProtectedComponent() {
 ## Query Examples
 
 ### Basic Queries
+
 ```typescript
 import { useQuery } from '@tanstack/react-query';
 import { db } from '../lib/supabase';
@@ -260,6 +274,7 @@ const { data: user } = useQuery({
 ```
 
 ### Mutations
+
 ```typescript
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { db } from '../lib/supabase';
@@ -277,12 +292,14 @@ const createUserMutation = useMutation({
 ## Performance Optimizations
 
 ### Caching Strategy
+
 - 5-minute stale time for most queries
 - 30-minute garbage collection
 - Automatic cache invalidation on mutations
 - Optimistic updates for better UX
 
 ### Network Optimization
+
 - Online-only network mode
 - Retry logic for network failures
 - Efficient query patterns
@@ -291,7 +308,9 @@ const createUserMutation = useMutation({
 ## Security Considerations
 
 ### Row Level Security (RLS)
+
 All tables should have RLS policies configured in Supabase:
+
 ```sql
 -- Enable RLS
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
@@ -303,13 +322,14 @@ CREATE POLICY "Users can view own data" ON users
 CREATE POLICY "Admin can manage all users" ON users
   FOR ALL USING (
     EXISTS (
-      SELECT 1 FROM users u 
+      SELECT 1 FROM users u
       WHERE u.id = auth.uid() AND u.role = 'admin'
     )
   );
 ```
 
 ### Authentication
+
 - Use Supabase authentication for all user operations
 - Implement proper session management
 - Secure sensitive operations with role-based access
@@ -317,24 +337,28 @@ CREATE POLICY "Admin can manage all users" ON users
 ## Migration Strategy
 
 ### Phase 1: Backend Integration
+
 - [x] Update database connection
 - [x] Migrate storage layer
 - [x] Update all routes to use Supabase
 - [x] Test authentication flow
 
 ### Phase 2: Frontend Integration
+
 - [x] Create Supabase client library
 - [x] Update authentication context
 - [x] Implement React Query hooks
 - [x] Update all components to use new queries
 
 ### Phase 3: Advanced Features
+
 - [ ] Configure real-time subscriptions
 - [ ] Set up storage buckets
 - [ ] Implement RLS policies
 - [ ] Add performance monitoring
 
 ### Phase 4: Production Deployment
+
 - [ ] Configure Supabase environment
 - [ ] Set up CI/CD pipeline
 - [ ] Monitor performance and errors
@@ -368,9 +392,9 @@ import { createClient } from '@supabase/supabase-js';
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   global: {
     headers: {
-      'X-Debug': 'true'
-    }
-  }
+      'X-Debug': 'true',
+    },
+  },
 });
 ```
 
@@ -385,10 +409,12 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 ## Dependencies
 
 ### Backend
+
 - `@supabase/supabase-js`: Supabase client library
 - `dotenv`: Environment variable management
 
 ### Frontend
+
 - `@supabase/supabase-js`: Supabase client library
 - `@tanstack/react-query`: State management and caching
 - `react`: React framework

@@ -1,9 +1,9 @@
-import { Mail } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import type { InsertSiteSettings } from "@shared/schema";
+import { Mail } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import type { InsertSiteSettings } from '@shared/schema';
 
 interface SettingsContactProps {
   formData: InsertSiteSettings;
@@ -23,25 +23,25 @@ export function SettingsContact({ formData, onFormDataChange }: SettingsContactP
         <div className="grid md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label>E-posta</Label>
-            <Input 
-              type="email" 
-              value={formData.contactEmail || ""} 
-              onChange={(e) => onFormDataChange({ ...formData, contactEmail: e.target.value })} 
+            <Input
+              type="email"
+              value={formData.contactEmail || ''}
+              onChange={(e) => onFormDataChange({ ...formData, contactEmail: e.target.value })}
             />
           </div>
           <div className="space-y-2">
             <Label>Telefon</Label>
-            <Input 
-              value={formData.contactPhone || ""} 
-              onChange={(e) => onFormDataChange({ ...formData, contactPhone: e.target.value })} 
+            <Input
+              value={formData.contactPhone || ''}
+              onChange={(e) => onFormDataChange({ ...formData, contactPhone: e.target.value })}
             />
           </div>
         </div>
         <div className="space-y-2">
           <Label>Adres</Label>
-          <Textarea 
-            value={formData.contactAddress || ""} 
-            onChange={(e) => onFormDataChange({ ...formData, contactAddress: e.target.value })} 
+          <Textarea
+            value={formData.contactAddress || ''}
+            onChange={(e) => onFormDataChange({ ...formData, contactAddress: e.target.value })}
           />
         </div>
       </CardContent>

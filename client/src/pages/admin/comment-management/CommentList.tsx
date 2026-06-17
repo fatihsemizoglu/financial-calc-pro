@@ -1,17 +1,17 @@
-import { motion } from "framer-motion";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Check, Trash2, Clock, CheckCircle2, ArrowUpRight } from "lucide-react";
-import type { Comment } from "@shared/schema";
+import { motion } from 'framer-motion';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Check, Trash2, Clock, CheckCircle2, ArrowUpRight } from 'lucide-react';
+import type { Comment } from '@shared/schema';
 
 interface CommentListProps {
   title: string;
   description: string;
   comments: Comment[];
   isLoading: boolean;
-  icon: "clock" | "check";
+  icon: 'clock' | 'check';
   onApprove?: (id: string) => void;
   onDelete: (id: string) => void;
   getBlogTitle: (blogPostId: string) => string;
@@ -31,7 +31,7 @@ export function CommentList({
   formatDate,
   approveMutationIsPending,
 }: CommentListProps) {
-  const isPending = icon === "clock";
+  const isPending = icon === 'clock';
 
   return (
     <motion.div
@@ -46,11 +46,11 @@ export function CommentList({
               <div
                 className={`p-3 rounded-xl shadow-lg ${
                   isPending
-                    ? "bg-gradient-to-br from-yellow-500 to-orange-600"
-                    : "bg-gradient-to-br from-green-500 to-emerald-600"
+                    ? 'bg-gradient-to-br from-yellow-500 to-orange-600'
+                    : 'bg-gradient-to-br from-green-500 to-emerald-600'
                 }`}
               >
-                {icon === "clock" ? (
+                {icon === 'clock' ? (
                   <Clock className="h-6 w-6 text-white" />
                 ) : (
                   <CheckCircle2 className="h-6 w-6 text-white" />
@@ -64,9 +64,7 @@ export function CommentList({
             <Badge
               variant="secondary"
               className={`px-3 py-1 ${
-                isPending
-                  ? "bg-yellow-100 text-yellow-700"
-                  : "bg-green-100 text-green-700"
+                isPending ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'
               }`}
             >
               {comments.length}
@@ -86,12 +84,12 @@ export function CommentList({
                 <CheckCircle2 className="h-10 w-10 text-slate-400" />
               </div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">
-                Henüz {isPending ? "Onay Bekleyen" : "Onaylanmış"} Yorum Yok
+                Henüz {isPending ? 'Onay Bekleyen' : 'Onaylanmış'} Yorum Yok
               </h3>
               <p className="text-slate-500 max-w-sm mx-auto">
                 {isPending
-                  ? "Blog yazılarına yapılan yorumlar onay bekliyor."
-                  : "Blog yazılarına yapılan yorumlar onaylandığında burada görünecek."}
+                  ? 'Blog yazılarına yapılan yorumlar onay bekliyor.'
+                  : 'Blog yazılarına yapılan yorumlar onaylandığında burada görünecek.'}
               </p>
             </div>
           ) : (
@@ -105,8 +103,8 @@ export function CommentList({
                   whileHover={{ scale: 1.01 }}
                   className={`p-4 rounded-xl border transition-all ${
                     isPending
-                      ? "border-yellow-100 bg-yellow-50/30 hover:bg-yellow-50/50"
-                      : "border-green-100 bg-green-50/30 hover:bg-green-50/50"
+                      ? 'border-yellow-100 bg-yellow-50/30 hover:bg-yellow-50/50'
+                      : 'border-green-100 bg-green-50/30 hover:bg-green-50/50'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-4">
@@ -116,8 +114,8 @@ export function CommentList({
                           variant="outline"
                           className={
                             isPending
-                              ? "bg-yellow-100 text-yellow-700 border-yellow-300"
-                              : "bg-green-100 text-green-700 border-green-300"
+                              ? 'bg-yellow-100 text-yellow-700 border-yellow-300'
+                              : 'bg-green-100 text-green-700 border-green-300'
                           }
                         >
                           {isPending ? (
@@ -125,7 +123,7 @@ export function CommentList({
                           ) : (
                             <CheckCircle2 className="h-3 w-3 mr-1" />
                           )}
-                          {isPending ? "Onay Bekliyor" : "Onaylanmış"}
+                          {isPending ? 'Onay Bekliyor' : 'Onaylanmış'}
                         </Badge>
                         <span className="text-sm text-muted-foreground flex items-center gap-1">
                           <ArrowUpRight className="h-3 w-3" />
@@ -134,9 +132,7 @@ export function CommentList({
                       </div>
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-semibold text-slate-900">
-                            {comment.authorName}
-                          </span>
+                          <span className="font-semibold text-slate-900">{comment.authorName}</span>
                           <span className="text-sm text-muted-foreground">
                             {comment.authorEmail}
                           </span>
@@ -149,10 +145,7 @@ export function CommentList({
                     </div>
                     <div className="flex gap-2">
                       {isPending && onApprove && (
-                        <motion.div
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                        >
+                        <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                           <Button
                             size="sm"
                             variant="default"
@@ -165,10 +158,7 @@ export function CommentList({
                           </Button>
                         </motion.div>
                       )}
-                      <motion.div
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                      >
+                      <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                         <Button
                           size="sm"
                           variant="destructive"

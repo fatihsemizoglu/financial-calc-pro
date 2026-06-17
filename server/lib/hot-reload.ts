@@ -1,4 +1,3 @@
-import fs from 'fs';
 import path from 'path';
 import { EventEmitter } from 'events';
 import chokidar from 'chokidar';
@@ -358,7 +357,7 @@ export class HotReloadOrchestrator extends EventEmitter {
     }
   }
 
-  private async reloadRoutes(context: ReloadContext) {
+  private async reloadRoutes(_context: ReloadContext) {
     try {
       // Reload routes module
       const routesModule = await this.loadModule('./server/routes');
@@ -373,7 +372,7 @@ export class HotReloadOrchestrator extends EventEmitter {
     }
   }
 
-  private async reloadStorage(context: ReloadContext) {
+  private async reloadStorage(_context: ReloadContext) {
     try {
       // Reload storage modules
       console.log('🔄 Reloading storage modules...');
@@ -389,7 +388,7 @@ export class HotReloadOrchestrator extends EventEmitter {
     }
   }
 
-  private async reloadMiddleware(context: ReloadContext) {
+  private async reloadMiddleware(_context: ReloadContext) {
     try {
       console.log('🔄 Reloading middleware...');
       // Reload middleware and app configuration
@@ -403,11 +402,11 @@ export class HotReloadOrchestrator extends EventEmitter {
     }
   }
 
-  private async reloadConfig(context: ReloadContext) {
+  private async reloadConfig(_context: ReloadContext) {
     try {
       console.log('🔄 Reloading configuration...');
       // Reload configuration modules
-      const authModule = await this.loadModule('./server/lib/auth');
+      await this.loadModule('./server/lib/auth');
 
       // Reinitialize connections if needed
       await this.reinitializeConnections();
@@ -452,7 +451,7 @@ export class HotReloadOrchestrator extends EventEmitter {
     }
   }
 
-  private async verifyReload(context: ReloadContext) {
+  private async verifyReload(_context: ReloadContext) {
     console.log('✅ Verifying reload...');
 
     // Basic verification checks
@@ -588,8 +587,11 @@ export const hotReload = new HotReloadOrchestrator();
 
 // Global state preservation
 declare global {
+  // eslint-disable-next-line no-var
   var app: any;
+  // eslint-disable-next-line no-var
   var storage: any;
+  // eslint-disable-next-line no-var
   var wss: any;
 }
 

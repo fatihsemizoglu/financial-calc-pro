@@ -1,13 +1,12 @@
-import { useState, useEffect } from "react";
-import { X, Cookie, Shield, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from 'react';
+import { X, Cookie, Shield, ChevronRight } from 'lucide-react';
 
 export function CookieConsent() {
   const [showBanner, setShowBanner] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const consent = localStorage.getItem("cookieConsent");
+    const consent = localStorage.getItem('cookieConsent');
     if (!consent) {
       setTimeout(() => {
         setShowBanner(true);
@@ -17,13 +16,13 @@ export function CookieConsent() {
   }, []);
 
   const acceptCookies = () => {
-    localStorage.setItem("cookieConsent", "accepted");
+    localStorage.setItem('cookieConsent', 'accepted');
     setIsVisible(false);
     setTimeout(() => setShowBanner(false), 400);
   };
 
   const rejectCookies = () => {
-    localStorage.setItem("cookieConsent", "rejected");
+    localStorage.setItem('cookieConsent', 'rejected');
     setIsVisible(false);
     setTimeout(() => setShowBanner(false), 400);
   };
@@ -32,7 +31,7 @@ export function CookieConsent() {
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50">
-      <div 
+      <div
         className={`
           transform transition-transform duration-500 ease-out
           ${isVisible ? 'translate-y-0' : 'translate-y-full'}
@@ -48,12 +47,15 @@ export function CookieConsent() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm text-slate-200 leading-relaxed">
-                    Bu web sitesi, size daha iyi bir deneyim sunmak için çerezler kullanır. 
-                    <span className="hidden md:inline"> Devam ederek çerez kullanımını kabul etmiş olursunuz.</span>
+                    Bu web sitesi, size daha iyi bir deneyim sunmak için çerezler kullanır.
+                    <span className="hidden md:inline">
+                      {' '}
+                      Devam ederek çerez kullanımını kabul etmiş olursunuz.
+                    </span>
                   </p>
                   <div className="flex items-center gap-2 mt-2">
-                    <a 
-                      href="/kvkk" 
+                    <a
+                      href="/kvkk"
                       className="text-xs text-slate-400 hover:text-amber-400 transition-colors flex items-center gap-1"
                     >
                       <Shield className="h-3 w-3" />
@@ -79,7 +81,10 @@ export function CookieConsent() {
                   Kabul Et
                 </button>
                 <button
-                  onClick={() => { setIsVisible(false); setTimeout(() => setShowBanner(false), 400); }}
+                  onClick={() => {
+                    setIsVisible(false);
+                    setTimeout(() => setShowBanner(false), 400);
+                  }}
                   className="p-2 text-slate-500 hover:text-slate-300 hover:bg-white/10 rounded-lg transition-all"
                 >
                   <X className="h-4 w-4" />

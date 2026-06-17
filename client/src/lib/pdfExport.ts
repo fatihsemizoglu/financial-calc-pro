@@ -272,6 +272,9 @@ export async function exportCalculationPdf(options: PdfExportOptions): Promise<v
   }
 
   // Save
-  const filename = `${title.toLowerCase().replace(/[^a-z0-9gusioc]/gi, '_').substring(0, 50)}.pdf`;
+  const filename = `${title
+    .toLowerCase()
+    .replace(/[^a-z0-9gusioc]/gi, '_')
+    .substring(0, 50)}.pdf`;
   pdf.save(filename);
 }

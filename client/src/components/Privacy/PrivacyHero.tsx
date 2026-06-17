@@ -1,7 +1,7 @@
-import { Shield } from "lucide-react";
-import { motion } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
-import { SEO } from "@/components/SEO";
+import { Shield } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Badge } from '@/components/ui/badge';
+import { SEO } from '@/components/SEO';
 
 export function PrivacyHero() {
   return (
@@ -46,10 +46,7 @@ export function PrivacyHero() {
             transition={{ duration: 0.8 }}
             className="text-center max-w-4xl mx-auto"
           >
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              className="inline-block mb-6"
-            >
+            <motion.div whileHover={{ scale: 1.05 }} className="inline-block mb-6">
               <Badge className="px-6 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-sm font-semibold rounded-full shadow-lg shadow-blue-500/25">
                 <Shield className="h-4 w-4 mr-2" />
                 Gizlilik
@@ -73,7 +70,8 @@ export function PrivacyHero() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="text-xl md:text-2xl text-slate-600 leading-relaxed max-w-2xl mx-auto"
             >
-              Kişisel verilerinizin nasıl toplandığı, kullanıldığı ve korunduğu hakkında detaylı bilgi.
+              Kişisel verilerinizin nasıl toplandığı, kullanıldığı ve korunduğu hakkında detaylı
+              bilgi.
             </motion.p>
           </motion.div>
         </div>

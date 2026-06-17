@@ -1,8 +1,7 @@
-import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Clock } from "lucide-react";
-import { Link } from "wouter";
-import type { LucideIcon } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { motion } from 'framer-motion';
+import { Mail, Phone, MapPin, Clock, type LucideIcon } from 'lucide-react';
+import { Link } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
 
 interface ContactMethod {
   icon: LucideIcon;
@@ -22,62 +21,62 @@ interface ContactMethodsProps {
   contactAddress?: string;
 }
 
-export function ContactMethods({ 
-  contactPhone: propPhone, 
+export function ContactMethods({
+  contactPhone: propPhone,
   contactEmail: propEmail,
-  contactAddress: propAddress
+  contactAddress: propAddress,
 }: ContactMethodsProps) {
   // Fetch settings from server
   const { data: settings } = useQuery<any>({
-    queryKey: ["/api/settings"],
+    queryKey: ['/api/settings'],
   });
 
   // Use props if provided, otherwise use settings from API, otherwise defaults
-  const contactPhone = propPhone || settings?.contactPhone || "0850 200 0532";
-  const contactEmail = propEmail || settings?.contactEmail || "destek@financialcalcpro.com";
-  const contactAddress = propAddress || settings?.contactAddress || "İstanbul, Türkiye";
+  const contactPhone = propPhone || settings?.contactPhone || '0850 200 0532';
+  const contactEmail = propEmail || settings?.contactEmail || 'destek@financialcalcpro.com';
+  const contactAddress = propAddress || settings?.contactAddress || 'İstanbul, Türkiye';
 
   const contactMethods: ContactMethod[] = [
     {
       icon: Clock,
-      title: "Çalışma Saatleri",
-      description: "Bizimle iletişime geçebileceğiniz saatler",
-      value: "Pazartesi - Cuma: 09:00 - 18:00\nCumartesi: 10:00 - 14:00",
-      href: "#",
-      color: "from-amber-500 to-orange-500",
-      bgColor: "bg-amber-100",
-      hoverColor: "hover:border-amber-300",
+      title: 'Çalışma Saatleri',
+      description: 'Bizimle iletişime geçebileceğiniz saatler',
+      value: 'Pazartesi - Cuma: 09:00 - 18:00\nCumartesi: 10:00 - 14:00',
+      href: '#',
+      color: 'from-amber-500 to-orange-500',
+      bgColor: 'bg-amber-100',
+      hoverColor: 'hover:border-amber-300',
       isWorkingHours: true,
     },
     {
       icon: Phone,
-      title: "Telefon",
-      description: "Hızlı destek için arayın",
+      title: 'Telefon',
+      description: 'Hızlı destek için arayın',
       value: contactPhone,
       href: `tel:${contactPhone.replace(/\s/g, '')}`,
-      color: "from-green-500 to-emerald-500",
-      bgColor: "bg-green-100",
-      hoverColor: "hover:border-green-300",
+      color: 'from-green-500 to-emerald-500',
+      bgColor: 'bg-green-100',
+      hoverColor: 'hover:border-green-300',
     },
     {
       icon: Mail,
-      title: "E-posta",
-      description: "Detaylı sorularınız için",
+      title: 'E-posta',
+      description: 'Detaylı sorularınız için',
       value: contactEmail,
       href: `mailto:${contactEmail}`,
-      color: "from-blue-500 to-cyan-500",
-      bgColor: "bg-blue-100",
-      hoverColor: "hover:border-blue-300",
+      color: 'from-blue-500 to-cyan-500',
+      bgColor: 'bg-blue-100',
+      hoverColor: 'hover:border-blue-300',
     },
     {
       icon: MapPin,
-      title: "Adres",
-      description: "Ziyaret edin",
+      title: 'Adres',
+      description: 'Ziyaret edin',
       value: contactAddress,
-      href: "#map",
-      color: "from-purple-500 to-violet-500",
-      bgColor: "bg-purple-100",
-      hoverColor: "hover:border-purple-300",
+      href: '#map',
+      color: 'from-purple-500 to-violet-500',
+      bgColor: 'bg-purple-100',
+      hoverColor: 'hover:border-purple-300',
     },
   ];
 
@@ -98,7 +97,9 @@ export function ContactMethods({
         >
           <div className="bg-gradient-to-br from-amber-50 via-white to-orange-50/30 backdrop-blur-xl rounded-3xl p-8 border-2 border-amber-200/50 shadow-xl hover:shadow-2xl transition-all">
             <div className="flex flex-col md:flex-row gap-6 items-start">
-              <div className={`w-16 h-16 ${workingHours.bgColor} rounded-2xl flex items-center justify-center flex-shrink-0`}>
+              <div
+                className={`w-16 h-16 ${workingHours.bgColor} rounded-2xl flex items-center justify-center flex-shrink-0`}
+              >
                 <div className={`bg-gradient-to-br ${workingHours.color} p-4 rounded-xl shadow-lg`}>
                   <WorkingHoursIcon className="h-8 w-8 text-white" />
                 </div>
@@ -141,10 +142,12 @@ export function ContactMethods({
                 <Link href={method.href}>
                   <motion.div
                     whileHover={{ y: -5, scale: 1.02 }}
-                    transition={{ type: "spring", stiffness: 300 }}
+                    transition={{ type: 'spring', stiffness: 300 }}
                     className={`bg-white/80 backdrop-blur-xl rounded-2xl p-6 border-2 border-transparent ${method.hoverColor} shadow-lg hover:shadow-xl transition-all cursor-pointer h-full`}
                   >
-                    <div className={`w-14 h-14 ${method.bgColor} rounded-2xl flex items-center justify-center mb-4`}>
+                    <div
+                      className={`w-14 h-14 ${method.bgColor} rounded-2xl flex items-center justify-center mb-4`}
+                    >
                       <div className={`bg-gradient-to-br ${method.color} p-3 rounded-xl shadow-lg`}>
                         <IconComponent className="h-6 w-6 text-white" />
                       </div>

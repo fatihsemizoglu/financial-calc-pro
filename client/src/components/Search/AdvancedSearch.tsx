@@ -1,12 +1,23 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, Mic, X, ArrowRight, Clock, Sparkles, Calculator, FileText, TrendingUp, Command, Loader2 } from "lucide-react";
-import { useVoiceSearch } from "@/hooks/useVoiceSearch";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
-import type { Calculation, BlogPost } from "@shared/schema";
-import { Link, useLocation } from "wouter";
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Search,
+  Mic,
+  X,
+  ArrowRight,
+  Clock,
+  Sparkles,
+  Calculator,
+  FileText,
+  TrendingUp,
+  Loader2,
+} from 'lucide-react';
+import { useVoiceSearch } from '@/hooks/useVoiceSearch';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import type { Calculation, BlogPost } from '@shared/schema';
+import { Link, useLocation } from 'wouter';
 
 interface SearchResult {
   id: string;
@@ -14,7 +25,7 @@ interface SearchResult {
   description?: string;
   category?: string;
   slug: string;
-  type: "calculation" | "blog";
+  type: 'calculation' | 'blog';
   image?: string;
   createdAt?: Date | string | null;
   author?: string | null;
@@ -30,15 +41,15 @@ interface AdvancedSearchProps {
 }
 
 export function AdvancedSearch({
-  placeholder = "Hesaplama veya blog yazısı ara...",
-  className = "",
+  placeholder = 'Hesaplama veya blog yazısı ara...',
+  className = '',
   onResultSelect,
   showVoiceSearch = true,
   maxResults = 8,
   hidePopularCalculations = false,
 }: AdvancedSearchProps) {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [query, setQuery] = useState("");
+  const [, setIsDropdownOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -47,23 +58,23 @@ export function AdvancedSearch({
 
   // Fetch calculations and blogs
   const { data: calculations, isLoading: isCalculationsLoading } = useQuery<Calculation[]>({
-    queryKey: ["/api/calculations"],
+    queryKey: ['/api/calculations'],
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: blogs, isLoading: isBlogsLoading } = useQuery<BlogPost[]>({
-    queryKey: ["/api/blog"],
+    queryKey: ['/api/blog'],
     staleTime: 5 * 60 * 1000,
   });
 
   // Load search history from localStorage
   useEffect(() => {
-    const saved = localStorage.getItem("advancedSearchHistory");
+    const saved = localStorage.getItem('advancedSearchHistory');
     if (saved) {
       try {
         setSearchHistory(JSON.parse(saved));
       } catch (e) {
-        console.error("Failed to parse search history:", e);
+        console.error('Failed to parse search history:', e);
       }
     }
   }, []);
@@ -73,14 +84,14 @@ export function AdvancedSearch({
     if (!term.trim()) return;
     setSearchHistory((prev) => {
       const newHistory = [term, ...prev.filter((h) => h !== term)].slice(0, 5);
-      localStorage.setItem("advancedSearchHistory", JSON.stringify(newHistory));
+      localStorage.setItem('advancedSearchHistory', JSON.stringify(newHistory));
       return newHistory;
     });
   }, []);
 
   const clearHistory = useCallback(() => {
     setSearchHistory([]);
-    localStorage.removeItem("advancedSearchHistory");
+    localStorage.removeItem('advancedSearchHistory');
   }, []);
 
   // Voice search hook
@@ -101,7 +112,7 @@ export function AdvancedSearch({
       }
     },
     onError: (error) => {
-      console.error("Voice search error:", error);
+      console.error('Voice search error:', error);
     },
   });
 
@@ -124,10 +135,10 @@ export function AdvancedSearch({
           results.push({
             id: calc.id,
             title: calc.title,
-            description: calc.description || "",
-            category: calc.category || "",
+            description: calc.description || '',
+            category: calc.category || '',
             slug: calc.slug,
-            type: "calculation",
+            type: 'calculation',
           });
         }
       });
@@ -145,11 +156,11 @@ export function AdvancedSearch({
           results.push({
             id: blog.id,
             title: blog.title,
-            description: blog.excerpt || "",
-            category: blog.category || "",
+            description: blog.excerpt || '',
+            category: blog.category || '',
             slug: blog.slug,
-            type: "blog",
-            image: blog.featuredImage || "",
+            type: 'blog',
+            image: blog.featuredImage || '',
             createdAt: blog.createdAt,
             author: blog.author,
           });
@@ -174,26 +185,24 @@ export function AdvancedSearch({
     (result: SearchResult) => {
       saveToHistory(query);
       setIsDropdownOpen(false);
-      setQuery("");
+      setQuery('');
 
       if (onResultSelect) {
         onResultSelect(result);
       } else {
-        const path = result.type === "calculation" ? `/hesaplama/${result.slug}` : `/blog/${result.slug}`;
+        const path =
+          result.type === 'calculation' ? `/hesaplama/${result.slug}` : `/blog/${result.slug}`;
         setLocation(path);
       }
     },
-    [query, onResultSelect, setLocation, saveToHistory]
+    [query, onResultSelect, setLocation, saveToHistory],
   );
 
   // Handle history click
-  const handleHistoryClick = useCallback(
-    (term: string) => {
-      setQuery(term);
-      inputRef.current?.focus();
-    },
-    []
-  );
+  const handleHistoryClick = useCallback((term: string) => {
+    setQuery(term);
+    inputRef.current?.focus();
+  }, []);
 
   // Keyboard navigation
   const handleKeyDown = useCallback(
@@ -202,18 +211,18 @@ export function AdvancedSearch({
       const historyItemsCount = searchHistory.length;
 
       switch (e.key) {
-        case "ArrowDown":
+        case 'ArrowDown':
           e.preventDefault();
           setFocusedIndex((prev) => {
             const maxIndex = itemsCount + historyItemsCount - 1;
             return prev < maxIndex ? prev + 1 : prev;
           });
           break;
-        case "ArrowUp":
+        case 'ArrowUp':
           e.preventDefault();
           setFocusedIndex((prev) => (prev > -1 ? prev - 1 : prev));
           break;
-        case "Enter":
+        case 'Enter':
           e.preventDefault();
           if (focusedIndex >= 0 && focusedIndex < itemsCount) {
             const result = searchResults[focusedIndex];
@@ -227,44 +236,49 @@ export function AdvancedSearch({
             saveToHistory(query);
           }
           break;
-        case "Escape":
+        case 'Escape':
           setIsDropdownOpen(false);
           setFocusedIndex(-1);
           inputRef.current?.blur();
           break;
       }
     },
-    [searchResults, searchHistory, focusedIndex, query, handleResultSelect, handleHistoryClick, saveToHistory]
+    [
+      searchResults,
+      searchHistory,
+      focusedIndex,
+      query,
+      handleResultSelect,
+      handleHistoryClick,
+      saveToHistory,
+    ],
   );
 
   // Click outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
         setFocusedIndex(-1);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   // ESC key to close dropdown
   useEffect(() => {
     const handleEscKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === 'Escape') {
         setIsDropdownOpen(false);
         setFocusedIndex(-1);
         inputRef.current?.blur();
       }
     };
 
-    document.addEventListener("keydown", handleEscKey);
-    return () => document.removeEventListener("keydown", handleEscKey);
+    document.addEventListener('keydown', handleEscKey);
+    return () => document.removeEventListener('keydown', handleEscKey);
   }, []);
 
   // Display query (including interim voice transcript)
@@ -280,13 +294,13 @@ export function AdvancedSearch({
       opacity: 1,
       y: 0,
       scale: 1,
-      transition: { duration: 0.2, ease: "easeOut" },
+      transition: { duration: 0.2, ease: 'easeOut' },
     },
     exit: {
       opacity: 0,
       y: -10,
       scale: 0.95,
-      transition: { duration: 0.15, ease: "easeIn" },
+      transition: { duration: 0.15, ease: 'easeIn' },
     },
   };
 
@@ -341,7 +355,7 @@ export function AdvancedSearch({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0 }}
                   onClick={() => {
-                    setQuery("");
+                    setQuery('');
                     inputRef.current?.focus();
                   }}
                   className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
@@ -358,12 +372,12 @@ export function AdvancedSearch({
                   onClick={isListening ? stopListening : startListening}
                   className={`p-2.5 rounded-xl transition-all duration-300 ${
                     isListening
-                      ? "bg-red-500 text-white shadow-lg animate-pulse"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      ? 'bg-red-500 text-white shadow-lg animate-pulse'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
-                  title={isListening ? "Dinlemeyi durdur" : "Sesli arama"}
+                  title={isListening ? 'Dinlemeyi durdur' : 'Sesli arama'}
                 >
-                  <Mic className={`h-4 w-4 ${isListening ? "animate-pulse" : ""}`} />
+                  <Mic className={`h-4 w-4 ${isListening ? 'animate-pulse' : ''}`} />
                 </motion.button>
               )}
 
@@ -408,7 +422,7 @@ export function AdvancedSearch({
             En Çok Aranan:
           </span>
           {calculations
-            .filter(c => c.featured)
+            .filter((c) => c.featured)
             .slice(0, 3)
             .map((calc) => (
               <Link
@@ -459,9 +473,7 @@ export function AdvancedSearch({
                       initial="hidden"
                       animate="visible"
                       className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${
-                        focusedIndex === idx
-                          ? "bg-blue-100 shadow-sm"
-                          : "hover:bg-blue-50"
+                        focusedIndex === idx ? 'bg-blue-100 shadow-sm' : 'hover:bg-blue-50'
                       }`}
                       onClick={() => handleResultSelect(result)}
                       onMouseEnter={() => setFocusedIndex(idx)}
@@ -470,13 +482,13 @@ export function AdvancedSearch({
                       <div
                         className={`p-2 rounded-lg ${
                           focusedIndex === idx
-                            ? "bg-blue-500 text-white"
-                            : result.type === "calculation"
-                            ? "bg-blue-100 text-blue-600"
-                            : "bg-cyan-100 text-cyan-600"
+                            ? 'bg-blue-500 text-white'
+                            : result.type === 'calculation'
+                              ? 'bg-blue-100 text-blue-600'
+                              : 'bg-cyan-100 text-cyan-600'
                         }`}
                       >
-                        {result.type === "calculation" ? (
+                        {result.type === 'calculation' ? (
                           <Calculator className="h-4 w-4" />
                         ) : (
                           <FileText className="h-4 w-4" />
@@ -487,33 +499,28 @@ export function AdvancedSearch({
                       <div className="flex-1 text-left min-w-0">
                         <p
                           className={`font-medium text-sm truncate ${
-                            focusedIndex === idx ? "text-blue-700" : "text-slate-700"
+                            focusedIndex === idx ? 'text-blue-700' : 'text-slate-700'
                           }`}
                         >
                           {result.title}
                         </p>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-xs text-slate-500">
-                            {result.category}
-                          </span>
+                          <span className="text-xs text-slate-500">{result.category}</span>
                           <span
                             className={`text-xs px-2 py-0.5 rounded-full ${
-                              result.type === "calculation"
-                                ? "bg-blue-100 text-blue-600"
-                                : "bg-cyan-100 text-cyan-600"
+                              result.type === 'calculation'
+                                ? 'bg-blue-100 text-blue-600'
+                                : 'bg-cyan-100 text-cyan-600'
                             }`}
                           >
-                            {result.type === "calculation" ? "Hesaplama" : "Blog"}
+                            {result.type === 'calculation' ? 'Hesaplama' : 'Blog'}
                           </span>
                         </div>
                       </div>
 
                       {/* Arrow */}
                       {focusedIndex === idx && (
-                        <motion.div
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                        >
+                        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
                           <ArrowRight className="h-4 w-4 text-blue-500" />
                         </motion.div>
                       )}
@@ -530,9 +537,7 @@ export function AdvancedSearch({
                   <Search className="h-8 w-8 text-slate-400" />
                 </div>
                 <p className="font-medium text-slate-700">Sonuç bulunamadı</p>
-                <p className="text-sm mt-1 text-slate-500">
-                  Farklı anahtar kelimeler deneyin
-                </p>
+                <p className="text-sm mt-1 text-slate-500">Farklı anahtar kelimeler deneyin</p>
               </div>
             )}
 
@@ -542,9 +547,7 @@ export function AdvancedSearch({
                 <div className="flex items-center justify-between mb-2 px-2">
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-slate-400" />
-                    <span className="text-xs font-semibold text-slate-500">
-                      Son Aramalar
-                    </span>
+                    <span className="text-xs font-semibold text-slate-500">Son Aramalar</span>
                   </div>
                   <button
                     onClick={clearHistory}
@@ -559,8 +562,8 @@ export function AdvancedSearch({
                       key={item}
                       className={`px-3 py-1.5 text-sm rounded-full border transition-all ${
                         focusedIndex === searchResults.length + idx
-                          ? "bg-blue-100 border-blue-300 text-blue-700"
-                          : "bg-slate-50 border-slate-200 hover:bg-blue-50 hover:border-blue-200"
+                          ? 'bg-blue-100 border-blue-300 text-blue-700'
+                          : 'bg-slate-50 border-slate-200 hover:bg-blue-50 hover:border-blue-200'
                       }`}
                       onClick={() => handleHistoryClick(item)}
                       whileHover={{ scale: 1.02 }}

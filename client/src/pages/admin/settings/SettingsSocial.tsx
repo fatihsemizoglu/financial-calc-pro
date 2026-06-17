@@ -1,8 +1,8 @@
-import { Facebook } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import type { InsertSiteSettings } from "@shared/schema";
+import { Facebook } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { InsertSiteSettings } from '@shared/schema';
 
 interface SettingsSocialProps {
   formData: InsertSiteSettings;
@@ -21,30 +21,30 @@ export function SettingsSocial({ formData, onFormDataChange }: SettingsSocialPro
       <CardContent className="grid md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label>Facebook</Label>
-          <Input 
-            value={formData.socialFacebook || ""} 
-            onChange={(e) => onFormDataChange({ ...formData, socialFacebook: e.target.value })} 
+          <Input
+            value={formData.socialFacebook || ''}
+            onChange={(e) => onFormDataChange({ ...formData, socialFacebook: e.target.value })}
           />
         </div>
         <div className="space-y-2">
           <Label>Twitter</Label>
-          <Input 
-            value={formData.socialTwitter || ""} 
-            onChange={(e) => onFormDataChange({ ...formData, socialTwitter: e.target.value })} 
+          <Input
+            value={formData.socialTwitter || ''}
+            onChange={(e) => onFormDataChange({ ...formData, socialTwitter: e.target.value })}
           />
         </div>
         <div className="space-y-2">
           <Label>LinkedIn</Label>
-          <Input 
-            value={formData.socialLinkedin || ""} 
-            onChange={(e) => onFormDataChange({ ...formData, socialLinkedin: e.target.value })} 
+          <Input
+            value={formData.socialLinkedin || ''}
+            onChange={(e) => onFormDataChange({ ...formData, socialLinkedin: e.target.value })}
           />
         </div>
         <div className="space-y-2">
           <Label>Instagram</Label>
-          <Input 
-            value={formData.socialInstagram || ""} 
-            onChange={(e) => onFormDataChange({ ...formData, socialInstagram: e.target.value })} 
+          <Input
+            value={formData.socialInstagram || ''}
+            onChange={(e) => onFormDataChange({ ...formData, socialInstagram: e.target.value })}
           />
         </div>
       </CardContent>

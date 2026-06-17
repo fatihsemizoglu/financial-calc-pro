@@ -1,22 +1,19 @@
-import { useRoute } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
-import { FileText, ArrowLeft } from "lucide-react";
-import { Link } from "wouter";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { ArticleSEO } from "@/components/EnhancedSEO";
-import type { BlogPost, Comment } from "@shared/schema";
-import { BlogDetailHeader } from "@/components/Blog/BlogDetailHeader";
-import { BlogDetailContent, BlogComments } from "@/components/Blog/BlogDetailContent";
-import { BlogDetailRelated, BlogTags } from "@/components/Blog/BlogDetailRelated";
-import { BlogDetailCalculations } from "@/components/Blog/BlogDetailCalculations";
-import { BlogDetailFeedback } from "@/components/Blog/BlogDetailFeedback";
-import { useState } from "react";
+import { useRoute, Link } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
+import { FileText, ArrowLeft } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { ArticleSEO } from '@/components/EnhancedSEO';
+import type { BlogPost, Comment } from '@shared/schema';
+import { BlogDetailHeader } from '@/components/Blog/BlogDetailHeader';
+import { BlogDetailContent, BlogComments } from '@/components/Blog/BlogDetailContent';
+import { BlogDetailRelated } from '@/components/Blog/BlogDetailRelated';
+import { BlogDetailCalculations } from '@/components/Blog/BlogDetailCalculations';
+import { BlogDetailFeedback } from '@/components/Blog/BlogDetailFeedback';
+import { useState } from 'react';
 
 export default function BlogDetail() {
-  const [, routeParams] = useRoute("/blog/:slug");
+  const [, routeParams] = useRoute('/blog/:slug');
   const params = routeParams as { slug: string } | null;
   const slug = params?.slug;
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
@@ -50,12 +47,12 @@ export default function BlogDetail() {
   };
 
   const formatDate = (date: Date | string | null | undefined) => {
-    if (!date) return "-";
+    if (!date) return '-';
     const dateObj = date instanceof Date ? date : new Date(date);
-    return dateObj.toLocaleDateString("tr-TR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric"
+    return dateObj.toLocaleDateString('tr-TR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
     });
   };
 
@@ -104,20 +101,25 @@ export default function BlogDetail() {
         title={blog.title}
         description={blog.excerpt || blog.content?.substring(0, 160) + '...' || blog.title}
         keywords={
-          Array.isArray(blog.tags) 
-            ? blog.tags 
-            : typeof blog.tags === 'string' && blog.tags 
-              ? blog.tags.split(',').map(t => t.trim()).filter(Boolean) 
+          Array.isArray(blog.tags)
+            ? blog.tags
+            : typeof blog.tags === 'string' && blog.tags
+              ? blog.tags
+                  .split(',')
+                  .map((t) => t.trim())
+                  .filter(Boolean)
               : ['finansal blog', 'hesaplama rehberi']
         }
         image={blog.featuredImage || undefined}
         author="FinancialCalcPro"
-        publishedTime={blog.createdAt ? new Date(blog.createdAt).toISOString() : new Date().toISOString()}
+        publishedTime={
+          blog.createdAt ? new Date(blog.createdAt).toISOString() : new Date().toISOString()
+        }
       />
-      
+
       <div className="bg-white">
         {/* Hero Header */}
-        <BlogDetailHeader 
+        <BlogDetailHeader
           blog={blog}
           calculateReadingTime={calculateReadingTime}
           formatDate={formatDate}
@@ -154,10 +156,7 @@ export default function BlogDetail() {
       </div>
 
       {/* Feedback Dialog */}
-      <BlogDetailFeedback 
-        open={feedbackDialogOpen} 
-        onOpenChange={setFeedbackDialogOpen}
-      />
+      <BlogDetailFeedback open={feedbackDialogOpen} onOpenChange={setFeedbackDialogOpen} />
     </>
   );
 }

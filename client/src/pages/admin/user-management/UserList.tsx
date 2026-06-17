@@ -1,8 +1,20 @@
-import { motion } from "framer-motion";
-import { Users, Mail, Calendar, Clock, Pencil, Trash2, MoreHorizontal, Crown, CheckCircle2, XCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { motion } from 'framer-motion';
+import {
+  Users,
+  Mail,
+  Calendar,
+  Clock,
+  Pencil,
+  Trash2,
+  MoreHorizontal,
+  Crown,
+  CheckCircle2,
+  XCircle,
+  User as UserIcon,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,8 +22,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import type { User } from "@shared/schema";
+} from '@/components/ui/dropdown-menu';
+import type { User } from '@shared/schema';
 
 interface UserListProps {
   users: User[] | undefined;
@@ -23,14 +35,14 @@ interface UserListProps {
 export function UserList({ users, isLoading, onEdit, onDelete }: UserListProps) {
   const getRoleBadge = (role: string) => {
     switch (role) {
-      case "admin":
+      case 'admin':
         return (
           <Badge className="bg-purple-500">
             <Crown className="h-3 w-3 mr-1" />
             Admin
           </Badge>
         );
-      case "editor":
+      case 'editor':
         return (
           <Badge className="bg-blue-500">
             <Pencil className="h-3 w-3 mr-1" />
@@ -80,7 +92,10 @@ export function UserList({ users, isLoading, onEdit, onDelete }: UserListProps) 
           {isLoading ? (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center gap-4 p-4 border rounded-lg animate-pulse">
+                <div
+                  key={i}
+                  className="flex items-center gap-4 p-4 border rounded-lg animate-pulse"
+                >
                   <div className="h-12 w-12 bg-gray-200 rounded-full"></div>
                   <div className="flex-1 space-y-2">
                     <div className="h-4 bg-gray-200 rounded w-1/4"></div>
@@ -106,7 +121,7 @@ export function UserList({ users, isLoading, onEdit, onDelete }: UserListProps) 
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <h3 className="font-semibold">{user.username}</h3>
-                        {getRoleBadge(user.role || "user")}
+                        {getRoleBadge(user.role || 'user')}
                         {getStatusBadge(user.isActive !== false)}
                       </div>
                       <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
@@ -120,12 +135,15 @@ export function UserList({ users, isLoading, onEdit, onDelete }: UserListProps) 
                       <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3 w-3" />
-                          Kayıt: {user.createdAt ? new Date(user.createdAt).toLocaleDateString("tr-TR") : "-"}
+                          Kayıt:{' '}
+                          {user.createdAt
+                            ? new Date(user.createdAt).toLocaleDateString('tr-TR')
+                            : '-'}
                         </span>
                         {user.lastLogin && (
                           <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />
-                            Son giriş: {new Date(user.lastLogin).toLocaleDateString("tr-TR")}
+                            Son giriş: {new Date(user.lastLogin).toLocaleDateString('tr-TR')}
                           </span>
                         )}
                       </div>
@@ -144,10 +162,7 @@ export function UserList({ users, isLoading, onEdit, onDelete }: UserListProps) 
                         <Pencil className="h-4 w-4 mr-2" />
                         Düzenle
                       </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => onDelete(user.id)}
-                        className="text-red-600"
-                      >
+                      <DropdownMenuItem onClick={() => onDelete(user.id)} className="text-red-600">
                         <Trash2 className="h-4 w-4 mr-2" />
                         Sil
                       </DropdownMenuItem>
@@ -169,4 +184,3 @@ export function UserList({ users, isLoading, onEdit, onDelete }: UserListProps) 
 }
 
 // User icon helper (renamed to avoid conflict with User type)
-import { User as UserIcon } from "lucide-react";

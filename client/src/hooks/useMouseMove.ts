@@ -14,21 +14,21 @@ export function useMouseMove(throttleMs: number = 16) {
     deltaX: 0,
     deltaY: 0,
   });
-  
+
   const lastPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const throttleTimer = useRef<NodeJS.Timeout | null>(null);
 
   const updateMousePos = useCallback((e: MouseEvent) => {
     const newX = e.clientX - window.innerWidth / 2;
     const newY = e.clientY - window.innerHeight / 2;
-    
+
     setMousePos({
       x: newX,
       y: newY,
       deltaX: newX - lastPos.current.x,
       deltaY: newY - lastPos.current.y,
     });
-    
+
     lastPos.current = { x: newX, y: newY };
   }, []);
 
@@ -36,7 +36,7 @@ export function useMouseMove(throttleMs: number = 16) {
     const handleMouseMove = (e: MouseEvent) => {
       if (throttleMs > 0) {
         if (throttleTimer.current) return;
-        
+
         throttleTimer.current = setTimeout(() => {
           updateMousePos(e);
           throttleTimer.current = null;
@@ -47,7 +47,7 @@ export function useMouseMove(throttleMs: number = 16) {
     };
 
     window.addEventListener('mousemove', handleMouseMove);
-    
+
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       if (throttleTimer.current) {
@@ -76,7 +76,7 @@ export function useMouseMoveSimple() {
 
 export function useMouseParallax(intensity: number = 50) {
   const { x, y, deltaX, deltaY } = useMouseMove();
-  
+
   return {
     transformX: (x * intensity) / window.innerWidth,
     transformY: (y * intensity) / window.innerHeight,
@@ -87,11 +87,13 @@ export function useMouseParallax(intensity: number = 50) {
   };
 }
 
-export function useMouseFollow<T extends HTMLElement>(options: {
-  scale?: number;
-  speed?: number;
-  radius?: number;
-} = {}) {
+export function useMouseFollow<T extends HTMLElement>(
+  options: {
+    scale?: number;
+    speed?: number;
+    radius?: number;
+  } = {},
+) {
   const { scale = 1.1, speed = 0.1, radius = 100 } = options;
   const elementRef = useRef<T>(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -107,11 +109,11 @@ export function useMouseFollow<T extends HTMLElement>(options: {
       const rect = element.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
-      
+
       const deltaX = e.clientX - centerX;
       const deltaY = e.clientY - centerY;
       const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-      
+
       if (distance < radius) {
         setIsHovered(true);
         targetPosition.current = {
@@ -125,7 +127,7 @@ export function useMouseFollow<T extends HTMLElement>(options: {
     };
 
     const animate = () => {
-      setPosition(prev => ({
+      setPosition((prev) => ({
         x: prev.x + (targetPosition.current.x - prev.x) * speed,
         y: prev.y + (targetPosition.current.y - prev.y) * speed,
       }));
@@ -134,7 +136,7 @@ export function useMouseFollow<T extends HTMLElement>(options: {
 
     animate();
     element.addEventListener('mousemove', handleMouseMove);
-    
+
     return () => {
       element.removeEventListener('mousemove', handleMouseMove);
       if (animationFrame.current) {

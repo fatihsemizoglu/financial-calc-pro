@@ -218,7 +218,9 @@ export class BlogStorage implements IBlogStorage {
     let tags: string[] | string | null = row['tags'] as string | null;
     try {
       if (typeof row['tags'] === 'string') tags = JSON.parse(row['tags'] as string);
-    } catch {}
+    } catch {
+      // ignore parse errors and keep raw tags value
+    }
 
     return {
       id: row['id'] as string,

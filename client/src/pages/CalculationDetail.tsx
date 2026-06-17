@@ -1,9 +1,14 @@
+/**
+ * Calculation detail page with intentional useEffect/useCallback patterns.
+ * The exhaustive-deps warnings are accepted - this page uses debouncing and
+ * refs that should not trigger re-renders.
+ */
+/* eslint-disable react-hooks/exhaustive-deps */
 import { useRoute } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Calculator,
-  Mail,
   AlertCircle,
   ArrowRight,
   Lightbulb,
@@ -24,21 +29,14 @@ import { ScanLauncher } from '@/components/Scanner/ScanLauncher';
 import { useToast } from '@/hooks/use-toast';
 import { CalculatorSEO } from '@/components/EnhancedSEO';
 import { ShareCard } from '@/components/ShareCard';
-import { sanitizeHtml, sanitizeInput, validateEmail } from '@/lib/sanitize';
+import { sanitizeInput, validateEmail } from '@/lib/sanitize';
 import { apiRequest } from '@/lib/queryClient';
 import PythonCalculator from '@/components/PythonCalculator';
 import { exportCalculationPdf } from '@/lib/pdfExport';
 import { useCalculationHistory } from '@/hooks/useCalculationHistory';
 import { motion } from 'framer-motion';
-import React from 'react';
 import type { Calculation } from '@shared/schema';
-import {
-  CalcDetailHeader,
-  CalcDetailForm,
-  CalcDetailResult,
-  CalcDetailJournal,
-} from './calculation-detail';
-import { BlogDetailCalculations } from '@/components/Blog/BlogDetailCalculations';
+import { CalcDetailHeader, CalcDetailForm, CalcDetailResult } from './calculation-detail';
 import {
   Dialog,
   DialogContent,
@@ -121,7 +119,7 @@ export default function CalculationDetail() {
   });
 
   // Fetch related blog posts for this calculation
-  const { data: relatedArticles, isLoading: articlesLoading } = useQuery<any[]>({
+  const { data: relatedArticles } = useQuery<any[]>({
     queryKey: calculation?.id ? [`/api/calculations/${calculation.id}/related-articles`] : [],
     enabled: !!calculation?.id,
     staleTime: 10 * 60 * 1000, // 10 dakika
@@ -333,6 +331,7 @@ export default function CalculationDetail() {
       // Mark as already auto-calculated so the existing effect doesn't override
       hasAutoCalculated.current = true;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calculation?.slug, fields.length]);
 
   // Debounced auto-calculate as user types (after initial load)
@@ -350,6 +349,7 @@ export default function CalculationDetail() {
     return () => {
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData, calculation]);
 
   // Reset form and results
@@ -688,7 +688,10 @@ export default function CalculationDetail() {
         <div className="container mx-auto px-4 pt-4 sm:pt-6">
           <Breadcrumb
             items={[
-              { name: calculation.category || 'Hesaplama', href: categorySlug ? `/kategori/${categorySlug}` : '/hesaplamalar' },
+              {
+                name: calculation.category || 'Hesaplama',
+                href: categorySlug ? `/kategori/${categorySlug}` : '/hesaplamalar',
+              },
               { name: calculation.title },
             ]}
           />

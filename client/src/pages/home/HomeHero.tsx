@@ -29,15 +29,87 @@ interface FloatingIcon {
 }
 
 const floatingIcons: FloatingIcon[] = [
-  { Icon: Calculator, top: '18%', left: '10%', size: 'h-7 w-7', color: 'text-violet-400/40', delay: 0.2, duration: 7 },
-  { Icon: DollarSign, top: '22%', right: '14%', size: 'h-9 w-9', color: 'text-fuchsia-400/35', delay: 0.8, duration: 8 },
-  { Icon: TrendingUp, top: '55%', left: '7%', size: 'h-8 w-8', color: 'text-indigo-400/35', delay: 1.4, duration: 6.5 },
-  { Icon: PieChart, top: '62%', right: '9%', size: 'h-7 w-7', color: 'text-violet-400/35', delay: 0.5, duration: 7.5 },
-  { Icon: BarChart3, top: '35%', left: '85%', size: 'h-6 w-6', color: 'text-fuchsia-400/30', delay: 1.1, duration: 6 },
-  { Icon: Wallet, top: '70%', left: '22%', size: 'h-7 w-7', color: 'text-indigo-400/30', delay: 1.7, duration: 7.2 },
-  { Icon: Sparkles, top: '12%', left: '70%', size: 'h-6 w-6', color: 'text-violet-400/40', delay: 2.0, duration: 6.8 },
-  { Icon: Coins, top: '48%', right: '25%', size: 'h-6 w-6', color: 'text-fuchsia-400/30', delay: 0.3, duration: 7.8 },
-  { Icon: Receipt, top: '78%', right: '22%', size: 'h-6 w-6', color: 'text-indigo-400/30', delay: 1.3, duration: 6.3 },
+  {
+    Icon: Calculator,
+    top: '18%',
+    left: '10%',
+    size: 'h-7 w-7',
+    color: 'text-violet-400/40',
+    delay: 0.2,
+    duration: 7,
+  },
+  {
+    Icon: DollarSign,
+    top: '22%',
+    right: '14%',
+    size: 'h-9 w-9',
+    color: 'text-fuchsia-400/35',
+    delay: 0.8,
+    duration: 8,
+  },
+  {
+    Icon: TrendingUp,
+    top: '55%',
+    left: '7%',
+    size: 'h-8 w-8',
+    color: 'text-indigo-400/35',
+    delay: 1.4,
+    duration: 6.5,
+  },
+  {
+    Icon: PieChart,
+    top: '62%',
+    right: '9%',
+    size: 'h-7 w-7',
+    color: 'text-violet-400/35',
+    delay: 0.5,
+    duration: 7.5,
+  },
+  {
+    Icon: BarChart3,
+    top: '35%',
+    left: '85%',
+    size: 'h-6 w-6',
+    color: 'text-fuchsia-400/30',
+    delay: 1.1,
+    duration: 6,
+  },
+  {
+    Icon: Wallet,
+    top: '70%',
+    left: '22%',
+    size: 'h-7 w-7',
+    color: 'text-indigo-400/30',
+    delay: 1.7,
+    duration: 7.2,
+  },
+  {
+    Icon: Sparkles,
+    top: '12%',
+    left: '70%',
+    size: 'h-6 w-6',
+    color: 'text-violet-400/40',
+    delay: 2.0,
+    duration: 6.8,
+  },
+  {
+    Icon: Coins,
+    top: '48%',
+    right: '25%',
+    size: 'h-6 w-6',
+    color: 'text-fuchsia-400/30',
+    delay: 0.3,
+    duration: 7.8,
+  },
+  {
+    Icon: Receipt,
+    top: '78%',
+    right: '22%',
+    size: 'h-6 w-6',
+    color: 'text-indigo-400/30',
+    delay: 1.3,
+    duration: 6.3,
+  },
 ];
 
 export function HomeHero() {
@@ -77,7 +149,8 @@ export function HomeHero() {
           backgroundImage: 'radial-gradient(circle, #a78bfa 1px, transparent 1px)',
           backgroundSize: '28px 28px',
           maskImage: 'radial-gradient(ellipse 70% 55% at 50% 50%, black 25%, transparent 75%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 70% 55% at 50% 50%, black 25%, transparent 75%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 70% 55% at 50% 50%, black 25%, transparent 75%)',
         }}
       />
 
@@ -99,7 +172,12 @@ export function HomeHero() {
               opacity: { delay: delay * 0.15, duration: 0.6 },
               scale: { delay: delay * 0.15, duration: 0.6 },
               y: { delay: delay * 0.15 + 0.6, duration, repeat: Infinity, ease: 'easeInOut' },
-              rotate: { delay: delay * 0.15 + 0.6, duration: duration * 1.2, repeat: Infinity, ease: 'easeInOut' },
+              rotate: {
+                delay: delay * 0.15 + 0.6,
+                duration: duration * 1.2,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              },
             }}
           >
             <Icon className="w-full h-full drop-shadow-sm" strokeWidth={1.5} />

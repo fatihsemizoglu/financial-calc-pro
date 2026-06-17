@@ -4,7 +4,6 @@ import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
-import Heading from '@tiptap/extension-heading';
 import { Table } from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
 import TableHeader from '@tiptap/extension-table-header';
@@ -13,16 +12,31 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import {
-  Bold, Italic, Underline as UnderlineIcon,
-  List, ListOrdered, AlignLeft,
-  AlignCenter, AlignRight, Link as LinkIcon,
-  Image as ImageIcon, Heading1, Heading2,
-  Heading3, Quote, Code, Undo, Redo,
-  Table as TableIcon, Grid3x3, X
+  Bold,
+  Italic,
+  Underline as UnderlineIcon,
+  List,
+  ListOrdered,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Link as LinkIcon,
+  Image as ImageIcon,
+  Heading1,
+  Heading2,
+  Heading3,
+  Undo,
+  Redo,
+  Grid3x3,
+  X,
 } from 'lucide-react';
 import { useRef, useEffect, useState, useCallback } from 'react';
 
@@ -62,7 +76,9 @@ const TableGridPicker = ({ onSelect }: { onSelect: (rows: number, cols: number) 
               </span>
               <span>tablo oluşturulacak</span>
             </span>
-          ) : 'Hücre seçin'}
+          ) : (
+            'Hücre seçin'
+          )}
         </p>
       </div>
       <div
@@ -73,7 +89,8 @@ const TableGridPicker = ({ onSelect }: { onSelect: (rows: number, cols: number) 
       >
         {Array.from({ length: rows }).map((_, rowIndex) =>
           Array.from({ length: cols }).map((_, colIndex) => {
-            const isSelected = hoveredCell && rowIndex <= hoveredCell.row && colIndex <= hoveredCell.col;
+            const isSelected =
+              hoveredCell && rowIndex <= hoveredCell.row && colIndex <= hoveredCell.col;
             return (
               <div
                 key={`${rowIndex}-${colIndex}`}
@@ -85,7 +102,7 @@ const TableGridPicker = ({ onSelect }: { onSelect: (rows: number, cols: number) 
                 }`}
               />
             );
-          })
+          }),
         )}
       </div>
       <p className="text-xs text-slate-400 text-center">Hızlı seçim için ızgaradan hücre seçin</p>
@@ -114,13 +131,16 @@ const MenuBar = ({ editor }: { editor: any }) => {
     }
   };
 
-  const insertTable = useCallback((rows: number, cols: number, header: boolean = true) => {
-    editor.chain().focus().insertTable({ rows, cols, withHeaderRow: header }).run();
-    setShowTableDialog(false);
-    setCustomRows(3);
-    setCustomCols(3);
-    setWithHeader(true);
-  }, [editor]);
+  const insertTable = useCallback(
+    (rows: number, cols: number, header: boolean = true) => {
+      editor.chain().focus().insertTable({ rows, cols, withHeaderRow: header }).run();
+      setShowTableDialog(false);
+      setCustomRows(3);
+      setCustomCols(3);
+      setWithHeader(true);
+    },
+    [editor],
+  );
 
   const openTableDialog = () => {
     setCustomRows(3);
@@ -132,324 +152,467 @@ const MenuBar = ({ editor }: { editor: any }) => {
   return (
     <>
       <div className="border-b bg-gradient-to-r from-slate-50 to-slate-100/80 p-2 flex flex-wrap gap-1 items-center rounded-t-md">
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().toggleBold().run()}
-        className={editor.isActive('bold') ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <Bold className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().toggleItalic().run()}
-        className={editor.isActive('italic') ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <Italic className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().toggleUnderline().run()}
-        className={editor.isActive('underline') ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <UnderlineIcon className="h-4 w-4" />
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().toggleBold().run()}
+          className={
+            editor.isActive('bold')
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <Bold className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().toggleItalic().run()}
+          className={
+            editor.isActive('italic')
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <Italic className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().toggleUnderline().run()}
+          className={
+            editor.isActive('underline')
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <UnderlineIcon className="h-4 w-4" />
+        </Button>
 
-      <div className="w-[1px] h-6 bg-slate-300 mx-1" />
+        <div className="w-[1px] h-6 bg-slate-300 mx-1" />
 
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-        className={editor.isActive('heading', { level: 1 }) ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <Heading1 className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        className={editor.isActive('heading', { level: 2 }) ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <Heading2 className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-        className={editor.isActive('heading', { level: 3 }) ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <Heading3 className="h-4 w-4" />
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+          className={
+            editor.isActive('heading', { level: 1 })
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <Heading1 className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+          className={
+            editor.isActive('heading', { level: 2 })
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <Heading2 className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+          className={
+            editor.isActive('heading', { level: 3 })
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <Heading3 className="h-4 w-4" />
+        </Button>
 
-      <div className="w-[1px] h-6 bg-slate-300 mx-1" />
+        <div className="w-[1px] h-6 bg-slate-300 mx-1" />
 
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={editor.isActive('bulletList') ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <List className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={editor.isActive('orderedList') ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <ListOrdered className="h-4 w-4" />
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().toggleBulletList().run()}
+          className={
+            editor.isActive('bulletList')
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <List className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          className={
+            editor.isActive('orderedList')
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <ListOrdered className="h-4 w-4" />
+        </Button>
 
-      <div className="w-[1px] h-6 bg-slate-300 mx-1" />
+        <div className="w-[1px] h-6 bg-slate-300 mx-1" />
 
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().setTextAlign('left').run()}
-        className={editor.isActive({ textAlign: 'left' }) ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <AlignLeft className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().setTextAlign('center').run()}
-        className={editor.isActive({ textAlign: 'center' }) ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <AlignCenter className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={() => editor.chain().focus().setTextAlign('right').run()}
-        className={editor.isActive({ textAlign: 'right' }) ? 'bg-blue-100 border-blue-300 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}
-      >
-        <AlignRight className="h-4 w-4" />
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().setTextAlign('left').run()}
+          className={
+            editor.isActive({ textAlign: 'left' })
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <AlignLeft className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().setTextAlign('center').run()}
+          className={
+            editor.isActive({ textAlign: 'center' })
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <AlignCenter className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().setTextAlign('right').run()}
+          className={
+            editor.isActive({ textAlign: 'right' })
+              ? 'bg-blue-100 border-blue-300 text-blue-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+        >
+          <AlignRight className="h-4 w-4" />
+        </Button>
 
-      <div className="w-[1px] h-6 bg-slate-300 mx-1" />
+        <div className="w-[1px] h-6 bg-slate-300 mx-1" />
 
-      <Button type="button" variant="outline" size="sm" onClick={setLink} className="text-slate-700 hover:bg-slate-50">
-        <LinkIcon className="h-4 w-4" />
-      </Button>
-      <Button type="button" variant="outline" size="sm" onClick={addImage} className="text-slate-700 hover:bg-slate-50">
-        <ImageIcon className="h-4 w-4" />
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={setLink}
+          className="text-slate-700 hover:bg-slate-50"
+        >
+          <LinkIcon className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={addImage}
+          className="text-slate-700 hover:bg-slate-50"
+        >
+          <ImageIcon className="h-4 w-4" />
+        </Button>
 
-      <div className="w-[1px] h-6 bg-slate-300 mx-1" />
+        <div className="w-[1px] h-6 bg-slate-300 mx-1" />
 
-      {/* Table Button - Enhanced */}
-      <Button
-        type="button" variant="outline" size="sm"
-        onClick={openTableDialog}
-        className={editor.isActive('table')
-          ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white border-blue-400 shadow-lg ring-2 ring-blue-200'
-          : 'text-slate-700 hover:bg-gradient-to-r hover:from-blue-50 hover:to-violet-50 hover:border-blue-400 hover:shadow-md'
-        }
-      >
-        <Grid3x3 className="h-4 w-4 mr-1.5" />
-        Tablo Ekle
-      </Button>
+        {/* Table Button - Enhanced */}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={openTableDialog}
+          className={
+            editor.isActive('table')
+              ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white border-blue-400 shadow-lg ring-2 ring-blue-200'
+              : 'text-slate-700 hover:bg-gradient-to-r hover:from-blue-50 hover:to-violet-50 hover:border-blue-400 hover:shadow-md'
+          }
+        >
+          <Grid3x3 className="h-4 w-4 mr-1.5" />
+          Tablo Ekle
+        </Button>
 
-      <div className="flex-grow" />
+        <div className="flex-grow" />
 
-      <Button type="button" variant="outline" size="sm" onClick={() => editor.chain().focus().undo().run()} className="text-slate-700 hover:bg-slate-50">
-        <Undo className="h-4 w-4" />
-      </Button>
-      <Button type="button" variant="outline" size="sm" onClick={() => editor.chain().focus().redo().run()} className="text-slate-700 hover:bg-slate-50">
-        <Redo className="h-4 w-4" />
-      </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().undo().run()}
+          className="text-slate-700 hover:bg-slate-50"
+        >
+          <Undo className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().redo().run()}
+          className="text-slate-700 hover:bg-slate-50"
+        >
+          <Redo className="h-4 w-4" />
+        </Button>
 
-      {/* Table editing buttons when table is active */}
-      {editor.isActive('table') && (
-        <>
-          <div className="w-[1px] h-6 bg-slate-300 mx-1" />
-          <Button
-            type="button" variant="outline" size="sm"
-            onClick={() => editor.chain().focus().addColumnAfter().run()}
-            className="text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300"
-            title="Sütun Ekle"
-          >
-            +Sütun
-          </Button>
-          <Button
-            type="button" variant="outline" size="sm"
-            onClick={() => editor.chain().focus().addRowAfter().run()}
-            className="text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300"
-            title="Satır Ekle"
-          >
-            +Satır
-          </Button>
-          <Button
-            type="button" variant="outline" size="sm"
-            onClick={() => editor.chain().focus().deleteColumn().run()}
-            className="text-red-600 hover:bg-red-50 hover:border-red-300"
-            title="Sütun Sil"
-          >
-            -Sütun
-          </Button>
-          <Button
-            type="button" variant="outline" size="sm"
-            onClick={() => editor.chain().focus().deleteRow().run()}
-            className="text-red-600 hover:bg-red-50 hover:border-red-300"
-            title="Satır Sil"
-          >
-            -Satır
-          </Button>
-          <Button
-            type="button" variant="outline" size="sm"
-            onClick={() => editor.chain().focus().deleteTable().run()}
-            className="text-red-600 hover:bg-red-50 hover:border-red-300"
-            title="Tabloyu Sil"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </>
-      )}
-    </div>
+        {/* Table editing buttons when table is active */}
+        {editor.isActive('table') && (
+          <>
+            <div className="w-[1px] h-6 bg-slate-300 mx-1" />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => editor.chain().focus().addColumnAfter().run()}
+              className="text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300"
+              title="Sütun Ekle"
+            >
+              +Sütun
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => editor.chain().focus().addRowAfter().run()}
+              className="text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300"
+              title="Satır Ekle"
+            >
+              +Satır
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => editor.chain().focus().deleteColumn().run()}
+              className="text-red-600 hover:bg-red-50 hover:border-red-300"
+              title="Sütun Sil"
+            >
+              -Sütun
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => editor.chain().focus().deleteRow().run()}
+              className="text-red-600 hover:bg-red-50 hover:border-red-300"
+              title="Satır Sil"
+            >
+              -Satır
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => editor.chain().focus().deleteTable().run()}
+              className="text-red-600 hover:bg-red-50 hover:border-red-300"
+              title="Tabloyu Sil"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </>
+        )}
+      </div>
 
-    {/* Enhanced Table Dialog */}
-    <Dialog open={showTableDialog} onOpenChange={setShowTableDialog}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-white to-slate-50 border-0 shadow-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-3 text-xl">
-            <div className="p-2.5 bg-gradient-to-br from-blue-600 to-violet-600 rounded-xl shadow-lg">
-              <Grid3x3 className="h-7 w-7 text-white" />
-            </div>
-            <div>
-              <span className="block">Etkileyici Tablo Oluştur</span>
-              <span className="text-xs font-normal text-slate-500">Makalelerinizi profesyonel tablolarla zenginleştirin</span>
-            </div>
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-5 py-4">
-          {/* Interactive Grid Picker */}
-          <div className="p-5 bg-gradient-to-br from-white to-blue-50/30 rounded-2xl border-2 border-blue-100 shadow-sm">
-            <p className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-md bg-blue-100 text-blue-600 flex items-center justify-center text-xs">🎯</span>
-              Hızlı Izgara Seçimi
-            </p>
-            <TableGridPicker
-              onSelect={(rows, cols) => {
-                insertTable(rows, cols, withHeader);
-              }}
-            />
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent" />
-            <span className="text-sm text-slate-400 font-medium">veya özel boyut girin</span>
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent" />
-          </div>
-
-          {/* Custom Size */}
-          <div className="space-y-4 p-5 bg-white rounded-2xl border-2 border-slate-200 shadow-sm">
-            <p className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-md bg-violet-100 text-violet-600 flex items-center justify-center text-xs">⚙</span>
-              Özel Tablo Boyutu
-            </p>
-            <div className="flex gap-4 items-end">
-              <div className="flex-1">
-                <Label htmlFor="table-rows" className="text-xs text-slate-500 mb-2 block font-semibold">Satır Sayısı</Label>
-                <Input
-                  id="table-rows"
-                  type="number"
-                  min="1"
-                  max="50"
-                  value={customRows}
-                  onChange={(e) => setCustomRows(Math.min(50, Math.max(1, parseInt(e.target.value) || 1)))}
-                  className="h-11 rounded-xl border-slate-200 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 text-center font-semibold"
-                />
+      {/* Enhanced Table Dialog */}
+      <Dialog open={showTableDialog} onOpenChange={setShowTableDialog}>
+        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-gradient-to-br from-white to-slate-50 border-0 shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-3 text-xl">
+              <div className="p-2.5 bg-gradient-to-br from-blue-600 to-violet-600 rounded-xl shadow-lg">
+                <Grid3x3 className="h-7 w-7 text-white" />
               </div>
-              <div className="text-slate-300 text-2xl font-light pb-3">×</div>
-              <div className="flex-1">
-                <Label htmlFor="table-cols" className="text-xs text-slate-500 mb-2 block font-semibold">Sütun Sayısı</Label>
-                <Input
-                  id="table-cols"
-                  type="number"
-                  min="1"
-                  max="15"
-                  value={customCols}
-                  onChange={(e) => setCustomCols(Math.min(15, Math.max(1, parseInt(e.target.value) || 1)))}
-                  className="h-11 rounded-xl border-slate-200 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 text-center font-semibold"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Header Row Toggle */}
-          <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-violet-50 rounded-xl border-2 border-blue-200">
-            <div>
-              <Label className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-blue-500 text-white flex items-center justify-center text-[10px]">B</span>
-                Başlık Satırı Ekle
-              </Label>
-              <p className="text-xs text-slate-500 mt-1">İlk satırı kalın başlık olarak oluştur</p>
-            </div>
-            <Switch checked={withHeader} onCheckedChange={setWithHeader} className="data-[state=checked]:bg-blue-600" />
-          </div>
-
-          {/* Preview */}
-          <div className="p-5 bg-gradient-to-br from-violet-50 to-blue-50 rounded-2xl border-2 border-violet-200 shadow-inner">
-            <p className="text-xs font-bold text-slate-700 mb-3 flex items-center gap-2">
-              <span className="w-5 h-5 rounded-md bg-green-500 text-white flex items-center justify-center text-[10px]">👁</span>
-              Tablo Önizleme
-            </p>
-            <div className="overflow-x-auto rounded-lg">
-              <table className="w-full border-collapse text-xs">
-                {withHeader && (
-                  <thead>
-                    <tr>
-                      {Array.from({ length: customCols }).map((_, i) => (
-                        <th key={i} className="border border-slate-300 bg-gradient-to-r from-blue-600 to-violet-600 text-white px-3 py-2.5 font-bold text-center shadow-sm">
-                          Başlık {i + 1}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                )}
-                <tbody>
-                  {Array.from({ length: withHeader ? Math.max(0, customRows - 1) : customRows }).map((_, rowIdx) => (
-                    <tr key={rowIdx} className={rowIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
-                      {Array.from({ length: customCols }).map((_, colIdx) => (
-                        <td key={colIdx} className="border border-slate-200 px-3 py-2 text-slate-400 text-center">
-                          {rowIdx + 1},{colIdx + 1}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="mt-3 flex items-center justify-center gap-3">
-              <div className="px-3 py-1.5 bg-white rounded-lg border border-slate-200 shadow-sm">
-                <span className="text-xs font-bold text-slate-700">
-                  {customRows} satır × {customCols} sütun
-                </span>
-                <span className="text-xs text-slate-500 ml-2">
-                  ({customRows * customCols} hücre)
+              <div>
+                <span className="block">Etkileyici Tablo Oluştur</span>
+                <span className="text-xs font-normal text-slate-500">
+                  Makalelerinizi profesyonel tablolarla zenginleştirin
                 </span>
               </div>
-              {withHeader && (
-                <div className="px-3 py-1.5 bg-blue-100 rounded-lg border border-blue-200">
-                  <span className="text-xs font-semibold text-blue-700">✓ başlık satırı dahil</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-5 py-4">
+            {/* Interactive Grid Picker */}
+            <div className="p-5 bg-gradient-to-br from-white to-blue-50/30 rounded-2xl border-2 border-blue-100 shadow-sm">
+              <p className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-blue-100 text-blue-600 flex items-center justify-center text-xs">
+                  🎯
+                </span>
+                Hızlı Izgara Seçimi
+              </p>
+              <TableGridPicker
+                onSelect={(rows, cols) => {
+                  insertTable(rows, cols, withHeader);
+                }}
+              />
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent" />
+              <span className="text-sm text-slate-400 font-medium">veya özel boyut girin</span>
+              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent" />
+            </div>
+
+            {/* Custom Size */}
+            <div className="space-y-4 p-5 bg-white rounded-2xl border-2 border-slate-200 shadow-sm">
+              <p className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-violet-100 text-violet-600 flex items-center justify-center text-xs">
+                  ⚙
+                </span>
+                Özel Tablo Boyutu
+              </p>
+              <div className="flex gap-4 items-end">
+                <div className="flex-1">
+                  <Label
+                    htmlFor="table-rows"
+                    className="text-xs text-slate-500 mb-2 block font-semibold"
+                  >
+                    Satır Sayısı
+                  </Label>
+                  <Input
+                    id="table-rows"
+                    type="number"
+                    min="1"
+                    max="50"
+                    value={customRows}
+                    onChange={(e) =>
+                      setCustomRows(Math.min(50, Math.max(1, parseInt(e.target.value) || 1)))
+                    }
+                    className="h-11 rounded-xl border-slate-200 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 text-center font-semibold"
+                  />
                 </div>
-              )}
+                <div className="text-slate-300 text-2xl font-light pb-3">×</div>
+                <div className="flex-1">
+                  <Label
+                    htmlFor="table-cols"
+                    className="text-xs text-slate-500 mb-2 block font-semibold"
+                  >
+                    Sütun Sayısı
+                  </Label>
+                  <Input
+                    id="table-cols"
+                    type="number"
+                    min="1"
+                    max="15"
+                    value={customCols}
+                    onChange={(e) =>
+                      setCustomCols(Math.min(15, Math.max(1, parseInt(e.target.value) || 1)))
+                    }
+                    className="h-11 rounded-xl border-slate-200 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 text-center font-semibold"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Header Row Toggle */}
+            <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-violet-50 rounded-xl border-2 border-blue-200">
+              <div>
+                <Label className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-md bg-blue-500 text-white flex items-center justify-center text-[10px]">
+                    B
+                  </span>
+                  Başlık Satırı Ekle
+                </Label>
+                <p className="text-xs text-slate-500 mt-1">
+                  İlk satırı kalın başlık olarak oluştur
+                </p>
+              </div>
+              <Switch
+                checked={withHeader}
+                onCheckedChange={setWithHeader}
+                className="data-[state=checked]:bg-blue-600"
+              />
+            </div>
+
+            {/* Preview */}
+            <div className="p-5 bg-gradient-to-br from-violet-50 to-blue-50 rounded-2xl border-2 border-violet-200 shadow-inner">
+              <p className="text-xs font-bold text-slate-700 mb-3 flex items-center gap-2">
+                <span className="w-5 h-5 rounded-md bg-green-500 text-white flex items-center justify-center text-[10px]">
+                  👁
+                </span>
+                Tablo Önizleme
+              </p>
+              <div className="overflow-x-auto rounded-lg">
+                <table className="w-full border-collapse text-xs">
+                  {withHeader && (
+                    <thead>
+                      <tr>
+                        {Array.from({ length: customCols }).map((_, i) => (
+                          <th
+                            key={i}
+                            className="border border-slate-300 bg-gradient-to-r from-blue-600 to-violet-600 text-white px-3 py-2.5 font-bold text-center shadow-sm"
+                          >
+                            Başlık {i + 1}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                  )}
+                  <tbody>
+                    {Array.from({
+                      length: withHeader ? Math.max(0, customRows - 1) : customRows,
+                    }).map((_, rowIdx) => (
+                      <tr key={rowIdx} className={rowIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
+                        {Array.from({ length: customCols }).map((_, colIdx) => (
+                          <td
+                            key={colIdx}
+                            className="border border-slate-200 px-3 py-2 text-slate-400 text-center"
+                          >
+                            {rowIdx + 1},{colIdx + 1}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="mt-3 flex items-center justify-center gap-3">
+                <div className="px-3 py-1.5 bg-white rounded-lg border border-slate-200 shadow-sm">
+                  <span className="text-xs font-bold text-slate-700">
+                    {customRows} satır × {customCols} sütun
+                  </span>
+                  <span className="text-xs text-slate-500 ml-2">
+                    ({customRows * customCols} hücre)
+                  </span>
+                </div>
+                {withHeader && (
+                  <div className="px-3 py-1.5 bg-blue-100 rounded-lg border border-blue-200">
+                    <span className="text-xs font-semibold text-blue-700">
+                      ✓ başlık satırı dahil
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
 
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button
-            variant="outline"
-            onClick={() => setShowTableDialog(false)}
-            className="rounded-xl border-slate-200 hover:bg-slate-50"
-          >
-            İptal
-          </Button>
-          <Button
-            onClick={() => insertTable(customRows, customCols, withHeader)}
-            className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all ml-2 px-6"
-          >
-            <Grid3x3 className="h-5 w-5 mr-2" />
-            Tablo Oluştur ({customRows}×{customCols})
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setShowTableDialog(false)}
+              className="rounded-xl border-slate-200 hover:bg-slate-50"
+            >
+              İptal
+            </Button>
+            <Button
+              onClick={() => insertTable(customRows, customCols, withHeader)}
+              className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all ml-2 px-6"
+            >
+              <Grid3x3 className="h-5 w-5 mr-2" />
+              Tablo Oluştur ({customRows}×{customCols})
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

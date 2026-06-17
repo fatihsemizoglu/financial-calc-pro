@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Calculator as CalcIcon, Sparkles, RotateCcw, Info } from 'lucide-react';
+import { Sparkles, RotateCcw, Info } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -82,7 +82,9 @@ export function CalcDetailForm({
                     <span className={`w-1 h-4 bg-gradient-to-b ${categoryColor} rounded-full`} />
                     {field.label}
                     {field.required && (
-                      <span className="text-red-500 text-xs" aria-hidden="true">*</span>
+                      <span className="text-red-500 text-xs" aria-hidden="true">
+                        *
+                      </span>
                     )}
                     {field.helpText && (
                       <TooltipProvider>

@@ -7,7 +7,6 @@ import { CalcHeader } from './calculation-components/CalcHeader';
 import { CalcStats } from './calculation-components/CalcStats';
 import { CalcList } from './calculation-components/CalcList';
 import { CalcForm } from './calculation-components/CalcForm';
-import { ImageManager } from './calculation-components/ImageManager';
 
 export default function AdminCalculations() {
   const { toast } = useToast();
@@ -75,29 +74,6 @@ export default function AdminCalculations() {
       slug: string;
     }>
   >([]);
-
-  // Fetch blog posts based on selected category
-  const queryKey = formData.categoryId
-    ? [`/api/blog-posts/by-category/${formData.categoryId}`]
-    : ['/api/blog-posts/all'];
-
-  const { data: blogPostsData, isLoading: isLoadingBlogPosts } = useQuery({
-    queryKey,
-    queryFn: async () => {
-      const key = queryKey[0] || '/api/blog-posts/all';
-      const res = await apiRequest('GET', key);
-      const posts: any[] = res;
-      return posts.map((post) => ({
-        id: post.id,
-        title: post.title,
-        slug: post.slug,
-      }));
-    },
-    enabled: true,
-    staleTime: 0,
-  });
-
-  const blogPosts = isLoadingBlogPosts ? [] : ((blogPostsData as any[]) ?? []);
 
   const { data: calculations, isLoading } = useQuery<Calculation[]>({
     queryKey: ['/api/calculations'],

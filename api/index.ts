@@ -4,6 +4,8 @@ import * as crypto from 'crypto';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcrypt';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -228,80 +230,66 @@ function setCorsHeaders(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Surrogate-Control', 'no-store');
 }
 
-function verifyPasswordHash(password: string, salt: string, hash: string): boolean {
-  const combined = password + PASSWORD_PEPPER;
+function verifyPasswordHash(password: string, salt: string | null, hash: string): boolean {
   try {
-    const derivedKey = crypto.scryptSync(combined, salt, 64).toString('hex');
-    return crypto.timingSafeEqual(Buffer.from(derivedKey, 'hex'), Buffer.from(hash, 'hex'));
+    if (hash && hash.startsWith('$2')) {
+      const combined = password + PASSWORD_PEPPER;
+      let valid = bcrypt.compareSync(combined, hash);
+      if (!valid && PASSWORD_PEPPER) {
+        valid = bcrypt.compareSync(password, hash);
+      }
+      return valid;
+    }
+    // Fallback to scrypt for existing scrypt hashes
+    if (salt) {
+      const combined = password + PASSWORD_PEPPER;
+      const derivedKey = crypto.scryptSync(combined, salt, 64).toString('hex');
+      return crypto.timingSafeEqual(Buffer.from(derivedKey, 'hex'), Buffer.from(hash, 'hex'));
+    }
+    return false;
   } catch {
     return false;
   }
 }
 
 function createAccessToken(userId: string, role: string): string {
-  const now = Math.floor(Date.now() / 1000);
   const payload = {
     userId,
     role,
     type: 'access',
-    iat: now,
-    exp: now + 15 * 60,
-    nbf: now,
-    iss: 'financialcalcpro',
-    aud: 'financialcalcpro-users',
   };
-  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const signature = crypto.createHmac('sha256', JWT_SECRET).update(encoded).digest('base64url');
-  return `${encoded}.${signature}`;
+  return jwt.sign(payload, JWT_SECRET, {
+    expiresIn: '15m',
+    issuer: 'financialcalcpro',
+    audience: 'financialcalcpro-users',
+    jwtid: crypto.randomBytes(16).toString('hex'),
+  });
 }
 
 function createRefreshToken(userId: string): string {
-  const now = Math.floor(Date.now() / 1000);
   const payload = {
     userId,
     type: 'refresh',
-    iat: now,
-    exp: now + 7 * 24 * 60 * 60,
-    iss: 'financialcalcpro',
-    aud: 'financialcalcpro-users',
   };
-  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const signature = crypto.createHmac('sha256', JWT_SECRET).update(encoded).digest('base64url');
-  return `${encoded}.${signature}`;
+  return jwt.sign(payload, JWT_SECRET, {
+    expiresIn: '7d',
+    issuer: 'financialcalcpro',
+    audience: 'financialcalcpro-users',
+    jwtid: crypto.randomBytes(16).toString('hex'),
+  });
 }
 
 function verifyAccessToken(token: string): { userId: string; role: string } | null {
   try {
     if (!token || typeof token !== 'string') return null;
-    const parts = token.split('.');
-    if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+    const decoded = jwt.verify(token, JWT_SECRET, {
+      issuer: 'financialcalcpro',
+      audience: 'financialcalcpro-users',
+    }) as any;
 
-    const encoded = parts[0];
-    const signature = parts[1];
-    const expectedSignature = crypto
-      .createHmac('sha256', JWT_SECRET)
-      .update(encoded)
-      .digest('base64url');
+    if (decoded.type !== 'access') return null;
 
-    const signatureBuf = Buffer.from(signature, 'utf8');
-    const expectedBuf = Buffer.from(expectedSignature, 'utf8');
-
-    if (
-      signatureBuf.length !== expectedBuf.length ||
-      !crypto.timingSafeEqual(signatureBuf, expectedBuf)
-    ) {
-      return null;
-    }
-
-    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString());
-    const now = Math.floor(Date.now() / 1000);
-
-    if (payload.exp && payload.exp < now) return null;
-    if (payload.nbf && payload.nbf > now) return null;
-    if (payload.iss !== 'financialcalcpro') return null;
-    if (payload.aud !== 'financialcalcpro-users') return null;
-
-    return { userId: payload.userId, role: payload.role };
+    return { userId: decoded.userId, role: decoded.role };
   } catch {
     return null;
   }
@@ -310,34 +298,14 @@ function verifyAccessToken(token: string): { userId: string; role: string } | nu
 function verifyRefreshToken(token: string): { userId: string } | null {
   try {
     if (!token || typeof token !== 'string') return null;
-    const parts = token.split('.');
-    if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+    const decoded = jwt.verify(token, JWT_SECRET, {
+      issuer: 'financialcalcpro',
+      audience: 'financialcalcpro-users',
+    }) as any;
 
-    const encoded = parts[0];
-    const signature = parts[1];
-    const expectedSignature = crypto
-      .createHmac('sha256', JWT_SECRET)
-      .update(encoded)
-      .digest('base64url');
+    if (decoded.type !== 'refresh') return null;
 
-    const signatureBuf = Buffer.from(signature, 'utf8');
-    const expectedBuf = Buffer.from(expectedSignature, 'utf8');
-
-    if (
-      signatureBuf.length !== expectedBuf.length ||
-      !crypto.timingSafeEqual(signatureBuf, expectedBuf)
-    ) {
-      return null;
-    }
-
-    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString());
-    const now = Math.floor(Date.now() / 1000);
-
-    if (payload.exp && payload.exp < now) return null;
-    if (payload.type !== 'refresh') return null;
-    if (payload.iss !== 'financialcalcpro') return null;
-
-    return { userId: payload.userId };
+    return { userId: decoded.userId };
   } catch {
     return null;
   }
@@ -1036,14 +1004,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       // Verify password
       let passwordValid = false;
-      if (user.salt && user.password_hash) {
+      if (user.password_hash) {
         passwordValid = verifyPasswordHash(password, user.salt, user.password_hash);
       } else if (user.password) {
         passwordValid = user.password === password;
         if (passwordValid) {
-          // Migrate to hashed password
-          const salt = crypto.randomBytes(32).toString('hex');
-          const hash = crypto.scryptSync(password + PASSWORD_PEPPER, salt, 64).toString('hex');
+          // Migrate to hashed password using bcrypt (matching server/lib/auth.ts)
+          const salt = bcrypt.genSaltSync(12);
+          const hash = bcrypt.hashSync(password + PASSWORD_PEPPER, salt);
           await sb.from('users').update({ salt, password_hash: hash }).eq('id', user.id);
         }
       }
@@ -1098,14 +1066,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       // Verify password
       let passwordValid = false;
-      if (user.salt && user.password_hash) {
+      if (user.password_hash) {
         passwordValid = verifyPasswordHash(password, user.salt, user.password_hash);
       } else if (user.password) {
         passwordValid = user.password === password;
         if (passwordValid) {
-          // Migrate to hashed password
-          const salt = crypto.randomBytes(32).toString('hex');
-          const hash = crypto.scryptSync(password + PASSWORD_PEPPER, salt, 64).toString('hex');
+          // Migrate to hashed password using bcrypt (matching server/lib/auth.ts)
+          const salt = bcrypt.genSaltSync(12);
+          const hash = bcrypt.hashSync(password + PASSWORD_PEPPER, salt);
           await sb.from('users').update({ salt, password_hash: hash }).eq('id', user.id);
         }
       }

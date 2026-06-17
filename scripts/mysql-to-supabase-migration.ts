@@ -564,7 +564,7 @@ async function main() {
 
   try {
     // Test connection
-    const { data, error } = await supabase.from('categories').select('id').limit(1);
+    const { error } = await supabase.from('categories').select('id').limit(1);
     if (error) {
       console.error('❌ Supabase connection failed:', error.message);
       process.exit(1);

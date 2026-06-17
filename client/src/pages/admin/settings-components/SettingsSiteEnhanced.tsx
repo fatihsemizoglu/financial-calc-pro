@@ -11,17 +11,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
-import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import {
-  useSettings,
-  fontFamilies,
-  type SEOSettings,
-  type SocialLinks,
-  type ContactSettings,
-} from '@/contexts';
+import { useSettings, type SocialLinks } from '@/contexts';
 import { useToast } from '@/hooks/use-toast';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import {
@@ -32,11 +24,7 @@ import {
   Phone,
   MapPin,
   Clock,
-  Save,
   RotateCcw,
-  Eye,
-  Link2,
-  Hash,
   Image,
   Twitter,
   Facebook,
@@ -44,11 +32,9 @@ import {
   Instagram,
   Youtube,
   Github,
-  Send,
   MessageCircle,
   Globe2,
   Database,
-  Shield,
   Sparkles,
 } from 'lucide-react';
 

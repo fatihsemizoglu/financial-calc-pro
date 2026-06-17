@@ -1,17 +1,26 @@
-import { useState } from "react";
-import { Link, useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import type { SiteSettings, Category } from "@shared/schema";
-import { Calculator, Menu, X, FileText, Mail, ChevronDown, Tag, Wallet, Percent, TrendingUp, Shield, Building2, Landmark, Heart, Moon, Clock } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { Link, useLocation } from 'wouter';
+import type { SiteSettings, Category } from '@shared/schema';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { motion } from "framer-motion";
-import { useServiceWorker } from "@/hooks/useServiceWorker";
+  Calculator,
+  Menu,
+  X,
+  FileText,
+  Mail,
+  Tag,
+  Wallet,
+  Percent,
+  TrendingUp,
+  Shield,
+  Building2,
+  Landmark,
+  Heart,
+  Moon,
+  Clock,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { motion } from 'framer-motion';
+import { useServiceWorker } from '@/hooks/useServiceWorker';
 
 interface HeaderProps {
   settings?: SiteSettings;
@@ -20,39 +29,43 @@ interface HeaderProps {
 
 function getCategoryIcon(slug: string) {
   const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-    'yatirim': TrendingUp,
-    'yatırım': TrendingUp,
-    'borsa': TrendingUp,
-    'krediler': Wallet,
-    'kredi': Wallet,
-    'faiz': Percent,
-    'sigorta': Shield,
-    'vergi': Building2,
-    'muhasebe': Building2,
-    'emeklilik': Landmark,
-    'finans': Landmark,
-    'matematik': Calculator,
+    yatirim: TrendingUp,
+    yatırım: TrendingUp,
+    borsa: TrendingUp,
+    krediler: Wallet,
+    kredi: Wallet,
+    faiz: Percent,
+    sigorta: Shield,
+    vergi: Building2,
+    muhasebe: Building2,
+    emeklilik: Landmark,
+    finans: Landmark,
+    matematik: Calculator,
     'matematik-hesaplamalari': Calculator,
-    'saglik': Heart,
-    'sağlık': Heart,
-    'dini': Moon,
+    saglik: Heart,
+    sağlık: Heart,
+    dini: Moon,
     'dini-kategori': Moon,
-    'zaman': Clock,
-    'tarih': Clock,
+    zaman: Clock,
+    tarih: Clock,
   };
   return iconMap[slug.toLowerCase()] || Tag;
 }
 
-const HIDDEN_CATEGORIES = ['diger-kategoriler', 'diger kategoriler', 'other-categories', 'other', 'genel'];
+const HIDDEN_CATEGORIES = [
+  'diger-kategoriler',
+  'diger kategoriler',
+  'other-categories',
+  'other',
+  'genel',
+];
 
 function getVisibleCategories(categories: Category[] | undefined): Category[] {
   if (!categories) return [];
-  return categories.filter(cat => 
-    !HIDDEN_CATEGORIES.includes(cat.slug.toLowerCase())
-  );
+  return categories.filter((cat) => !HIDDEN_CATEGORIES.includes(cat.slug.toLowerCase()));
 }
 
-export function Header({ settings, categories }: HeaderProps) {
+export function Header({ categories }: HeaderProps) {
   const sw = useServiceWorker();
   const { isUpdateAvailable } = sw;
   const [location] = useLocation();
@@ -60,21 +73,24 @@ export function Header({ settings, categories }: HeaderProps) {
   const visibleCategories = getVisibleCategories(categories);
 
   const navItems = [
-    { href: "/", label: "Ana Sayfa", icon: null },
+    { href: '/', label: 'Ana Sayfa', icon: null },
     ...visibleCategories.map((cat) => ({
       href: `/kategori/${cat.slug}`,
       label: cat.name,
       icon: getCategoryIcon(cat.slug),
     })),
-    { href: "/blog", label: "Blog", icon: FileText },
-    { href: "/iletisim", label: "İletişim", icon: Mail },
+    { href: '/blog', label: 'Blog', icon: FileText },
+    { href: '/iletisim', label: 'İletişim', icon: Mail },
   ];
 
   return (
     <>
       {isUpdateAvailable && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 60 }}>
-          <div className="bg-yellow-400 text-black p-2 text-sm flex items-center justify-between gap-4" role="status">
+          <div
+            className="bg-yellow-400 text-black p-2 text-sm flex items-center justify-between gap-4"
+            role="status"
+          >
             <span>Yeni bir güncelleme mevcut. En iyi deneyim için sayfayı güncelleyin.</span>
             <Button
               variant="outline"
@@ -83,7 +99,7 @@ export function Header({ settings, categories }: HeaderProps) {
                 // Guard against rapid repeated reloads to avoid reload storms
                 const key = 'reload_guard_header';
                 const reloadCount = parseInt(sessionStorage.getItem(key + '_count') || '0');
-                
+
                 if (reloadCount < 3) {
                   sessionStorage.setItem(key + '_count', String(reloadCount + 1));
                   sw.updateServiceWorker?.();
@@ -100,16 +116,19 @@ export function Header({ settings, categories }: HeaderProps) {
           </div>
         </div>
       )}
-      
+
       <header className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur-xl shadow-lg border-slate-200/50">
         <div className="absolute inset-0 bg-gradient-to-r from-violet-50/80 via-purple-50/50 to-indigo-50/80 animate-pulse" />
         <div className="absolute inset-0 bg-gradient-to-l from-blue-100/20 via-transparent to-purple-100/20" />
-        
+
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Link href="/" className="group flex items-center gap-3 hover:opacity-90 transition-all">
-                <motion.div 
+              <Link
+                href="/"
+                className="group flex items-center gap-3 hover:opacity-90 transition-all"
+              >
+                <motion.div
                   whileHover={{ rotate: 360 }}
                   transition={{ duration: 0.5 }}
                   className="w-12 h-12 bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/30"
@@ -138,7 +157,7 @@ export function Header({ settings, categories }: HeaderProps) {
                   <Link href={item.href}>
                     <Button
                       variant="ghost"
-                      className={`font-semibold nav-link-underline px-4 ${location === item.href ? "text-violet-600 bg-violet-50" : "text-slate-700 hover:text-violet-600 hover:bg-violet-50/50"}`}
+                      className={`font-semibold nav-link-underline px-4 ${location === item.href ? 'text-violet-600 bg-violet-50' : 'text-slate-700 hover:text-violet-600 hover:bg-violet-50/50'}`}
                     >
                       {item.icon && <item.icon className="h-4 w-4 mr-2" />}
                       {item.label}
@@ -150,10 +169,10 @@ export function Header({ settings, categories }: HeaderProps) {
 
             <div className="flex items-center gap-3">
               <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                   className="lg:hidden"
                 >
                   {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -165,7 +184,7 @@ export function Header({ settings, categories }: HeaderProps) {
           {mobileMenuOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
+              animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               className="lg:hidden py-4 border-t border-slate-200 space-y-2"
             >

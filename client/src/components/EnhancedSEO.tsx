@@ -1,5 +1,5 @@
-import React from "react";
-import { useSEO, type SEOData } from "@/hooks/useSEO";
+import React from 'react';
+import { useSEO, type SEOData } from '@/hooks/useSEO';
 
 interface SEOProps extends Partial<SEOData> {
   children?: React.ReactNode;
@@ -7,7 +7,7 @@ interface SEOProps extends Partial<SEOData> {
 
 /**
  * SEO Component - Kapsamlı SEO optimizasyonu sağlar
- * 
+ *
  * Özellikler:
  * - Schema.org yapılandırılmış veri
  * - Open Graph meta etiketleri
@@ -19,7 +19,7 @@ interface SEOProps extends Partial<SEOData> {
  */
 export function SEO(props: SEOProps) {
   const { helmet } = useSEO(props);
-  
+
   return (
     <>
       {helmet}
@@ -46,19 +46,19 @@ export function HomePageSEO({ title, description, keywords, image, children }: P
       image={image}
       type="website"
       schema={{
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: "FinancialCalcPro",
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'FinancialCalcPro',
         description: description,
         url: window.location.origin,
         potentialAction: {
-          "@type": "SearchAction",
+          '@type': 'SearchAction',
           target: {
-            "@type": "EntryPoint",
-            urlTemplate: `${window.location.origin}/arama?q={search_term_string}`
+            '@type': 'EntryPoint',
+            urlTemplate: `${window.location.origin}/arama?q={search_term_string}`,
           },
-          "query-input": "required name=search_term_string"
-        }
+          'query-input': 'required name=search_term_string',
+        },
       }}
     >
       {children}
@@ -75,18 +75,18 @@ interface ArticleSEOProps extends PageSEOProps {
   breadcrumbs?: Array<{ name: string; url: string }>;
 }
 
-export function ArticleSEO({ 
-  title, 
-  description, 
-  keywords, 
-  image, 
-  author, 
-  publishedTime, 
-  modifiedTime, 
-  tags, 
+export function ArticleSEO({
+  title,
+  description,
+  keywords,
+  image,
+  author,
+  publishedTime,
+  modifiedTime,
+  tags,
   section,
   breadcrumbs,
-  children 
+  children,
 }: ArticleSEOProps) {
   return (
     <SEO
@@ -102,29 +102,29 @@ export function ArticleSEO({
       section={section}
       breadcrumbs={breadcrumbs}
       schema={{
-        "@context": "https://schema.org",
-        "@type": "Article",
+        '@context': 'https://schema.org',
+        '@type': 'Article',
         headline: title,
         description: description,
         image: image ? [image] : undefined,
         author: {
-          "@type": "Person",
-          name: author
+          '@type': 'Person',
+          name: author,
         },
         publisher: {
-          "@type": "Organization",
-          name: "FinancialCalcPro",
+          '@type': 'Organization',
+          name: 'FinancialCalcPro',
           logo: {
-            "@type": "ImageObject",
-            url: `${window.location.origin}/logo.png`
-          }
+            '@type': 'ImageObject',
+            url: `${window.location.origin}/logo.png`,
+          },
         },
         datePublished: publishedTime,
         dateModified: modifiedTime || publishedTime,
         mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": window.location.href
-        }
+          '@type': 'WebPage',
+          '@id': window.location.href,
+        },
       }}
     >
       {children}
@@ -134,7 +134,7 @@ export function ArticleSEO({
 
 interface CalculatorSEOProps extends PageSEOProps {
   category: string;
-  difficulty?: "Beginner" | "Intermediate" | "Advanced";
+  difficulty?: 'Beginner' | 'Intermediate' | 'Advanced';
   estimatedTime?: string;
   breadcrumbs?: Array<{ name: string; url: string }>;
   faq?: Array<{ question: string; answer: string }>;
@@ -146,11 +146,11 @@ export function CalculatorSEO({
   keywords,
   image,
   category,
-  difficulty: _difficulty = "Beginner",
-  estimatedTime = "5 dakika",
+  difficulty: _difficulty = 'Beginner',
+  estimatedTime = '5 dakika',
   breadcrumbs,
   faq,
-  children
+  children,
 }: CalculatorSEOProps) {
   return (
     <SEO
@@ -161,91 +161,88 @@ export function CalculatorSEO({
       type="product"
       breadcrumbs={breadcrumbs}
       schema={{
-        "@context": "https://schema.org",
-        "@graph": [
+        '@context': 'https://schema.org',
+        '@graph': [
           {
-            "@type": "SoftwareApplication",
+            '@type': 'SoftwareApplication',
             name: title,
             description: description,
-            applicationCategory: "FinanceApplication",
-            operatingSystem: "Web Browser",
+            applicationCategory: 'FinanceApplication',
+            operatingSystem: 'Web Browser',
             url: typeof window !== 'undefined' ? window.location.href : '',
             offers: {
-              "@type": "Offer",
-              price: "0",
-              priceCurrency: "TRY",
-              availability: "https://schema.org/InStock"
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'TRY',
+              availability: 'https://schema.org/InStock',
             },
             author: {
-              "@type": "Organization",
-              name: "FinancialCalcPro"
+              '@type': 'Organization',
+              name: 'FinancialCalcPro',
             },
             aggregateRating: {
-              "@type": "AggregateRating",
+              '@type': 'AggregateRating',
               ratingValue: 4.8,
               reviewCount: 150,
               bestRating: 5,
-              worstRating: 1
+              worstRating: 1,
             },
             applicationSubCategory: category,
-            featureList: [
-              "Ücretsiz kullanım",
-              "Anında sonuç",
-              "Mobil uyumlu",
-              "Türkçe arayüz"
-            ]
+            featureList: ['Ücretsiz kullanım', 'Anında sonuç', 'Mobil uyumlu', 'Türkçe arayüz'],
           },
           {
-            "@type": "HowTo",
+            '@type': 'HowTo',
             name: `${title} Nasıl Hesaplanır?`,
             description: description,
             totalTime: estimatedTime,
             tool: [
               {
-                "@type": "HowToTool",
-                name: title
-              }
+                '@type': 'HowToTool',
+                name: title,
+              },
             ],
             step: [
               {
-                "@type": "HowToStep",
+                '@type': 'HowToStep',
                 position: 1,
-                name: "Değerleri Girin",
-                text: `${title} için gerekli değerleri forma girin.`
+                name: 'Değerleri Girin',
+                text: `${title} için gerekli değerleri forma girin.`,
               },
               {
-                "@type": "HowToStep",
+                '@type': 'HowToStep',
                 position: 2,
-                name: "Hesapla",
-                text: "Hesapla butonuna tıklayarak sonucu alın."
+                name: 'Hesapla',
+                text: 'Hesapla butonuna tıklayarak sonucu alın.',
               },
               {
-                "@type": "HowToStep",
+                '@type': 'HowToStep',
                 position: 3,
-                name: "Sonuçları İnceleyin",
-                text: "Hesaplama sonuçlarını ve açıklamalarını inceleyin."
-              }
+                name: 'Sonuçları İnceleyin',
+                text: 'Hesaplama sonuçlarını ve açıklamalarını inceleyin.',
+              },
             ],
             estimatedCost: {
-              "@type": "MonetaryAmount",
-              currency: "TRY",
-              value: "0"
-            }
+              '@type': 'MonetaryAmount',
+              currency: 'TRY',
+              value: '0',
+            },
           },
           ...(faq && faq.length > 0
-            ? [{
-                "@type": "FAQPage",
-                mainEntity: faq.map((item) => ({
-                  "@type": "Question",
-                  name: item.question,
-                  acceptedAnswer: {
-                    "@type": "Answer",
-                    text: item.answer,
-                  },
-                })),
-              }]
+            ? [
+                {
+                  '@type': 'FAQPage',
+                  mainEntity: faq.map((item) => ({
+                    '@type': 'Question',
+                    name: item.question,
+                    acceptedAnswer: {
+                      '@type': 'Answer',
+                      text: item.answer,
+                    },
+                  })),
+                },
+              ]
             : []),
-        ]
+        ],
       }}
     >
       {children}
@@ -259,15 +256,15 @@ interface ContactSEOProps extends PageSEOProps {
   address?: string;
 }
 
-export function ContactSEO({ 
-  title, 
-  description, 
-  keywords, 
-  image, 
-  phone, 
-  email, 
+export function ContactSEO({
+  title,
+  description,
+  keywords,
+  image,
+  phone,
+  email,
   address,
-  children 
+  children,
 }: ContactSEOProps) {
   return (
     <SEO
@@ -277,25 +274,25 @@ export function ContactSEO({
       image={image}
       type="website"
       schema={{
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        name: "FinancialCalcPro",
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'FinancialCalcPro',
         description: description,
         url: window.location.origin,
         contactPoint: {
-          "@type": "ContactPoint",
-          telephone: phone || "+90-555-123-4567",
-          contactType: "customer service",
-          email: email || "info@financialcalcpro.com",
-          areaServed: "TR",
-          availableLanguage: "Turkish"
+          '@type': 'ContactPoint',
+          telephone: phone || '+90-555-123-4567',
+          contactType: 'customer service',
+          email: email || 'info@financialcalcpro.com',
+          areaServed: 'TR',
+          availableLanguage: 'Turkish',
         },
         address: {
-          "@type": "PostalAddress",
+          '@type': 'PostalAddress',
           streetAddress: address,
-          addressLocality: "İstanbul",
-          addressCountry: "Turkey"
-        }
+          addressLocality: 'İstanbul',
+          addressCountry: 'Turkey',
+        },
       }}
     >
       {children}
@@ -312,7 +309,7 @@ interface BreadcrumbProps {
   className?: string;
 }
 
-export function Breadcrumb({ items, className = "" }: BreadcrumbProps) {
+export function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
   if (!items || items.length === 0) return null;
 
   return (
@@ -320,16 +317,11 @@ export function Breadcrumb({ items, className = "" }: BreadcrumbProps) {
       <ol className="flex items-center gap-1.5">
         {items.map((item, index) => (
           <li key={index} className="flex items-center gap-1.5">
-            {index > 0 && (
-              <span className="text-slate-400">/</span>
-            )}
+            {index > 0 && <span className="text-slate-400">/</span>}
             {index === items.length - 1 ? (
               <span className="text-slate-600 font-medium">{item.name}</span>
             ) : (
-              <a
-                href={item.url}
-                className="text-slate-500 hover:text-blue-600 transition-colors"
-              >
+              <a href={item.url} className="text-slate-500 hover:text-blue-600 transition-colors">
                 {item.name}
               </a>
             )}

@@ -32,11 +32,7 @@ export function DarkModeToggle() {
       <AnimatePresence>
         {isOpen && (
           <>
-            <div
-              className="fixed inset-0 z-40"
-              onClick={() => setIsOpen(false)}
-              aria-hidden
-            />
+            <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} aria-hidden />
             <motion.div
               initial={{ opacity: 0, y: -4, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}

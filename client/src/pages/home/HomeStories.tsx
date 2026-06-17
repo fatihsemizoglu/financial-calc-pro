@@ -25,11 +25,7 @@ export function HomeStories() {
   const [, setLocation] = useLocation();
 
   // Fetch stories from API
-  const {
-    data: stories,
-    isLoading,
-    error,
-  } = useQuery<Story[]>({
+  const { data: stories } = useQuery<Story[]>({
     queryKey: ['/api/stories'],
     staleTime: 5 * 60 * 1000,
     retry: 2,

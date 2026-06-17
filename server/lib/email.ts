@@ -4,7 +4,7 @@ let resendInstance: any = null;
 async function getResend() {
   if (resendInstance) return resendInstance;
   try {
-    // @ts-ignore - resend is an optional dependency
+    // @ts-expect-error - resend is an optional dependency
     const { Resend } = await import('resend');
     resendInstance = new Resend(process.env.RESEND_API_KEY);
     return resendInstance;

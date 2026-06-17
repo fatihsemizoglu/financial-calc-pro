@@ -1,5 +1,5 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 // Akıllı cache stratejileri
 export const CACHE_KEYS = {
@@ -71,40 +71,43 @@ export function useOptimizedInvalidation() {
 
   return {
     invalidateCalculations: () => {
-      queryClient.invalidateQueries({ 
+      queryClient.invalidateQueries({
         queryKey: [CACHE_KEYS.CALCULATIONS],
         exact: false,
-        refetchType: 'active' // Sadece aktif queryleri refetch et
+        refetchType: 'active', // Sadece aktif queryleri refetch et
       });
     },
-    
+
     invalidateCategories: () => {
-      queryClient.invalidateQueries({ 
+      queryClient.invalidateQueries({
         queryKey: [CACHE_KEYS.CATEGORIES],
         exact: false,
-        refetchType: 'active'
+        refetchType: 'active',
       });
     },
-    
+
     invalidateBlogPosts: () => {
-      queryClient.invalidateQueries({ 
+      queryClient.invalidateQueries({
         queryKey: [CACHE_KEYS.BLOG_POSTS],
         exact: false,
-        refetchType: 'active'
+        refetchType: 'active',
       });
     },
-    
+
     // Selective invalidation - sadece gerekli cache'i temizle
     invalidateSpecific: (id: string, type: 'calculation' | 'category' | 'blog') => {
-      const queryKey = type === 'calculation' ? CACHE_KEYS.CALCULATIONS
-        : type === 'category' ? CACHE_KEYS.CATEGORIES
-        : CACHE_KEYS.BLOG_POSTS;
-      
-      queryClient.invalidateQueries({ 
+      const queryKey =
+        type === 'calculation'
+          ? CACHE_KEYS.CALCULATIONS
+          : type === 'category'
+            ? CACHE_KEYS.CATEGORIES
+            : CACHE_KEYS.BLOG_POSTS;
+
+      queryClient.invalidateQueries({
         queryKey: [queryKey, id],
-        exact: true
+        exact: true,
       });
-    }
+    },
   };
 }
 
@@ -129,10 +132,10 @@ export function useOptimisticMutations() {
     updateCalculationOptimistic: (id: string, newData: any) => {
       queryClient.setQueryData([CACHE_KEYS.CALCULATIONS, id], newData);
     },
-    
+
     // Rollback on error
     rollbackCalculation: (id: string, previousData: any) => {
       queryClient.setQueryData([CACHE_KEYS.CALCULATIONS, id], previousData);
-    }
+    },
   };
 }

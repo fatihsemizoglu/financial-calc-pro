@@ -6,9 +6,7 @@ import type { DocumentType } from '@/lib/scanner/documentDispatcher';
 import type { PayrollFormData, InvoiceFormData, BankFormData } from './ScanModal';
 
 // Lazy-load the ScanModal to keep tesseract.js + framer-motion out of the initial bundle
-const ScanModal = lazy(() =>
-  import('./ScanModal').then((m) => ({ default: m.ScanModal })),
-);
+const ScanModal = lazy(() => import('./ScanModal').then((m) => ({ default: m.ScanModal })));
 
 interface ScannerOption {
   type: DocumentType;

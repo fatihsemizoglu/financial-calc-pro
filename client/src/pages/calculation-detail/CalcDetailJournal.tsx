@@ -1,5 +1,5 @@
-import { BookOpen } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { BookOpen } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface CalculationResult {
   [key: string]: number | string;
@@ -11,8 +11,8 @@ interface CalcDetailJournalProps {
 
 export function CalcDetailJournal({ results }: CalcDetailJournalProps) {
   const formatNumber = (value: number | string | undefined): string => {
-    if (!value) return "-";
-    return Number(value).toLocaleString("tr-TR", {
+    if (!value) return '-';
+    return Number(value).toLocaleString('tr-TR', {
       minimumFractionDigits: 2,
     });
   };

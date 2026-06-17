@@ -1,14 +1,14 @@
 import React, { useState, useCallback } from 'react';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Plus, 
-  Type, 
-  Image, 
-  Code, 
-  Calculator, 
-  Quote, 
-  List, 
+import {
+  Plus,
+  Type,
+  Image,
+  Code,
+  Calculator,
+  Quote,
+  List,
   Video,
   BarChart3,
   Table,
@@ -16,7 +16,7 @@ import {
   Trash2,
   Settings,
   Eye,
-  EyeOff
+  EyeOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -37,7 +37,17 @@ export interface BlockSettings {
 
 export interface Block {
   id: string;
-  type: 'heading' | 'paragraph' | 'image' | 'code' | 'calculation' | 'quote' | 'list' | 'video' | 'chart' | 'table';
+  type:
+    | 'heading'
+    | 'paragraph'
+    | 'image'
+    | 'code'
+    | 'calculation'
+    | 'quote'
+    | 'list'
+    | 'video'
+    | 'chart'
+    | 'table';
   content: BlockContent;
   settings?: BlockSettings;
   visible?: boolean;
@@ -67,55 +77,70 @@ export function BlockEditor({ initialBlocks = [], onChange, mode = 'edit' }: Blo
   const [showBlockSelector, setShowBlockSelector] = useState(false);
   const [selectedBlock, setSelectedBlock] = useState<string | null>(null);
 
-  const addBlock = useCallback((type: Block['type']) => {
-    const newBlock: Block = {
-      id: `block-${Date.now()}`,
-      type,
-      content: getDefaultContent(type),
-      visible: true,
-    };
-    
-    const newBlocks = [...blocks, newBlock];
-    setBlocks(newBlocks);
-    onChange?.(newBlocks);
-    setShowBlockSelector(false);
-  }, [blocks, onChange]);
+  const addBlock = useCallback(
+    (type: Block['type']) => {
+      const newBlock: Block = {
+        id: `block-${Date.now()}`,
+        type,
+        content: getDefaultContent(type),
+        visible: true,
+      };
 
-  const updateBlock = useCallback((id: string, content: BlockContent, settings?: BlockSettings) => {
-    const newBlocks = blocks.map(block => 
-      block.id === id ? { ...block, content, settings } : block
-    );
-    setBlocks(newBlocks);
-    onChange?.(newBlocks);
-  }, [blocks, onChange]);
+      const newBlocks = [...blocks, newBlock];
+      setBlocks(newBlocks);
+      onChange?.(newBlocks);
+      setShowBlockSelector(false);
+    },
+    [blocks, onChange],
+  );
 
-  const deleteBlock = useCallback((id: string) => {
-    const newBlocks = blocks.filter(block => block.id !== id);
-    setBlocks(newBlocks);
-    onChange?.(newBlocks);
-  }, [blocks, onChange]);
+  const updateBlock = useCallback(
+    (id: string, content: BlockContent, settings?: BlockSettings) => {
+      const newBlocks = blocks.map((block) =>
+        block.id === id ? { ...block, content, settings } : block,
+      );
+      setBlocks(newBlocks);
+      onChange?.(newBlocks);
+    },
+    [blocks, onChange],
+  );
 
-  const toggleBlockVisibility = useCallback((id: string) => {
-    const newBlocks = blocks.map(block => 
-      block.id === id ? { ...block, visible: !block.visible } : block
-    );
-    setBlocks(newBlocks);
-    onChange?.(newBlocks);
-  }, [blocks, onChange]);
+  const deleteBlock = useCallback(
+    (id: string) => {
+      const newBlocks = blocks.filter((block) => block.id !== id);
+      setBlocks(newBlocks);
+      onChange?.(newBlocks);
+    },
+    [blocks, onChange],
+  );
 
-  const onDragEnd = useCallback((result: DropResult) => {
-    if (!result.destination) return;
+  const toggleBlockVisibility = useCallback(
+    (id: string) => {
+      const newBlocks = blocks.map((block) =>
+        block.id === id ? { ...block, visible: !block.visible } : block,
+      );
+      setBlocks(newBlocks);
+      onChange?.(newBlocks);
+    },
+    [blocks, onChange],
+  );
 
-    const newBlocks = Array.from(blocks);
-    const reorderedItem = newBlocks[result.source.index];
-    if (!reorderedItem) return;
-    
-    newBlocks.splice(result.source.index, 1);
-    newBlocks.splice(result.destination.index, 0, reorderedItem);
+  const onDragEnd = useCallback(
+    (result: DropResult) => {
+      if (!result.destination) return;
 
-    setBlocks(newBlocks);
-    onChange?.(newBlocks);
-  }, [blocks, onChange]);
+      const newBlocks = Array.from(blocks);
+      const reorderedItem = newBlocks[result.source.index];
+      if (!reorderedItem) return;
+
+      newBlocks.splice(result.source.index, 1);
+      newBlocks.splice(result.destination.index, 0, reorderedItem);
+
+      setBlocks(newBlocks);
+      onChange?.(newBlocks);
+    },
+    [blocks, onChange],
+  );
 
   return (
     <div className="w-full max-w-4xl mx-auto">
@@ -148,7 +173,9 @@ export function BlockEditor({ initialBlocks = [], onChange, mode = 'edit' }: Blo
               {...provided.droppableProps}
               ref={provided.innerRef}
               className={`space-y-4 min-h-[200px] p-4 rounded-xl transition-colors ${
-                snapshot.isDraggingOver ? 'bg-purple-50 border-2 border-dashed border-purple-300' : 'bg-gray-50'
+                snapshot.isDraggingOver
+                  ? 'bg-purple-50 border-2 border-dashed border-purple-300'
+                  : 'bg-gray-50'
               }`}
             >
               <AnimatePresence>
@@ -183,7 +210,7 @@ export function BlockEditor({ initialBlocks = [], onChange, mode = 'edit' }: Blo
 
               {/* Add Block Button */}
               {mode === 'edit' && (
-                <motion.div 
+                <motion.div
                   className="flex justify-center py-8"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -219,7 +246,7 @@ export function BlockEditor({ initialBlocks = [], onChange, mode = 'edit' }: Blo
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              onClick={e => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-6">
                 <h3 className="text-xl font-bold text-gray-800 mb-2">Blok Türü Seçin</h3>
@@ -235,7 +262,9 @@ export function BlockEditor({ initialBlocks = [], onChange, mode = 'edit' }: Blo
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    <div className={`w-10 h-10 ${color} rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
+                    <div
+                      className={`w-10 h-10 ${color} rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}
+                    >
                       <Icon className="h-5 w-5 text-white" />
                     </div>
                     <div className="font-medium text-gray-800">{label}</div>
@@ -254,15 +283,15 @@ export function BlockEditor({ initialBlocks = [], onChange, mode = 'edit' }: Blo
 }
 
 // Block Component
-function BlockComponent({ 
-  block, 
-  isSelected, 
-  onSelect, 
-  onUpdate, 
-  onDelete, 
+function BlockComponent({
+  block,
+  isSelected,
+  onSelect,
+  onUpdate,
+  onDelete,
   onToggleVisibility,
   dragHandleProps,
-  mode 
+  mode,
 }: {
   block: Block;
   isSelected: boolean;
@@ -276,7 +305,7 @@ function BlockComponent({
   const [isEditing, setIsEditing] = useState(false);
 
   return (
-    <Card 
+    <Card
       className={`relative transition-all duration-300 ${
         isSelected ? 'ring-2 ring-purple-500 shadow-lg' : 'hover:shadow-md'
       } ${!block.visible ? 'opacity-50' : ''}`}
@@ -285,15 +314,13 @@ function BlockComponent({
       {/* Block Toolbar */}
       {mode === 'edit' && isSelected && (
         <div className="absolute -top-3 left-4 flex items-center gap-1 bg-white rounded-lg shadow-lg border p-1 z-10">
-          <div {...dragHandleProps} className="p-1 hover:bg-gray-100 rounded cursor-grab active:cursor-grabbing">
+          <div
+            {...dragHandleProps}
+            className="p-1 hover:bg-gray-100 rounded cursor-grab active:cursor-grabbing"
+          >
             <Grip className="h-4 w-4 text-gray-500" />
           </div>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={onToggleVisibility}
-            className="h-6 w-6 p-0"
-          >
+          <Button size="sm" variant="ghost" onClick={onToggleVisibility} className="h-6 w-6 p-0">
             {block.visible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
           </Button>
           <Button
@@ -324,10 +351,10 @@ function BlockComponent({
 
 // Block Content Renderer
 function renderBlockContent(
-  block: Block, 
-  isEditing: boolean, 
+  block: Block,
+  isEditing: boolean,
   onUpdate: (content: any, settings?: any) => void,
-  mode: 'edit' | 'preview'
+  mode: 'edit' | 'preview',
 ) {
   if (mode === 'preview' && !block.visible) return null;
 
@@ -355,7 +382,7 @@ function renderBlockContent(
         React.createElement(
           block.content.level || 'h2',
           { className: 'text-2xl font-bold text-gray-800' },
-          block.content.text || 'Başlık'
+          block.content.text || 'Başlık',
         )
       );
 
@@ -393,7 +420,9 @@ function renderBlockContent(
             </div>
           ) : (
             <div>
-              <h5 className="font-medium text-orange-800 mb-2">{block.content.title || 'Hesaplama'}</h5>
+              <h5 className="font-medium text-orange-800 mb-2">
+                {block.content.title || 'Hesaplama'}
+              </h5>
               <p className="text-orange-700">{block.content.formula || 'Hesaplama formülü'}</p>
             </div>
           )}
@@ -445,26 +474,42 @@ function renderBlockContent(
 // Helper Functions
 function getDefaultContent(type: Block['type']) {
   switch (type) {
-    case 'heading': return { text: '', level: 'h2' };
-    case 'paragraph': return { text: '' };
-    case 'calculation': return { title: '', formula: '' };
-    case 'code': return { code: '', language: 'javascript' };
-    default: return {};
+    case 'heading':
+      return { text: '', level: 'h2' };
+    case 'paragraph':
+      return { text: '' };
+    case 'calculation':
+      return { title: '', formula: '' };
+    case 'code':
+      return { code: '', language: 'javascript' };
+    default:
+      return {};
   }
 }
 
 function getBlockDescription(type: Block['type']) {
   switch (type) {
-    case 'heading': return 'Başlık ekle';
-    case 'paragraph': return 'Metin paragrafı';
-    case 'calculation': return 'Matematik hesaplama';
-    case 'code': return 'Kod bloğu';
-    case 'image': return 'Resim ekle';
-    case 'quote': return 'Alıntı metni';
-    case 'list': return 'Liste oluştur';
-    case 'video': return 'Video embed';
-    case 'chart': return 'Grafik/Şema';
-    case 'table': return 'Tablo ekle';
-    default: return 'Blok';
+    case 'heading':
+      return 'Başlık ekle';
+    case 'paragraph':
+      return 'Metin paragrafı';
+    case 'calculation':
+      return 'Matematik hesaplama';
+    case 'code':
+      return 'Kod bloğu';
+    case 'image':
+      return 'Resim ekle';
+    case 'quote':
+      return 'Alıntı metni';
+    case 'list':
+      return 'Liste oluştur';
+    case 'video':
+      return 'Video embed';
+    case 'chart':
+      return 'Grafik/Şema';
+    case 'table':
+      return 'Tablo ekle';
+    default:
+      return 'Blok';
   }
 }

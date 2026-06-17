@@ -103,7 +103,11 @@ export function parseTrDate(input: string | null | undefined): Date | null {
   }
 
   // "Haziran 2026" / "11 Haziran 2026"
-  const monthNameMatch = s.toLowerCase().match(/(ocak|şubat|subat|mart|nisan|mayıs|mayis|haziran|temmuz|ağustos|agustos|eylül|eylul|ekim|kasım|kasim|aralık|aralik)/);
+  const monthNameMatch = s
+    .toLowerCase()
+    .match(
+      /(ocak|şubat|subat|mart|nisan|mayıs|mayis|haziran|temmuz|ağustos|agustos|eylül|eylul|ekim|kasım|kasim|aralık|aralik)/,
+    );
   if (monthNameMatch && monthNameMatch[1]) {
     const month = TR_MONTHS[monthNameMatch[1]];
     if (month) {

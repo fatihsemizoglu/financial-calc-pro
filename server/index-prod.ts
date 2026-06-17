@@ -1,12 +1,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { type Server } from 'node:http';
 
 import express, { type Express, type Request, type Response } from 'express';
 import runApp from './app';
 
-export async function serveStatic(app: Express, _server: Server) {
+export async function serveStatic(app: Express) {
   const distPath = path.resolve(import.meta.dirname, 'public');
 
   if (!fs.existsSync(distPath)) {

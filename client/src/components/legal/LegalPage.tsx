@@ -1,16 +1,6 @@
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Settings,
-  Shield,
-  Eye,
-  Trash2,
-  Mail,
-  Phone,
-  FileText,
-  Users,
-  Calendar,
-} from 'lucide-react';
+import { Mail, Phone, FileText, Calendar } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import type { SiteSettings } from '@shared/schema';
 

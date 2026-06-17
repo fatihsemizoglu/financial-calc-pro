@@ -4,10 +4,10 @@
  */
 
 // Utilities
-export { cn } from "./utils";
+export { cn } from './utils';
 
 // Security
-export { sanitizeHtml, sanitizeHtmlWithOptions, containsXssPattern } from "./sanitize";
+export { sanitizeHtml, sanitizeHtmlWithOptions, containsXssPattern } from './sanitize';
 
 // Category management
 export {
@@ -20,13 +20,14 @@ export {
   type BadgeType,
   type DashboardGradientCard,
   type AdminQuickAction,
-} from "./categoryColors";
+} from './categoryColors';
 
 // Query client
-export { queryClient } from "./queryClient";
+export { queryClient } from './queryClient';
+export { queryKeys } from './queryKeys';
 
 // Performance utilities
-export * from "./lazyLoad";
+export * from './lazyLoad';
 
 // Error handling
-export * from "./error-handler";
+export * from './error-handler';

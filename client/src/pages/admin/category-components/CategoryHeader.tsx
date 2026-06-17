@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
-import { FolderTree, TrendingUp, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { motion } from 'framer-motion';
+import { FolderTree, TrendingUp, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface CategoryHeaderProps {
   categoryCount: number;
@@ -12,7 +12,7 @@ export function CategoryHeader({ categoryCount, onAddClick }: CategoryHeaderProp
     <motion.div
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+      transition={{ duration: 0.6, ease: 'easeOut' }}
       className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-teal-900 to-cyan-900 p-8 text-white"
     >
       <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIvPjwvc3ZnPg==')] opacity-50"></div>
@@ -42,9 +42,7 @@ export function CategoryHeader({ categoryCount, onAddClick }: CategoryHeaderProp
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-xl rounded-xl border border-white/20">
               <TrendingUp className="h-4 w-4 text-green-400" />
-              <span className="text-sm font-medium text-white/90">
-                {categoryCount} Kategori
-              </span>
+              <span className="text-sm font-medium text-white/90">{categoryCount} Kategori</span>
             </div>
             <Button
               onClick={onAddClick}

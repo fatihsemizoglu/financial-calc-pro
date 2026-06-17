@@ -16,9 +16,28 @@ export function normalizeTurkish(text: string): string {
 // Kelime köklerini bul (stemming - basit versiyon)
 export function getWordRoots(text: string): string[] {
   const words = normalizeTurkish(text).split(/\s+/);
-  const suffixes = ['ler', 'lar', 'de', 'da', 'den', 'dan', 'i', 'ı', 'u', 'ü', 'a', 'e', 'nin', 'nun', 'na', 'ne', 'da', 'de'];
-  
-  return words.map(word => {
+  const suffixes = [
+    'ler',
+    'lar',
+    'de',
+    'da',
+    'den',
+    'dan',
+    'i',
+    'ı',
+    'u',
+    'ü',
+    'a',
+    'e',
+    'nin',
+    'nun',
+    'na',
+    'ne',
+    'da',
+    'de',
+  ];
+
+  return words.map((word) => {
     for (const suffix of suffixes) {
       if (word.endsWith(suffix) && word.length > suffix.length + 2) {
         return word.slice(0, -suffix.length);
@@ -31,11 +50,11 @@ export function getWordRoots(text: string): string[] {
 // Fuzzy matching için Levenshtein distance
 export function levenshteinDistance(a: string, b: string): number {
   const matrix: number[][] = [];
-  
+
   for (let i = 0; i <= a.length; i++) {
     matrix[i] = [i];
   }
-  
+
   for (let j = 0; j <= b.length; j++) {
     matrix[0]![j] = j;
   }
@@ -46,7 +65,7 @@ export function levenshteinDistance(a: string, b: string): number {
       matrix[i]![j] = Math.min(
         matrix[i - 1]![j]! + 1,
         matrix[i]![j - 1]! + 1,
-        matrix[i - 1]![j - 1]! + cost
+        matrix[i - 1]![j - 1]! + cost,
       );
     }
   }
@@ -58,13 +77,13 @@ export function levenshteinDistance(a: string, b: string): number {
 export function similarityScore(a: string, b: string): number {
   const normalizedA = normalizeTurkish(a);
   const normalizedB = normalizeTurkish(b);
-  
+
   if (normalizedA === normalizedB) return 1;
   if (normalizedA.length === 0 || normalizedB.length === 0) return 0;
-  
+
   const distance = levenshteinDistance(normalizedA, normalizedB);
   const maxLength = Math.max(normalizedA.length, normalizedB.length);
-  
+
   return 1 - distance / maxLength;
 }
 
@@ -76,7 +95,7 @@ export function isPrefix(text: string, prefix: string): boolean {
 // Kelimenin bir kelime grubunu içerip içermediğini kontrol et
 export function containsWords(text: string, words: string[]): boolean {
   const normalizedText = normalizeTurkish(text);
-  return words.some(word => normalizedText.includes(normalizeTurkish(word)));
+  return words.some((word) => normalizedText.includes(normalizeTurkish(word)));
 }
 
 // Arama sorgusunu tokenize et
@@ -85,22 +104,21 @@ export function tokenizeQuery(query: string): string[] {
     .toLowerCase()
     .replace(/[^\w\s]/g, ' ')
     .split(/\s+/)
-    .filter(word => word.length > 1);
+    .filter((word) => word.length > 1);
 }
 
 // İlgili kelimeleri vurgula
 export function highlightMatches(text: string, query: string): string {
   if (!query.trim()) return text;
-  
-  const normalizedText = normalizeTurkish(text);
+
   const normalizedQuery = normalizeTurkish(query);
   const queryWords = tokenizeQuery(normalizedQuery);
-  
+
   let result = text;
-  queryWords.forEach(word => {
+  queryWords.forEach((word) => {
     const regex = new RegExp(`(${word})`, 'gi');
     result = result.replace(regex, '<mark class="search-highlight">$1</mark>');
   });
-  
+
   return result;
 }

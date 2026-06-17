@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { MessageCircle, Headphones, MessageSquare } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface ContactHeroProps {

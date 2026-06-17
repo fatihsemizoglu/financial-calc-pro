@@ -5,6 +5,7 @@
 ### **Problem:** Development server running on wrong port and missing assets
 
 **Current Errors:**
+
 - Service Worker trying to fetch from port 5000 (should be 5173)
 - Missing apple-touch-icon.png
 - Missing logo.png
@@ -15,11 +16,13 @@
 ## ⚡ **Quick Solution**
 
 ### **Step 1: Stop All Servers**
+
 ```bash
 # Press Ctrl+C in all terminals
 ```
 
 ### **Step 2: Clear Cache**
+
 ```bash
 # Clear browser cache
 # Or use incognito/private mode
@@ -29,12 +32,14 @@ rm -rf node_modules/.vite
 ```
 
 ### **Step 3: Restart on Correct Port**
+
 ```bash
 # Start development server
 npm run dev
 ```
 
 ### **Step 4: Access on Correct URL**
+
 ```
 # CORRECT URL (use this):
 http://localhost:5173
@@ -49,6 +54,7 @@ http://localhost:5000
 ## 🔍 **Detailed Troubleshooting**
 
 ### **Check Current Server Status**
+
 1. **Stop all terminals**
 2. **Start fresh:**
    ```bash
@@ -61,6 +67,7 @@ http://localhost:5000
    ```
 
 ### **If Port 5173 is Busy**
+
 ```bash
 # Kill process using port 5173
 npx kill-port 5173
@@ -70,7 +77,9 @@ npm run dev -- --port 3000
 ```
 
 ### **Fix Missing Assets**
+
 ✅ **Already Fixed:**
+
 - Created `client/public/apple-touch-icon.png`
 - Created `client/public/logo.png`
 - Created `client/public/robots.txt`
@@ -80,6 +89,7 @@ npm run dev -- --port 3000
 ## 🛠️ **Development Server Configuration**
 
 ### **Current Config (vite.config.ts)**
+
 ```typescript
 server: {
   port: 5173,        // ✅ Correct port
@@ -92,6 +102,7 @@ server: {
 ```
 
 ### **Production Server (package.json)**
+
 ```json
 {
   "scripts": {
@@ -107,6 +118,7 @@ server: {
 ## 🌐 **URL Guide**
 
 ### **Development URLs**
+
 ```
 ✅ CORRECT:
 http://localhost:5173          # Main app
@@ -120,6 +132,7 @@ http://localhost:5000          # Wrong port
 ```
 
 ### **API Endpoints**
+
 ```
 ✅ CORRECT:
 http://localhost:5173/api/categories
@@ -133,6 +146,7 @@ http://localhost:5173/api/admin/login
 ## 🧹 **Clean Restart Steps**
 
 ### **Complete Reset:**
+
 ```bash
 # 1. Stop server (Ctrl+C)
 
@@ -149,6 +163,7 @@ npm run dev
 ```
 
 ### **Browser Reset:**
+
 1. **Clear cache:** Ctrl+Shift+R (hard refresh)
 2. **Incognito mode:** Ctrl+Shift+N
 3. **Different browser:** Try Firefox/Chrome
@@ -160,18 +175,21 @@ npm run dev
 ### **If Still Having Issues:**
 
 #### **Option 1: Force Port**
+
 ```bash
 npm run dev -- --port 3000
 # Then access: http://localhost:3000
 ```
 
 #### **Option 2: Different Host**
+
 ```bash
 npm run dev -- --host
 # Then access: http://YOUR_IP:5173
 ```
 
 #### **Option 3: Check Firewall**
+
 ```bash
 # Windows: Allow Node.js through firewall
 # Mac/Linux: Usually not needed
@@ -182,6 +200,7 @@ npm run dev -- --host
 ## ✅ **Verification Checklist**
 
 After restarting, check:
+
 - [ ] Server running on port 5173
 - [ ] No console errors about port 5000
 - [ ] No missing asset errors
@@ -194,6 +213,7 @@ After restarting, check:
 ## 🚨 **If Admin Login Still Issues**
 
 **Complete Admin Setup:**
+
 ```bash
 # 1. Ensure MySQL is running
 # 2. Create admin user:
@@ -212,12 +232,14 @@ http://localhost:5173/admin
 ## 📞 **Final Commands**
 
 **Quick Fix (Most Common):**
+
 ```bash
 npm run dev
 # Then go to: http://localhost:5173
 ```
 
 **If That Doesn't Work:**
+
 ```bash
 npm run dev -- --port 3000
 # Then go to: http://localhost:3000
@@ -228,6 +250,7 @@ npm run dev -- --port 3000
 ## 🎯 **Expected Result**
 
 After following these steps, you should see:
+
 1. ✅ Server starts without errors
 2. ✅ Console shows: `Local: http://localhost:5173/`
 3. ✅ Website loads without console errors

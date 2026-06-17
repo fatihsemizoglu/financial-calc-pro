@@ -9,13 +9,7 @@ import React, {
 } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
-import {
-  useTheme,
-  defaultTheme,
-  ThemeSettings,
-  colorSchemes,
-  TypographySettings,
-} from './ThemeContext';
+import { useTheme, ThemeSettings } from './ThemeContext';
 import { useSocial, SocialLinks } from './SocialContext';
 import { useContact, ContactSettings } from './ContactContext';
 import { useSEO, SEOSettings } from './SEOSettingsContext';

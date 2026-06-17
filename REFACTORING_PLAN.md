@@ -1,17 +1,20 @@
 # FinancialCalcPro Refactoring Plan
 
 ## ✅ Phase 1: Security (Priority: Critical) - TAMAMLANDI
+
 - [x] Install dompurify and sanitize HTML content
 - [x] Create sanitize.ts utility with XSS protection
 - [x] Create categoryColors.ts to reduce code duplication
 
 ## ✅ Phase 4: Dependencies (Priority: Medium) - TAMAMLANDI
+
 - [x] Remove unused @hello-pangea/dnd
 - [x] Remove unused next-themes
 - [x] Install @types/dompurify
 - [x] Create ESLint configuration (.eslintrc.json)
 
 ## ✅ Phase 2: Performance (Priority: High) - TAMAMLANDI
+
 - [x] Add DASHBOARD_GRADIENT_CARDS to categoryColors.ts
 - [x] Add ADMIN_QUICK_ACTIONS to categoryColors.ts
 - [x] Create lib/lazyLoad.ts with lazy loading utilities
@@ -19,12 +22,14 @@
 - [x] Update Dashboard.tsx to use dynamic imports for PDF export (jspdf, jspdf-autotable, html2canvas)
 
 ## ✅ Phase 3: Code Quality (Priority: Medium) - TAMAMLANDI
+
 - [x] Create centralized exports in lib/index.ts
 - [x] Add JSDoc comments to all public functions
 - [x] Improve error handling (remove try-catch swallow)
 - [x] Create index.ts exports in lib/ folder (DONE)
 
 ## ✅ Phase 5: Centralized Color Management - TAMAMLANDI
+
 - [x] Update Home.tsx to use getCategoryColor() function
 - [x] Remove duplicate categoryColors objects from Home.tsx (3 sections: latest, featured, editor picks)
 - [x] All sections now use centralized getCategoryColor() from @/lib/categoryColors
@@ -33,18 +38,18 @@
 
 ## 📦 Oluşturulan/Güncellenen Dosyalar
 
-| Dosya | Açıklama | Durum |
-|-------|----------|-------|
-| `client/src/lib/sanitize.ts` | XSS koruması | ✅ Tamamlandı |
-| `client/src/lib/categoryColors.ts` | Merkezi renk yönetimi + Dashboard config | ✅ Tamamlandı |
-| `client/src/lib/lazyLoad.ts` | Lazy loading utilities | ✅ Tamamlandı |
-| `client/src/lib/index.ts` | Barrel file for centralized exports | ✅ Tamamlandı |
-| `client/.eslintrc.json` | ESLint kuralları | ✅ Tamamlandı |
-| `client/src/pages/admin/Dashboard.tsx` | PDF export dynamic imports | ✅ Tamamlandı |
-| `client/src/pages/CalculationDetail.tsx` | XSS koruması eklendi | ✅ Tamamlandı |
-| `client/src/pages/BlogDetail.tsx` | XSS koruması + validasyon eklendi | ✅ Tamamlandı |
-| `client/src/pages/Home.tsx` | getCategoryColor() kullanımı | ✅ Tamamlandı |
-| `REFACTORING_PLAN.md` | Plan dokümantasyonu | ✅ Güncellendi |
+| Dosya                                    | Açıklama                                 | Durum          |
+| ---------------------------------------- | ---------------------------------------- | -------------- |
+| `client/src/lib/sanitize.ts`             | XSS koruması                             | ✅ Tamamlandı  |
+| `client/src/lib/categoryColors.ts`       | Merkezi renk yönetimi + Dashboard config | ✅ Tamamlandı  |
+| `client/src/lib/lazyLoad.ts`             | Lazy loading utilities                   | ✅ Tamamlandı  |
+| `client/src/lib/index.ts`                | Barrel file for centralized exports      | ✅ Tamamlandı  |
+| `client/.eslintrc.json`                  | ESLint kuralları                         | ✅ Tamamlandı  |
+| `client/src/pages/admin/Dashboard.tsx`   | PDF export dynamic imports               | ✅ Tamamlandı  |
+| `client/src/pages/CalculationDetail.tsx` | XSS koruması eklendi                     | ✅ Tamamlandı  |
+| `client/src/pages/BlogDetail.tsx`        | XSS koruması + validasyon eklendi        | ✅ Tamamlandı  |
+| `client/src/pages/Home.tsx`              | getCategoryColor() kullanımı             | ✅ Tamamlandı  |
+| `REFACTORING_PLAN.md`                    | Plan dokümantasyonu                      | ✅ Güncellendi |
 
 ## 🗑️ Kaldırılan Paketler
 
@@ -53,9 +58,9 @@
 
 ## 📊 Package.json Güncellemeleri
 
-| İşlem | Paket |
-|-------|-------|
-| **Eklenen** | `dompurify`, `@types/dompurify` |
+| İşlem          | Paket                              |
+| -------------- | ---------------------------------- |
+| **Eklenen**    | `dompurify`, `@types/dompurify`    |
 | **Kaldırılan** | `@hello-pangea/dnd`, `next-themes` |
 
 ---
@@ -63,39 +68,43 @@
 ## 🚀 Kullanım Örnekleri
 
 ### XSS Koruması Kullanımı
+
 ```tsx
-import { sanitizeHtml } from "@/lib/sanitize";
+import { sanitizeHtml } from '@/lib/sanitize';
 
 // JSX içinde
-<div dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.excerpt) }} />
+<div dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.excerpt) }} />;
 ```
 
 ### Lazy Loading Kullanımı
+
 ```tsx
 // Dashboard.tsx PDF export fonksiyonunda
 const exportPopularPDF = async () => {
   // Dynamic import - sadece kullanıldığında yüklenir
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([
     import('jspdf'),
-    import('jspdf-autotable')
+    import('jspdf-autotable'),
   ]);
   // ...
 };
 ```
 
 ### Merkezi İhracatlar
+
 ```tsx
 // Tek bir dosyadan tüm utilities'i import edin
-import { sanitizeHtml, getCategoryColor, lazyImport, cn } from "@/lib";
+import { sanitizeHtml, getCategoryColor, lazyImport, cn } from '@/lib';
 ```
 
 ### Merkezi Renk Kullanımı
+
 ```tsx
-import { getCategoryColor } from "@/lib/categoryColors";
+import { getCategoryColor } from '@/lib/categoryColors';
 
 // JSX içinde
 const categoryColor = getCategoryColor('Kredi'); // 'from-blue-500 to-cyan-500'
-<div className={`bg-gradient-to-r ${categoryColor}`} />
+<div className={`bg-gradient-to-r ${categoryColor}`} />;
 ```
 
 ---
@@ -103,6 +112,7 @@ const categoryColor = getCategoryColor('Kredi'); // 'from-blue-500 to-cyan-500'
 ## 📈 Bundle Boyutu Optimizasyonu
 
 **Dashboard.tsx PDF Export:**
+
 - Önce: `jspdf`, `jspdf-autotable`, `html2canvas` initial bundle'da yükleniyordu
 - Sonra: Sadece PDF export butonuna tıklandığında yükleniyor (lazy load)
 
@@ -130,22 +140,26 @@ const categoryColor = getCategoryColor('Kredi'); // 'from-blue-500 to-cyan-500'
 ## 🎯 Refactoring Özeti
 
 ### ✅ Güvenlik İyileştirmeleri
+
 - XSS saldırılarına karşı koruma (DOMPurify)
 - HTML içeriği artık sanitize ediliyor
 - Form validasyonları güçlendirildi
 
 ### ✅ Performans İyileştirmeleri
+
 - PDF export için lazy loading (~200-300KB tasarruf)
 - Barrel file ile import optimizasyonu
 - Code splitting için dynamic imports
 
 ### ✅ Kod Kalitesi İyileştirmeleri
+
 - Merkezi renk yönetimi (DRY prensibi)
 - ESLint kuralları ile tutarlılık
 - Gereksiz kod tekrarları kaldırıldı
 - JSDoc dokümantasyonu
 
 ### ✅ Kod Tekrarı Azaltma
+
 - 3 ayrı `categoryColors` objesi tek merkezi fonksiyona dönüştürüldü
 - Home.tsx'te ~100+ satır kod azaltıldı
 - Gelecekteki değişiklikler tek noktadan yapılabilir

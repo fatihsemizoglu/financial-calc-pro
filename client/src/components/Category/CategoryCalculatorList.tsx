@@ -11,12 +11,10 @@ import {
   Shield,
   Building2,
   Zap,
-  Clock,
   Star,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
 import React from 'react';
 import type { Calculation } from '@shared/schema';
 
@@ -49,7 +47,6 @@ export function CategoryCalculatorList({
   isLoading,
   categoryName,
   color,
-  icon: CategoryIcon,
 }: CategoryCalculatorListProps) {
   if (isLoading) {
     return (

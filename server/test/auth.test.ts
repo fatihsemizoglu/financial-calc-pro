@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { describe, it, beforeAll, vi } from 'vitest';
 import * as assert from 'node:assert';
 
 // Mock database to prevent Supabase connection error during import

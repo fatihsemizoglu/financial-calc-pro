@@ -1,72 +1,81 @@
-import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import type { Category, InsertCategory } from "@shared/schema";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import { CategoryHeader, CategoryList, CategoryForm } from "./category-components";
+import { useState } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import type { Category, InsertCategory } from '@shared/schema';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
+import { CategoryHeader, CategoryList, CategoryForm } from './category-components';
 
 export default function AdminCategories() {
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [formData, setFormData] = useState<Partial<InsertCategory>>({
-    name: "",
-    slug: "",
-    description: "",
-    icon: "",
+    name: '',
+    slug: '',
+    description: '',
+    icon: '',
     order: 0,
-    metaTitle: "",
-    metaDescription: "",
-    keywords: "",
+    metaTitle: '',
+    metaDescription: '',
+    keywords: '',
   });
 
   const { data: categories, isLoading } = useQuery<Category[]>({
-    queryKey: ["/api/categories"],
+    queryKey: ['/api/categories'],
   });
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertCategory) => {
-      return apiRequest("POST", "/api/categories", data);
+      return apiRequest('POST', '/api/categories', data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-      toast({ title: "Kategori oluşturuldu" });
+      queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
+      toast({ title: 'Kategori oluşturuldu' });
       resetForm();
     },
     onError: (error) => {
-      console.error("Create error:", error);
+      console.error('Create error:', error);
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<InsertCategory> }) => {
-      return apiRequest("PATCH", `/api/categories/${id}`, data);
+      return apiRequest('PATCH', `/api/categories/${id}`, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-      toast({ title: "Kategori güncellendi" });
+      queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
+      toast({ title: 'Kategori güncellendi' });
       resetForm();
     },
     onError: (error) => {
-      console.error("Update error:", error);
+      console.error('Update error:', error);
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return apiRequest("DELETE", `/api/categories/${id}`, {});
+      return apiRequest('DELETE', `/api/categories/${id}`, {});
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
-      toast({ title: "Kategori silindi" });
+      queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
+      toast({ title: 'Kategori silindi' });
     },
     onError: (error) => {
-      console.error("Delete error:", error);
+      console.error('Delete error:', error);
     },
   });
 
   const resetForm = () => {
-    setFormData({ name: "", slug: "", description: "", icon: "", order: 0, metaTitle: "", metaDescription: "", keywords: "" });
+    setFormData({
+      name: '',
+      slug: '',
+      description: '',
+      icon: '',
+      order: 0,
+      metaTitle: '',
+      metaDescription: '',
+      keywords: '',
+    });
     setEditingCategory(null);
     setDialogOpen(false);
   };
@@ -85,18 +94,18 @@ export default function AdminCategories() {
     setFormData({
       name: category.name,
       slug: category.slug,
-      description: category.description || "",
-      icon: category.icon || "",
+      description: category.description || '',
+      icon: category.icon || '',
       order: category.order || 0,
-      metaTitle: category.metaTitle || "",
-      metaDescription: category.metaDescription || "",
-      keywords: category.keywords || "",
+      metaTitle: category.metaTitle || '',
+      metaDescription: category.metaDescription || '',
+      keywords: category.keywords || '',
     });
     setDialogOpen(true);
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Bu kategoriyi silmek istediğinizden emin misiniz?")) {
+    if (confirm('Bu kategoriyi silmek istediğinizden emin misiniz?')) {
       deleteMutation.mutate(id);
     }
   };

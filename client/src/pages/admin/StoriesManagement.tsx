@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import { queryKeys } from '@/lib/queryKeys';
 import { useToast } from '@/hooks/use-toast';
 import {
   Plus,
@@ -16,7 +17,6 @@ import {
   X,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { supabase } from '@/lib/supabase';
 
 interface Story {
   id: string;
@@ -48,7 +48,7 @@ export default function StoriesManagement() {
   });
 
   const { data: stories, isLoading } = useQuery<Story[]>({
-    queryKey: ['/api/stories/admin/all'],
+    queryKey: queryKeys.admin.stories,
   });
 
   const createMutation = useMutation({
@@ -56,7 +56,7 @@ export default function StoriesManagement() {
       return apiRequest('POST', '/api/stories', data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/stories/admin/all'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
       toast({ title: 'Hikaye oluşturuldu', description: 'Hikaye başarıyla eklendi.' });
       resetForm();
     },
@@ -74,7 +74,7 @@ export default function StoriesManagement() {
       return apiRequest('PUT', `/api/stories/${id}`, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/stories/admin/all'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
       toast({ title: 'Hikaye güncellendi', description: 'Hikaye başarıyla güncellendi.' });
       resetForm();
     },
@@ -92,7 +92,7 @@ export default function StoriesManagement() {
       return apiRequest('DELETE', `/api/stories/${id}`, {});
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/stories/admin/all'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
       toast({ title: 'Hikaye silindi', description: 'Hikaye başarıyla silindi.' });
     },
     onError: (error: any) => {
@@ -109,7 +109,7 @@ export default function StoriesManagement() {
       return apiRequest('PATCH', `/api/stories/${id}/toggle`, {});
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/stories/admin/all'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
       toast({ title: 'Durum güncellendi' });
     },
   });
@@ -119,7 +119,7 @@ export default function StoriesManagement() {
       return apiRequest('PATCH', `/api/stories/${id}/order`, { orderIndex });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/stories/admin/all'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
     },
     onError: (error: any) => {
       toast({

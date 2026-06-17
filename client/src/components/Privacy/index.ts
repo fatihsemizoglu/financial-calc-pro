@@ -1,2 +1,2 @@
-export { PrivacyHero } from "./PrivacyHero";
-export { PrivacyContent } from "./PrivacyContent";
+export { PrivacyHero } from './PrivacyHero';
+export { PrivacyContent } from './PrivacyContent';

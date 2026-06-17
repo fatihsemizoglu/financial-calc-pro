@@ -1,7 +1,7 @@
 import { type Express } from 'express';
 import { createServer, type Server } from 'http';
 import { storageReady } from './storage';
-import { requireAuth, type AuthenticatedRequest } from './lib/authMiddleware';
+import { requireAuth } from './lib/authMiddleware';
 
 // Import real-time components
 import { initializeWebSocketServer } from './lib/websocket-server.js';

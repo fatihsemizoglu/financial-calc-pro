@@ -1,2 +1,2 @@
-export { TermsHero } from "./TermsHero";
-export { TermsContent } from "./TermsContent";
+export { TermsHero } from './TermsHero';
+export { TermsContent } from './TermsContent';

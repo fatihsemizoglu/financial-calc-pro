@@ -855,9 +855,6 @@ export default function CalculationDetail() {
                     </motion.div>
                     <div>
                       <span className="text-slate-900">İlgili Hesaplamalar</span>
-                      <p className="text-sm font-normal text-slate-500 mt-0.5">
-                        Aynı kategorideki diğer araçları keşfedin
-                      </p>
                     </div>
                   </CardTitle>
                 </CardHeader>
@@ -896,9 +893,6 @@ export default function CalculationDetail() {
                                   <h4 className="text-xs sm:text-sm font-semibold text-slate-900 line-clamp-2 group-hover:text-blue-700 transition-colors leading-snug">
                                     {calc.title}
                                   </h4>
-                                  <p className="text-[10px] sm:text-xs text-slate-500 line-clamp-2 mt-0.5 sm:mt-1 hidden sm:block">
-                                    {calc.description}
-                                  </p>
                                   <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs text-blue-600 font-medium mt-1 sm:mt-2 opacity-0 group-hover:opacity-100 transition-all translate-x-0 group-hover:translate-x-1">
                                     Hesapla
                                     <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />

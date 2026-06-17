@@ -480,18 +480,17 @@ export function ShareCard({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <div className="flex items-center gap-2 mb-4">
-              <div className="p-1.5 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg">
-                <Link2 className="h-3 w-3 text-white" />
-              </div>
-              <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide">
-                Hızlı İşlemler
-              </h3>
-              <div className="h-px flex-1 bg-gradient-to-r from-pink-200 to-transparent ml-2" />
-            </div>
-
-            {/* Action Tools Row */}
+            {/* Title inline with the action tools row */}
             <div className="flex items-center justify-center gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-gradient-to-r from-pink-50 to-rose-50 border border-pink-100">
+                <div className="p-1 bg-gradient-to-r from-pink-500 to-rose-500 rounded">
+                  <Link2 className="h-3 w-3 text-white" />
+                </div>
+                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide whitespace-nowrap">
+                  Hızlı İşlemler
+                </h3>
+              </div>
+
               {/* Kopyala Button */}
               <motion.div whileHover={{ scale: 1.1, y: -2 }} whileTap={{ scale: 0.95 }}>
                 <Tooltip>

@@ -50,18 +50,16 @@ export function CategoryCalculatorList({
 }: CategoryCalculatorListProps) {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {[...Array(8)].map((_, i) => (
-          <Card key={i} className="animate-pulse overflow-hidden border-0 shadow-none">
-            <CardContent className="p-0">
-              <div className="h-40 bg-gradient-to-br from-slate-100 to-slate-200" />
-              <div className="p-5 space-y-3">
-                <div className="h-4 bg-slate-200 w-3/4 rounded" />
-                <div className="h-3 bg-slate-200 w-full rounded" />
-                <div className="h-3 bg-slate-200 w-2/3 rounded" />
-              </div>
-            </CardContent>
-          </Card>
+      <div className="space-y-3">
+        {[...Array(6)].map((_, i) => (
+          <div key={i} className="animate-pulse flex items-center gap-4 p-4 bg-white/80 backdrop-blur-xl rounded-2xl border border-slate-200">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 flex-shrink-0" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 bg-slate-200 w-1/3 rounded" />
+              <div className="h-3 bg-slate-200 w-2/3 rounded" />
+            </div>
+            <div className="hidden sm:block w-24 h-8 bg-slate-200 rounded-lg" />
+          </div>
         ))}
       </div>
     );
@@ -89,7 +87,7 @@ export function CategoryCalculatorList({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <div className="space-y-2.5">
       <AnimatePresence>
         {calculations.map((calc, index) => {
           const IconComponent = getIcon(calc);
@@ -97,91 +95,56 @@ export function CategoryCalculatorList({
           return (
             <motion.div
               key={calc.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.4, delay: index * 0.05 }}
-              whileHover={{ y: -8 }}
-              className="h-full"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.35, delay: index * 0.03 }}
             >
-              <Link href={`/hesaplama/${calc.slug}`} className="block h-full group">
-                <Card className="h-full overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 bg-white relative">
-                  {/* Top Gradient Bar */}
-                  <div className={`h-2 bg-gradient-to-r ${color}`} />
+              <Link href={`/hesaplama/${calc.slug}`} className="block group">
+                <div className="relative flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 bg-white/85 backdrop-blur-xl rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-violet-300 transition-all duration-300 overflow-hidden">
+                  {/* Subtle left gradient strip on hover */}
+                  <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${color} opacity-0 group-hover:opacity-100 transition-opacity`} />
 
-                  {/* Card Content */}
-                  <CardContent className="p-6 flex flex-col h-full relative">
-                    {/* Background Pattern */}
-                    <div
-                      className="absolute inset-0 opacity-[0.02] pointer-events-none"
-                      style={{
-                        backgroundImage:
-                          'radial-gradient(circle at 1px 1px, gray 1px, transparent 0)',
-                        backgroundSize: '20px 20px',
-                      }}
-                    />
+                  {/* Icon */}
+                  <div className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center flex-shrink-0 shadow-md`}>
+                    <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                  </div>
 
-                    {/* Header with icon and badge */}
-                    <div className="flex items-start justify-between mb-4 relative z-10">
-                      <motion.div
-                        whileHover={{ scale: 1.1, rotate: 5 }}
-                        className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center flex-shrink-0 shadow-lg`}
-                      >
-                        <IconComponent className="w-7 h-7 text-white" />
-                      </motion.div>
-                      <div className="flex gap-1.5 flex-wrap justify-end">
-                        {calc.badge === 'new' && (
-                          <Badge className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-[11px] px-3 py-1 rounded-full shadow-md flex items-center gap-1">
-                            <Zap className="h-3 w-3" />
-                            Yeni
-                          </Badge>
-                        )}
-                        {calc.badge === 'popular' && (
-                          <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[11px] px-3 py-1 rounded-full shadow-md flex items-center gap-1">
-                            <Star className="h-3 w-3 fill-white" />
-                            Popüler
-                          </Badge>
-                        )}
-                        {calc.badge === 'editor_pick' && (
-                          <Badge className="bg-gradient-to-r from-violet-500 to-purple-500 text-white text-[11px] px-3 py-1 rounded-full shadow-md">
-                            ⭐ Editörün Seçimi
-                          </Badge>
-                        )}
-                      </div>
+                  {/* Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-violet-700 transition-colors truncate">
+                        {calc.title}
+                      </h3>
+                      {calc.badge === 'new' && (
+                        <Badge className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-[10px] px-2 py-0.5 rounded-full shadow-sm flex items-center gap-0.5 flex-shrink-0">
+                          <Zap className="h-2.5 w-2.5" /> Yeni
+                        </Badge>
+                      )}
+                      {calc.badge === 'popular' && (
+                        <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] px-2 py-0.5 rounded-full shadow-sm flex items-center gap-0.5 flex-shrink-0">
+                          <Star className="h-2.5 w-2.5 fill-white" /> Popüler
+                        </Badge>
+                      )}
+                      {calc.badge === 'editor_pick' && (
+                        <Badge className="bg-gradient-to-r from-violet-500 to-purple-500 text-white text-[10px] px-2 py-0.5 rounded-full shadow-sm flex-shrink-0">
+                          ⭐ Editör
+                        </Badge>
+                      )}
                     </div>
-
-                    {/* Title */}
-                    <h3 className="text-base font-bold text-slate-900 mb-3 line-clamp-2 group-hover:text-blue-600 transition-colors min-h-[3rem] relative z-10">
-                      {calc.title}
-                    </h3>
-
-                    {/* Description */}
-                    <p className="text-sm text-slate-500 line-clamp-2 mb-4 flex-grow min-h-[2.5rem] relative z-10">
+                    <p className="text-xs sm:text-sm text-slate-500 truncate">
                       {calc.description || 'Profesyonel finansal hesaplama aracı'}
                     </p>
+                  </div>
 
-                    {/* Footer */}
-                    <div className="flex items-center justify-between pt-4 mt-auto border-t border-slate-100 relative z-10">
-                      <span className="text-xs text-slate-400 uppercase tracking-wider font-medium">
-                        {categoryName}
-                      </span>
-                      <motion.div
-                        whileHover={{ x: 5 }}
-                        className="flex items-center gap-2 text-blue-600 text-sm font-semibold group-hover:text-blue-700"
-                      >
-                        <span>Hesapla</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </motion.div>
+                  {/* CTA */}
+                  <div className="flex items-center gap-1.5 sm:gap-2 text-violet-600 text-xs sm:text-sm font-semibold flex-shrink-0 group-hover:translate-x-1 transition-transform">
+                    <span className="hidden sm:inline">Hesapla</span>
+                    <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${color} flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow`}>
+                      <ArrowRight className="h-4 w-4 text-white" />
                     </div>
-                  </CardContent>
-
-                  {/* Hover Overlay */}
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    whileHover={{ opacity: 1 }}
-                    className={`absolute inset-0 bg-gradient-to-r ${color} opacity-5 pointer-events-none`}
-                  />
-                </Card>
+                  </div>
+                </div>
               </Link>
             </motion.div>
           );

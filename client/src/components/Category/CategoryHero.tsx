@@ -73,7 +73,7 @@ export function CategoryHero({ name, description, color, icon: Icon, slug }: Cat
       </div>
 
       <div className="relative container mx-auto px-4">
-        <div className="flex flex-col items-center gap-12">
+        <div className="flex flex-col items-center">
           {/* Left Content */}
           <motion.div
             initial={{ opacity: 0, y: -30 }}

@@ -6,7 +6,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useRoute } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import DOMPurify from 'dompurify';
 import {
   Calculator,
   AlertCircle,
@@ -774,6 +775,51 @@ export default function CalculationDetail() {
                   onFeedback={openFeedbackForm}
                   slug={calculation.slug}
                 />
+              )}
+
+              {/* Detaylı Açıklama - from calculation.explanation */}
+              {calculation.explanation && calculation.explanation.trim() && (
+                <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
+                  <div className="h-1.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500" />
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center gap-3 text-xl">
+                      <motion.div
+                        whileHover={{ scale: 1.1, rotate: 5 }}
+                        className="p-2.5 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-xl"
+                      >
+                        <BookOpen className="h-6 w-6 text-white" />
+                      </motion.div>
+                      <div>
+                        <span className="text-slate-900">Detaylı Açıklama</span>
+                        <p className="text-sm font-normal text-slate-500 mt-0.5">
+                          Bu hesaplama aracı hakkında kapsamlı bilgi
+                        </p>
+                      </div>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4 sm:p-6 pt-0">
+                    <div
+                      className="prose prose-slate max-w-none prose-headings:text-slate-900 prose-h2:text-2xl prose-h2:font-bold prose-h2:mt-6 prose-h2:mb-3 prose-h3:text-lg prose-h3:font-semibold prose-h3:mt-5 prose-h3:mb-2 prose-p:text-slate-700 prose-p:leading-relaxed prose-p:my-3 prose-ul:my-3 prose-ol:my-3 prose-li:text-slate-700 prose-li:my-1 prose-table:my-4 prose-th:bg-slate-100 prose-th:text-slate-900 prose-th:font-semibold prose-th:p-2 prose-th:border prose-th:border-slate-200 prose-td:p-2 prose-td:border prose-td:border-slate-200 prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-mono prose-code:text-violet-700 prose-strong:text-slate-900 prose-a:text-violet-600 prose-a:no-underline hover:prose-a:underline prose-hr:my-6 prose-hr:border-slate-200"
+                      dangerouslySetInnerHTML={{
+                        __html: DOMPurify.sanitize(calculation.explanation, {
+                          ALLOWED_TAGS: [
+                            'p', 'br', 'strong', 'em', 'b', 'i', 'u', 's',
+                            'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+                            'ul', 'ol', 'li',
+                            'a', 'span', 'div',
+                            'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
+                            'code', 'pre', 'kbd', 'samp',
+                            'blockquote', 'q', 'cite',
+                            'hr', 'img',
+                            'sup', 'sub', 'mark', 'small',
+                          ],
+                          ALLOWED_ATTR: ['href', 'title', 'target', 'rel', 'class', 'style', 'src', 'alt', 'width', 'height', 'colspan', 'rowspan', 'id'],
+                          ALLOW_DATA_ATTR: false,
+                        }),
+                      }}
+                    />
+                  </CardContent>
+                </Card>
               )}
 
               {/* Daha Detaylı Bilgi - Related Articles */}

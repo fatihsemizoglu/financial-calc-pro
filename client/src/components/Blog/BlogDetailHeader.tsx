@@ -44,6 +44,17 @@ export function BlogDetailHeader({
     return dateObj.toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' });
   };
 
+  const getFormattedUpdatedDate = () => {
+    if (formatDate) return formatDate(blog.updatedAt);
+    if (!blog.updatedAt) return null;
+    const dateObj = blog.updatedAt instanceof Date ? blog.updatedAt : new Date(blog.updatedAt);
+    return dateObj.toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' });
+  };
+
+  const updatedDate = getFormattedUpdatedDate();
+  const isUpdatedDifferent =
+    updatedDate && getFormattedDate() !== updatedDate ? updatedDate : null;
+
   const views = blog.viewCount || 0;
   const tagsArray: string[] = Array.isArray(blog.tags)
     ? blog.tags
@@ -172,8 +183,23 @@ export function BlogDetailHeader({
               <div className="hidden sm:block w-px h-8 bg-slate-200" />
               <div className="flex items-center gap-1.5 text-slate-600">
                 <Calendar className="h-4 w-4" />
-                <span className="text-sm">{getFormattedDate()}</span>
+                <span className="text-sm">
+                  <span className="font-medium text-slate-700">Eklenme Tarihi:</span>{' '}
+                  {getFormattedDate()}
+                </span>
               </div>
+              {isUpdatedDifferent && (
+                <>
+                  <div className="hidden sm:block w-px h-8 bg-slate-200" />
+                  <div className="flex items-center gap-1.5 text-slate-600">
+                    <Calendar className="h-4 w-4" />
+                    <span className="text-sm">
+                      <span className="font-medium text-slate-700">Güncellenme Tarihi:</span>{' '}
+                      {isUpdatedDifferent}
+                    </span>
+                  </div>
+                </>
+              )}
               <div className="hidden sm:block w-px h-8 bg-slate-200" />
               <div className="flex items-center gap-1.5 text-slate-600">
                 <Clock className="h-4 w-4" />

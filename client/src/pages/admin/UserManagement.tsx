@@ -7,6 +7,7 @@ import { UserHeader } from './user-management/UserHeader';
 import { UserStats } from './user-management/UserStats';
 import { UserList } from './user-management/UserList';
 import { UserForm } from './user-management/UserForm';
+import { ChangePasswordDialog } from './user-management/ChangePasswordDialog';
 
 export default function UserManagement() {
   const { toast } = useToast();
@@ -22,6 +23,8 @@ export default function UserManagement() {
     role: 'user',
     isActive: true,
   });
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [passwordTarget, setPasswordTarget] = useState<User | null>(null);
 
   const { data: users, isLoading } = useQuery<User[]>({
     queryKey: ['/api/admin/users'],
@@ -113,6 +116,16 @@ export default function UserManagement() {
     }
   };
 
+  const handleChangePassword = (user: User) => {
+    setPasswordTarget(user);
+    setPasswordDialogOpen(true);
+  };
+
+  const closePasswordDialog = () => {
+    setPasswordDialogOpen(false);
+    setPasswordTarget(null);
+  };
+
   const filteredUsers = users?.filter((user) => {
     const matchesSearch =
       user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -153,6 +166,7 @@ export default function UserManagement() {
         isLoading={isLoading}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        onChangePassword={handleChangePassword}
       />
 
       <UserForm
@@ -163,6 +177,13 @@ export default function UserManagement() {
         setFormData={setFormData}
         onSubmit={handleSubmit}
         onReset={resetForm}
+      />
+
+      <ChangePasswordDialog
+        open={passwordDialogOpen}
+        onOpenChange={(open) => (open ? setPasswordDialogOpen(true) : closePasswordDialog())}
+        mode="adminReset"
+        targetUser={passwordTarget}
       />
     </div>
   );

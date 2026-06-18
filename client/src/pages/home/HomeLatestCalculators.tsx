@@ -1,288 +1,56 @@
 ﻿import { Link } from 'wouter';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Sparkles, Search } from 'lucide-react';
-import { useRef } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
-import { getCategoryColor } from '@/lib/categoryColors';
+import { CalculatorCard } from '@/components/calculator/CalculatorCard';
+import { SectionHeader } from '@/components/calculator/SectionHeader';
 
 interface HomeLatestCalculatorsProps {
   latestCalculations?: CalculationData[];
 }
 
-// Animated card with glassmorphism
-function CalculationCard({ calc, index }: { calc: CalculationData; index: number }) {
-  const categoryColor = getCategoryColor(calc.category || '');
-  const displayNumber = (index + 1).toString().padStart(2, '0');
-
-  return (
-    <Link href={`/hesaplama/${calc.slug}`}>
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5, delay: index * 0.05 }}
-        viewport={{ once: true }}
-        whileHover={{
-          scale: 1.03,
-          y: -6,
-          transition: { duration: 0.3 },
-        }}
-        className="group relative cursor-pointer"
-      >
-        {/* Outer glow on hover */}
-        <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500 via-cyan-500 to-purple-500 rounded-2xl opacity-0 group-hover:opacity-30 blur-lg transition-opacity duration-500" />
-
-        {/* Main card */}
-        <div className="relative bg-white/60 backdrop-blur-xl rounded-2xl border border-white/50 shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden">
-          {/* Left gradient bar */}
-          <div
-            className={`absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b ${categoryColor}`}
-          />
-
-          <div className="flex items-center gap-3 sm:gap-5 p-3 sm:p-5">
-            {/* Number badge with 3D effect */}
-            <motion.div
-              whileHover={{ rotateY: 180 }}
-              transition={{ duration: 0.6 }}
-              className="relative flex-shrink-0"
-              style={{ perspective: 1000 }}
-            >
-              <div className="relative w-10 h-10 sm:w-14 sm:h-14 flex items-center justify-center bg-gradient-to-br from-blue-600 via-cyan-600 to-purple-600 rounded-xl shadow-xl overflow-hidden">
-                {/* Inner highlight */}
-                <div className="absolute inset-0 bg-gradient-to-br from-white/30 to-transparent" />
-                <span className="text-white font-black text-sm sm:text-xl relative z-10">
-                  {displayNumber}
-                </span>
-              </div>
-              {/* Bottom shadow */}
-              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 sm:w-12 h-1.5 sm:h-2 bg-blue-600/40 rounded-full blur-md" />
-            </motion.div>
-
-            {/* Content */}
-            <div className="flex-grow min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors mb-1 line-clamp-2 sm:line-clamp-1 leading-snug">
-                {calc.title}
-              </h3>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`inline-block px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold bg-gradient-to-r ${categoryColor} text-white shadow-md`}
-                >
-                  {calc.category || 'Hesaplama'}
-                </span>
-              </div>
-            </div>
-
-            {/* Arrow with animation */}
-            <motion.div
-              className="flex-shrink-0 relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-100/50 group-hover:bg-gradient-to-r group-hover:from-blue-500 group-hover:to-purple-500 transition-all duration-500"
-              whileHover={{ scale: 1.2 }}
-            >
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 group-hover:text-white transition-all group-hover:translate-x-1" />
-            </motion.div>
-          </div>
-        </div>
-      </motion.div>
-    </Link>
-  );
-}
-
-// Animated mesh background
-function MeshBackground() {
-  return (
-    <div className="absolute inset-0 overflow-hidden">
-      <motion.div
-        animate={{
-          scale: [1, 1.2, 1],
-          rotate: [0, 90, 0],
-        }}
-        transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
-        className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-gradient-to-r from-blue-400/20 to-purple-400/20 rounded-full blur-[120px]"
-      />
-      <motion.div
-        animate={{
-          scale: [1.2, 1, 1.2],
-          rotate: [90, 0, 90],
-        }}
-        transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
-        className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-gradient-to-r from-cyan-400/20 to-pink-400/20 rounded-full blur-[100px]"
-      />
-    </div>
-  );
-}
-
 export function HomeLatestCalculators({ latestCalculations }: HomeLatestCalculatorsProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start end', 'end start'],
-  });
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0.8]);
+  const items = (latestCalculations || []).slice(0, 6);
+
+  if (items.length === 0) return null;
 
   return (
-    <section
-      ref={containerRef}
-      className="relative py-24 overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/50"
-    >
-      {/* Animated background */}
-      <motion.div style={{ opacity }} className="absolute inset-0">
-        <MeshBackground />
+    <section className="relative py-16 sm:py-20 overflow-hidden bg-gradient-to-b from-white via-blue-50/30 to-white">
+      {/* Subtle background blobs */}
+      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-blue-200/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-200/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
 
-        {/* Grid pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(59,130,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
-
-        {/* Floating particles */}
-        {Array.from({ length: 20 }).map((_, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 0 }}
-            animate={{
-              opacity: [0, 0.5, 0],
-              y: [0, -80],
-              x: [0, Math.random() * 40 - 20],
-            }}
-            transition={{
-              duration: Math.random() * 15 + 10,
-              repeat: Infinity,
-              delay: Math.random() * 5,
-              ease: 'easeInOut',
-            }}
-            className="absolute rounded-full bg-gradient-to-r from-blue-400 to-purple-400"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              width: Math.random() * 3 + 2,
-              height: Math.random() * 3 + 2,
-            }}
-          />
-        ))}
-      </motion.div>
-
-      <div className="relative container mx-auto px-6">
+      <div className="relative container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          {/* Header with advanced design */}
-          <motion.div
-            className="text-center mb-16"
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            {/* Badge with glow */}
-            <div className="relative inline-block mb-6">
-              <motion.div
-                animate={{ scale: [1, 1.4, 1], opacity: [0.6, 0, 0.6] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="absolute inset-0 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full blur-xl"
-              />
-              <motion.div
-                initial={{ opacity: 0, scale: 0.5 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                viewport={{ once: true }}
-                className="relative inline-flex items-center gap-3 px-6 py-3 bg-white/80 backdrop-blur-xl border border-blue-200/50 rounded-2xl shadow-2xl"
-              >
-                <motion.div
-                  animate={{ rotate: 360, scale: [1, 1.2, 1] }}
-                  transition={{
-                    rotate: { duration: 4, repeat: Infinity, ease: 'linear' },
-                    scale: { duration: 1.5, repeat: Infinity },
-                  }}
-                >
-                  <Sparkles className="w-5 h-5 text-blue-600" />
-                </motion.div>
-                <span className="text-blue-700 font-bold text-sm tracking-wide">
-                  ✨ Son Eklenenler
-                </span>
-              </motion.div>
-            </div>
+          <SectionHeader
+            badge="Yeni Eklenenler"
+            badgeIcon={Sparkles}
+            title="Yeni Hesaplama Araçları"
+            description="En son eklenen finansal hesaplama araçlarını keşfedin"
+            badgeColorClass="bg-blue-50 border-blue-200 text-blue-700"
+            iconColorClass="text-blue-500"
+            titleGradientClass="bg-gradient-to-r from-blue-600 via-cyan-600 to-purple-600 bg-clip-text text-transparent"
+          />
 
-            {/* Title with animated gradient */}
-            <motion.h2
-              className="text-5xl md:text-6xl lg:text-7xl font-black mb-6"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              viewport={{ once: true }}
-            >
-              <motion.span
-                className="bg-gradient-to-r from-blue-600 via-cyan-600 to-purple-600 bg-clip-text text-transparent"
-                animate={{ backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
-                style={{ backgroundSize: '200% 200%' }}
-              >
-                Yeni Hesaplama Araçları
-              </motion.span>
-            </motion.h2>
-
-            <motion.p
-              className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-            >
-              En son eklenen finansal hesaplama araçlarını keşfedin!
-            </motion.p>
-          </motion.div>
-
-          {/* Cards in 2-column grid */}
-          <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-12"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={{
-              hidden: {},
-              visible: {
-                transition: { staggerChildren: 0.08, delayChildren: 0.2 },
-              },
-            }}
-          >
-            {latestCalculations?.slice(0, 10).map((calc, index) => (
-              <motion.div
-                key={calc.id}
-                variants={{
-                  hidden: { opacity: 0, x: -30 },
-                  visible: { opacity: 1, x: 0 },
-                }}
-                transition={{ duration: 0.5, ease: 'easeOut' }}
-              >
-                <CalculationCard calc={calc} index={index} />
-              </motion.div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-10">
+            {items.map((calc, index) => (
+              <CalculatorCard key={calc.id} calc={calc} index={index} badge="new" />
             ))}
-          </motion.div>
+          </div>
 
-          {/* CTA Button with advanced effects */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
             viewport={{ once: true }}
             className="text-center"
           >
-            <Link href="/hesaplamalar">
-              <motion.button
-                whileHover={{ scale: 1.05, y: -4 }}
-                whileTap={{ scale: 0.95 }}
-                className="group relative inline-flex items-center gap-4 px-10 py-5 bg-gradient-to-r from-blue-600 via-cyan-600 to-purple-600 text-white font-bold rounded-2xl shadow-2xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 overflow-hidden"
-              >
-                {/* Animated shine effect */}
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-                  animate={{ x: ['-100%', '200%'] }}
-                  transition={{ duration: 2, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}
-                />
-
-                <div className="relative flex items-center justify-center w-12 h-12 bg-white/20 rounded-xl backdrop-blur-sm">
-                  <Search className="w-5 h-5" />
-                </div>
-                <span className="relative text-lg">Tüm Hesaplamaları Görüntüle</span>
-                <motion.div
-                  className="relative flex items-center justify-center w-12 h-12 bg-white/20 rounded-xl backdrop-blur-sm"
-                  whileHover={{ x: 5 }}
-                >
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </motion.div>
-              </motion.button>
+            <Link
+              href="/hesaplamalar"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:text-white bg-white border border-slate-200 hover:bg-gradient-to-r hover:from-blue-600 hover:to-purple-600 hover:border-transparent rounded-xl transition-all duration-300 shadow-sm hover:shadow-lg"
+            >
+              Tüm Hesaplamaları Görüntüle
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </motion.div>
         </div>

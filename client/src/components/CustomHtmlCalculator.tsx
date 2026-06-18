@@ -181,76 +181,14 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
     })();
   </script>`;
 
-    // Always wrap with our styles
+    // Minimal wrapper styles - do NOT override the custom HTML's own design
+    // (table, input, label, button styles are handled by the custom HTML itself)
     const ourStyles = `
   <style>
-    /* Our Calculator Styles - These will override existing styles */
     body {
       margin: 0 !important;
       padding: 4px !important;
-      font-family: system-ui, -apple-system, sans-serif !important;
       overflow-x: hidden !important;
-    }
-    button {
-      background: #2563eb !important;
-      color: white !important;
-      font-weight: 600 !important;
-      padding: 10px 20px !important;
-      border-radius: 8px !important;
-      border: none !important;
-      cursor: pointer !important;
-      font-size: 14px !important;
-      transition: all 0.2s !important;
-    }
-    button:hover {
-      background: #1d4ed8 !important;
-      transform: translateY(-1px) !important;
-    }
-    button:active {
-      transform: translateY(0) !important;
-    }
-    label {
-      font-weight: 600 !important;
-      color: #0f172a !important;
-      display: block !important;
-      margin-bottom: 4px !important;
-      font-size: 13px !important;
-    }
-    .result, .sonuc {
-      color: #0f172a !important;
-      font-weight: 600 !important;
-      font-size: 16px !important;
-      text-align: left !important;
-      background: #f1f5f9 !important;
-      border-radius: 8px !important;
-      padding: 12px !important;
-      margin-top: 8px !important;
-    }
-    input, select, textarea {
-      width: 100% !important;
-      padding: 8px 12px !important;
-      border: 1px solid #d1d5db !important;
-      border-radius: 8px !important;
-      font-size: 14px !important;
-      margin-bottom: 10px !important;
-      transition: border-color 0.2s, box-shadow 0.2s !important;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none !important;
-      border-color: #2563eb !important;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
-    }
-    table {
-      width: 100% !important;
-      border-collapse: collapse !important;
-      font-size: 13px !important;
-    }
-    td, th {
-      padding: 6px 10px !important;
-      border: 1px solid #e2e8f0 !important;
-    }
-    div, p {
-      margin: 0 0 8px 0 !important;
     }
   </style>`;
 

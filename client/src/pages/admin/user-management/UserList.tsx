@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   XCircle,
   User as UserIcon,
+  KeyRound,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,9 +31,10 @@ interface UserListProps {
   isLoading: boolean;
   onEdit: (user: User) => void;
   onDelete: (id: string) => void;
+  onChangePassword: (user: User) => void;
 }
 
-export function UserList({ users, isLoading, onEdit, onDelete }: UserListProps) {
+export function UserList({ users, isLoading, onEdit, onDelete, onChangePassword }: UserListProps) {
   const getRoleBadge = (role: string) => {
     switch (role) {
       case 'admin':
@@ -161,6 +163,10 @@ export function UserList({ users, isLoading, onEdit, onDelete }: UserListProps) 
                       <DropdownMenuItem onClick={() => onEdit(user)}>
                         <Pencil className="h-4 w-4 mr-2" />
                         Düzenle
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => onChangePassword(user)}>
+                        <KeyRound className="h-4 w-4 mr-2" />
+                        Şifre Değiştir
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onDelete(user.id)} className="text-red-600">
                         <Trash2 className="h-4 w-4 mr-2" />

@@ -2,17 +2,15 @@ import { motion } from 'framer-motion';
 import { Sparkles, ArrowDown } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { CategorySearch } from '@/components/Search/CategorySearch';
-import React from 'react';
 
 interface CategoryHeroProps {
   name: string;
   description?: string | null;
   color: string;
-  icon: React.ElementType;
   slug: string;
 }
 
-export function CategoryHero({ name, description, color, icon: Icon, slug }: CategoryHeroProps) {
+export function CategoryHero({ name, description, color, slug }: CategoryHeroProps) {
   return (
     <section className="relative py-24 lg:py-32 overflow-hidden">
       {/* Modern Gradient Background with Mesh */}
@@ -131,37 +129,6 @@ export function CategoryHero({ name, description, color, icon: Icon, slug }: Cat
                 placeholder={`${name} kategorisinde ara...`}
               />
             </motion.div>
-          </motion.div>
-
-          {/* Right Visual */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex justify-center"
-          >
-            <div className="relative">
-              {/* Main Icon Container */}
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.3 }}
-                className="relative w-64 h-64 md:w-80 md:h-80"
-              >
-                <div
-                  className={`absolute inset-0 bg-gradient-to-br ${color} opacity-10 rounded-[3rem] blur-2xl`}
-                />
-                <div className="relative w-full h-full bg-white/90 backdrop-blur-xl rounded-[3rem] shadow-2xl border border-white/50 flex items-center justify-center">
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-                    className={`p-8 bg-gradient-to-br ${color} rounded-3xl shadow-2xl`}
-                  >
-                    <Icon className="w-16 h-16 md:w-20 md:h-20 text-white" />
-                  </motion.div>
-                </div>
-              </motion.div>
-            </div>
           </motion.div>
         </div>
 

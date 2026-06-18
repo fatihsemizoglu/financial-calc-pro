@@ -108,7 +108,6 @@ export default function CategoryPage() {
           name={category.name}
           description={category.description}
           color={categoryColor}
-          icon={categoryIcon}
           slug={slug || ''}
         />
 

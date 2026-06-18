@@ -185,70 +185,147 @@ export function CalculatorWidget() {
         )}
       </AnimatePresence>
 
-      {/* Calculator Panel */}
+      {/* Calculator Panel - Mobile: fullscreen modal, Desktop: floating panel */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-4 right-4 sm:right-6 z-50 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-violet-500 to-purple-600">
-              <div className="flex items-center gap-2">
-                <Calculator className="h-4 w-4 text-white" />
-                <span className="text-sm font-semibold text-white">Hesap Makinesi</span>
-              </div>
-              <button
-                onClick={() => {
-                  setIsOpen(false);
-                  clear();
-                }}
-                className="p-1 hover:bg-white/20 rounded-lg transition-colors"
-                aria-label="Kapat"
-              >
-                <X className="h-4 w-4 text-white" />
-              </button>
-            </div>
+          <>
+            {/* Mobile: fullscreen modal with backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="md:hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm"
+              onClick={() => {
+                setIsOpen(false);
+                clear();
+              }}
+            />
 
-            {/* Display */}
-            <div className="px-4 py-4 bg-slate-50">
-              <div
-                className="text-right text-3xl font-light text-slate-800 truncate tabular-nums"
-                title={display}
-              >
-                {formatDisplay(display)}
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.95 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="md:hidden fixed inset-x-2 top-12 bottom-2 z-[101] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-violet-500 to-purple-600 flex-shrink-0">
+                <div className="flex items-center gap-2">
+                  <Calculator className="h-5 w-5 text-white" />
+                  <span className="text-base font-semibold text-white">Hesap Makinesi</span>
+                </div>
+                <button
+                  onClick={() => {
+                    setIsOpen(false);
+                    clear();
+                  }}
+                  className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                  aria-label="Kapat"
+                >
+                  <X className="h-5 w-5 text-white" />
+                </button>
               </div>
-              {operator && prevValue !== null && (
-                <div className="text-right text-xs text-slate-400 mt-1">
-                  {formatDisplay(prevValue)} {operator}
-                </div>
-              )}
-            </div>
 
-            {/* Buttons */}
-            <div className="p-3 grid gap-2">
-              {buttons.map((row, rowIdx) => (
-                <div key={rowIdx} className="grid grid-cols-4 gap-2">
-                  {row.map((btn, colIdx) => (
-                    <button
-                      key={colIdx}
-                      onClick={btn.action}
-                      className={`
-                        h-12 rounded-xl text-lg font-medium transition-all duration-150
-                        active:scale-95 flex items-center justify-center
-                        ${getButtonClass(btn.type)}
-                      `}
-                    >
-                      {btn.icon ? <Delete className="h-4 w-4" /> : btn.label}
-                    </button>
-                  ))}
+              {/* Display */}
+              <div className="px-4 py-3 bg-slate-50 flex-shrink-0">
+                <div
+                  className="text-right text-4xl font-light text-slate-800 truncate tabular-nums"
+                  title={display}
+                >
+                  {formatDisplay(display)}
                 </div>
-              ))}
-            </div>
-          </motion.div>
+                {operator && prevValue !== null && (
+                  <div className="text-right text-xs text-slate-400 mt-1">
+                    {formatDisplay(prevValue)} {operator}
+                  </div>
+                )}
+              </div>
+
+              {/* Buttons - flex-1 to fill remaining space */}
+              <div className="p-2 grid gap-1.5 flex-1 content-evenly">
+                {buttons.map((row, rowIdx) => (
+                  <div key={rowIdx} className="grid grid-cols-4 gap-1.5">
+                    {row.map((btn, colIdx) => (
+                      <button
+                        key={colIdx}
+                        onClick={btn.action}
+                        className={`
+                          min-h-[44px] rounded-xl text-xl font-medium transition-all duration-150
+                          active:scale-95 flex items-center justify-center
+                          ${getButtonClass(btn.type)}
+                        `}
+                      >
+                        {btn.icon ? <Delete className="h-5 w-5" /> : btn.label}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Desktop: small floating panel */}
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.9 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="hidden md:block fixed bottom-4 right-4 sm:right-6 z-50 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-violet-500 to-purple-600">
+                <div className="flex items-center gap-2">
+                  <Calculator className="h-4 w-4 text-white" />
+                  <span className="text-sm font-semibold text-white">Hesap Makinesi</span>
+                </div>
+                <button
+                  onClick={() => {
+                    setIsOpen(false);
+                    clear();
+                  }}
+                  className="p-1 hover:bg-white/20 rounded-lg transition-colors"
+                  aria-label="Kapat"
+                >
+                  <X className="h-4 w-4 text-white" />
+                </button>
+              </div>
+
+              {/* Display */}
+              <div className="px-4 py-4 bg-slate-50">
+                <div
+                  className="text-right text-3xl font-light text-slate-800 truncate tabular-nums"
+                  title={display}
+                >
+                  {formatDisplay(display)}
+                </div>
+                {operator && prevValue !== null && (
+                  <div className="text-right text-xs text-slate-400 mt-1">
+                    {formatDisplay(prevValue)} {operator}
+                  </div>
+                )}
+              </div>
+
+              {/* Buttons */}
+              <div className="p-3 grid gap-2">
+                {buttons.map((row, rowIdx) => (
+                  <div key={rowIdx} className="grid grid-cols-4 gap-2">
+                    {row.map((btn, colIdx) => (
+                      <button
+                        key={colIdx}
+                        onClick={btn.action}
+                        className={`
+                          h-12 rounded-xl text-lg font-medium transition-all duration-150
+                          active:scale-95 flex items-center justify-center
+                          ${getButtonClass(btn.type)}
+                        `}
+                      >
+                        {btn.icon ? <Delete className="h-4 w-4" /> : btn.label}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>

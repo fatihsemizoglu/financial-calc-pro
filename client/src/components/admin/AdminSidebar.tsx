@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'wouter';
+import { useState } from 'react';
 import {
   Calculator,
   LayoutDashboard,
@@ -15,8 +16,10 @@ import {
   Shield,
   CalendarDays,
   Sparkles,
+  KeyRound,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ChangePasswordDialog } from '@/pages/admin/user-management/ChangePasswordDialog';
 
 interface AdminSidebarProps {
   sidebarOpen: boolean;
@@ -42,6 +45,7 @@ interface MenuItem {
 
 export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSidebarProps) {
   const [location] = useLocation();
+  const [selfPasswordOpen, setSelfPasswordOpen] = useState(false);
 
   const menuItems: MenuItem[] = [
     {
@@ -313,6 +317,17 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
             <span className="font-medium">Siteye Git</span>
           </div>
         </Link>
+        <button
+          type="button"
+          onClick={() => setSelfPasswordOpen(true)}
+          className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition-all cursor-pointer group w-full"
+          aria-label="Şifremi değiştir"
+        >
+          <div className="p-2 rounded-lg bg-slate-700/50 group-hover:bg-slate-700 transition-colors">
+            <KeyRound className="h-4 w-4" />
+          </div>
+          <span className="font-medium">Şifremi Değiştir</span>
+        </button>
         {onLogout && (
           <button
             type="button"
@@ -327,6 +342,12 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
           </button>
         )}
       </div>
+
+      <ChangePasswordDialog
+        open={selfPasswordOpen}
+        onOpenChange={setSelfPasswordOpen}
+        mode="self"
+      />
     </aside>
   );
 }

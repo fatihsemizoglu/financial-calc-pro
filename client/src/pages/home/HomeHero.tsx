@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { AdvancedSearch } from '@/components/Search';
-import { ScannerTrio } from '@/components/Scanner/ScannerTrio';
+import { HomeStories } from './HomeStories';
 import type { Calculation } from '@shared/schema';
 
 interface FloatingIcon {
@@ -185,12 +185,17 @@ export function HomeHero() {
         ))}
       </div>
 
-      <div className="relative container mx-auto px-4 sm:px-6 lg:px-10 w-full grid grid-rows-[1fr_auto_1fr] items-center">
+      <div className="relative container mx-auto px-4 sm:px-6 lg:px-10 w-full flex flex-col items-center">
+        {/* Instagram-style stories tray at the very top */}
+        <div className="w-full pt-3 pb-2">
+          <HomeStories />
+        </div>
+
         <motion.div
           initial={{ opacity: 0, y: 20 + 14 }}
           animate={{ opacity: 1, y: 14 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="row-start-2 flex flex-col items-center text-center w-full"
+          className="flex flex-col items-center text-center w-full"
         >
           {/* Slogan */}
           <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-medium tracking-tight text-slate-800 dark:text-slate-100 max-w-2xl mb-5 leading-tight">
@@ -222,11 +227,6 @@ export function HomeHero() {
               showVoiceSearch={true}
               hidePopularCalculations
             />
-          </div>
-
-          {/* OCR Scanner trio — Bordro / Fatura / Banka Ekstresi */}
-          <div className="w-full max-w-3xl mt-4">
-            <ScannerTrio />
           </div>
 
           {/* 3 popular calculation cards */}

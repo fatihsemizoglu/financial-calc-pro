@@ -3,6 +3,34 @@
 
 let API_BASE_URL = import.meta.env.VITE_API_URL;
 
+// In-memory access token store (defensive fallback if cookies fail).
+// The server also sets HttpOnly cookies, but some browsers/extensions
+// strip them. The Authorization header guarantees the request still authenticates.
+let inMemoryAccessToken: string | null = null;
+
+export function setAccessToken(token: string | null) {
+  inMemoryAccessToken = token;
+  if (typeof window !== 'undefined') {
+    if (token) {
+      // Also keep a non-HttpOnly mirror cookie as a last-resort fallback for
+      // environments where the HttpOnly cookie is dropped (e.g. some browser
+      // privacy settings, embedded WebViews, or proxy stripping).
+      const isProd = import.meta.env.PROD;
+      const secureFlag = isProd ? '; Secure' : '';
+      const maxAge = 15 * 60; // match server cookie
+      document.cookie = `accessToken=${encodeURIComponent(
+        token,
+      )}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secureFlag}`;
+    } else {
+      document.cookie = 'accessToken=; Path=/; Max-Age=0';
+    }
+  }
+}
+
+export function getAccessToken(): string | null {
+  return inMemoryAccessToken;
+}
+
 // Log environment for debugging
 if (typeof window !== 'undefined') {
   const isDev = !import.meta.env.PROD;
@@ -59,6 +87,10 @@ function getAuthHeaders(): HeadersInit {
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
   };
+
+  if (inMemoryAccessToken) {
+    headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+  }
 
   const csrfToken = getCookie('_csrf');
   if (csrfToken) {
@@ -205,16 +237,26 @@ export const auth = {
       body: JSON.stringify({ username, password }),
       credentials: 'include',
     });
-    return handleResponse<{ success: boolean; user: UserData }>(response);
+    const data = await handleResponse<{ success: boolean; accessToken?: string; user: UserData }>(
+      response,
+    );
+    if (data.accessToken) {
+      setAccessToken(data.accessToken);
+    }
+    return data;
   },
 
   logout: async () => {
-    const response = await fetch(`${API_BASE_URL}/auth/logout`, {
-      method: 'POST',
-      headers: getAuthHeaders(),
-      credentials: 'include',
-    });
-    return handleResponse(response);
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse(response);
+    } finally {
+      setAccessToken(null);
+    }
   },
 
   getSession: async () => {
@@ -227,6 +269,16 @@ export const auth = {
     } catch {
       return null;
     }
+  },
+
+  changePassword: async (currentPassword: string, newPassword: string) => {
+    const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ currentPassword, newPassword }),
+      credentials: 'include',
+    });
+    return handleResponse<{ success: boolean }>(response);
   },
 };
 
@@ -279,6 +331,17 @@ export const db = {
         headers: getAuthHeaders(),
       });
       return handleResponse(response);
+    },
+
+    resetPassword: async (id: string, newPassword: string) => {
+      const response = await fetch(`${API_BASE_URL}/users/${id}/reset-password`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ newPassword }),
+      });
+      return handleResponse<{ success: boolean; user: { id: string; username: string } }>(
+        response,
+      );
     },
   },
 

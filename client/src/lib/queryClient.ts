@@ -1,4 +1,5 @@
 import { QueryClient, QueryFunction } from '@tanstack/react-query';
+import { getAccessToken } from './api';
 
 async function checkResOk(res: Response): Promise<Response> {
   if (!res.ok) {
@@ -39,6 +40,13 @@ export async function apiRequest(
   const headers: Record<string, string> = {};
   if (data && !(data instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
+  }
+
+  // Defensive: send Authorization header if we have a token in memory.
+  // The server sets an HttpOnly cookie, but some environments strip it.
+  const token = getAccessToken();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
   }
 
   const csrfToken = getCookie('_csrf');
@@ -98,6 +106,10 @@ export const getQueryFn =
     }
 
     const headers: Record<string, string> = {};
+    const token = getAccessToken();
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
 
     const res = await fetch(url, {
       credentials: 'include',

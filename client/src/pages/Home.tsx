@@ -1,12 +1,10 @@
 import { useMemo } from 'react';
 import { HomePageSEO } from '@/components/EnhancedSEO';
 import { HomeHero } from '@/pages/home/HomeHero';
-import { HomeStories } from '@/pages/home/HomeStories';
 import { HomeLatestCalculators } from '@/pages/home/HomeLatestCalculators';
 import { HomeFeaturedCalculators } from '@/pages/home/HomeFeaturedCalculators';
 import { HomeEditorPicks } from '@/pages/home/HomeEditorPicks';
 import { HomeBlog } from '@/pages/home/HomeBlog';
-import { HomeRecentHistory } from '@/pages/home/HomeRecentHistory';
 import { LazyMount } from '@/components/LazyMount';
 import { useRecentCalculations, useCalculations, useBlogPosts } from '@/lib/apiQueries';
 
@@ -57,10 +55,6 @@ export default function Home() {
 
       <div className="min-h-screen">
         <HomeHero />
-
-        <HomeRecentHistory />
-
-        <HomeStories />
 
         <LazyMount minHeight={500}>
           <HomeLatestCalculators latestCalculations={latestCalculations} />

@@ -25,6 +25,12 @@ export function CalcDetailHeader({
         month: 'long',
       })
     : null;
+  const updatedDate = calculation.updatedAt
+    ? new Date(calculation.updatedAt).toLocaleDateString('tr-TR', {
+        year: 'numeric',
+        month: 'long',
+      })
+    : null;
 
   return (
     <>
@@ -104,17 +110,29 @@ export function CalcDetailHeader({
             </motion.h1>
 
             {/* Meta Info */}
-            {(createdDate || calculation.updatedAt) && (
+            {(createdDate || updatedDate) && (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
-                className="flex items-center justify-center gap-4 mb-6 text-sm text-slate-500"
+                className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mb-6 text-sm text-slate-500"
               >
                 {createdDate && (
                   <div className="flex items-center gap-1.5">
                     <Calendar className="h-4 w-4" />
-                    <span>{createdDate}</span>
+                    <span>
+                      <span className="font-medium text-slate-600">Eklenme Tarihi:</span>{' '}
+                      {createdDate}
+                    </span>
+                  </div>
+                )}
+                {updatedDate && (
+                  <div className="flex items-center gap-1.5">
+                    <Calendar className="h-4 w-4" />
+                    <span>
+                      <span className="font-medium text-slate-600">Güncellenme Tarihi:</span>{' '}
+                      {updatedDate}
+                    </span>
                   </div>
                 )}
               </motion.div>

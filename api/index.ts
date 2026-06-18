@@ -1083,9 +1083,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       const accessToken = createAccessToken(user.id, user.role || 'admin');
+      const refreshToken = createRefreshToken(user.id);
 
       // Update last login
       await sb.from('users').update({ last_login: new Date().toISOString() }).eq('id', user.id);
+
+      const isProduction = process.env.NODE_ENV === 'production';
+      const cookieOpts = isProduction ? '; Secure; SameSite=Lax' : '; SameSite=Lax';
+
+      res.setHeader('Set-Cookie', [
+        `accessToken=${accessToken}; Path=/; HttpOnly; Max-Age=${15 * 60}${cookieOpts}`,
+        `refreshToken=${refreshToken}; Path=/; HttpOnly; Max-Age=${7 * 24 * 60 * 60}${cookieOpts}`,
+      ]);
 
       return res.json({
         success: true,
@@ -1185,7 +1194,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // POST /api/auth/refresh (refresh access token)
     if (url === '/api/auth/refresh' && req.method === 'POST') {
-      const { refreshToken } = req.body || {};
+      const cookies = parseCookies(req.headers.cookie);
+      const cookieRefreshToken = cookies.refreshToken;
+      const { refreshToken: bodyRefreshToken } = req.body || {};
+      const refreshToken = cookieRefreshToken || bodyRefreshToken;
 
       if (!refreshToken) {
         return res.status(400).json({ error: 'Refresh token required' });
@@ -1208,6 +1220,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       const accessToken = createAccessToken(user.id, user.role || 'admin');
+
+      const isProduction = process.env.NODE_ENV === 'production';
+      const cookieOpts = isProduction ? '; Secure; SameSite=Lax' : '; SameSite=Lax';
+      res.setHeader(
+        'Set-Cookie',
+        `accessToken=${accessToken}; Path=/; HttpOnly; Max-Age=${15 * 60}${cookieOpts}`,
+      );
+
       return res.json({ accessToken });
     }
 
@@ -1940,6 +1960,126 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const sb = getSupabaseAdmin();
       const { error } = await sb.from('users').delete().eq('id', userDeleteMatch[1]);
       if (error) return res.status(404).json({ error: 'User not found' });
+      return res.json({ success: true });
+    }
+
+    // POST /api/admin/users/:id/reset-password (admin override: reset any user's password)
+    const userResetPasswordMatch = url.match(/^\/api\/admin\/users\/([^/]+)\/reset-password$/);
+    if (userResetPasswordMatch && req.method === 'POST') {
+      if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
+      const { newPassword } = req.body || {};
+      if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
+        return res.status(400).json({ error: 'Yeni şifre en az 6 karakter olmalıdır' });
+      }
+      const sb = getSupabaseAdmin();
+      const salt = crypto.randomBytes(32).toString('hex');
+      const hash = crypto.scryptSync(newPassword + PASSWORD_PEPPER, salt, 64).toString('hex');
+      const { data, error } = await sb
+        .from('users')
+        .update({
+          salt,
+          password_hash: hash,
+          password: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', userResetPasswordMatch[1])
+        .select('id, username')
+        .single();
+      if (error || !data) return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
+      return res.json({ success: true, user: { id: data.id, username: data.username } });
+    }
+
+    // POST /api/admin/change-password (self-service: change own password)
+    if (url === '/api/admin/change-password' && req.method === 'POST') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const { currentPassword, newPassword } = req.body || {};
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ error: 'Mevcut şifre ve yeni şifre gereklidir' });
+      }
+      if (typeof newPassword !== 'string' || newPassword.length < 6) {
+        return res.status(400).json({ error: 'Yeni şifre en az 6 karakter olmalıdır' });
+      }
+      if (currentPassword === newPassword) {
+        return res.status(400).json({ error: 'Yeni şifre mevcut şifreden farklı olmalıdır' });
+      }
+      const sb = getSupabaseAdmin();
+      const { data: user, error: userError } = await sb
+        .from('users')
+        .select('id, password, salt, password_hash')
+        .eq('id', auth.userId)
+        .single();
+      if (userError || !user) return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
+
+      let currentValid = false;
+      if (user.password_hash) {
+        currentValid = verifyPasswordHash(currentPassword, user.salt, user.password_hash);
+      } else if (user.password) {
+        currentValid = user.password === currentPassword;
+      }
+      if (!currentValid) return res.status(401).json({ error: 'Mevcut şifre hatalı' });
+
+      const salt = crypto.randomBytes(32).toString('hex');
+      const hash = crypto.scryptSync(newPassword + PASSWORD_PEPPER, salt, 64).toString('hex');
+      const { error: updateError } = await sb
+        .from('users')
+        .update({
+          salt,
+          password_hash: hash,
+          password: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', auth.userId);
+      if (updateError) {
+        return res.status(500).json({ error: 'Şifre güncellenemedi' });
+      }
+      return res.json({ success: true });
+    }
+
+    // POST /api/auth/change-password (alias for self-service change password)
+    if (url === '/api/auth/change-password' && req.method === 'POST') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const { currentPassword, newPassword } = req.body || {};
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ error: 'Mevcut şifre ve yeni şifre gereklidir' });
+      }
+      if (typeof newPassword !== 'string' || newPassword.length < 6) {
+        return res.status(400).json({ error: 'Yeni şifre en az 6 karakter olmalıdır' });
+      }
+      if (currentPassword === newPassword) {
+        return res.status(400).json({ error: 'Yeni şifre mevcut şifreden farklı olmalıdır' });
+      }
+      const sb = getSupabaseAdmin();
+      const { data: user, error: userError } = await sb
+        .from('users')
+        .select('id, password, salt, password_hash')
+        .eq('id', auth.userId)
+        .single();
+      if (userError || !user) return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
+
+      let currentValid = false;
+      if (user.password_hash) {
+        currentValid = verifyPasswordHash(currentPassword, user.salt, user.password_hash);
+      } else if (user.password) {
+        currentValid = user.password === currentPassword;
+      }
+      if (!currentValid) return res.status(401).json({ error: 'Mevcut şifre hatalı' });
+
+      const salt = crypto.randomBytes(32).toString('hex');
+      const hash = crypto.scryptSync(newPassword + PASSWORD_PEPPER, salt, 64).toString('hex');
+      const { error: updateError } = await sb
+        .from('users')
+        .update({
+          salt,
+          password_hash: hash,
+          password: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', auth.userId);
+      if (updateError) {
+        return res.status(500).json({ error: 'Şifre güncellenemedi' });
+      }
       return res.json({ success: true });
     }
 

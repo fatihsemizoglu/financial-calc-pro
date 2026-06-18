@@ -296,7 +296,7 @@ export function CalcList({
                           )}
                           <Badge
                             variant="secondary"
-                            className="text-[10px] h-5 px-1.5 whitespace-nowrap"
+                            className="text-[10px] h-5 px-1.5 whitespace-nowrap bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-100"
                           >
                             {categories?.find((c) => c.id === calc.categoryId)?.name ||
                               'Kategorisiz'}

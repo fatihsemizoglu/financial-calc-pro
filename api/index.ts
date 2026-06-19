@@ -1738,7 +1738,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .eq('id', calcUpdateMatch[1])
         .select()
         .single();
-      if (error || !data) return res.status(404).json({ error: 'Calculation not found' });
+      if (error) {
+        console.error('[PATCH /api/calculations/:id] Supabase error:', JSON.stringify(error));
+        console.error('[PATCH /api/calculations/:id] Calculation ID:', calcUpdateMatch[1]);
+        console.error('[PATCH /api/calculations/:id] Update data keys:', Object.keys(updateData));
+        return res.status(500).json({
+          error: 'Failed to update calculation',
+          details: error.message,
+          hint: error.hint,
+          code: error.code,
+        });
+      }
+      if (!data) return res.status(404).json({ error: 'Calculation not found' });
       return res.json(parseCalculation(data));
     }
 
@@ -2628,6 +2639,80 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       if (error) return res.status(500).json({ error: 'Failed to toggle story status' });
       return res.json(parseStory(data));
+    }
+
+    // ========================
+    // MEDIA UPLOAD
+    // ========================
+
+    // POST /api/admin/media - upload file (base64 JSON)
+    if (url === '/api/admin/media' && req.method === 'POST') {
+      if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
+
+      const { file, filename, mimeType } = req.body || {};
+      if (!file || !filename) {
+        return res.status(400).json({ error: 'file (base64) ve filename gerekli' });
+      }
+
+      // Decode base64 (accept data URL or raw base64)
+      const base64Data = file.replace(/^data:[^;]+;base64,/, '');
+      let buffer: Buffer;
+      try {
+        buffer = Buffer.from(base64Data, 'base64');
+      } catch {
+        return res.status(400).json({ error: 'Geçersiz base64 veri' });
+      }
+
+      if (buffer.length === 0) {
+        return res.status(400).json({ error: 'Boş dosya' });
+      }
+
+      const sb = getSupabaseAdmin();
+      const safeName = String(filename).replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `uploads/${Date.now()}-${safeName}`;
+      const bucketName = 'media';
+
+      const { error: uploadError } = await sb.storage
+        .from(bucketName)
+        .upload(filePath, buffer, {
+          contentType: mimeType || 'image/jpeg',
+          upsert: true,
+        });
+
+      if (uploadError) {
+        console.error('[POST /api/admin/media] Storage error:', JSON.stringify(uploadError));
+        // Bucket yoksa oluşturup tekrar dene
+        if (/bucket|not found/i.test(uploadError.message || '')) {
+          try {
+            await sb.storage.createBucket(bucketName, { public: true });
+            const { error: retryError } = await sb.storage
+              .from(bucketName)
+              .upload(filePath, buffer, {
+                contentType: mimeType || 'image/jpeg',
+                upsert: true,
+              });
+            if (retryError) {
+              return res.status(500).json({
+                error: 'Yükleme başarısız',
+                details: retryError.message,
+              });
+            }
+          } catch (bucketErr: any) {
+            return res.status(500).json({
+              error: 'Yükleme başarısız (bucket oluşturulamadı)',
+              details: bucketErr?.message,
+            });
+          }
+        } else {
+          return res.status(500).json({
+            error: 'Yükleme başarısız',
+            details: uploadError.message,
+          });
+        }
+      }
+
+      const { data: urlData } = sb.storage.from(bucketName).getPublicUrl(filePath);
+      return res.json({ url: urlData.publicUrl, path: filePath });
     }
 
     return res.status(404).json({ error: 'Not found' });

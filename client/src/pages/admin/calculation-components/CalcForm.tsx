@@ -185,8 +185,8 @@ export function CalcForm({
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError('Dosya boyutu çok büyük. Maksimum 5MB yükleyebilirsiniz.');
+    if (file.size > 3 * 1024 * 1024) {
+      setUploadError('Dosya boyutu çok büyük. Maksimum 3MB yükleyebilirsiniz.');
       return;
     }
 
@@ -194,13 +194,22 @@ export function CalcForm({
     setIsUploading(true);
 
     try {
-      const formDataToSend = new FormData();
-      formDataToSend.append('file', file);
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
 
       const response = await fetch('/api/admin/media', {
         method: 'POST',
-        body: formDataToSend,
+        headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
+        body: JSON.stringify({
+          file: base64,
+          filename: file.name,
+          mimeType: file.type,
+        }),
       });
 
       if (!response.ok) {

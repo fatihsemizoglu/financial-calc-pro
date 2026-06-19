@@ -284,25 +284,53 @@ export class QueryCacheManager {
    */
   private async createBackup(): Promise<void> {
     try {
-      const currentCache = localStorage.getItem(this.CACHE_KEY);
+      let currentCache = localStorage.getItem(this.CACHE_KEY);
       if (!currentCache) return;
+
+      // Strip large data URLs (e.g. uploaded images) from the backup to avoid
+      // exceeding the localStorage quota. Data URLs are still in React state
+      // and will be re-sent on save.
+      currentCache = this.stripDataUrls(currentCache);
 
       const backupData = localStorage.getItem(this.BACKUP_KEY);
       const backups = backupData ? JSON.parse(backupData) : [];
 
-      // Add current cache to backup
       backups.unshift({
         data: currentCache,
         timestamp: Date.now(),
       });
 
-      // Keep only the most recent backups
       const limitedBackups = backups.slice(0, this.MAX_BACKUPS);
 
-      localStorage.setItem(this.BACKUP_KEY, JSON.stringify(limitedBackups));
+      try {
+        localStorage.setItem(this.BACKUP_KEY, JSON.stringify(limitedBackups));
+      } catch (quotaError) {
+        // Quota exceeded: drop oldest backups and retry once
+        if (limitedBackups.length > 1) {
+          try {
+            localStorage.setItem(
+              this.BACKUP_KEY,
+              JSON.stringify(limitedBackups.slice(0, 1)),
+            );
+          } catch {
+            // Still too large: clear backup silently
+            localStorage.removeItem(this.BACKUP_KEY);
+          }
+        } else {
+          localStorage.removeItem(this.BACKUP_KEY);
+        }
+      }
     } catch (error) {
-      console.error('❌ Failed to create backup:', error);
+      // Silently ignore: backup is best-effort
     }
+  }
+
+  /**
+   * Replace data: URLs with empty strings to keep cache backup size small.
+   * Format: data:<mediatype>;base64,<data>
+   */
+  private stripDataUrls(input: string): string {
+    return input.replace(/data:[a-zA-Z0-9+/.-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
   }
 
   /**

@@ -97,6 +97,7 @@ function parseCalculation(row: Record<string, any>) {
     metaDescription: row.meta_description,
     keywords: row.keywords,
     imageUrl: row.image_url,
+    mainImage: row.image_url,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -1690,6 +1691,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         featured: body.featured ?? false,
         sort_order: body.order ?? 0,
         custom_html: body.customHtml || null,
+        image_url: body.mainImage || body.imageUrl || null,
         meta_title: body.metaTitle || null,
         meta_description: body.metaDescription || null,
         keywords: body.keywords || null,
@@ -1724,6 +1726,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.featured !== undefined) updateData.featured = body.featured;
       if (body.order !== undefined) updateData.sort_order = body.order;
       if (body.customHtml !== undefined) updateData.custom_html = body.customHtml;
+      if (body.mainImage !== undefined) updateData.image_url = body.mainImage;
+      if (body.imageUrl !== undefined) updateData.image_url = body.imageUrl;
       if (body.metaTitle !== undefined) updateData.meta_title = body.metaTitle;
       if (body.metaDescription !== undefined) updateData.meta_description = body.metaDescription;
       if (body.keywords !== undefined) updateData.keywords = body.keywords;

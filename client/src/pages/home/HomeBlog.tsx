@@ -276,6 +276,18 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
               ];
               const cardColor = cardColors[index % cardColors.length]!;
 
+              // Gösterilecek tarih: önce güncelleme, yoksa eklenme tarihi
+              const displayDateRaw =
+                post.updatedAt ?? post.updated_at ?? post.createdAt ?? post.created_at;
+              const createdRaw = post.createdAt ?? post.created_at;
+              const displayDate = displayDateRaw ? new Date(displayDateRaw) : null;
+              const isUpdated =
+                !!displayDateRaw && !!createdRaw && displayDateRaw !== createdRaw;
+              const monthLabel = displayDate
+                ? displayDate.toLocaleDateString('tr-TR', { month: 'short' })
+                : 'Oca';
+              const dayLabel = displayDate ? displayDate.getDate() : '1';
+
               return (
                 <motion.div
                   key={post.id}
@@ -302,19 +314,25 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                               whileInView={{ scale: 1 }}
                               transition={{ delay: index * 0.1 + 0.3, type: 'spring' }}
                               className="flex flex-col items-center bg-white rounded-xl shadow-lg overflow-hidden"
+                              title={
+                                isUpdated
+                                  ? 'Güncelleme tarihi'
+                                  : 'Eklenme tarihi'
+                              }
                             >
                               {/* Month */}
                               <div className="px-3 py-1 bg-gradient-to-r from-violet-500 to-purple-500 text-white text-xs font-bold uppercase">
-                                {post.created_at
-                                  ? new Date(post.created_at).toLocaleDateString('tr-TR', {
-                                      month: 'short',
-                                    })
-                                  : 'Oca'}
+                                {monthLabel}
                               </div>
                               {/* Day */}
                               <div className="px-3 py-1 text-gray-900 text-lg font-bold">
-                                {post.created_at ? new Date(post.created_at).getDate() : '1'}
+                                {dayLabel}
                               </div>
+                              {isUpdated && (
+                                <div className="px-2 py-0.5 bg-amber-100 text-amber-700 text-[9px] font-bold uppercase tracking-wide w-full text-center">
+                                  Güncellendi
+                                </div>
+                              )}
                             </motion.div>
                           </div>
 

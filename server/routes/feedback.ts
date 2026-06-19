@@ -26,7 +26,8 @@ export function registerFeedbackRoutes(app: Express) {
 
       const feedbackData = {
         name: validated.name,
-        email: validated.email,
+        phone: validated.phone ?? null,
+        email: validated.email ?? '',
         subject: validated.subject,
         message: validated.message,
         category: validated.category || 'genel',
@@ -39,7 +40,8 @@ export function registerFeedbackRoutes(app: Express) {
       try {
         await sendContactNotification({
           name: validated.name,
-          email: validated.email,
+          email: validated.email ?? '',
+          phone: validated.phone ?? null,
           subject: validated.subject,
           message: validated.message,
         });
@@ -50,7 +52,7 @@ export function registerFeedbackRoutes(app: Express) {
       try {
         const broadcaster = getRealtimeBroadcaster();
         if (broadcaster) {
-          broadcaster.notifyNewFeedback(feedback.id, feedback.email);
+          broadcaster.notifyNewFeedback(feedback.id, feedback.email || undefined);
         }
       } catch {
         // ignore broadcast errors

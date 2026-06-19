@@ -62,6 +62,7 @@ export async function sendEmail({ to, subject, html }: EmailOptions) {
 export async function sendContactNotification(feedback: {
   name: string;
   email: string;
+  phone?: string | null;
   subject: string;
   message: string;
 }) {
@@ -70,24 +71,32 @@ export async function sendContactNotification(feedback: {
     return null;
   }
 
+  const phoneLine = feedback.phone
+    ? `<p><strong>📞 Telefon:</strong> ${escapeHtml(feedback.phone)}</p>`
+    : '';
+  const emailLine = feedback.email
+    ? `<p><strong>📧 E-posta:</strong> ${escapeHtml(feedback.email)}</p>`
+    : '<p><strong>📧 E-posta:</strong> <em>Belirtilmedi</em></p>';
+
   return sendEmail({
     to: ADMIN_EMAIL,
     subject: `📬 Yeni İletişim Formu: ${feedback.subject}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #1e293b;">📬 Yeni İletişim Formu Mesajı</h2>
-        
+
         <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
           <p><strong>👤 Ad Soyad:</strong> ${escapeHtml(feedback.name)}</p>
-          <p><strong>📧 E-posta:</strong> ${escapeHtml(feedback.email)}</p>
+          ${phoneLine}
+          ${emailLine}
           <p><strong>📝 Konu:</strong> ${escapeHtml(feedback.subject)}</p>
         </div>
-        
+
         <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #22c55e;">
           <h3 style="margin-top: 0; color: #166534;">Mesaj:</h3>
           <p style="white-space: pre-wrap; line-height: 1.6;">${escapeHtml(feedback.message)}</p>
         </div>
-        
+
         <p style="color: #64748b; font-size: 12px; margin-top: 30px;">
           Bu e-posta FinancialCalcPro iletişim formundan gönderildi.
         </p>

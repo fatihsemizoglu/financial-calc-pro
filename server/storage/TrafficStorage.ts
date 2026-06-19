@@ -107,7 +107,8 @@ export class FeedbackStorage implements IFeedbackStorage {
     const { error } = await sb.from('feedback').insert({
       id,
       name: feedback.name,
-      email: feedback.email,
+      phone: feedback.phone ?? null,
+      email: feedback.email || '',
       subject: feedback.subject,
       message: feedback.message,
       category: categoryValue,
@@ -126,7 +127,8 @@ export class FeedbackStorage implements IFeedbackStorage {
     return {
       id,
       name: feedback.name,
-      email: feedback.email,
+      phone: feedback.phone ?? null,
+      email: feedback.email || '',
       subject: feedback.subject,
       message: feedback.message,
       category: categoryValue,
@@ -155,7 +157,8 @@ export class FeedbackStorage implements IFeedbackStorage {
     return {
       id: row['id'] as string,
       name: row['name'] as string,
-      email: row['email'] as string,
+      phone: (row['phone'] as string | null) ?? null,
+      email: (row['email'] as string | null) ?? '',
       subject: row['subject'] as string,
       message: row['message'] as string,
       category: row['category'] as string | null,

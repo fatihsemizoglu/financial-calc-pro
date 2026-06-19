@@ -179,7 +179,10 @@ export interface BlogPostData {
   published_at?: string | null;
   author?: string | null;
   viewCount: number;
-  created_at: string;
+  created_at?: string;
+  createdAt?: string;
+  updatedAt?: string | null;
+  updated_at?: string | null;
   category?: string | null;
   categorySlug?: string | null;
   badge?: string | null;

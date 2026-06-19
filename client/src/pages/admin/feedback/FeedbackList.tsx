@@ -42,6 +42,22 @@ const categoryDisplay: Record<string, { label: string; color: string; icon: stri
     color: 'bg-amber-100 text-amber-700 border-amber-200',
     icon: '🤝',
   },
+  danismanlik: {
+    label: 'Kurumsal Danışmanlık',
+    color: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+    icon: '🏢',
+  },
+};
+
+// Service category display (for consultancy form sub-categories)
+const serviceCategoryDisplay: Record<string, string> = {
+  'sirket-kurulusu': 'Şirket Kuruluşu (Şahıs, Limited, A.Ş.)',
+  'aylik-mali': 'Aylık Mali Müşavirlik ve Muhasebe Hizmeti',
+  'kurumsal-vergi': 'Kurumsal Vergi ve Finansal Danışmanlık',
+  'birlesme': 'Şirket Birleşmesi, Bölünme ve Satın Alma',
+  'eticaret': 'E-Ticaret, Teknokent ve Bilişim Hukuku',
+  'sgk': 'SGK, Bordro ve Teşvik Danışmanlığı',
+  'diger': 'Diğer / Sadece Bilgi Almak İstiyorum',
 };
 
 // Source display map
@@ -49,6 +65,11 @@ const sourceDisplay: Record<string, { label: string; icon: string; badge: string
   iletisim: { label: 'İletişim Formu', icon: '📧', badge: 'bg-blue-100 text-blue-700' },
   hesaplama: { label: 'Hesaplama Sayfası', icon: '🔢', badge: 'bg-violet-100 text-violet-700' },
   blog: { label: 'Blog Sayfası', icon: '📝', badge: 'bg-emerald-100 text-emerald-700' },
+  'danismanlik-talep': {
+    label: 'Kurumsal Danışmanlık Talebi',
+    icon: '🏢',
+    badge: 'bg-amber-100 text-amber-700',
+  },
 };
 
 interface FeedbackListProps {
@@ -376,14 +397,50 @@ export function FeedbackList({
                         <p className="text-base">{selectedFeedback.name}</p>
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-muted-foreground">E-posta</p>
-                        <p className="text-base break-all">{selectedFeedback.email}</p>
+                        <p className="text-sm font-medium text-muted-foreground">Telefon</p>
+                        <p className="text-base break-all">
+                          {selectedFeedback.phone ? (
+                            <a
+                              href={`tel:${selectedFeedback.phone.replace(/\s/g, '')}`}
+                              className="text-emerald-600 hover:underline"
+                            >
+                              {selectedFeedback.phone}
+                            </a>
+                          ) : (
+                            <span className="text-muted-foreground italic">Belirtilmedi</span>
+                          )}
+                        </p>
                       </div>
                     </div>
 
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">Konu</p>
-                      <p className="text-base">{selectedFeedback.subject}</p>
+                      <p className="text-sm font-medium text-muted-foreground">E-posta</p>
+                      <p className="text-base break-all">
+                        {selectedFeedback.email ? (
+                          <a
+                            href={`mailto:${selectedFeedback.email}`}
+                            className="text-emerald-600 hover:underline"
+                          >
+                            {selectedFeedback.email}
+                          </a>
+                        ) : (
+                          <span className="text-muted-foreground italic">Belirtilmedi</span>
+                        )}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">
+                        {selectedFeedback.source === 'danismanlik-talep'
+                          ? 'Hizmet Kategorisi'
+                          : 'Konu'}
+                      </p>
+                      <p className="text-base">
+                        {selectedFeedback.source === 'danismanlik-talep' &&
+                        serviceCategoryDisplay[selectedFeedback.subject]
+                          ? serviceCategoryDisplay[selectedFeedback.subject]
+                          : selectedFeedback.subject}
+                      </p>
                     </div>
 
                     <div>

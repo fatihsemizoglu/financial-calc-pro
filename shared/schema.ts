@@ -271,18 +271,20 @@ export type InsertComment = z.infer<typeof insertCommentSchema>;
 export interface Feedback {
   id: string;
   name: string;
-  email: string;
+  phone: string | null;
+  email: string | null;
   subject: string;
   message: string;
-  category: string | null; // genel, oneri, istek, sikayet, yardim, reklam
-  source: string | null; // iletisim, hesaplama, blog
+  category: string | null; // genel, oneri, istek, sikayet, yardim, reklam, danismanlik
+  source: string | null; // iletisim, hesaplama, blog, danismanlik-talep
   isRead: boolean | null;
   createdAt: Date | null;
 }
 
 export const insertFeedbackSchema = z.object({
   name: z.string().min(1),
-  email: z.string().email(),
+  phone: z.string().min(1).optional().nullable(),
+  email: z.string().email().optional().or(z.literal('')).nullable(),
   subject: z.string().min(1),
   message: z.string().min(1),
   category: z.string().optional().nullable(),

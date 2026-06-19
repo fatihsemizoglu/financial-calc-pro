@@ -70,7 +70,7 @@ export function CalculatorCard({ calc, index, badge, accentColor }: CalculatorCa
           {/* Transparent featured image background (only when provided) */}
           {calc.mainImage && (
             <div
-              className="absolute inset-0 bg-no-repeat bg-cover bg-center opacity-15 group-hover:opacity-25 transition-opacity duration-500 pointer-events-none"
+              className="absolute inset-0 bg-no-repeat bg-cover bg-center opacity-[0.07] group-hover:opacity-[0.14] transition-opacity duration-500 pointer-events-none"
               style={{ backgroundImage: `url(${calc.mainImage})` }}
               aria-hidden="true"
             />

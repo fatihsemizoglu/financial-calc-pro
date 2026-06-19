@@ -67,13 +67,22 @@ export function CalculatorCard({ calc, index, badge, accentColor }: CalculatorCa
 
         {/* Card */}
         <div className="relative h-full bg-white border border-slate-200 rounded-2xl shadow-sm group-hover:shadow-xl group-hover:border-transparent transition-all duration-300 overflow-hidden flex flex-col">
+          {/* Transparent featured image background (only when provided) */}
+          {calc.mainImage && (
+            <div
+              className="absolute inset-0 bg-no-repeat bg-cover bg-center opacity-15 group-hover:opacity-25 transition-opacity duration-500 pointer-events-none"
+              style={{ backgroundImage: `url(${calc.mainImage})` }}
+              aria-hidden="true"
+            />
+          )}
+
           {/* Top accent line */}
           <div
-            className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${categoryColor}`}
+            className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${categoryColor} z-10`}
           />
 
           {/* Content */}
-          <div className="p-5 sm:p-6 flex-1 flex flex-col">
+          <div className="p-5 sm:p-6 flex-1 flex flex-col relative z-10">
             {/* Top row: number + badge */}
             <div className="flex items-start justify-between mb-4">
               <div

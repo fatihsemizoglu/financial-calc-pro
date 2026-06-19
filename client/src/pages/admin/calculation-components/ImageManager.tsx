@@ -55,14 +55,39 @@ export function ImageManager({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
+  const generateTempId = () =>
+    `pending-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
+  const isPendingId = (id: string) => id.startsWith('pending-');
+
+  const fileToDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+
   const uploadImage = async (file: File): Promise<ImageItem | null> => {
     if (!calculationId) {
-      toast({
-        title: 'Hata',
-        description: 'Lütfen önce hesaplamayı kaydedin',
-        variant: 'destructive',
-      });
-      return null;
+      try {
+        const dataUrl = await fileToDataUrl(file);
+        return {
+          id: generateTempId(),
+          url: dataUrl,
+          altText: altText || null,
+          caption: null,
+          orderIndex: images.length,
+          isMain: images.length === 0,
+        };
+      } catch (error) {
+        toast({
+          title: 'Hata',
+          description: 'Dosya okunamadı',
+          variant: 'destructive',
+        });
+        return null;
+      }
     }
 
     const formData = new FormData();
@@ -149,17 +174,29 @@ export function ImageManager({
   };
 
   const handleUrlSubmit = async () => {
-    if (!calculationId) {
-      toast({
-        title: 'Hata',
-        description: 'Lütfen önce hesaplamayı kaydedin',
-        variant: 'destructive',
-      });
+    if (!urlInput) {
+      toast({ title: 'Hata', description: 'Lütfen bir URL girin', variant: 'destructive' });
       return;
     }
 
-    if (!urlInput) {
-      toast({ title: 'Hata', description: 'Lütfen bir URL girin', variant: 'destructive' });
+    if (!calculationId) {
+      const newImage: ImageItem = {
+        id: generateTempId(),
+        url: urlInput,
+        altText: altText || null,
+        caption: null,
+        orderIndex: images.length,
+        isMain: images.length === 0,
+      };
+      const newImages = [...images, newImage];
+      onImagesChange(newImages);
+      if (images.length === 0) {
+        onMainImageChange(urlInput);
+      }
+      toast({ title: 'Başarılı', description: 'Görsel eklendi' });
+      setShowUrlDialog(false);
+      setUrlInput('');
+      setAltText('');
       return;
     }
 
@@ -203,6 +240,25 @@ export function ImageManager({
     const image = images.find((img) => img.id === id);
     if (!image) return;
 
+    if (isPendingId(id)) {
+      const newImages = images.filter((img) => img.id !== id);
+      onImagesChange(newImages);
+      if (image.isMain) {
+        if (newImages.length > 0) {
+          const first = newImages[0];
+          if (first) {
+            const newMain = newImages.map((img) => ({ ...img, isMain: false }));
+            newMain[0] = { ...first, isMain: true };
+            onImagesChange(newMain);
+            onMainImageChange(first.url);
+          }
+        } else {
+          onMainImageChange(null);
+        }
+      }
+      return;
+    }
+
     try {
       const response = await fetch(`/api/media/calculation/${id}`, {
         method: 'DELETE',
@@ -236,6 +292,16 @@ export function ImageManager({
     const image = images.find((img) => img.id === id);
     if (!image) return;
 
+    if (isPendingId(id)) {
+      const newImages = images.map((img) => ({
+        ...img,
+        isMain: img.id === id,
+      }));
+      onImagesChange(newImages);
+      onMainImageChange(image.url);
+      return;
+    }
+
     try {
       const response = await fetch(`/api/media/calculation/${id}/main`, {
         method: 'PUT',
@@ -265,6 +331,15 @@ export function ImageManager({
 
   const handleEditSubmit = async () => {
     if (!editingImage) return;
+
+    if (isPendingId(editingImage.id)) {
+      const newImages = images.map((img) =>
+        img.id === editingImage.id ? { ...img, altText: editAltText, caption: editCaption } : img,
+      );
+      onImagesChange(newImages);
+      setEditingImage(null);
+      return;
+    }
 
     try {
       const response = await fetch(`/api/media/calculation/${editingImage.id}/alt`, {
@@ -314,17 +389,7 @@ export function ImageManager({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => {
-              if (!calculationId) {
-                toast({
-                  title: 'Bilgi',
-                  description: 'Lütfen önce hesaplamayı kaydedin',
-                  variant: 'default',
-                });
-                return;
-              }
-              setShowUrlDialog(true);
-            }}
+            onClick={() => setShowUrlDialog(true)}
           >
             <LinkIcon className="h-4 w-4 mr-2" />
             URL Ekle
@@ -333,17 +398,7 @@ export function ImageManager({
             type="button"
             variant="default"
             size="sm"
-            onClick={() => {
-              if (!calculationId) {
-                toast({
-                  title: 'Bilgi',
-                  description: 'Lütfen önce hesaplamayı kaydedin',
-                  variant: 'default',
-                });
-                return;
-              }
-              fileInputRef.current?.click();
-            }}
+            onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
           >
             <Upload className="h-4 w-4 mr-2" />
@@ -368,15 +423,7 @@ export function ImageManager({
           setIsDragging(true);
         }}
         onDragLeave={() => setIsDragging(false)}
-        onClick={() => {
-          if (!calculationId) {
-            toast({
-              title: 'Bilgi',
-              description: 'Lütfen önce hesaplamayı kaydedin',
-              variant: 'default',
-            });
-          }
-        }}
+        onClick={() => fileInputRef.current?.click()}
         className={cn(
           'border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer',
           isDragging ? 'border-violet-500 bg-violet-50' : 'border-slate-200 hover:border-slate-300',
@@ -388,8 +435,8 @@ export function ImageManager({
         </p>
         <p className="text-xs text-slate-500 mt-1">JPEG, PNG, GIF, WebP - Max 5MB</p>
         {!calculationId && (
-          <p className="text-xs text-amber-600 mt-2">
-            ⚠️ Görsel yüklemek için önce hesaplamayı kaydedin
+          <p className="text-xs text-slate-500 mt-2">
+            Hesaplama kaydedilmeden eklenen görseller ana görsel olarak kaydedilir
           </p>
         )}
       </div>

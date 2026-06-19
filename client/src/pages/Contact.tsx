@@ -247,57 +247,6 @@ export default function Contact() {
       <section className="pb-16">
         <ContactMap contactAddress={contactAddress} />
       </section>
-
-      {/* CTA Section */}
-      <section className="relative py-16">
-        <div className="absolute inset-0">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 2 }}
-            className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-gradient-to-br from-blue-400/10 to-cyan-400/10 rounded-full blur-3xl"
-          />
-        </div>
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="relative z-10 max-w-4xl mx-auto text-center"
-        >
-          <div className="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 rounded-3xl p-8 md:p-12 text-white">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Hemen İletişime Geçin</h2>
-            <p className="text-lg opacity-90 mb-6 max-w-2xl mx-auto">
-              Sorularınız, önerileriniz veya şikayetleriniz için bizimle iletişime geçmekten
-              çekinmeyin.
-            </p>
-            <div className="flex flex-wrap gap-4 justify-center">
-              {contactPhone && (
-                <a href={`tel:${contactPhone.replace(/\s/g, '')}`}>
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-white text-emerald-600 font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all"
-                  >
-                    <Clock className="h-5 w-5" />
-                    Hemen Arayın
-                  </motion.div>
-                </a>
-              )}
-              {contactEmail && (
-                <a href={`mailto:${contactEmail}`}>
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-white/20 backdrop-blur-sm text-white font-bold rounded-2xl border-2 border-white/30 hover:bg-white/30 transition-all"
-                  >
-                    <Zap className="h-5 w-5" />
-                    E-posta Gönder
-                  </motion.div>
-                </a>
-              )}
-            </div>
-          </div>
-        </motion.div>
-      </section>
     </div>
   );
 }

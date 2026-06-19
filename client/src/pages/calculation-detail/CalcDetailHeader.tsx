@@ -21,14 +21,16 @@ export function CalcDetailHeader({
   const CategoryIcon = categoryIcon;
   const createdDate = calculation.createdAt
     ? new Date(calculation.createdAt).toLocaleDateString('tr-TR', {
+        day: '2-digit',
+        month: '2-digit',
         year: 'numeric',
-        month: 'long',
       })
     : null;
   const updatedDate = calculation.updatedAt
     ? new Date(calculation.updatedAt).toLocaleDateString('tr-TR', {
+        day: '2-digit',
+        month: '2-digit',
         year: 'numeric',
-        month: 'long',
       })
     : null;
 

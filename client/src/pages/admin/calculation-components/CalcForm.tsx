@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Calculator,
@@ -10,6 +10,8 @@ import {
   Sparkles,
   Terminal,
   Loader2,
+  Upload,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { slugify } from '@/lib/slugify';
 import { CalculationResultEditor } from '@/components/CalculationResultEditor';
@@ -27,7 +29,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import type { Calculation, InsertCalculation, Category } from '@shared/schema';
-import { ImageManager } from './ImageManager';
+import { useToast } from '@/hooks/use-toast';
 
 interface CalcFormProps {
   dialogOpen: boolean;
@@ -43,28 +45,6 @@ interface CalcFormProps {
   onBlocksChange: (blocks: { id: string; type: string; content: string; order: number }[]) => void;
   onResetForm: () => void;
   onSubmit: (e: React.FormEvent) => void;
-  // Image management props
-  calculationId: string | null;
-  images: Array<{
-    id: string;
-    url: string;
-    altText: string | null;
-    caption: string | null;
-    orderIndex: number;
-    isMain: boolean;
-  }>;
-  mainImage: string | null;
-  onImagesChange: (
-    images: Array<{
-      id: string;
-      url: string;
-      altText: string | null;
-      caption: string | null;
-      orderIndex: number;
-      isMain: boolean;
-    }>,
-  ) => void;
-  onMainImageChange: (url: string | null) => void;
   // Related articles props
   relatedArticles: Array<{
     id: string;
@@ -186,15 +166,58 @@ export function CalcForm({
   onBlocksChange: _onBlocksChange,
   onResetForm,
   onSubmit,
-  calculationId,
-  images,
-  mainImage,
-  onImagesChange,
-  onMainImageChange,
   relatedArticles,
   availableBlogPosts,
   onRelatedArticlesChange,
 }: CalcFormProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      setUploadError('Geçersiz dosya türü. Sadece JPEG, PNG, GIF ve WebP yükleyebilirsiniz.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError('Dosya boyutu çok büyük. Maksimum 5MB yükleyebilirsiniz.');
+      return;
+    }
+
+    setUploadError(null);
+    setIsUploading(true);
+
+    try {
+      const formDataToSend = new FormData();
+      formDataToSend.append('file', file);
+
+      const response = await fetch('/api/admin/media', {
+        method: 'POST',
+        body: formDataToSend,
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Yükleme başarısız');
+      }
+
+      const data = await response.json();
+      onFormDataChange({ ...formData, mainImage: data.url });
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Yükleme başarısız');
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit(e);
@@ -784,15 +807,70 @@ result = {
               )}
             </div>
 
-            {/* Image Manager */}
-            <div className="pt-4 border-t border-slate-100">
-              <ImageManager
-                calculationId={calculationId}
-                images={images}
-                onImagesChange={onImagesChange}
-                mainImage={mainImage}
-                onMainImageChange={onMainImageChange}
-              />
+            {/* Görsel - Blog Deseni */}
+            <div className="pt-4 border-t border-slate-100 space-y-3">
+              <Label htmlFor="mainImage">Öne Çıkan Görsel</Label>
+              <div className="flex gap-3">
+                <Input
+                  id="mainImage"
+                  value={formData.mainImage || ''}
+                  onChange={(e) =>
+                    onFormDataChange({ ...formData, mainImage: e.target.value })
+                  }
+                  placeholder="URL girin veya dosya yükleyin"
+                  data-testid="input-image"
+                  className="flex-1 bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
+                />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  onChange={handleFileUpload}
+                  disabled={isUploading}
+                  className="hidden"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isUploading}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="rounded-lg border-violet-200 hover:bg-violet-50"
+                >
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      Yükleniyor...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-4 w-4 mr-2" />
+                      Dosya Yükle
+                    </>
+                  )}
+                </Button>
+              </div>
+              {uploadError && (
+                <p className="text-sm text-red-500 bg-red-50 p-2 rounded-lg">{uploadError}</p>
+              )}
+              {formData.mainImage && (
+                <div className="relative inline-block">
+                  <img
+                    src={formData.mainImage}
+                    alt="Öne çıkan görsel"
+                    className="h-32 w-auto object-cover rounded-lg border border-slate-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onFormDataChange({ ...formData, mainImage: '' })}
+                    className="absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+              <p className="text-xs text-slate-500">
+                Bu görsel ana sayfadaki hesaplama kartlarında şeffaf arka plan olarak kullanılır.
+              </p>
             </div>
 
             {/* SEO Ayarları - Otomatik Oluşturulan */}

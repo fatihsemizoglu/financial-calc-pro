@@ -49,8 +49,6 @@ export default function ContentSchedulePage() {
   const [calcFormData, setCalcFormData] = useState<any>({});
   const [useGutenberg, setUseGutenberg] = useState(false);
   const [blocks, setBlocks] = useState<any[]>([]);
-  const [calcImages, setCalcImages] = useState<any[]>([]);
-  const [calcMainImage, setCalcMainImage] = useState<string | null>(null);
   const [calcRelatedArticles, setCalcRelatedArticles] = useState<
     Array<{
       id: string;
@@ -467,11 +465,6 @@ export default function ContentSchedulePage() {
                     e.preventDefault();
                     createCalcMutation.mutate(calcFormData);
                   }}
-                  calculationId={null}
-                  images={calcImages}
-                  mainImage={calcMainImage}
-                  onImagesChange={setCalcImages}
-                  onMainImageChange={setCalcMainImage}
                   relatedArticles={calcRelatedArticles}
                   availableBlogPosts={calcAvailableBlogPosts}
                   onRelatedArticlesChange={(blogPostIds: string[]) => {

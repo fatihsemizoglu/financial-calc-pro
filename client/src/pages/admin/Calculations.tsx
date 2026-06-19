@@ -24,18 +24,7 @@ export default function AdminCalculations() {
   const [useGutenberg, setUseGutenberg] = useState(false);
   const [blocks, setBlocks] = useState([{ id: '1', type: 'paragraph', content: '', order: 0 }]);
 
-  // Image Management State
-  const [images, setImages] = useState<
-    Array<{
-      id: string;
-      url: string;
-      altText: string | null;
-      caption: string | null;
-      orderIndex: number;
-      isMain: boolean;
-    }>
-  >([]);
-  const [mainImage, setMainImage] = useState<string | null>(null);
+  // Related articles state
   const [relatedArticles, setRelatedArticles] = useState<
     Array<{
       id: string;
@@ -226,8 +215,6 @@ export default function AdminCalculations() {
     setDialogOpen(false);
     setUseGutenberg(false);
     setBlocks([{ id: '1', type: 'paragraph', content: '', order: 0 }]);
-    setImages([]);
-    setMainImage(null);
     setRelatedArticles([]);
     setAvailableBlogPosts([]);
   };
@@ -279,7 +266,7 @@ export default function AdminCalculations() {
       }
     }
 
-    const finalData = { ...formData, mainImage } as InsertCalculation;
+    const finalData = { ...formData } as InsertCalculation;
 
     // If using Gutenberg editor, convert blocks to JSON for explanation
     if (useGutenberg) {
@@ -396,7 +383,6 @@ export default function AdminCalculations() {
       badge: (calculation.badge as 'new' | 'popular' | 'editor_pick' | null) || null,
       mainImage: calculation.mainImage || null,
     });
-    setMainImage(calculation.mainImage || null);
 
     // Parse blocks from explanation if exists
     try {
@@ -411,9 +397,6 @@ export default function AdminCalculations() {
       setUseGutenberg(false);
     }
 
-    // Load images for this calculation
-    loadCalculationImages(calculation.id);
-
     // Load related articles for this calculation
     loadRelatedArticles(calculation.id);
 
@@ -423,25 +406,6 @@ export default function AdminCalculations() {
     }
 
     setDialogOpen(true);
-  };
-
-  const loadCalculationImages = async (calcId: string) => {
-    try {
-      const response = await fetch(`/api/media/calculation/${calcId}`, {
-        credentials: 'include',
-      });
-      if (response.ok) {
-        const data = await response.json();
-        setImages(data.images || []);
-        const mainImg = data.images?.find((img: any) => img.isMain);
-        setMainImage(mainImg?.url || null);
-      } else {
-        setImages([]);
-      }
-    } catch (error) {
-      console.error('Failed to load images:', error);
-      setImages([]);
-    }
   };
 
   const loadRelatedArticles = async (calcId: string) => {
@@ -578,11 +542,6 @@ export default function AdminCalculations() {
         onBlocksChange={setBlocks}
         onResetForm={resetForm}
         onSubmit={handleSubmit}
-        calculationId={editingCalculation?.id || null}
-        images={images}
-        mainImage={mainImage}
-        onImagesChange={setImages}
-        onMainImageChange={setMainImage}
         relatedArticles={relatedArticles}
         availableBlogPosts={availableBlogPosts}
         onRelatedArticlesChange={(ids) => {

@@ -88,7 +88,7 @@ export function ConsultancyRequestDialog({ trigger }: ConsultancyRequestDialogPr
         name: data.name,
         phone: data.phone,
         email: data.email || '',
-        subject: data.serviceCategory || 'genel',
+        subject: selectedService?.label || data.serviceCategory || 'genel',
         message: data.message,
         category: 'danismanlik',
         source: 'danismanlik-talep',

@@ -48,7 +48,6 @@ export function ImageManager({
   const [showUrlDialog, setShowUrlDialog] = useState(false);
   const [urlInput, setUrlInput] = useState('');
   const [altText, setAltText] = useState('');
-  const [isUploading, setIsUploading] = useState(false);
   const [editingImage, setEditingImage] = useState<ImageItem | null>(null);
   const [editAltText, setEditAltText] = useState('');
   const [editCaption, setEditCaption] = useState('');
@@ -57,8 +56,6 @@ export function ImageManager({
 
   const generateTempId = () =>
     `pending-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-
-  const isPendingId = (id: string) => id.startsWith('pending-');
 
   const fileToDataUrl = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -69,57 +66,23 @@ export function ImageManager({
     });
 
   const uploadImage = async (file: File): Promise<ImageItem | null> => {
-    if (!calculationId) {
-      try {
-        const dataUrl = await fileToDataUrl(file);
-        return {
-          id: generateTempId(),
-          url: dataUrl,
-          altText: altText || null,
-          caption: null,
-          orderIndex: images.length,
-          isMain: images.length === 0,
-        };
-      } catch (error) {
-        toast({
-          title: 'Hata',
-          description: 'Dosya okunamadı',
-          variant: 'destructive',
-        });
-        return null;
-      }
-    }
-
-    const formData = new FormData();
-    formData.append('image', file);
-    formData.append('calculationId', calculationId);
-    formData.append('altText', altText);
-
-    setIsUploading(true);
     try {
-      const response = await fetch('/api/media/calculation/upload', {
-        method: 'POST',
-        body: formData,
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const data = await response.json();
-      toast({ title: 'Başarılı', description: 'Görsel yüklendi' });
-      return data.image;
+      const dataUrl = await fileToDataUrl(file);
+      return {
+        id: generateTempId(),
+        url: dataUrl,
+        altText: altText || null,
+        caption: null,
+        orderIndex: images.length,
+        isMain: images.length === 0,
+      };
     } catch (error) {
       toast({
         title: 'Hata',
-        description: 'Görsel yüklenirken hata oluştu',
+        description: 'Dosya okunamadı',
         variant: 'destructive',
       });
       return null;
-    } finally {
-      setIsUploading(false);
-      setAltText('');
     }
   };
 
@@ -151,7 +114,7 @@ export function ImageManager({
         }
       }
     },
-    [images, calculationId, altText, onImagesChange, onMainImageChange, toast],
+    [images, altText, onImagesChange, onMainImageChange, toast],
   );
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -179,112 +142,43 @@ export function ImageManager({
       return;
     }
 
-    if (!calculationId) {
-      const newImage: ImageItem = {
-        id: generateTempId(),
-        url: urlInput,
-        altText: altText || null,
-        caption: null,
-        orderIndex: images.length,
-        isMain: images.length === 0,
-      };
-      const newImages = [...images, newImage];
-      onImagesChange(newImages);
-      if (images.length === 0) {
-        onMainImageChange(urlInput);
-      }
-      toast({ title: 'Başarılı', description: 'Görsel eklendi' });
-      setShowUrlDialog(false);
-      setUrlInput('');
-      setAltText('');
-      return;
+    const newImage: ImageItem = {
+      id: generateTempId(),
+      url: urlInput,
+      altText: altText || null,
+      caption: null,
+      orderIndex: images.length,
+      isMain: images.length === 0,
+    };
+    const newImages = [...images, newImage];
+    onImagesChange(newImages);
+    if (images.length === 0) {
+      onMainImageChange(urlInput);
     }
-
-    setIsUploading(true);
-    try {
-      const response = await fetch('/api/media/calculation/upload-url', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          calculationId,
-          url: urlInput,
-          altText,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const data = await response.json();
-      const newImages = [...images, { ...data.image, isMain: images.length === 0 }];
-      onImagesChange(newImages);
-      if (images.length === 0) {
-        onMainImageChange(data.image.url);
-      }
-
-      toast({ title: 'Başarılı', description: 'URL eklendi' });
-      setShowUrlDialog(false);
-      setUrlInput('');
-      setAltText('');
-    } catch (error) {
-      toast({ title: 'Hata', description: 'URL eklenirken hata oluştu', variant: 'destructive' });
-    } finally {
-      setIsUploading(false);
-    }
+    toast({ title: 'Başarılı', description: 'Görsel eklendi' });
+    setShowUrlDialog(false);
+    setUrlInput('');
+    setAltText('');
   };
 
   const handleDelete = async (id: string) => {
     const image = images.find((img) => img.id === id);
     if (!image) return;
 
-    if (isPendingId(id)) {
-      const newImages = images.filter((img) => img.id !== id);
-      onImagesChange(newImages);
-      if (image.isMain) {
-        if (newImages.length > 0) {
-          const first = newImages[0];
-          if (first) {
-            const newMain = newImages.map((img) => ({ ...img, isMain: false }));
-            newMain[0] = { ...first, isMain: true };
-            onImagesChange(newMain);
-            onMainImageChange(first.url);
-          }
-        } else {
-          onMainImageChange(null);
+    const newImages = images.filter((img) => img.id !== id);
+    onImagesChange(newImages);
+    if (image.isMain) {
+      if (newImages.length > 0) {
+        const first = newImages[0];
+        if (first) {
+          const newMain = newImages.map((img) => ({ ...img, isMain: false }));
+          newMain[0] = { ...first, isMain: true };
+          onImagesChange(newMain);
+          onMainImageChange(first.url);
         }
-      }
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/media/calculation/${id}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        throw new Error('Delete failed');
-      }
-
-      const newImages = images.filter((img) => img.id !== id);
-      onImagesChange(newImages);
-
-      if (image.isMain && newImages.length > 0) {
-        onMainImageChange(newImages[0]?.url || null);
-      } else if (newImages.length === 0) {
+      } else {
         onMainImageChange(null);
       }
-
-      toast({ title: 'Başarılı', description: 'Görsel silindi' });
-    } catch (error) {
-      toast({
-        title: 'Hata',
-        description: 'Görsel silinirken hata oluştu',
-        variant: 'destructive',
-      });
     }
   };
 
@@ -292,86 +186,22 @@ export function ImageManager({
     const image = images.find((img) => img.id === id);
     if (!image) return;
 
-    if (isPendingId(id)) {
-      const newImages = images.map((img) => ({
-        ...img,
-        isMain: img.id === id,
-      }));
-      onImagesChange(newImages);
-      onMainImageChange(image.url);
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/media/calculation/${id}/main`, {
-        method: 'PUT',
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to set main image');
-      }
-
-      const newImages = images.map((img) => ({
-        ...img,
-        isMain: img.id === id,
-      }));
-      onImagesChange(newImages);
-      onMainImageChange(image.url);
-
-      toast({ title: 'Başarılı', description: 'Ana görsel ayarlandı' });
-    } catch (error) {
-      toast({
-        title: 'Hata',
-        description: 'Ana görsel ayarlanırken hata oluştu',
-        variant: 'destructive',
-      });
-    }
+    const newImages = images.map((img) => ({
+      ...img,
+      isMain: img.id === id,
+    }));
+    onImagesChange(newImages);
+    onMainImageChange(image.url);
   };
 
   const handleEditSubmit = async () => {
     if (!editingImage) return;
 
-    if (isPendingId(editingImage.id)) {
-      const newImages = images.map((img) =>
-        img.id === editingImage.id ? { ...img, altText: editAltText, caption: editCaption } : img,
-      );
-      onImagesChange(newImages);
-      setEditingImage(null);
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/media/calculation/${editingImage.id}/alt`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          altText: editAltText,
-          caption: editCaption,
-        }),
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to update');
-      }
-
-      const newImages = images.map((img) =>
-        img.id === editingImage.id ? { ...img, altText: editAltText, caption: editCaption } : img,
-      );
-      onImagesChange(newImages);
-
-      toast({ title: 'Başarılı', description: 'Görsel güncellendi' });
-      setEditingImage(null);
-    } catch (error) {
-      toast({
-        title: 'Hata',
-        description: 'Görsel güncellenirken hata oluştu',
-        variant: 'destructive',
-      });
-    }
+    const newImages = images.map((img) =>
+      img.id === editingImage.id ? { ...img, altText: editAltText, caption: editCaption } : img,
+    );
+    onImagesChange(newImages);
+    setEditingImage(null);
   };
 
   const openEditDialog = (image: ImageItem) => {
@@ -399,10 +229,9 @@ export function ImageManager({
             variant="default"
             size="sm"
             onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
           >
             <Upload className="h-4 w-4 mr-2" />
-            {isUploading ? 'Yükleniyor...' : 'Görsel Yükle'}
+            Görsel Yükle
           </Button>
           <input
             ref={fileInputRef}
@@ -545,8 +374,8 @@ export function ImageManager({
             <Button variant="outline" onClick={() => setShowUrlDialog(false)}>
               İptal
             </Button>
-            <Button onClick={handleUrlSubmit} disabled={isUploading || !urlInput}>
-              {isUploading ? 'Ekleniyor...' : 'Ekle'}
+            <Button onClick={handleUrlSubmit} disabled={!urlInput}>
+              Ekle
             </Button>
           </DialogFooter>
         </DialogContent>

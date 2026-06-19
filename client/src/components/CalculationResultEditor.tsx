@@ -271,7 +271,7 @@ export function CalculationResultEditor({
     extensions: [
       ImageCardNode,
       NoteNode,
-      StarterKit.configure({}),
+      StarterKit.configure({ underline: false, link: false }),
       Underline,
       TextStyle,
       Color,

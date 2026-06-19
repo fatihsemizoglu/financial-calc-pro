@@ -396,6 +396,7 @@ export default function AdminCalculations() {
       badge: (calculation.badge as 'new' | 'popular' | 'editor_pick' | null) || null,
       mainImage: calculation.mainImage || null,
     });
+    setMainImage(calculation.mainImage || null);
 
     // Parse blocks from explanation if exists
     try {
@@ -434,9 +435,12 @@ export default function AdminCalculations() {
         setImages(data.images || []);
         const mainImg = data.images?.find((img: any) => img.isMain);
         setMainImage(mainImg?.url || null);
+      } else {
+        setImages([]);
       }
     } catch (error) {
       console.error('Failed to load images:', error);
+      setImages([]);
     }
   };
 

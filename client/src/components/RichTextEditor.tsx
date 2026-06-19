@@ -45,7 +45,7 @@ interface RichTextEditorProps {
 export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ underline: false, link: false }),
       Underline,
       TextStyle,
       Color,

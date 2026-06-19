@@ -626,7 +626,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ underline: false, link: false }),
       Underline,
       Link.configure({ openOnClick: false }),
       Image,

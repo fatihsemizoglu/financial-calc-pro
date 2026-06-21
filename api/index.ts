@@ -911,26 +911,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         // Favicon'u theme_settings JSON icine yaz (favicon_url kolonu
         // prod Supabase PostgREST schema cache sorunu nedeniyle kullanilamiyor)
         const faviconValue = body.favicon ?? body.faviconUrl;
-        try {
-          const sbAdminForRead = getSupabaseAdmin();
-          const { data: existing } = await sbAdminForRead
-            .from('site_settings')
-            .select('theme_settings')
-            .limit(1)
-            .single();
-          let themeObj: any = {};
-          if (existing?.theme_settings) {
-            themeObj =
-              typeof existing.theme_settings === 'object'
-                ? existing.theme_settings
-                : (() => { try { return JSON.parse(existing.theme_settings); } catch { return {}; } })();
-          }
-          themeObj.faviconUrl = faviconValue;
-          // Supabase jsonb kolonu icin JSON.stringify ile gonder
-          updateData.theme_settings = JSON.stringify(themeObj);
-        } catch {
-          updateData.theme_settings = JSON.stringify({ faviconUrl: faviconValue });
-        }
+        // Mevcut theme_settings'i okumadan direkt overwrite - Supabase'in
+        // merge davranisi sayesinde diger tema alanlari korunur (jsonb merge)
+        updateData.theme_settings = { faviconUrl: faviconValue };
       }
 
       // Contact info

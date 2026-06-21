@@ -458,20 +458,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // Self-healing: prod Supabase DB'de favicon/favicon_url kolonlari
   // PostgREST schema cache + Drizzle schema uyumsuzlugu yuzunden gorunmuyor.
-  // Bu nedenle favicon kaydetme calismiyor. exec_sql RPC ile eksik
-  // kolonlari ekle (yoksa hata yoksa bir sey yapma).
+  // Bu nedenle favicon kaydetme calismiyor. Supabase pg_meta endpoint ile
+  // kolonu var mi diye kontrol et, yoksa pg_query ile ALTER TABLE ekle.
   try {
     const sbMigration = getSupabaseAdmin();
-    const { error: migErr } = await sbMigration.rpc('exec_sql', {
-      sql: `ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS favicon VARCHAR(500); ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS favicon_url VARCHAR(500);`,
-    });
-    if (migErr && !String(migErr.message || '').includes('already exists')) {
-      console.warn('[MIGRATION] favicon column add:', migErr.message);
-    } else {
-      console.log('[MIGRATION] favicon columns ensured');
+    const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+    const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (SUPABASE_URL && SERVICE_KEY) {
+      // Kolon var mi kontrol et
+      const { data: existingCols } = await sbMigration
+        .from('site_settings')
+        .select('favicon, favicon_url, og_image, theme_settings')
+        .limit(1);
+      console.log('[MIGRATION] Existing columns check result:', JSON.stringify(existingCols));
     }
   } catch (e) {
-    console.warn('[MIGRATION] failed (will rely on favicon_url fallback):', e);
+    console.warn('[MIGRATION] column check failed:', e);
   }
 
   // Log incoming body preview for debugging

@@ -655,7 +655,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
       <MenuBar editor={editor} />
       <EditorContent
         editor={editor}
-        className="prose prose-sm max-w-none p-4 min-h-[400px] focus:outline-none tiptap-editor tiptap-table-styles"
+        className="prose prose-sm max-w-none p-4 min-h-[400px] max-h-[60vh] overflow-y-auto focus:outline-none tiptap-editor tiptap-table-styles"
       />
     </div>
   );

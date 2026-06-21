@@ -340,7 +340,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
       </div>
 
       {/* Editor Content */}
-      <EditorContent editor={editor} className="bg-white min-h-[300px] p-4" />
+      <EditorContent editor={editor} className="bg-white min-h-[300px] max-h-[60vh] overflow-y-auto p-4" />
     </div>
   );
 }

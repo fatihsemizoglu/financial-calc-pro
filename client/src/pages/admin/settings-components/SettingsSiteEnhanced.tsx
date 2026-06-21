@@ -215,12 +215,21 @@ export function SettingsSiteEnhanced() {
                           const file = e.target.files?.[0];
                           if (!file) return;
                           try {
-                            const formData = new FormData();
-                            formData.append('file', file);
-                            const response = await fetch('/api/media/upload', {
+                            const dataUrl = await new Promise<string>((resolve, reject) => {
+                              const reader = new FileReader();
+                              reader.onload = () => resolve(reader.result as string);
+                              reader.onerror = () => reject(reader.error);
+                              reader.readAsDataURL(file);
+                            });
+                            const response = await fetch('/api/admin/media', {
                               method: 'POST',
                               credentials: 'include',
-                              body: formData,
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                file: dataUrl,
+                                filename: file.name,
+                                mimeType: file.type,
+                              }),
                             });
                             if (response.ok) {
                               const data = await response.json();
@@ -229,6 +238,8 @@ export function SettingsSiteEnhanced() {
                                 title: 'Logo yüklendi',
                                 description: 'Logo başarıyla yüklendi.',
                               });
+                            } else {
+                              throw new Error('Yükleme başarısız');
                             }
                           } catch (error) {
                             toast({
@@ -237,6 +248,7 @@ export function SettingsSiteEnhanced() {
                               variant: 'destructive',
                             });
                           }
+                          e.target.value = '';
                         }}
                       />
                       <Button
@@ -281,12 +293,21 @@ export function SettingsSiteEnhanced() {
                           const file = e.target.files?.[0];
                           if (!file) return;
                           try {
-                            const formData = new FormData();
-                            formData.append('file', file);
-                            const response = await fetch('/api/media/upload', {
+                            const dataUrl = await new Promise<string>((resolve, reject) => {
+                              const reader = new FileReader();
+                              reader.onload = () => resolve(reader.result as string);
+                              reader.onerror = () => reject(reader.error);
+                              reader.readAsDataURL(file);
+                            });
+                            const response = await fetch('/api/admin/media', {
                               method: 'POST',
                               credentials: 'include',
-                              body: formData,
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                file: dataUrl,
+                                filename: file.name,
+                                mimeType: file.type,
+                              }),
                             });
                             if (response.ok) {
                               const data = await response.json();
@@ -295,6 +316,8 @@ export function SettingsSiteEnhanced() {
                                 title: 'Favicon yüklendi',
                                 description: 'Favicon başarıyla yüklendi.',
                               });
+                            } else {
+                              throw new Error('Yükleme başarısız');
                             }
                           } catch (error) {
                             toast({
@@ -303,6 +326,7 @@ export function SettingsSiteEnhanced() {
                               variant: 'destructive',
                             });
                           }
+                          e.target.value = '';
                         }}
                       />
                       <Button

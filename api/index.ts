@@ -150,10 +150,10 @@ function parseSettings(row: Record<string, any>) {
     aboutText: row.about_text,
     footerText: row.footer_text,
     metaDescription: row.meta_description,
-    logo: row.logo_url,
-    logoUrl: row.logo_url,
-    favicon: row.favicon_url,
-    faviconUrl: row.favicon_url,
+    logo: row.logo ?? row.logo_url ?? null,
+    logoUrl: row.logo_url ?? row.logo ?? null,
+    favicon: row.favicon ?? row.favicon_url ?? null,
+    faviconUrl: row.favicon_url ?? row.favicon ?? null,
     heroBadgeText: row.hero_badge_text,
     heroTitle1: row.hero_title1,
     heroTitle2: row.hero_title2,
@@ -898,6 +898,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // Logo and branding
       if (body.logo !== undefined) updateData.logo = body.logo;
       if (body.logoUrl !== undefined) updateData.logo = body.logoUrl;
+      if (body.favicon !== undefined) updateData.favicon = body.favicon;
+      if (body.faviconUrl !== undefined) updateData.favicon = body.faviconUrl;
 
       // Contact info
       if (body.contactEmail !== undefined) updateData.contact_email = body.contactEmail;

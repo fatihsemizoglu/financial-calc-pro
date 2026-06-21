@@ -656,7 +656,7 @@ export function CalculationResultEditor({
       {/* Editor Content */}
       <EditorContent
         editor={editor}
-        className={`bg-white ${mode === 'preview' ? 'pointer-events-none' : ''}`}
+        className={`bg-white ${mode === 'edit' ? 'max-h-[60vh] overflow-y-auto' : ''} ${mode === 'preview' ? 'pointer-events-none' : ''}`}
       />
 
       {/* Mathematical Formula Modal */}

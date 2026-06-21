@@ -910,29 +910,42 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.favicon !== undefined || body.faviconUrl !== undefined) {
         // Favicon'u theme_settings JSON icine yaz (favicon_url kolonu
         // prod Supabase PostgREST schema cache sorunu nedeniyle kullanilamiyor).
-        // Supabase js client jsonb'yi otomatik serialize ederken schema cache
-        // tutarsizlik yasiyor. Direkt REST API ile object olarak yaz.
+        // Schema cache bazen 'theme_settings' kolonunu gormuyor, retry ile coz.
         const faviconValue = body.favicon ?? body.faviconUrl;
         const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
         const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
         if (SUPABASE_URL && SERVICE_KEY && currentSettings?.id) {
-          try {
-            const restRes = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.${currentSettings.id}`, {
-              method: 'PATCH',
-              headers: {
-                'Content-Type': 'application/json',
-                apikey: SERVICE_KEY,
-                Authorization: `Bearer ${SERVICE_KEY}`,
-                Prefer: 'return=minimal',
-              },
-              body: JSON.stringify({ theme_settings: { faviconUrl: faviconValue } }),
-            });
-            if (!restRes.ok) {
-              const errText = await restRes.text();
-              console.error('[PATCH /api/settings] favicon REST update failed:', restRes.status, errText);
+          const restUrl = `${SUPABASE_URL}/rest/v1/site_settings?id=eq.${currentSettings.id}`;
+          const restBody = JSON.stringify({ theme_settings: { faviconUrl: faviconValue } });
+          let attempt = 0;
+          let success = false;
+          while (attempt < 5 && !success) {
+            attempt++;
+            try {
+              const restRes = await fetch(restUrl, {
+                method: 'PATCH',
+                headers: {
+                  'Content-Type': 'application/json',
+                  apikey: SERVICE_KEY,
+                  Authorization: `Bearer ${SERVICE_KEY}`,
+                  Prefer: 'return=minimal',
+                },
+                body: restBody,
+              });
+              if (restRes.ok) {
+                success = true;
+              } else {
+                const errText = await restRes.text();
+                if (!errText.includes('theme_settings') || attempt >= 5) {
+                  console.error('[PATCH /api/settings] favicon REST update failed:', restRes.status, errText);
+                }
+                // Bekle ve tekrar dene (schema cache guncellenmesini bekle)
+                await new Promise((r) => setTimeout(r, 200 * attempt));
+              }
+            } catch (e) {
+              console.error('Favicon theme_settings REST update failed:', e);
+              break;
             }
-          } catch (e) {
-            console.error('Favicon theme_settings REST update failed:', e);
           }
         } else {
           console.error('[PATCH /api/settings] Missing SUPABASE_URL or SERVICE_KEY for favicon update');

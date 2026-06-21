@@ -898,8 +898,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // Logo and branding
       if (body.logo !== undefined) updateData.logo = body.logo;
       if (body.logoUrl !== undefined) updateData.logo = body.logoUrl;
-      if (body.favicon !== undefined) updateData.favicon = body.favicon;
-      if (body.faviconUrl !== undefined) updateData.favicon = body.faviconUrl;
+      if (body.favicon !== undefined) updateData.favicon_url = body.favicon;
+      if (body.faviconUrl !== undefined) updateData.favicon_url = body.faviconUrl;
 
       // Contact info
       if (body.contactEmail !== undefined) updateData.contact_email = body.contactEmail;

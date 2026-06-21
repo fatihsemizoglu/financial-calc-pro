@@ -151,7 +151,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
 
   return (
     <>
-      <div className="border-b bg-gradient-to-r from-slate-50 to-slate-100/80 p-2 flex flex-wrap gap-1 items-center rounded-t-md">
+      <div className="sticky top-0 z-20 border-b bg-white/95 backdrop-blur-sm p-2 flex flex-wrap gap-1 items-center rounded-t-md shadow-sm">
         <Button
           type="button"
           variant="outline"
@@ -651,7 +651,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
   }, [editor, content]);
 
   return (
-    <div className="border rounded-lg overflow-hidden shadow-lg focus-within:ring-2 ring-primary/20 transition-all">
+    <div className="border rounded-lg shadow-lg focus-within:ring-2 ring-primary/20 transition-all">
       <MenuBar editor={editor} />
       <EditorContent
         editor={editor}

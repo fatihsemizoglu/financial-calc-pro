@@ -434,11 +434,11 @@ export function CalculationResultEditor({
   }
 
   return (
-    <div className="border rounded-lg overflow-hidden bg-white">
+    <div className="border rounded-lg bg-white">
       <style>{customStyles}</style>
       {/* Toolbar - Only show in edit mode */}
       {mode === 'edit' && (
-        <div className="bg-muted/50 p-2 border-b flex flex-wrap gap-1">
+        <div className="sticky top-0 z-20 bg-white p-2 border-b flex flex-wrap gap-1 shadow-sm">
           {/* Text Style */}
           <Button
             type="button"

@@ -111,9 +111,9 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
   }
 
   return (
-    <div className="border rounded-lg overflow-hidden bg-white">
+    <div className="border rounded-lg bg-white">
       {/* Toolbar */}
-      <div className="bg-slate-100 p-2 border-b flex flex-wrap gap-1">
+      <div className="sticky top-0 z-20 bg-slate-100 p-2 border-b flex flex-wrap gap-1 shadow-sm">
         {/* Text Style */}
         <Button
           type="button"

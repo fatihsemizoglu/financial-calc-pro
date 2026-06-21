@@ -926,9 +926,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                 : (() => { try { return JSON.parse(existing.theme_settings); } catch { return {}; } })();
           }
           themeObj.faviconUrl = faviconValue;
-          updateData.theme_settings = themeObj;
+          // Supabase jsonb kolonu icin JSON.stringify ile gonder
+          updateData.theme_settings = JSON.stringify(themeObj);
         } catch {
-          updateData.theme_settings = { faviconUrl: faviconValue };
+          updateData.theme_settings = JSON.stringify({ faviconUrl: faviconValue });
         }
       }
 

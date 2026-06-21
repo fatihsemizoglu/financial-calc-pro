@@ -456,6 +456,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).end();
   }
 
+  // Self-healing: prod Supabase DB'de favicon/favicon_url kolonlari
+  // PostgREST schema cache + Drizzle schema uyumsuzlugu yuzunden gorunmuyor.
+  // Bu nedenle favicon kaydetme calismiyor. exec_sql RPC ile eksik
+  // kolonlari ekle (yoksa hata yoksa bir sey yapma).
+  try {
+    const sbMigration = getSupabaseAdmin();
+    const { error: migErr } = await sbMigration.rpc('exec_sql', {
+      sql: `ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS favicon VARCHAR(500); ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS favicon_url VARCHAR(500);`,
+    });
+    if (migErr && !String(migErr.message || '').includes('already exists')) {
+      console.warn('[MIGRATION] favicon column add:', migErr.message);
+    } else {
+      console.log('[MIGRATION] favicon columns ensured');
+    }
+  } catch (e) {
+    console.warn('[MIGRATION] failed (will rely on favicon_url fallback):', e);
+  }
+
   // Log incoming body preview for debugging
   if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method || '')) {
     console.log('[HANDLER] Processing mutating request');

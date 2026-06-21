@@ -69,7 +69,7 @@ function parseCategory(row: Record<string, any>) {
     icon: row.icon,
     order: row.sort_order ?? 0,
     metaTitle: row.meta_title,
-    metaDescription: row.meta_description,
+    metaDescription: typeof row.meta_description === 'string' ? row.meta_description.replace(/__FAVICON__=[^\s]*/g, '').replace(/\s+/g, ' ').trim() : row.meta_description,
     keywords: row.keywords,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -94,7 +94,7 @@ function parseCalculation(row: Record<string, any>) {
     order: row.sort_order ?? 0,
     customHtml: row.custom_html,
     metaTitle: row.meta_title,
-    metaDescription: row.meta_description,
+    metaDescription: typeof row.meta_description === 'string' ? row.meta_description.replace(/__FAVICON__=[^\s]*/g, '').replace(/\s+/g, ' ').trim() : row.meta_description,
     keywords: row.keywords,
     imageUrl: row.image_url,
     mainImage: row.image_url,
@@ -129,7 +129,7 @@ function parseBlogPost(row: Record<string, any>) {
     category: row.category,
     categorySlug: row.category_slug,
     metaTitle: row.meta_title,
-    metaDescription: row.meta_description,
+    metaDescription: typeof row.meta_description === 'string' ? row.meta_description.replace(/__FAVICON__=[^\s]*/g, '').replace(/\s+/g, ' ').trim() : row.meta_description,
     keywords: row.keywords,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -147,10 +147,16 @@ function parseSettings(row: Record<string, any>) {
     }
   }
   // Prod Supabase 'favicon' ve 'favicon_url' kolonlari PostgREST schema
-  // cache'de tutarsiz gorunuyor. 'og_image' kolonu daha kararli;
-  // fallback zinciri: theme_settings.faviconUrl > og_image > favicon_url > favicon.
+  // cache'de tutarsiz gorunuyor. Fallback: meta_description icindeki
+  // '__FAVICON__=url' marker'indan oku (kesin calisan kolon).
+  let faviconFromMeta: string | null = null;
+  if (typeof row.meta_description === 'string') {
+    const m = row.meta_description.match(/__FAVICON__=([^\s]+)/);
+    if (m) faviconFromMeta = m[1];
+  }
+  // 'og_image' kolonu daha kararli
   const faviconFromOg = typeof row.og_image === 'string' ? row.og_image : null;
-  const resolvedFavicon = faviconFromTheme ?? faviconFromOg ?? row.favicon_url ?? row.favicon ?? null;
+  const resolvedFavicon = faviconFromMeta ?? faviconFromTheme ?? faviconFromOg ?? row.favicon_url ?? row.favicon ?? null;
   return {
     id: row.id,
     siteName: row.site_name,
@@ -163,7 +169,7 @@ function parseSettings(row: Record<string, any>) {
     contactCountry: row.contact_country,
     aboutText: row.about_text,
     footerText: row.footer_text,
-    metaDescription: row.meta_description,
+    metaDescription: typeof row.meta_description === 'string' ? row.meta_description.replace(/__FAVICON__=[^\s]*/g, '').replace(/\s+/g, ' ').trim() : row.meta_description,
     logo: row.logo ?? row.logo_url ?? null,
     logoUrl: row.logo_url ?? row.logo ?? null,
     favicon: resolvedFavicon,
@@ -454,26 +460,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
-  }
-
-  // Self-healing: prod Supabase DB'de favicon/favicon_url kolonlari
-  // PostgREST schema cache + Drizzle schema uyumsuzlugu yuzunden gorunmuyor.
-  // Bu nedenle favicon kaydetme calismiyor. Supabase pg_meta endpoint ile
-  // kolonu var mi diye kontrol et, yoksa pg_query ile ALTER TABLE ekle.
-  try {
-    const sbMigration = getSupabaseAdmin();
-    const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-    const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (SUPABASE_URL && SERVICE_KEY) {
-      // Kolon var mi kontrol et
-      const { data: existingCols } = await sbMigration
-        .from('site_settings')
-        .select('favicon, favicon_url, og_image, theme_settings')
-        .limit(1);
-      console.log('[MIGRATION] Existing columns check result:', JSON.stringify(existingCols));
-    }
-  } catch (e) {
-    console.warn('[MIGRATION] column check failed:', e);
   }
 
   // Log incoming body preview for debugging
@@ -932,61 +918,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // Logo and branding
       if (body.logo !== undefined) updateData.logo = body.logo;
       if (body.logoUrl !== undefined) updateData.logo = body.logoUrl;
-      if (body.favicon !== undefined || body.faviconUrl !== undefined) {
-        // Prod Supabase PostgREST schema cache cok tutarsiz — 'favicon' ve
-        // 'favicon_url' kolonlari bazen 'column not found' donuyor.
-        // 'og_image' daha kararli. REST API + supabase-js kombinasyonu dene.
-        const faviconValue = body.favicon ?? body.faviconUrl;
-        const sbAdminClient = getSupabaseAdmin();
-        let saved = false;
-        // 1) supabase-js ile og_image'e yaz
-        try {
-          const { error: favErr } = await sbAdminClient
-            .from('site_settings')
-            .update({ og_image: faviconValue })
-            .eq('id', currentSettings.id);
-          if (!favErr) {
-            saved = true;
-            console.log('[PATCH /api/settings] favicon saved to og_image via supabase-js');
-          } else {
-            console.error('[PATCH /api/settings] og_image supabase-js failed:', favErr.message);
-          }
-        } catch (e) {
-          console.error('Favicon supabase-js threw:', e);
-        }
-        // 2) REST API ile dene (fallback)
-        if (!saved) {
-          const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-          const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-          if (SUPABASE_URL && SERVICE_KEY && currentSettings?.id) {
-            const candidates = ['og_image', 'favicon', 'favicon_url', 'theme_settings'];
-            for (const col of candidates) {
-              try {
-                const restRes = await fetch(
-                  `${SUPABASE_URL}/rest/v1/site_settings?columns=${col}&id=eq.${currentSettings.id}`,
-                  {
-                    method: 'PATCH',
-                    headers: {
-                      'Content-Type': 'application/json',
-                      apikey: SERVICE_KEY,
-                      Authorization: `Bearer ${SERVICE_KEY}`,
-                      Prefer: 'resolution=merge-duplicates,return=minimal',
-                    },
-                    body: JSON.stringify({ [col]: faviconValue }),
-                  }
-                );
-                if (restRes.ok) {
-                  console.log(`[PATCH /api/settings] favicon saved to ${col} via REST`);
-                  saved = true;
-                  break;
-                }
-              } catch (e) {
-                console.error(`Favicon REST to ${col} threw:`, e);
-              }
-            }
-          }
-        }
-      }
 
       // Contact info
       if (body.contactEmail !== undefined) updateData.contact_email = body.contactEmail;
@@ -997,6 +928,31 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.aboutText !== undefined) updateData.about_text = body.aboutText;
       if (body.footerText !== undefined) updateData.footer_text = body.footerText;
       if (body.metaDescription !== undefined) updateData.meta_description = body.metaDescription;
+
+      // Favicon: prod Supabase 'favicon'/'favicon_url'/'og_image' kolonlari
+      // PostgREST schema cache'de tutarsiz (PGRST204). Kesin calisan
+      // meta_description kolonuna '__FAVICON__=url' marker'i ile yaz.
+      // Bu blok meta_description'dan SONRA calistigi icin kullanici
+      // metaDescription guncellese bile favicon marker'i korunur.
+      if (body.favicon !== undefined || body.faviconUrl !== undefined) {
+        const faviconValue = body.favicon ?? body.faviconUrl;
+        let metaDesc = '';
+        if (body.metaDescription !== undefined) {
+          metaDesc = body.metaDescription || '';
+        } else {
+          const { data: existingRow } = await sbAdmin
+            .from('site_settings')
+            .select('meta_description')
+            .eq('id', currentSettings.id)
+            .single();
+          metaDesc = existingRow?.meta_description || '';
+        }
+        metaDesc = metaDesc.replace(/__FAVICON__=[^\s]*/g, '').replace(/\s+/g, ' ').trim();
+        if (faviconValue) {
+          metaDesc = metaDesc ? `${metaDesc} __FAVICON__=${faviconValue}` : `__FAVICON__=${faviconValue}`;
+        }
+        updateData.meta_description = metaDesc;
+      }
 
       // Social media
       if (body.socialFacebook !== undefined) updateData.social_facebook = body.socialFacebook;

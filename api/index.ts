@@ -146,9 +146,9 @@ function parseSettings(row: Record<string, any>) {
       // ignore parse errors
     }
   }
-  // Favicon og_image kolonuna da yazildigi icin onu da fallback olarak oku
-  const faviconFromOg = typeof row.og_image === 'string' ? row.og_image : null;
-  const resolvedFavicon = faviconFromTheme ?? faviconFromOg ?? row.favicon ?? row.favicon_url ?? null;
+  // Prod Supabase 'favicon' ve 'og_image' kolonlari tutarsiz.
+  // 'favicon_url' ve 'theme_settings.faviconUrl' fallback zinciri ile oku.
+  const resolvedFavicon = faviconFromTheme ?? row.favicon_url ?? row.favicon ?? null;
   return {
     id: row.id,
     siteName: row.site_name,
@@ -911,18 +911,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.logo !== undefined) updateData.logo = body.logo;
       if (body.logoUrl !== undefined) updateData.logo = body.logoUrl;
       if (body.favicon !== undefined || body.faviconUrl !== undefined) {
+        // Prod Supabase 'favicon' kolonu bazen PostgREST schema cache'de
+        // gorunmuyor. 'favicon_url' kolonu daha kararli. Favicon'u
+        // favicon_url kolonuna supabase-js ile yaz, parseSettings zaten
+        // oradan okuyor (logo_url gibi fallback zinciri mevcut).
         const faviconValue = body.favicon ?? body.faviconUrl;
-        console.log('[PATCH /api/settings] Saving favicon to og_image:', faviconValue);
         try {
-          const { data: favData, error: favErr } = await sbAdmin
+          const { error: favErr } = await sbAdmin
             .from('site_settings')
-            .update({ og_image: faviconValue })
-            .eq('id', currentSettings.id)
-            .select('og_image');
+            .update({ favicon_url: faviconValue })
+            .eq('id', currentSettings.id);
           if (favErr) {
-            console.error('[PATCH /api/settings] favicon save failed:', favErr.message, favErr.code, favErr.details);
-          } else {
-            console.log('[PATCH /api/settings] favicon save result:', JSON.stringify(favData));
+            console.error('[PATCH /api/settings] favicon save failed:', favErr.message);
           }
         } catch (e) {
           console.error('Favicon update threw:', e);

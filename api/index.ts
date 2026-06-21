@@ -146,6 +146,9 @@ function parseSettings(row: Record<string, any>) {
       // ignore parse errors
     }
   }
+  // Favicon og_image kolonuna da yazildigi icin onu da fallback olarak oku
+  const faviconFromOg = typeof row.og_image === 'string' ? row.og_image : null;
+  const resolvedFavicon = faviconFromTheme ?? faviconFromOg ?? row.favicon ?? row.favicon_url ?? null;
   return {
     id: row.id,
     siteName: row.site_name,
@@ -161,8 +164,8 @@ function parseSettings(row: Record<string, any>) {
     metaDescription: row.meta_description,
     logo: row.logo ?? row.logo_url ?? null,
     logoUrl: row.logo_url ?? row.logo ?? null,
-    favicon: faviconFromTheme ?? row.favicon ?? row.favicon_url ?? null,
-    faviconUrl: faviconFromTheme ?? row.favicon_url ?? row.favicon ?? null,
+    favicon: resolvedFavicon,
+    faviconUrl: resolvedFavicon,
     heroBadgeText: row.hero_badge_text,
     heroTitle1: row.hero_title1,
     heroTitle2: row.hero_title2,
@@ -908,47 +911,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.logo !== undefined) updateData.logo = body.logo;
       if (body.logoUrl !== undefined) updateData.logo = body.logoUrl;
       if (body.favicon !== undefined || body.faviconUrl !== undefined) {
-        // Favicon'u theme_settings JSON icine yaz (favicon_url kolonu
-        // prod Supabase PostgREST schema cache sorunu nedeniyle kullanilamiyor).
-        // Schema cache bazen 'theme_settings' kolonunu gormuyor, retry ile coz.
+        // Prod Supabase'de 'favicon' ve 'favicon_url' kolonlari tutarsiz.
+        // 'theme_settings' jsonb kolonu da PostgREST schema cache sorunu yasatıyor.
+        // En kararlı yaklasım: supabase-js ile 'og_image' kolonuna yazip
+        // parseSettings'te og_image'i favicon kaynagi olarak okumak.
         const faviconValue = body.favicon ?? body.faviconUrl;
-        const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-        const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-        if (SUPABASE_URL && SERVICE_KEY && currentSettings?.id) {
-          const restUrl = `${SUPABASE_URL}/rest/v1/site_settings?id=eq.${currentSettings.id}`;
-          const restBody = JSON.stringify({ theme_settings: { faviconUrl: faviconValue } });
-          let attempt = 0;
-          let success = false;
-          while (attempt < 5 && !success) {
-            attempt++;
-            try {
-              const restRes = await fetch(restUrl, {
-                method: 'PATCH',
-                headers: {
-                  'Content-Type': 'application/json',
-                  apikey: SERVICE_KEY,
-                  Authorization: `Bearer ${SERVICE_KEY}`,
-                  Prefer: 'return=minimal',
-                },
-                body: restBody,
-              });
-              if (restRes.ok) {
-                success = true;
-              } else {
-                const errText = await restRes.text();
-                if (!errText.includes('theme_settings') || attempt >= 5) {
-                  console.error('[PATCH /api/settings] favicon REST update failed:', restRes.status, errText);
-                }
-                // Bekle ve tekrar dene (schema cache guncellenmesini bekle)
-                await new Promise((r) => setTimeout(r, 200 * attempt));
-              }
-            } catch (e) {
-              console.error('Favicon theme_settings REST update failed:', e);
-              break;
-            }
+        try {
+          const { error: favErr } = await sbAdmin
+            .from('site_settings')
+            .update({ og_image: faviconValue })
+            .eq('id', currentSettings.id);
+          if (favErr) {
+            console.error('[PATCH /api/settings] favicon save failed:', favErr.message);
           }
-        } else {
-          console.error('[PATCH /api/settings] Missing SUPABASE_URL or SERVICE_KEY for favicon update');
+        } catch (e) {
+          console.error('Favicon update threw:', e);
         }
       }
 

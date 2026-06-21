@@ -911,21 +911,45 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.logo !== undefined) updateData.logo = body.logo;
       if (body.logoUrl !== undefined) updateData.logo = body.logoUrl;
       if (body.favicon !== undefined || body.faviconUrl !== undefined) {
-        // Prod Supabase 'favicon' kolonu bazen PostgREST schema cache'de
-        // gorunmuyor. 'favicon_url' kolonu daha kararli. Favicon'u
-        // favicon_url kolonuna supabase-js ile yaz, parseSettings zaten
-        // oradan okuyor (logo_url gibi fallback zinciri mevcut).
+        // Prod Supabase PostgREST schema cache cok tutarsiz — favicon
+        // ve og_image kolonlari bazen gorunmuyor. Supabase-js'i bypass
+        // edip dogrudan REST API'ye ?columns=... ile yazmak en saglam yol.
         const faviconValue = body.favicon ?? body.faviconUrl;
-        try {
-          const { error: favErr } = await sbAdmin
-            .from('site_settings')
-            .update({ favicon_url: faviconValue })
-            .eq('id', currentSettings.id);
-          if (favErr) {
-            console.error('[PATCH /api/settings] favicon save failed:', favErr.message);
+        const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+        const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+        if (SUPABASE_URL && SERVICE_KEY && currentSettings?.id) {
+          const candidates = ['favicon', 'favicon_url', 'theme_settings'];
+          for (const col of candidates) {
+            try {
+              const restRes = await fetch(
+                `${SUPABASE_URL}/rest/v1/site_settings?columns=${col}&id=eq.${currentSettings.id}`,
+                {
+                  method: 'PATCH',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    apikey: SERVICE_KEY,
+                    Authorization: `Bearer ${SERVICE_KEY}`,
+                    Prefer: 'resolution=merge-duplicates,return=minimal',
+                  },
+                  body: JSON.stringify({ [col]: faviconValue }),
+                }
+              );
+              if (restRes.ok) {
+                console.log(`[PATCH /api/settings] favicon saved to ${col}`);
+                break;
+              } else if (restRes.status === 404) {
+                // 404 means column doesn't exist (PGRST204) - try next
+                continue;
+              } else {
+                const errText = await restRes.text();
+                console.error(`[PATCH /api/settings] favicon save to ${col} failed:`, restRes.status, errText);
+              }
+            } catch (e) {
+              console.error(`Favicon save to ${col} threw:`, e);
+            }
           }
-        } catch (e) {
-          console.error('Favicon update threw:', e);
+        } else {
+          console.error('[PATCH /api/settings] Missing SUPABASE_URL or SERVICE_KEY');
         }
       }
 

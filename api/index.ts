@@ -911,18 +911,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.logo !== undefined) updateData.logo = body.logo;
       if (body.logoUrl !== undefined) updateData.logo = body.logoUrl;
       if (body.favicon !== undefined || body.faviconUrl !== undefined) {
-        // Prod Supabase'de 'favicon' ve 'favicon_url' kolonlari tutarsiz.
-        // 'theme_settings' jsonb kolonu da PostgREST schema cache sorunu yasatıyor.
-        // En kararlı yaklasım: supabase-js ile 'og_image' kolonuna yazip
-        // parseSettings'te og_image'i favicon kaynagi olarak okumak.
         const faviconValue = body.favicon ?? body.faviconUrl;
+        console.log('[PATCH /api/settings] Saving favicon to og_image:', faviconValue);
         try {
-          const { error: favErr } = await sbAdmin
+          const { data: favData, error: favErr } = await sbAdmin
             .from('site_settings')
             .update({ og_image: faviconValue })
-            .eq('id', currentSettings.id);
+            .eq('id', currentSettings.id)
+            .select('og_image');
           if (favErr) {
-            console.error('[PATCH /api/settings] favicon save failed:', favErr.message);
+            console.error('[PATCH /api/settings] favicon save failed:', favErr.message, favErr.code, favErr.details);
+          } else {
+            console.log('[PATCH /api/settings] favicon save result:', JSON.stringify(favData));
           }
         } catch (e) {
           console.error('Favicon update threw:', e);

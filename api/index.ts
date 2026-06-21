@@ -137,6 +137,15 @@ function parseBlogPost(row: Record<string, any>) {
 }
 
 function parseSettings(row: Record<string, any>) {
+  let faviconFromTheme: string | null = null;
+  if (row.theme_settings) {
+    try {
+      const ts = typeof row.theme_settings === 'string' ? JSON.parse(row.theme_settings) : row.theme_settings;
+      if (ts && typeof ts.faviconUrl === 'string') faviconFromTheme = ts.faviconUrl;
+    } catch {
+      // ignore parse errors
+    }
+  }
   return {
     id: row.id,
     siteName: row.site_name,
@@ -152,8 +161,8 @@ function parseSettings(row: Record<string, any>) {
     metaDescription: row.meta_description,
     logo: row.logo ?? row.logo_url ?? null,
     logoUrl: row.logo_url ?? row.logo ?? null,
-    favicon: row.favicon ?? row.favicon_url ?? null,
-    faviconUrl: row.favicon_url ?? row.favicon ?? null,
+    favicon: faviconFromTheme ?? row.favicon ?? row.favicon_url ?? null,
+    faviconUrl: faviconFromTheme ?? row.favicon_url ?? row.favicon ?? null,
     heroBadgeText: row.hero_badge_text,
     heroTitle1: row.hero_title1,
     heroTitle2: row.hero_title2,
@@ -898,8 +907,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // Logo and branding
       if (body.logo !== undefined) updateData.logo = body.logo;
       if (body.logoUrl !== undefined) updateData.logo = body.logoUrl;
-      if (body.favicon !== undefined) updateData.favicon_url = body.favicon;
-      if (body.faviconUrl !== undefined) updateData.favicon_url = body.faviconUrl;
+      if (body.favicon !== undefined || body.faviconUrl !== undefined) {
+        // Favicon'u theme_settings JSON icine yaz (favicon_url kolonu
+        // prod Supabase PostgREST schema cache sorunu nedeniyle kullanilamiyor)
+        const faviconValue = body.favicon ?? body.faviconUrl;
+        try {
+          const sbAdminForRead = getSupabaseAdmin();
+          const { data: existing } = await sbAdminForRead
+            .from('site_settings')
+            .select('theme_settings')
+            .limit(1)
+            .single();
+          let themeObj: any = {};
+          if (existing?.theme_settings) {
+            themeObj =
+              typeof existing.theme_settings === 'object'
+                ? existing.theme_settings
+                : (() => { try { return JSON.parse(existing.theme_settings); } catch { return {}; } })();
+          }
+          themeObj.faviconUrl = faviconValue;
+          updateData.theme_settings = themeObj;
+        } catch {
+          updateData.theme_settings = { faviconUrl: faviconValue };
+        }
+      }
 
       // Contact info
       if (body.contactEmail !== undefined) updateData.contact_email = body.contactEmail;

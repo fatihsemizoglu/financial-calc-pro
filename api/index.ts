@@ -910,10 +910,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.favicon !== undefined || body.faviconUrl !== undefined) {
         // Favicon'u theme_settings JSON icine yaz (favicon_url kolonu
         // prod Supabase PostgREST schema cache sorunu nedeniyle kullanilamiyor).
-        // Supabase jsonb kolonuna object yerine JSON string gondermek
-        // schema cache ile daha guvenilir calisiyor.
+        // Supabase js client jsonb'yi otomatik serialize ederken schema cache
+        // tutarsizlik yasiyor. Direkt REST API ile JSON.stringify olarak yaz.
         const faviconValue = body.favicon ?? body.faviconUrl;
-        updateData.theme_settings = JSON.stringify({ faviconUrl: faviconValue });
+        const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+        const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
+        if (SUPABASE_URL && SERVICE_KEY && currentSettings?.id) {
+          try {
+            await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.${currentSettings.id}`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                apikey: SERVICE_KEY,
+                Authorization: `Bearer ${SERVICE_KEY}`,
+                Prefer: 'return=minimal',
+              },
+              body: JSON.stringify({ theme_settings: { faviconUrl: faviconValue } }),
+            });
+          } catch (e) {
+            console.error('Favicon theme_settings REST update failed:', e);
+          }
+        }
       }
 
       // Contact info

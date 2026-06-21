@@ -909,11 +909,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.logoUrl !== undefined) updateData.logo = body.logoUrl;
       if (body.favicon !== undefined || body.faviconUrl !== undefined) {
         // Favicon'u theme_settings JSON icine yaz (favicon_url kolonu
-        // prod Supabase PostgREST schema cache sorunu nedeniyle kullanilamiyor)
+        // prod Supabase PostgREST schema cache sorunu nedeniyle kullanilamiyor).
+        // Supabase jsonb kolonuna object yerine JSON string gondermek
+        // schema cache ile daha guvenilir calisiyor.
         const faviconValue = body.favicon ?? body.faviconUrl;
-        // Mevcut theme_settings'i okumadan direkt overwrite - Supabase'in
-        // merge davranisi sayesinde diger tema alanlari korunur (jsonb merge)
-        updateData.theme_settings = { faviconUrl: faviconValue };
+        updateData.theme_settings = JSON.stringify({ faviconUrl: faviconValue });
       }
 
       // Contact info

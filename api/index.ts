@@ -146,9 +146,11 @@ function parseSettings(row: Record<string, any>) {
       // ignore parse errors
     }
   }
-  // Prod Supabase 'favicon' ve 'og_image' kolonlari tutarsiz.
-  // 'favicon_url' ve 'theme_settings.faviconUrl' fallback zinciri ile oku.
-  const resolvedFavicon = faviconFromTheme ?? row.favicon_url ?? row.favicon ?? null;
+  // Prod Supabase 'favicon' ve 'favicon_url' kolonlari PostgREST schema
+  // cache'de tutarsiz gorunuyor. 'og_image' kolonu daha kararli;
+  // fallback zinciri: theme_settings.faviconUrl > og_image > favicon_url > favicon.
+  const faviconFromOg = typeof row.og_image === 'string' ? row.og_image : null;
+  const resolvedFavicon = faviconFromTheme ?? faviconFromOg ?? row.favicon_url ?? row.favicon ?? null;
   return {
     id: row.id,
     siteName: row.site_name,

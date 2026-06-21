@@ -1694,7 +1694,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         sort_order: body.order ?? 0,
         custom_html: body.customHtml || null,
         image_url: body.mainImage || body.imageUrl || null,
-        meta_title: body.metaTitle || null,
+        meta_title: body.metaTitle || body.title || null,
         meta_description: body.metaDescription || null,
         keywords: body.keywords || null,
       };
@@ -1733,6 +1733,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.metaTitle !== undefined) updateData.meta_title = body.metaTitle;
       if (body.metaDescription !== undefined) updateData.meta_description = body.metaDescription;
       if (body.keywords !== undefined) updateData.keywords = body.keywords;
+
+      // Fallback: title bos ise meta_title'i hesaplama basligindan doldur
+      if (
+        body.title !== undefined &&
+        (updateData.meta_title === undefined ||
+          updateData.meta_title === null ||
+          updateData.meta_title === '')
+      ) {
+        updateData.meta_title = String(body.title).substring(0, 60);
+      }
+
       updateData.updated_at = new Date().toISOString();
       const { data, error } = await sb
         .from('calculations')
@@ -1808,7 +1819,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         featured: body.featured ?? false,
         category: body.category || null,
         category_slug: body.categorySlug || null,
-        meta_title: body.metaTitle || body.seoTitle || null,
+        meta_title: body.metaTitle || body.seoTitle || body.title || null,
         meta_description: body.metaDescription || body.seoDescription || null,
         keywords: body.keywords || body.seoKeywords || null,
       };
@@ -1845,11 +1856,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (body.category !== undefined) updateData.category = body.category;
       if (body.categorySlug !== undefined) updateData.category_slug = body.categorySlug;
       if (body.metaTitle !== undefined) updateData.meta_title = body.metaTitle;
-      if (body.metaDescription !== undefined) updateData.meta_description = body.metaDescription;
       if (body.seoTitle !== undefined) updateData.meta_title = body.seoTitle;
+      if (body.metaDescription !== undefined) updateData.meta_description = body.metaDescription;
       if (body.seoDescription !== undefined) updateData.meta_description = body.seoDescription;
       if (body.keywords !== undefined) updateData.keywords = body.keywords;
       if (body.seoKeywords !== undefined) updateData.keywords = body.seoKeywords;
+
+      // Fallback: title bos ise meta_title'i hesaplama/blog basligindan doldur
+      if (
+        body.title !== undefined &&
+        (updateData.meta_title === undefined ||
+          updateData.meta_title === null ||
+          updateData.meta_title === '')
+      ) {
+        updateData.meta_title = String(body.title).substring(0, 60);
+      }
       updateData.updated_at = new Date().toISOString();
       const { data, error } = await sb
         .from('blog_posts')

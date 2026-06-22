@@ -152,7 +152,7 @@ function parseSettings(row: Record<string, any>) {
   let faviconFromMeta: string | null = null;
   if (typeof row.meta_description === 'string') {
     const m = row.meta_description.match(/__FAVICON__=([^\s]+)/);
-    if (m) faviconFromMeta = m[1];
+    if (m) faviconFromMeta = m[1] ?? null;
   }
   // 'og_image' kolonu daha kararli
   const faviconFromOg = typeof row.og_image === 'string' ? row.og_image : null;

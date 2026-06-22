@@ -1,6 +1,6 @@
 import { Link } from 'wouter';
 import { motion } from 'framer-motion';
-import { ArrowRight, Eye, Calculator as CalcIcon, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Eye, Calculator as CalcIcon } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
 import { getCategoryColor } from '@/lib/categoryColors';
 
@@ -10,7 +10,6 @@ interface CalculatorCardProps {
   calc: CalculationData;
   index: number;
   badge?: CalculatorCardBadge;
-  accentColor?: string;
 }
 
 const BADGE_CONFIG: Record<
@@ -40,11 +39,10 @@ function formatCount(n: number): string {
   return String(n);
 }
 
-export function CalculatorCard({ calc, index, badge, accentColor }: CalculatorCardProps) {
+export function CalculatorCard({ calc, index, badge }: CalculatorCardProps) {
   const categoryColor = getCategoryColor(calc.category || '');
   const displayNumber = (index + 1).toString().padStart(2, '0');
   const views = (calc as any).viewCount ?? (calc as any).views ?? 0;
-  const usage = (calc as any).usageCount ?? 0;
   const description =
     (calc as any).shortDescription || (calc as any).description || '';
 

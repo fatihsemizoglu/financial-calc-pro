@@ -45,7 +45,6 @@ interface CategoryCalculatorListProps {
 export function CategoryCalculatorList({
   calculations,
   isLoading,
-  categoryName,
   color,
 }: CategoryCalculatorListProps) {
   if (isLoading) {

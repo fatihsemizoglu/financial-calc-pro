@@ -1,39 +1,166 @@
----
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master, develop]
   pull_request:
-    branches: [main]
+    branches: [main, master, develop]
+
+env:
+  NODE_VERSION: '20'
 
 jobs:
-  build:
+  # ----------------------------------------------------------------
+  # 1. Lint + Typecheck (en hızlı geri bildirim)
+  # ----------------------------------------------------------------
+  static-analysis:
+    name: Lint & Typecheck
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20.x]
+    timeout-minutes: 10
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: "npm"
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --prefer-offline --no-audit
 
-      - name: Run ESLint
-        run: npm run lint
-
-      - name: TypeScript type check
+      - name: TypeScript strict typecheck
         run: npm run check
 
-      - name: Run unit tests
-        run: npm test
+      - name: ESLint
+        run: npm run lint
 
-      - name: Build production bundle
+  # ----------------------------------------------------------------
+  # 2. Unit & Integration Tests (Vitest)
+  # ----------------------------------------------------------------
+  test:
+    name: Unit & Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: static-analysis
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Run Vitest
+        run: npx vitest run --reporter=verbose
+
+      - name: Upload coverage (if available)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitest-coverage
+          path: coverage/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ----------------------------------------------------------------
+  # 3. Production Build (Vite + esbuild)
+  # ----------------------------------------------------------------
+  build:
+    name: Production Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: static-analysis
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Build (Vite + esbuild)
+        env:
+          NODE_ENV: production
+          VITE_API_URL: /api
         run: npm run build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-build
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  # ----------------------------------------------------------------
+  # 4. Bundle Budget (sadece main + tag push)
+  # ----------------------------------------------------------------
+  bundle-budget:
+    name: Bundle Size Budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Build client
+        env:
+          NODE_ENV: production
+          VITE_API_URL: /api
+        run: npm run build:client
+
+      - name: Check bundle budgets
+        run: npm run bundle:budget
+
+      - name: Upload bundle report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-budget-report
+          path: dist/public/assets/js
+          retention-days: 7
+
+  # ----------------------------------------------------------------
+  # 5. Docker Image (sadece main + tag push)
+  # ----------------------------------------------------------------
+  docker:
+    name: Docker Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [test, build]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build & verify image
+        run: |
+          docker build -t financialcalcpro:ci-${{ github.sha }} .
+          echo "Image built successfully: financialcalcpro:ci-${{ github.sha }}"
+          docker images financialcalcpro:ci-${{ github.sha }}

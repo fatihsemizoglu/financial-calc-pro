@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { useLocation } from 'wouter';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -77,7 +77,7 @@ function AdminContent({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AdminLayout({ children }: AdminLayoutProps) {
+const AdminLayoutInner = ({ children }: AdminLayoutProps) => {
   const handleReload = () => {
     // Guard against rapid repeated reloads to avoid reload storms
     const key = 'reload_guard_adminlayout';
@@ -108,4 +108,6 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <AdminContent>{children}</AdminContent>
     </ErrorBoundary>
   );
-}
+};
+
+export const AdminLayout = memo(AdminLayoutInner);

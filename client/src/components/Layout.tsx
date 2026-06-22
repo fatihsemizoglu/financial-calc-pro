@@ -11,7 +11,7 @@
  * - Scroll to top button
  *
  */
-import { ReactNode, useState, useEffect } from 'react';
+import { ReactNode, useState, useEffect, memo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { SiteSettings, Category } from '@shared/schema';
 import { Header2026 } from './layout/Header2026';
@@ -72,7 +72,7 @@ function ScrollToTopButton() {
   );
 }
 
-export function Layout({ children }: LayoutProps) {
+const LayoutInner = ({ children }: LayoutProps) => {
   const { data: settings } = useQuery<SiteSettings>({
     queryKey: ['/api/settings'],
     staleTime: 1000 * 60 * 5,
@@ -106,4 +106,6 @@ export function Layout({ children }: LayoutProps) {
       </div>
     </>
   );
-}
+};
+
+export const Layout = memo(LayoutInner);

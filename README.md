@@ -1,182 +1,154 @@
-# Supabase CLI
+# FinancialCalcPro
 
-[![Coverage Status](https://coveralls.io/repos/github/supabase/cli/badge.svg?branch=develop)](https://coveralls.io/github/supabase/cli?branch=develop) [![Bitbucket Pipelines](https://img.shields.io/bitbucket/pipelines/supabase-cli/setup-cli/master?style=flat-square&label=Bitbucket%20Canary)](https://bitbucket.org/supabase-cli/setup-cli/pipelines) [![Gitlab Pipeline Status](https://img.shields.io/gitlab/pipeline-status/sweatybridge%2Fsetup-cli?label=Gitlab%20Canary)
-](https://gitlab.com/sweatybridge/setup-cli/-/pipelines)
+> Türkçe, profesyonel muhasebe ve finansal hesaplama platformu — kapsamlı admin panel, blog sistemi ve fatura/bordro tarayıcı (OCR) özellikleri ile.
 
-[Supabase](https://supabase.io) is an open source Firebase alternative. We're building the features of Firebase using enterprise-grade open source tools.
+## Genel Bakış
 
-This repository contains all the functionality for Supabase CLI.
+FinancialCalcPro, muhasebe ve finans alanında çalışan Türkçe konuşan kullanıcılar için tasarlanmış full-stack bir web uygulamasıdır. KDV, faiz, maaş, KDV iadesi, amortisman gibi profesyonel finansal hesaplayıcılar sunar; her hesaplayıcı kategori altında gruplanmıştır. Muhasebe yevmiye kaydı üretimi, sosyal paylaşım ve eğitici blog içerikleri platformun çekirdek özellikleridir.
 
-- [x] Running Supabase locally
-- [x] Managing database migrations
-- [x] Creating and deploying Supabase Functions
-- [x] Generating types directly from your database schema
-- [x] Making authenticated HTTP requests to [Management API](https://supabase.com/docs/reference/api/introduction)
+## Teknoloji Stack'i
 
-## Getting started
+### Frontend
+- **React 18** + **TypeScript** (strict mode)
+- **Vite 5** (build & dev server, port 5555)
+- **Wouter** (lightweight client routing)
+- **TanStack Query v5** (server state)
+- **Tailwind CSS 3** + **Radix UI** + **shadcn/ui** pattern
+- **Framer Motion** (animasyonlar)
+- **Recharts** (grafikler)
+- **TipTap** (rich text editor)
+- **Lucide React** + **Tabler Icons** (ikonlar)
 
-### Install the CLI
+### Backend
+- **Node.js 20** + **Express 4**
+- **TypeScript** (`tsx` dev, `esbuild` build)
+- **Supabase** (PostgreSQL + Auth + Storage)
+- **JWT** (`jsonwebtoken` + `bcrypt`) kimlik doğrulama
+- **Helmet** + **CORS** + **CSRF** koruması
+- **Rate Limiting** (memory + opsiyonel Redis)
+- **Winston** logger
+- **WebSocket** (ws) + **SSE** (Server-Sent Events)
+- **Drizzle ORM** (migrations altyapısı hazır)
 
-Available via [NPM](https://www.npmjs.com) as dev dependency. To install:
+### Test & Kalite
+- **Vitest** (unit & integration)
+- **Playwright** (e2e)
+- **ESLint** + **Prettier** + **Husky** + **lint-staged**
+- **TypeScript strict** + `noUncheckedIndexedAccess`
+
+## Proje Yapısı
+
+```
+FinancialCalcPro/
+├── client/                 # Frontend (React + Vite)
+│   ├── src/
+│   │   ├── components/    # Bileşenler (admin, blog, calculator, ui, layout, ...)
+│   │   ├── contexts/      # React context provider'ları
+│   │   ├── hooks/         # Custom hooks
+│   │   ├── lib/           # Yardımcı kütüphaneler
+│   │   ├── pages/         # Sayfa bileşenleri (lazy-loaded)
+│   │   └── test/          # Client test setup
+│   └── public/            # Statik dosyalar (PWA, ikonlar)
+├── server/                 # Backend (Express + Supabase)
+│   ├── routes/            # Route handler'ları (admin, auth, blog, calculations, ...)
+│   ├── lib/               # Backend kütüphaneleri (auth, cache, logger, rate limiter, ...)
+│   ├── storage/           # Supabase storage katmanı
+│   ├── migrations/        # SQL migration dosyaları
+│   ├── test/              # Server testleri
+│   ├── app.ts             # Express app kurulumu
+│   ├── database.ts        # Supabase bağlantı havuzu
+│   └── index-prod.ts      # Production giriş noktası
+├── api/                    # Vercel serverless adapter
+├── shared/                 # Paylaşılan tipler (Zod şemaları)
+├── database/               # Drizzle migrations
+├── tests/                  # Playwright e2e testleri
+├── scripts/                # Yardımcı scriptler
+├── docs/                   # Proje dokümantasyonu
+└── dist/                   # Build çıktısı
+```
+
+## Kurulum
+
+### Önkoşullar
+- Node.js 20+
+- npm 10+
+- Supabase projesi (veya lokal Supabase instance)
+
+### Geliştirme Ortamı
 
 ```bash
-npm i supabase --save-dev
+# 1. Bağımlılıkları yükle
+npm install
+
+# 2. Ortam değişkenlerini ayarla
+cp .env.example .env
+# .env dosyasını düzenle (SUPABASE_URL, SUPABASE_ANON_KEY, JWT_SECRET, ...)
+
+# 3. Geliştirme sunucusunu başlat
+npm run dev
+# → http://127.0.0.1:5555
 ```
 
-When installing with yarn 4, you need to disable experimental fetch with the following nodejs config.
+### Diğer Komutlar
 
-```
-NODE_OPTIONS=--no-experimental-fetch yarn add supabase
-```
+| Komut                 | Açıklama                                      |
+| --------------------- | --------------------------------------------- |
+| `npm run dev`         | Geliştirme sunucusu (tsx)                     |
+| `npm run dev:hot`     | Hot-reload dev sunucusu                       |
+| `npm run build`       | Production build (client + server)            |
+| `npm start`           | Production sunucusunu başlat                  |
+| `npm run check`       | TypeScript strict typecheck                   |
+| `npm run lint`        | ESLint çalıştır                               |
+| `npm run lint:fix`    | ESLint otomatik düzelt                        |
+| `npm run format`      | Prettier formatla                             |
+| `npm test` / `npx vitest run` | Vitest testlerini çalıştır            |
+| `npm run test:e2e`    | Playwright e2e testleri                       |
 
-> **Note**
-> For Bun versions below v1.0.17, you must add `supabase` as a [trusted dependency](https://bun.sh/guides/install/trusted) before running `bun add -D supabase`.
+## Sayfa Yapısı
 
-<details>
-  <summary><b>macOS</b></summary>
+### Public
+- `/` — Ana sayfa
+- `/hesaplamalar` — Tüm hesaplayıcılar
+- `/kategori/:slug` — Kategori sayfası
+- `/hesaplama/:slug` — Hesaplama detayı
+- `/blog`, `/blog/:slug` — Blog listesi / detay
+- `/karsilastir` — Senaryo karşılaştırma
+- `/editor-picks` — Editör seçimleri
+- `/birim-donusum` — Birim dönüştürücü
+- `/iletisim`, `/hakkimizda` — İletişim / Hakkımızda
+- `/kvkk`, `/gizlilik`, `/kullanim`, `/cerez` — Yasal sayfalar
+- `/embed/:slug` — Gömülebilir hesaplayıcı widget
 
-Available via [Homebrew](https://brew.sh). To install:
+### Admin (korumalı)
+- `/admin/giris` — Admin girişi
+- `/admin/dashboard` — Kontrol paneli
+- `/admin/kategoriler`, `/admin/hesaplamalar` — Kategori & hesaplama yönetimi
+- `/admin/blog`, `/admin/yorumlar` — Blog & yorum yönetimi
+- `/admin/mesajlar` — Geri bildirim yönetimi
+- `/admin/medya` — Medya galerisi
+- `/admin/ayarlar`, `/admin/tema` — Site & tema ayarları
+- `/admin/trafik` — Trafik istatistikleri
+- `/admin/kullanicilar` — Kullanıcı yönetimi
+- `/admin/icerik-planlama` — İçerik takvimi
+- `/admin/hikayeler` — Story (hikaye) yönetimi
 
-```sh
-brew install supabase/tap/supabase
-```
+## Veritabanı Şeması
 
-To install the beta release channel:
+Ana tablolar: `users`, `categories`, `calculations`, `blog_posts`, `comments`, `feedback`, `media`, `traffic_stats`, `site_settings`, `search_history`, `sessions`, `refresh_tokens`, `stories`, `page_views`.
 
-```sh
-brew install supabase/tap/supabase-beta
-brew link --overwrite supabase-beta
-```
+Migration dosyaları: `server/migrations/` (SQL) ve `database/drizzle/` (Drizzle).
 
-To upgrade:
+## Güvenlik
 
-```sh
-brew upgrade supabase
-```
+- **JWT** access (15dk) + refresh (7g) token'ları, `httpOnly` cookie'lerde
+- **bcrypt** + opsiyonel **PASSWORD_PEPPER** ile parola hashleme
+- **CSRF** koruması (double-submit cookie pattern)
+- **Helmet** ile CSP nonce (prod) + HSTS + X-Frame-Options
+- **CORS** origin allowlist (vercel.app preview'ları + localhost)
+- **Rate Limiting**: api (60/dk), login (5/15dk), upload (10/saat)
+- **Input validation** (Zod) + **DOMPurify** (XSS)
+- **Row Level Security** (Supabase RLS) opsiyonel
 
-</details>
+## Lisans
 
-<details>
-  <summary><b>Windows</b></summary>
-
-Available via [Scoop](https://scoop.sh). To install:
-
-```powershell
-scoop bucket add supabase https://github.com/supabase/scoop-bucket.git
-scoop install supabase
-```
-
-To upgrade:
-
-```powershell
-scoop update supabase
-```
-
-</details>
-
-<details>
-  <summary><b>Linux</b></summary>
-
-Available via [Homebrew](https://brew.sh) and Linux packages.
-
-#### via Homebrew
-
-To install:
-
-```sh
-brew install supabase/tap/supabase
-```
-
-To upgrade:
-
-```sh
-brew upgrade supabase
-```
-
-#### via Linux packages
-
-Linux packages are provided in [Releases](https://github.com/supabase/cli/releases). To install, download the `.apk`/`.deb`/`.rpm`/`.pkg.tar.zst` file depending on your package manager and run the respective commands.
-
-```sh
-sudo apk add --allow-untrusted <...>.apk
-```
-
-```sh
-sudo dpkg -i <...>.deb
-```
-
-```sh
-sudo rpm -i <...>.rpm
-```
-
-```sh
-sudo pacman -U <...>.pkg.tar.zst
-```
-
-</details>
-
-<details>
-  <summary><b>Other Platforms</b></summary>
-
-You can also install the CLI via [go modules](https://go.dev/ref/mod#go-install) without the help of package managers.
-
-```sh
-go install github.com/supabase/cli@latest
-```
-
-Add a symlink to the binary in `$PATH` for easier access:
-
-```sh
-ln -s "$(go env GOPATH)/bin/cli" /usr/bin/supabase
-```
-
-This works on other non-standard Linux distros.
-
-</details>
-
-<details>
-  <summary><b>Community Maintained Packages</b></summary>
-
-Available via [pkgx](https://pkgx.sh/). Package script [here](https://github.com/pkgxdev/pantry/blob/main/projects/supabase.com/cli/package.yml).
-To install in your working directory:
-
-```bash
-pkgx install supabase
-```
-
-Available via [Nixpkgs](https://nixos.org/). Package script [here](https://github.com/NixOS/nixpkgs/blob/master/pkgs/development/tools/supabase-cli/default.nix).
-
-</details>
-
-### Run the CLI
-
-```bash
-supabase bootstrap
-```
-
-Or using npx:
-
-```bash
-npx supabase bootstrap
-```
-
-The bootstrap command will guide you through the process of setting up a Supabase project using one of the [starter](https://github.com/supabase-community/supabase-samples/blob/main/samples.json) templates.
-
-## Docs
-
-Command & config reference can be found [here](https://supabase.com/docs/reference/cli/about).
-
-## Breaking changes
-
-We follow semantic versioning for changes that directly impact CLI commands, flags, and configurations.
-
-However, due to dependencies on other service images, we cannot guarantee that schema migrations, seed.sql, and generated types will always work for the same CLI major version. If you need such guarantees, we encourage you to pin a specific version of CLI in package.json.
-
-## Developing
-
-To run from source:
-
-```sh
-# Go >= 1.22
-go run . help
-```
+MIT

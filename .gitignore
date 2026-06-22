@@ -60,6 +60,13 @@ ts-check-output*.txt
 build.log
 build-client-output.txt
 build-server-output.txt
+build-after-*.txt
+build-current.txt
+lint-*.txt
+vitest-*.txt
+
+# Bundle visualizer
+dist/stats.html
 
 # Root-level test scripts
 test-*.js
@@ -104,3 +111,11 @@ attached_assets/
 
 # Backup files
 *.backup
+
+# Test coverage
+coverage/
+*.lcov
+
+# Docker overrides (real config in repo)
+docker-compose.override.yml
+Dockerfile.local

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useMemo } from 'react';
 import { Switch, Route, useLocation } from 'wouter';
 import { queryClient } from './lib/queryClient';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -169,6 +169,9 @@ function Router() {
 }
 
 function App() {
+  const routerElement = useMemo(() => <Router />, []);
+  const pwaBannerElement = useMemo(() => <PwaInstallBanner />, []);
+
   return (
     <React.Fragment>
       <HelmetProvider>
@@ -181,8 +184,8 @@ function App() {
                   <ContactProvider>
                     <SEOProvider>
                       <SettingsProvider>
-                        <Router />
-                        <PwaInstallBanner />
+                        {routerElement}
+                        {pwaBannerElement}
                       </SettingsProvider>
                     </SEOProvider>
                   </ContactProvider>

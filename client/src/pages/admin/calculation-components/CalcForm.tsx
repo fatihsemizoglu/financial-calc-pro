@@ -11,7 +11,6 @@ import {
   Terminal,
   Loader2,
   Upload,
-  Image as ImageIcon,
 } from 'lucide-react';
 import { slugify } from '@/lib/slugify';
 import { CalculationResultEditor } from '@/components/CalculationResultEditor';
@@ -29,7 +28,6 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import type { Calculation, InsertCalculation, Category } from '@shared/schema';
-import { useToast } from '@/hooks/use-toast';
 
 interface CalcFormProps {
   dialogOpen: boolean;
@@ -173,7 +171,6 @@ export function CalcForm({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const { toast } = useToast();
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

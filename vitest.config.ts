@@ -19,11 +19,19 @@ export default defineConfig({
       include: ['client/src/lib/**', 'server/lib/**'],
       exclude: ['**/*.test.*', '**/node_modules/**'],
     },
+    server: {
+      deps: {
+        // Skip processing optional dependencies that may not be installed
+        external: ['resend'],
+      },
+    },
   },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'client/src'),
       '@shared': path.resolve(__dirname, 'shared'),
+      // Alias resend to a stub for tests (optional package)
+      resend: path.resolve(__dirname, 'test-stubs/resend-stub.ts'),
     },
   },
 });

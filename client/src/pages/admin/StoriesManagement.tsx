@@ -8,7 +8,7 @@ import { StoriesStats } from './stories/StoriesStats';
 import { StoriesList, type StoryListItem } from './stories/StoriesList';
 import { StoriesForm } from './stories/StoriesForm';
 
-interface Story extends StoryListItem {}
+type Story = StoryListItem;
 
 const EMPTY_FORM = {
   title: '',

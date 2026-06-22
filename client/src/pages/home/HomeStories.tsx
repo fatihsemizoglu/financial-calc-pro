@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Link, useLocation } from 'wouter';
+import { useLocation } from 'wouter';
 import { X, ChevronLeft, ChevronRight, ExternalLink, Pause, Play, Sparkles } from 'lucide-react';
 
 interface Story {

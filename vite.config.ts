@@ -20,11 +20,12 @@ function getDefineConfig() {
     process.env.VITE_API_URL || 'https://financialcalcpro.vercel.app/api',
   );
 
-  // Log for debugging
-  console.log('[Vite Build] Environment variables loaded:');
-  console.log('  VITE_API_URL:', process.env.VITE_API_URL);
-  console.log('  SUPABASE_URL:', process.env.SUPABASE_URL);
-  console.log('[Vite Build] Define config:', define);
+  if (process.env.NODE_ENV !== 'production') {
+    console.log('[Vite Build] Environment variables loaded:');
+    console.log('  VITE_API_URL:', process.env.VITE_API_URL);
+    console.log('  SUPABASE_URL:', process.env.SUPABASE_URL);
+    console.log('[Vite Build] Define config:', define);
+  }
 
   return define;
 }
@@ -128,25 +129,57 @@ export default defineConfig({
       ],
       output: {
         // Manual chunk splitting for better caching
-        manualChunks: {
+        manualChunks: (id) => {
+          if (!id.includes('node_modules')) return undefined;
+
           // Vendor chunks
-          'react-vendor': ['react', 'react-dom'],
-          'react-query-vendor': ['@tanstack/react-query'],
-          'ui-icons': ['lucide-react'],
-          'animation-vendor': ['framer-motion'],
-          'router-vendor': ['wouter'],
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/scheduler/')
+          ) {
+            return 'react-vendor';
+          }
+          if (id.includes('node_modules/@tanstack/react-query')) {
+            return 'react-query-vendor';
+          }
+          if (id.includes('node_modules/lucide-react')) {
+            return 'ui-icons';
+          }
+          if (id.includes('node_modules/framer-motion')) {
+            return 'animation-vendor';
+          }
+          if (id.includes('node_modules/wouter')) {
+            return 'router-vendor';
+          }
+          if (id.includes('node_modules/@tiptap')) {
+            return 'tiptap-vendor';
+          }
+          if (id.includes('node_modules/recharts')) {
+            return 'charts-vendor';
+          }
+          if (id.includes('node_modules/dompurify')) {
+            return 'sanitize-vendor';
+          }
+
           // Component chunks
-          'admin-dashboard': ['./client/src/pages/admin/Dashboard.tsx'],
-          'admin-blog': ['./client/src/pages/admin/BlogManagement.tsx'],
-          'admin-calculations': ['./client/src/pages/admin/Calculations.tsx'],
-          'admin-categories': ['./client/src/pages/admin/Categories.tsx'],
-          'admin-settings': ['./client/src/pages/admin/Settings.tsx'],
-          'ui-components': [
-            './client/src/components/ui/button.tsx',
-            './client/src/components/ui/card.tsx',
-            './client/src/components/ui/dialog.tsx',
-            './client/src/components/ui/input.tsx',
-          ],
+          if (id.includes('client/src/pages/admin/Dashboard.tsx')) {
+            return 'admin-dashboard';
+          }
+          if (id.includes('client/src/pages/admin/BlogManagement.tsx')) {
+            return 'admin-blog';
+          }
+          if (id.includes('client/src/pages/admin/Calculations.tsx')) {
+            return 'admin-calculations';
+          }
+          if (id.includes('client/src/pages/admin/Categories.tsx')) {
+            return 'admin-categories';
+          }
+          if (id.includes('client/src/pages/admin/Settings.tsx')) {
+            return 'admin-settings';
+          }
+
+          return undefined;
         },
         // Optimize chunk names for better caching
         chunkFileNames: 'assets/js/[name]-[hash].js',

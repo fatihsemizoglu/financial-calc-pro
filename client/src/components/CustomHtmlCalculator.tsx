@@ -31,6 +31,13 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
             isInitializedRef.current = true;
           }
         }
+        if (event.data.type === 'print') {
+          try {
+            iframeRef.current.contentWindow?.print();
+          } catch (e) {
+            console.error('Print failed:', e);
+          }
+        }
       }
     };
 

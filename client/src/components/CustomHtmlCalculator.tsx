@@ -230,21 +230,25 @@ ${autoResizeScript}
       if (iframeDoc?.body) {
         const buttons = iframeDoc.querySelectorAll('button');
         buttons.forEach((btn) => {
-          btn.style.background = '#2563eb';
-          btn.style.color = 'white';
-          btn.style.fontWeight = '600';
-          btn.style.padding = '10px 20px';
-          btn.style.borderRadius = '8px';
-          btn.style.border = 'none';
-          btn.style.cursor = 'pointer';
+          const b = btn as HTMLButtonElement;
+          if (b.closest('.btn-corp')) return;
+          b.style.background = '#2563eb';
+          b.style.color = 'white';
+          b.style.fontWeight = '600';
+          b.style.padding = '10px 20px';
+          b.style.borderRadius = '8px';
+          b.style.border = 'none';
+          b.style.cursor = 'pointer';
         });
 
-        const labels = iframeDoc.querySelectorAll('label');
-        labels.forEach((lbl) => {
-          lbl.style.fontWeight = '600';
-          lbl.style.color = '#0f172a';
-          lbl.style.display = 'block';
-          lbl.style.marginBottom = '4px';
+        const lbls = iframeDoc.querySelectorAll('label');
+        lbls.forEach((lbl) => {
+          const el = lbl as HTMLLabelElement;
+          if (el.closest('.r-opt')) return;
+          el.style.fontWeight = '600';
+          el.style.color = '#0f172a';
+          el.style.display = 'block';
+          el.style.marginBottom = '4px';
         });
 
         const body = iframeDoc.body;

@@ -706,13 +706,14 @@ export default function CalculationDetail() {
         />
 
         {/* OCR Scanner banner (only for payroll-like calculations) */}
-        {/net[-_]?maas|maaş|brüt|sgk/i.test(calculation.title) && (
-          <div className="container mx-auto px-4 -mt-2 mb-2">
-            <div className="max-w-4xl mx-auto flex items-center justify-center">
-              <ScanLauncher variant="inline" label="📷 Bordro fotoğrafından otomatik doldur" />
+        {slug !== 'issizlik-maasi-hesaplama' &&
+          /net[-_]?maas|maaş|brüt|sgk/i.test(calculation.title) && (
+            <div className="container mx-auto px-4 -mt-2 mb-2">
+              <div className="max-w-4xl mx-auto flex items-center justify-center">
+                <ScanLauncher variant="inline" label="📷 Bordro fotoğrafından otomatik doldur" />
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         <div className="container mx-auto px-4 pb-12">
           {/* Centered layout - similar to BlogDetail */}
@@ -803,17 +804,65 @@ export default function CalculationDetail() {
                       dangerouslySetInnerHTML={{
                         __html: DOMPurify.sanitize(calculation.explanation, {
                           ALLOWED_TAGS: [
-                            'p', 'br', 'strong', 'em', 'b', 'i', 'u', 's',
-                            'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-                            'ul', 'ol', 'li',
-                            'a', 'span', 'div',
-                            'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
-                            'code', 'pre', 'kbd', 'samp',
-                            'blockquote', 'q', 'cite',
-                            'hr', 'img',
-                            'sup', 'sub', 'mark', 'small',
+                            'p',
+                            'br',
+                            'strong',
+                            'em',
+                            'b',
+                            'i',
+                            'u',
+                            's',
+                            'h1',
+                            'h2',
+                            'h3',
+                            'h4',
+                            'h5',
+                            'h6',
+                            'ul',
+                            'ol',
+                            'li',
+                            'a',
+                            'span',
+                            'div',
+                            'table',
+                            'thead',
+                            'tbody',
+                            'tfoot',
+                            'tr',
+                            'th',
+                            'td',
+                            'caption',
+                            'colgroup',
+                            'col',
+                            'code',
+                            'pre',
+                            'kbd',
+                            'samp',
+                            'blockquote',
+                            'q',
+                            'cite',
+                            'hr',
+                            'img',
+                            'sup',
+                            'sub',
+                            'mark',
+                            'small',
                           ],
-                          ALLOWED_ATTR: ['href', 'title', 'target', 'rel', 'class', 'style', 'src', 'alt', 'width', 'height', 'colspan', 'rowspan', 'id'],
+                          ALLOWED_ATTR: [
+                            'href',
+                            'title',
+                            'target',
+                            'rel',
+                            'class',
+                            'style',
+                            'src',
+                            'alt',
+                            'width',
+                            'height',
+                            'colspan',
+                            'rowspan',
+                            'id',
+                          ],
                           ALLOW_DATA_ATTR: false,
                         }),
                       }}

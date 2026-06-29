@@ -33,7 +33,34 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
         }
         if (event.data.type === 'print') {
           try {
-            iframeRef.current.contentWindow?.print();
+            const iframeDoc = iframeRef.current?.contentDocument;
+            if (!iframeDoc) return;
+
+            const styles = Array.from(iframeDoc.querySelectorAll('style'))
+              .map((s) => s.textContent)
+              .join('');
+
+            const results = iframeDoc.getElementById('results-section');
+            const infoBoxes = Array.from(iframeDoc.querySelectorAll('.info-box'))
+              .map((el) => el.outerHTML)
+              .join('');
+            const title = iframeDoc.title || 'Rapor';
+
+            const content = results ? results.innerHTML : iframeDoc.body.innerHTML;
+            const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
+<style>body{font-family:Inter,sans-serif;padding:24px;color:#0f172a;background:#fff}@media print{body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+<style>${styles}</style></head>
+<body><div style="max-width:780px;margin:0 auto">${content}${infoBoxes}</div></body></html>`;
+
+            const w = window.open('', '_blank');
+            if (w) {
+              w.document.write(html);
+              w.document.close();
+              w.focus();
+              setTimeout(() => {
+                w.print();
+              }, 300);
+            }
           } catch (e) {
             console.error('Print failed:', e);
           }
@@ -194,7 +221,6 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
   <style>
     body {
       margin: 0 !important;
-      padding: 4px !important;
       overflow-x: hidden !important;
     }
   </style>`;
@@ -235,29 +261,6 @@ ${autoResizeScript}
       const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
 
       if (iframeDoc?.body) {
-        const buttons = iframeDoc.querySelectorAll('button');
-        buttons.forEach((btn) => {
-          const b = btn as HTMLButtonElement;
-          if (b.closest('.btn-corp')) return;
-          b.style.background = '#2563eb';
-          b.style.color = 'white';
-          b.style.fontWeight = '600';
-          b.style.padding = '10px 20px';
-          b.style.borderRadius = '8px';
-          b.style.border = 'none';
-          b.style.cursor = 'pointer';
-        });
-
-        const lbls = iframeDoc.querySelectorAll('label');
-        lbls.forEach((lbl) => {
-          const el = lbl as HTMLLabelElement;
-          if (el.closest('.r-opt')) return;
-          el.style.fontWeight = '600';
-          el.style.color = '#0f172a';
-          el.style.display = 'block';
-          el.style.marginBottom = '4px';
-        });
-
         const body = iframeDoc.body;
         const html = iframeDoc.documentElement;
         const height = Math.max(

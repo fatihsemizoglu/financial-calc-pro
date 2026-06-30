@@ -176,10 +176,21 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
           }
         }
       }
+      function fixLayout() {
+        var kpiCard = document.getElementById('kpiGrid');
+        var results = document.getElementById('results');
+        if (kpiCard && results) {
+          var kpiParent = kpiCard.closest('.card');
+          if (kpiParent && kpiParent.nextElementSibling !== results) {
+            results.parentNode.insertBefore(kpiParent, results.nextSibling);
+          }
+        }
+      }
       if (document.readyState === 'complete' || document.readyState === 'interactive') {
         addRecalcButtons();
+        fixLayout();
       } else {
-        document.addEventListener('DOMContentLoaded', addRecalcButtons);
+        document.addEventListener('DOMContentLoaded', function(){addRecalcButtons();fixLayout();});
       }
       function sendHeight() {
         const body = document.body;

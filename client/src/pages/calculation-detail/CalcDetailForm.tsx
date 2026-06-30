@@ -147,10 +147,10 @@ export function CalcDetailForm({
                   onClick={onReset}
                   variant="outline"
                   size="lg"
-                  className="h-12 px-4 rounded-xl border-slate-300 hover:border-slate-400"
-                  aria-label="Formu sıfırla"
+                  className="h-12 px-5 rounded-xl border-slate-300 hover:border-slate-400 gap-2"
                 >
                   <RotateCcw className="h-4 w-4" />
+                  Yeniden Hesapla
                 </Button>
               )}
             </motion.div>

@@ -8,9 +8,12 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const SUPA_URL = process.env.SUPABASE_URL;
-const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRraGJocnhwa2Z6dGthbXlpZGRyIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2NjU1MTY3NiwiZXhwIjoyMDgyMTI3Njc2fQ.Zl3uSwURoqV-hjFjVeLIP4JnFPsnFVlF0_ztNKI6ZZE';
+const SUPA_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRraGJocnhwa2Z6dGthbXlpZGRyIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2NjU1MTY3NiwiZXhwIjoyMDgyMTI3Njc2fQ.Zl3uSwURoqV-hjFjVeLIP4JnFPsnFVlF0_ztNKI6ZZE';
 
-const sb = createClient(SUPA_URL, SUPA_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
+const sb = createClient(SUPA_URL, SUPA_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
 
 // ============================================================================
 // COMMON CSS (site brand: violet/fuchsia/indigo, glassmorphism, light theme)
@@ -50,7 +53,7 @@ h1 .brand{background:linear-gradient(135deg,#8b5cf6 0%,#d946ef 50%,#6366f1 100%)
 label.field{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:#475569;font-size:.85rem;font-weight:600}
 label.field .ico{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(217,70,239,.12));color:#8b5cf6;font-size:.95rem}
 .input-wrap{position:relative;display:flex;align-items:center}
-input[type="text"],input[type="number"],select{width:100%;padding:11px 52px 11px 14px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;color:#0f172a;font-size:1.05rem;font-weight:700;transition:all .25s;font-family:inherit}
+input[type="text"],input[type="number"],select{width:100%;padding:11px 52px 11px 14px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;color:#000;font-size:1.05rem;font-weight:700;transition:all .25s;font-family:inherit}
 input[type="number"]{-moz-appearance:textfield}
 input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 input:focus,select:focus{outline:none;border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.15)}
@@ -126,7 +129,19 @@ select{padding-right:14px;appearance:none;background-image:url("data:image/svg+x
 // ============================================================================
 // TEMPLATE: Generate complete HTML for a calculator
 // ============================================================================
-function makeHtml({ title, brandText, subtitle, pill, formHtml, resultsHtml, jsLogic, formulaHtml, infoBox, totalAmountLabel, inputsToCheck }) {
+function makeHtml({
+  title,
+  brandText,
+  subtitle,
+  pill,
+  formHtml,
+  resultsHtml,
+  jsLogic,
+  formulaHtml,
+  infoBox,
+  totalAmountLabel,
+  inputsToCheck,
+}) {
   return `<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -336,7 +351,7 @@ const kdvHtml = makeHtml({
       else { headlineLabel.textContent = 'KDV Tutarından Matrah'; headlineValue.textContent = formatCurrency(haric); headlineSub.innerHTML = 'Matrah + <b>' + formatCurrency(kdv) + '</b> KDV = <b>' + formatCurrency(dahil) + '</b>'; }
     }
     calc();
-  `
+  `,
 });
 
 // ============================================================================
@@ -449,7 +464,7 @@ const tevkifatHtml = makeHtml({
       document.getElementById('sellerPayment').textContent = formatCurrency(sellerPayment);
     }
     calc();
-  `
+  `,
 });
 
 // ============================================================================
@@ -472,7 +487,7 @@ const karHtml = makeHtml({
       <div class="input-group">
         <label class="field"><span class="ico">📦</span> Adet</label>
         <div class="input-wrap">
-          <input type="number" id="adet" placeholder="0" />
+          <input type="text" inputmode="numeric" id="adet" placeholder="0" />
           <span class="unit">adet</span>
         </div>
       </div>
@@ -653,7 +668,7 @@ const karHtml = makeHtml({
         <li><strong>Toplam Kâr:</strong> Birim Kârı × Adet</li>
       </ul>
     </div>
-  `
+  `,
 });
 
 // ============================================================================
@@ -776,7 +791,7 @@ const mesaiHtml = makeHtml({
       document.getElementById('headlineSub').innerHTML = 'Maaş <b>' + formatCurrency(salary) + '</b> + Mesai <b>' + formatCurrency(grossOvertime) + '</b>';
     }
     calc();
-  `
+  `,
 });
 
 // ============================================================================
@@ -914,7 +929,7 @@ const smmakbuzHtml = makeHtml({
         <li><strong>5.</strong> Tahsil tutarı = Net Ücret + KDV</li>
       </ul>
     </div>
-  `
+  `,
 });
 
 // ============================================================================
@@ -930,8 +945,15 @@ const calculators = [
 
 console.log('🔍 Fetching IDs...');
 for (const c of calculators) {
-  const { data, error } = await sb.from('calculations').select('id, title').eq('slug', c.slug).single();
-  if (error) { console.log('❌', c.slug, error.message); process.exit(1); }
+  const { data, error } = await sb
+    .from('calculations')
+    .select('id, title')
+    .eq('slug', c.slug)
+    .single();
+  if (error) {
+    console.log('❌', c.slug, error.message);
+    process.exit(1);
+  }
   c.id = data.id;
   writeFileSync('redesigned-' + c.slug + '.html', c.html);
   console.log('   ✓', data.title, '| HTML:', c.html.length, 'bytes');
@@ -939,10 +961,14 @@ for (const c of calculators) {
 
 console.log('\n🚀 Pushing to DB...');
 for (const c of calculators) {
-  const { error } = await sb.from('calculations')
+  const { error } = await sb
+    .from('calculations')
     .update({ custom_html: c.html, updated_at: new Date().toISOString() })
     .eq('id', c.id);
-  if (error) { console.log('❌', c.slug, error.message); process.exit(1); }
+  if (error) {
+    console.log('❌', c.slug, error.message);
+    process.exit(1);
+  }
   console.log('   ✅', c.slug);
 }
 

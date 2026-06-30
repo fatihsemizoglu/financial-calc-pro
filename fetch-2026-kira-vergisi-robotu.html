@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 Kira Gelir Vergisi Hesaplama</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f2f6fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 20px;
+        }
+        .card {
+            max-width: 680px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 32px 28px;
+            box-shadow: 0 20px 40px -12px rgba(0, 20, 30, 0.2);
+            border: 1px solid rgba(0, 20, 30, 0.05);
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0b1e33;
+            margin: 0 0 4px 0;
+        }
+        .subhead {
+            font-size: 0.95rem;
+            color: #2a4a6e;
+            margin: 0 0 28px 0;
+            padding: 10px 16px;
+            background: #eef5ff;
+            border-radius: 14px;
+            border-left: 4px solid #2a7de1;
+        }
+        .row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+        .row label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1e3a5f;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            background: #f8faff;
+            border: 1px solid #d9e2ef;
+            border-radius: 14px;
+            padding: 0 16px;
+            transition: 0.15s;
+        }
+        .input-group:focus-within {
+            border-color: #2a7de1;
+            box-shadow: 0 0 0 3px rgba(42, 125, 225, 0.15);
+            background: #ffffff;
+        }
+        .input-group span {
+            color: #3a5670;
+            font-weight: 500;
+            padding-right: 8px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 0;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #0b1e33;
+            outline: none;
+        }
+        .input-group input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .input-group input[type="number"]::-webkit-outer-spin-button,
+        .input-group input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: #f8faff;
+            padding: 12px 18px;
+            border-radius: 16px;
+            border: 1px solid #d9e2ef;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #1e3a5f;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 30px;
+            transition: 0.1s;
+        }
+        .radio-group label:hover {
+            background: #e9edf4;
+        }
+        .radio-group input[type="radio"] {
+            accent-color: #2a7de1;
+            width: 18px;
+            height: 18px;
+            margin: 0;
+        }
+
+        .expense-box {
+            background: #f8faff;
+            border-radius: 16px;
+            padding: 18px 18px;
+            margin-top: 6px;
+            border: 1px dashed #b8cee8;
+        }
+        .expense-box .row:last-child {
+            margin-bottom: 0;
+        }
+        .expense-box .row {
+            margin-bottom: 14px;
+        }
+
+        .result-area {
+            background: #0b1e33;
+            border-radius: 20px;
+            padding: 24px 22px;
+            margin-top: 28px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .result-item .label {
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+        .result-item .value {
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: -0.01em;
+        }
+        .result-item.total .value {
+            font-size: 1.6rem;
+            color: #7bb3ff;
+            font-weight: 700;
+        }
+        .result-item.total {
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+            margin-top: 6px;
+            padding-top: 14px;
+            border-bottom: none;
+        }
+        .result-item .value.negative {
+            color: #ffb3b3;
+        }
+        .result-item .value.zero {
+            color: #a0b8cf;
+        }
+
+        .footnote {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #4a6a8a;
+            background: #f0f6ff;
+            padding: 12px 18px;
+            border-radius: 14px;
+            line-height: 1.6;
+        }
+        .footnote strong {
+            color: #0b1e33;
+        }
+        .badge-warning {
+            background: #ffedd5;
+            color: #9a3412;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>🏠 2026 Kira Vergisi Robotu</h1>
+    <div class="subhead">
+        ⚡ Konut için <strong>58.000 TL</strong> istisna · İşyeri için istisna yoktur.
+    </div>
+
+    <!-- Yıllık Kira Geliri -->
+    <div class="row">
+        <label>Yıllık Kira Geliri (brüt)</label>
+        <div class="input-group">
+            <span>₺</span>
+            <input type="number" id="yillikKira" value="360000" min="0" step="1000">
+        </div>
+    </div>
+
+    <!-- EMLAK TÜRÜ (YENİ) -->
+    <div class="row">
+        <label>Emlak Türü</label>
+        <div class="radio-group">
+            <label>
+                <input type="radio" name="emlakTuru" value="konut" checked>
+                🏡 Konut (Mesken)
+            </label>
+            <label>
+                <input type="radio" name="emlakTuru" value="isyeri">
+                🏢 İşyeri (Ticari)
+            </label>
+        </div>
+    </div>
+
+    <!-- Gider Yöntemi -->
+    <div class="row">
+        <label>Gider Yöntemi</label>
+        <div class="radio-group">
+            <label>
+                <input type="radio" name="giderYontem" value="goturu" checked>
+                ⚡ Götürü (%15)
+            </label>
+            <label>
+                <input type="radio" name="giderYontem" value="gercek">
+                📋 Gerçek Gider
+            </label>
+        </div>
+    </div>
+
+    <!-- Gerçek Giderler (sadece gerçek gider seçiliyken görünür) -->
+    <div id="gercekGiderAlan" class="expense-box" style="display: none;">
+        <div class="row">
+            <label>🏦 Kredi Faizleri (yıllık)</label>
+            <div class="input-group">
+                <span>₺</span>
+                <input type="number" id="krediFaiz" value="0" min="0" step="1000">
+            </div>
+        </div>
+        <div class="row">
+            <label>🛡️ Sigorta + DASK + Emlak Vergisi (yıllık)</label>
+            <div class="input-group">
+                <span>₺</span>
+                <input type="number" id="sigortaVergi" value="0" min="0" step="1000">
+            </div>
+        </div>
+        <div class="row" style="margin-bottom:0;">
+            <label>🔧 Tadilat / Onarım (belgeli, yıllık)</label>
+            <div class="input-group">
+                <span>₺</span>
+                <input type="number" id="tadilat" value="0" min="0" step="1000">
+            </div>
+        </div>
+        <div style="font-size:0.75rem; color:#3a5670; margin-top: 12px; padding-top: 8px; border-top: 1px solid #d9e2ef;">
+            * İktisap bedelinin %5'i gibi diğer giderler bu hesaplamaya dahil değildir.
+        </div>
+    </div>
+
+    <!-- Sonuçlar -->
+    <div class="result-area" id="sonucAlan">
+        <div class="result-item">
+            <span class="label">📌 Yıllık Kira Geliri</span>
+            <span class="value" id="gelirSonuc">360.000 ₺</span>
+        </div>
+        <div class="result-item">
+            <span class="label" id="istisnaLabel">📉 Yasal İstisna (Düşülür)</span>
+            <span class="value negative" id="istisnaSonuc">-58.000 ₺</span>
+        </div>
+        <div class="result-item">
+            <span class="label" id="giderLabel">📉 %15 Götürü Gider (Düşülür)</span>
+            <span class="value negative" id="giderSonuc">-45.300 ₺</span>
+        </div>
+        <div class="result-item">
+            <span class="label">📊 Kalan Vergi Matrahı</span>
+            <span class="value" id="matrahSonuc">256.700 ₺</span>
+        </div>
+        <div class="result-item total">
+            <span class="label">💰 ÖDENECEK KESİN VERGİ</span>
+            <span class="value" id="vergiSonuc">41.840 ₺</span>
+        </div>
+    </div>
+
+    <div class="footnote">
+        <strong>⚠️ Uyarı:</strong> 
+        <span id="uyariMetni">Bu robot <strong>konut (mesken)</strong> kira geliri içindir.</span>
+        Hesaplama 2026 gelir vergisi tarifesine göre yapılmıştır.
+        Kesin sonuçlar için mali müşavirinize danışın.
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Elementler
+        const yillikKiraInput = document.getElementById('yillikKira');
+        const emlakTuruRadios = document.querySelectorAll('input[name="emlakTuru"]');
+        const giderYontemRadios = document.querySelectorAll('input[name="giderYontem"]');
+        const gercekGiderAlan = document.getElementById('gercekGiderAlan');
+        const krediFaizInput = document.getElementById('krediFaiz');
+        const sigortaVergiInput = document.getElementById('sigortaVergi');
+        const tadilatInput = document.getElementById('tadilat');
+
+        const gelirSonuc = document.getElementById('gelirSonuc');
+        const istisnaSonuc = document.getElementById('istisnaSonuc');
+        const istisnaLabel = document.getElementById('istisnaLabel');
+        const giderSonuc = document.getElementById('giderSonuc');
+        const giderLabel = document.getElementById('giderLabel');
+        const matrahSonuc = document.getElementById('matrahSonuc');
+        const vergiSonuc = document.getElementById('vergiSonuc');
+        const uyariMetni = document.getElementById('uyariMetni');
+
+        const GOTURU_ORAN = 0.15;
+        const KONUT_ISTISNA = 58000;
+
+        // 2026 tarifesi (ücret dışı)
+        const DILIMLER = [
+            { alt: 0, ust: 190000, oran: 0.15 },
+            { alt: 190000, ust: 400000, oran: 0.20 },
+            { alt: 400000, ust: 1000000, oran: 0.27 },
+            { alt: 1000000, ust: 5300000, oran: 0.35 },
+            { alt: 5300000, ust: Infinity, oran: 0.40 }
+        ];
+
+        function formatTL(deger) {
+            return Math.round(deger).toLocaleString('tr-TR') + ' ₺';
+        }
+
+        function hesaplaVergi(matrah) {
+            if (matrah <= 0) return 0;
+            let kalan = matrah;
+            let toplam = 0;
+            let oncekiUst = 0;
+            for (const dilim of DILIMLER) {
+                if (kalan <= 0) break;
+                const aralik = Math.min(kalan, dilim.ust - oncekiUst);
+                if (aralik > 0) {
+                    toplam += aralik * dilim.oran;
+                    kalan -= aralik;
+                }
+                oncekiUst = dilim.ust;
+            }
+            return toplam;
+        }
+
+        function hesapla() {
+            // 1. Gelir
+            let gelir = parseFloat(yillikKiraInput.value.replace(/,/g, '')) || 0;
+            if (gelir < 0) gelir = 0;
+
+            // 2. Emlak Türü (Konut mu, İşyeri mi?)
+            let emlakTuru = 'konut';
+            for (const radio of emlakTuruRadios) {
+                if (radio.checked) { emlakTuru = radio.value; break; }
+            }
+
+            // 3. İstisna Belirleme (KONUT ise 58.000, İŞYERİ ise 0)
+            const istisna = (emlakTuru === 'konut') ? KONUT_ISTISNA : 0;
+
+            // 4. Gider Yöntemi
+            let secilenYontem = 'goturu';
+            for (const radio of giderYontemRadios) {
+                if (radio.checked) { secilenYontem = radio.value; break; }
+            }
+
+            // Gerçek gider alanını göster/gizle
+            gercekGiderAlan.style.display = (secilenYontem === 'gercek') ? 'block' : 'none';
+
+            // 5. Gider hesapla
+            let gider = 0;
+            let giderAciklama = '';
+            if (secilenYontem === 'goturu') {
+                // Götürü: İstisna düşüldükten sonraki kalanın %15'i
+                const istisnaSonrasi = Math.max(0, gelir - istisna);
+                gider = istisnaSonrasi * GOTURU_ORAN;
+                giderAciklama = '%15 Götürü Gider (Düşülür)';
+            } else {
+                const kredi = parseFloat(krediFaizInput.value.replace(/,/g, '')) || 0;
+                const sigorta = parseFloat(sigortaVergiInput.value.replace(/,/g, '')) || 0;
+                const tadilat = parseFloat(tadilatInput.value.replace(/,/g, '')) || 0;
+                gider = kredi + sigorta + tadilat;
+                giderAciklama = 'Gerçek Giderler (Düşülür)';
+            }
+
+            // 6. Matrah = Gelir - İstisna - Gider
+            let matrah = gelir - istisna - gider;
+            if (matrah < 0) matrah = 0;
+
+            // 7. Vergi
+            const vergi = hesaplaVergi(matrah);
+
+            // 8. Sonuçları ekrana yaz
+            gelirSonuc.textContent = formatTL(gelir);
+
+            // İstisna satırını güncelle
+            if (istisna === 0) {
+                istisnaLabel.textContent = '🚫 Yasal İstisna (Uygulanmaz)';
+                istisnaSonuc.textContent = '0 ₺';
+                istisnaSonuc.className = 'value zero';
+            } else {
+                istisnaLabel.textContent = '📉 Yasal İstisna (Düşülür)';
+                istisnaSonuc.textContent = '-' + formatTL(istisna);
+                istisnaSonuc.className = 'value negative';
+            }
+
+            // Gider satırı
+            giderLabel.textContent = '📉 ' + giderAciklama;
+            giderSonuc.textContent = '-' + formatTL(gider);
+            giderSonuc.className = 'value negative';
+
+            matrahSonuc.textContent = formatTL(matrah);
+            vergiSonuc.textContent = formatTL(vergi);
+
+            // Uyarı metnini güncelle
+            if (emlakTuru === 'konut') {
+                uyariMetni.innerHTML = 'Bu robot <strong>konut (mesken)</strong> kira geliri içindir.';
+            } else {
+                uyariMetni.innerHTML = 'Bu robot <strong>işyeri (ticari)</strong> kira geliri içindir. 58.000 TL istisna <strong>uygulanmaz</strong>.';
+            }
+        }
+
+        // Event listener'lar
+        const inputs = [yillikKiraInput, krediFaizInput, sigortaVergiInput, tadilatInput];
+        for (const inp of inputs) {
+            inp.addEventListener('input', hesapla);
+        }
+        // Radio grupları
+        const allRadios = [...emlakTuruRadios, ...giderYontemRadios];
+        for (const radio of allRadios) {
+            radio.addEventListener('change', hesapla);
+        }
+
+        // İlk hesaplamayı yap
+        hesapla();
+    })();
+</script>
+</body>
+</html>

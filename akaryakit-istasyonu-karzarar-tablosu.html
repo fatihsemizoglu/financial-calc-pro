@@ -1,0 +1,2401 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Akaryakıt İstasyonu Kar/Zarar Hesaplama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+        min-height: 100vh;
+        padding: 24px 16px 32px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .container {
+        position: relative;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #1e3a5f;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        margin-bottom: 8px;
+      }
+      .pill .dot {
+        width: 7px;
+        height: 7px;
+        background: #14532d;
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 10px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      .page-header {
+        text-align: center;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -16px -32px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 42, 84, 0.08) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          rgba(15, 42, 84, 0.08) 100%
+        );
+        border-radius: 24px;
+        filter: blur(40px);
+        opacity: 0.9;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        font-size: clamp(1.5rem, 3.5vw, 2rem);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.88rem;
+        max-width: 520px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 8px;
+        overflow: hidden;
+      }
+      .card:last-child {
+        margin-bottom: 0;
+      }
+      .card-head {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        padding: 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #14532d;
+        border-radius: 6px 6px 0 0;
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.3px;
+      }
+      .card-head .head-title .ico {
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+      .card-head .head-val {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .card-body {
+        padding: 14px 16px;
+      }
+      .card-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1.5px solid #e2e8f0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card-title .ico {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        color: #fff;
+        font-size: 0.7rem;
+        flex-shrink: 0;
+        border-radius: 3px;
+      }
+      input[type='text'] {
+        padding: 8px 12px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        color: #0f172a;
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: all 0.2s;
+        font-family: 'Inter', sans-serif;
+        outline: none;
+        max-width: 100%;
+        width: 140px;
+        text-align: center;
+        box-sizing: border-box;
+      }
+      input[type='text']:hover {
+        border-color: #94a3b8;
+      }
+      input[type='text']:focus {
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+        background: #fff;
+      }
+      input[type='text']::placeholder {
+        color: #94a3b8;
+        font-weight: 400;
+        font-size: 0.82rem;
+      }
+      select {
+        padding: 8px 10px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        color: #0f172a;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: all 0.2s;
+        font-family: inherit;
+        outline: none;
+        appearance: none;
+        background-image: url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%230f2a54' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>\");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        padding-right: 28px;
+      }
+      select:focus {
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 6px 10px;
+        text-align: center;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 0.82rem;
+        vertical-align: middle;
+      }
+      th {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: #f1f5f9;
+        border-bottom: 2px solid #cbd5e1;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      tfoot {
+        background: #f1f5f9;
+      }
+      tfoot td {
+        font-weight: 700;
+        color: #0f2a54;
+        border-top: 2px solid #cbd5e1;
+        font-size: 0.85rem;
+      }
+      .readonly-cell {
+        font-weight: 700;
+        color: #0f2a54;
+        font-size: 0.82rem;
+        font-family: 'JetBrains Mono', monospace;
+        white-space: nowrap;
+      }
+      .result-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+      }
+      .result-table .net-row {
+        background: #f0fdf4 !important;
+      }
+      .result-table .net-row td {
+        color: #14532d;
+        font-weight: 700;
+      }
+      .result-table .grand-row {
+        background: #0f2a54 !important;
+      }
+      .result-table .grand-row td {
+        color: #fff !important;
+        font-weight: 800;
+        border-bottom: none;
+      }
+      .result-section {
+        margin-bottom: 8px;
+      }
+      .result-section h3 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        padding: 6px 12px;
+        margin-bottom: 6px;
+        background: repeating-linear-gradient(
+          45deg,
+          #f1f5f9,
+          #f1f5f9 6px,
+          #e2e8f0 6px,
+          #e2e8f0 12px
+        );
+        border-left: 3px solid #0f2a54;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .tab-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin-bottom: 10px;
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        border: 1px solid #0a1f3d;
+        border-radius: 6px;
+        padding: 3px;
+        box-shadow: 0 2px 6px rgba(15, 42, 84, 0.12);
+      }
+      .tab-btn {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        padding: 8px 10px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.55);
+        border: none;
+        border-radius: 4px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        white-space: nowrap;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        line-height: 1.2;
+      }
+      .tab-btn .tab-ico {
+        font-size: 0.85rem;
+        flex-shrink: 0;
+      }
+      .tab-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+      .tab-btn.active {
+        background: linear-gradient(180deg, #fff, #f1f5f9);
+        color: #0f2a54;
+        font-weight: 800;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+      }
+      .tab-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50%;
+        height: 2px;
+        background: #14532d;
+        border-radius: 1px;
+      }
+      .tab-page {
+        display: none;
+      }
+      .tab-page.active {
+        display: block;
+      }
+      .btn-corp {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 5px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .btn-corp.green {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        border-color: #0d3d22;
+        box-shadow: 0 3px 0 #072615;
+        gap: 8px;
+      }
+      .btn-corp.green:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #072615,
+          0 6px 14px rgba(20, 83, 45, 0.25);
+      }
+      .btn-corp.green:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #072615;
+      }
+      .btn-sm {
+        padding: 4px 10px !important;
+        font-size: 0.72rem !important;
+        width: auto !important;
+        display: inline-flex !important;
+        box-shadow: none !important;
+        letter-spacing: 0.3px !important;
+      }
+      .btn-sm:hover {
+        transform: none !important;
+        box-shadow: none !important;
+      }
+      .btn-sm:active {
+        transform: none !important;
+      }
+      .btn-add {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        padding: 5px 12px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+      }
+      .btn-add:hover {
+        background: #0f2a54;
+      }
+      .btn-del {
+        background: #fee2e2;
+        color: #dc2626;
+        border: none;
+        border-radius: 4px;
+        padding: 4px 10px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.12s;
+        font-family: inherit;
+      }
+      .btn-del:hover {
+        background: #fecaca;
+      }
+      .expense-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      @media (max-width: 600px) {
+        .expense-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .exp-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 6px 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        transition: all 0.15s;
+      }
+      .exp-group:hover {
+        border-color: #cbd5e1;
+        background: #fff;
+      }
+      .exp-group label {
+        min-width: 90px;
+        flex-shrink: 0;
+        margin-bottom: 0;
+      }
+      .exp-group input {
+        flex: 1;
+        min-width: 70px;
+        width: auto;
+      }
+      .exp-group .readonly-display {
+        font-weight: 700;
+        color: #0f2a54;
+        font-size: 0.82rem;
+        font-family: 'JetBrains Mono', monospace;
+      }
+      @media (max-width: 700px) {
+        .exp-group {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .exp-group label {
+          min-width: auto;
+        }
+      }
+      .summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      @media (max-width: 700px) {
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .summary-card {
+        background: #f8fafc;
+        padding: 10px;
+        border-radius: 4px;
+        border: 1px solid #e2e8f0;
+      }
+      .summary-card h4 {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        margin-bottom: 6px;
+        padding-bottom: 4px;
+        border-bottom: 1.5px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+      .summary-card h4 .total {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: #14532d;
+        font-family: 'JetBrains Mono', monospace;
+      }
+      .summary-card .item {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 0;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 0.8rem;
+      }
+      .summary-card .item:last-child {
+        border-bottom: none;
+      }
+      .summary-card .item .lbl {
+        color: #64748b;
+      }
+      .summary-card .item .val {
+        font-weight: 700;
+        color: #0f2a54;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+      }
+      .summary-card .item .val.positive {
+        color: #14532d;
+      }
+      .summary-card .item .val.negative {
+        color: #dc2626;
+      }
+      .result-hero {
+        text-align: center;
+        padding: 14px 14px;
+        background: linear-gradient(135deg, #f1f5f9, #f8fafc);
+        border: 1.5px solid #cbd5e1;
+        border-radius: 6px;
+        position: relative;
+        overflow: hidden;
+      }
+      .result-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #0f2a54, #14532d);
+      }
+      .result-hero h3 {
+        color: #64748b;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        margin-bottom: 3px;
+      }
+      .result-hero .hero-val {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        font-size: clamp(1.4rem, 3vw, 1.8rem);
+        font-weight: 900;
+        line-height: 1.05;
+      }
+      .result-hero .hero-val.profit {
+        color: #14532d;
+      }
+      .result-hero .hero-val.loss {
+        color: #dc2626;
+      }
+      .dynamic-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        margin-bottom: 6px;
+        flex-wrap: wrap;
+      }
+      .dynamic-row input {
+        flex: 1;
+        min-width: 80px;
+        width: auto;
+      }
+      .dynamic-row input[placeholder='Ad'] {
+        max-width: 140px;
+      }
+      .section-label {
+        background: repeating-linear-gradient(
+          45deg,
+          #f1f5f9,
+          #f1f5f9 6px,
+          #e2e8f0 6px,
+          #e2e8f0 12px
+        );
+        padding: 8px 16px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .results {
+        animation: resultFade 0.35s ease-out;
+      }
+      @keyframes resultFade {
+        0% {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .form-grid .btn-corp,
+      .form-grid .btn-corp.green,
+      .form-grid .btn-corp-outline {
+        margin-top: 0;
+      }
+      .info-box {
+        padding: 10px 12px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-left: 4px solid #14532d;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        color: #166534;
+        margin-top: 8px;
+      }
+      hr {
+        margin: 8px 0;
+        border: none;
+        border-top: 1px solid #e2e8f0;
+      }
+      .sub-section {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 8px 10px;
+        margin-bottom: 6px;
+      }
+      .sub-section h4 {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        margin-bottom: 6px;
+        padding-bottom: 4px;
+        border-bottom: 1.5px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+      .sub-section:last-child {
+        margin-bottom: 0;
+      }
+      .negative {
+        color: #dc2626 !important;
+      }
+      .positive {
+        color: #14532d !important;
+      }
+      .print-area {
+        text-align: center;
+        padding: 8px 16px 12px;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        max-width: 800px;
+        margin: 8px auto 0;
+      }
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .page-header {
+          display: none !important;
+        }
+        .print-area,
+        #pdfBtn,
+        .no-print {
+          display: none !important;
+        }
+        .tab-bar {
+          display: none !important;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ccc;
+          break-inside: avoid;
+        }
+        #emptyState {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dot-grid" aria-hidden="true"></div>
+    <div class="container">
+      <div class="page-header">
+        <div class="pill">
+          <span class="dot"></span><span class="text">Akaryakıt · Kar/Zarar</span>
+        </div>
+        <h1><span class="brand">Akaryakıt İstasyonu</span> Kar/Zarar Hesaplama</h1>
+        <p class="subtitle">Ticari analiz ve finansal planlama aracı</p>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-page="ticari-anlasma" role="tab" aria-selected="true">
+          <span class="tab-ico">⚖️</span> Ticari Anlaşma
+        </button>
+        <button class="tab-btn" data-page="satislar" role="tab" aria-selected="false">
+          <span class="tab-ico">📊</span> Satışlar
+        </button>
+        <button class="tab-btn" data-page="faaliyet-gideri" role="tab" aria-selected="false">
+          <span class="tab-ico">📉</span> Faaliyet Giderleri
+        </button>
+        <button class="tab-btn" data-page="faaliyet-disi" role="tab" aria-selected="false">
+          <span class="tab-ico">🔄</span> Faaliyet Dışı
+        </button>
+        <button class="tab-btn" data-page="net-kar" role="tab" aria-selected="false">
+          <span class="tab-ico">📈</span> Net Kar/Zarar
+        </button>
+      </div>
+
+      <div id="results-section">
+        <!-- TAB 1: Ticari Anlaşma -->
+        <div id="ticari-anlasma" class="tab-page active" role="tabpanel">
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"
+                ><span class="ico">⛽</span> Tüpraş Alış &amp; Pompa Satış Fiyatları</span
+              >
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ürün</th>
+                    <th>Tüpraş Alış (TL)</th>
+                    <th>Pompa Satış (TL)</th>
+                    <th>Fark (TL)</th>
+                    <th>Kar Marjı (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>K.Benzin</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="tupras-kbenzin"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="pompa-kbenzin"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td id="diff-kbenzin" class="readonly-cell">-</td>
+                    <td id="margin-kbenzin" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>Motorin</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="tupras-motorin"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="pompa-motorin"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td id="diff-motorin" class="readonly-cell">-</td>
+                    <td id="margin-motorin" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>LPG</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="tupras-lpg"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="pompa-lpg"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td id="diff-lpg" class="readonly-cell">-</td>
+                    <td id="margin-lpg" class="readonly-cell">-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">📋</span> Bayi Ticari Anlaşması</span>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ürün</th>
+                    <th>Anlaşma Oranı (%)</th>
+                    <th>İstasyon Alış (TL)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>K.Benzin</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="anlasma-kbenzin"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="station-kbenzin" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>Motorin</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="anlasma-motorin"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="station-motorin" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>LPG</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="anlasma-lpg"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="station-lpg" class="readonly-cell">-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">🏪</span> İstasyon Satış Fiyatları</span>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ürün</th>
+                    <th>Satış Fiyatı (TL)</th>
+                    <th>İstasyon Kar (TL)</th>
+                    <th>Kar Marjı (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>K.Benzin</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="station-sales-kbenzin"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td id="station-profit-kbenzin" class="readonly-cell">-</td>
+                    <td id="station-margin-kbenzin" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>Motorin</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="station-sales-motorin"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td id="station-profit-motorin" class="readonly-cell">-</td>
+                    <td id="station-margin-motorin" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>LPG</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="station-sales-lpg"
+                        step="0.01"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td id="station-profit-lpg" class="readonly-cell">-</td>
+                    <td id="station-margin-lpg" class="readonly-cell">-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Satışlar -->
+        <div id="satislar" class="tab-page" role="tabpanel">
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">⛽</span> Pompa Satışları</span>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ürün</th>
+                    <th>Günlük Satış (L)</th>
+                    <th>Aylık Satış (L)</th>
+                    <th>Aylık Ciro (TL)</th>
+                    <th>Aylık Kar (TL)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>K.Benzin</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="daily-pump-kbenzin"
+                        step="1"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="monthly-pump-kbenzin" class="readonly-cell">-</td>
+                    <td id="revenue-pump-kbenzin" class="readonly-cell">-</td>
+                    <td id="profit-pump-kbenzin" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>Motorin</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="daily-pump-motorin"
+                        step="1"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="monthly-pump-motorin" class="readonly-cell">-</td>
+                    <td id="revenue-pump-motorin" class="readonly-cell">-</td>
+                    <td id="profit-pump-motorin" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>LPG</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="daily-pump-lpg"
+                        step="1"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="monthly-pump-lpg" class="readonly-cell">-</td>
+                    <td id="revenue-pump-lpg" class="readonly-cell">-</td>
+                    <td id="profit-pump-lpg" class="readonly-cell">-</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>Toplam</td>
+                    <td id="total-daily-pump" class="readonly-cell">-</td>
+                    <td id="total-monthly-pump" class="readonly-cell">-</td>
+                    <td id="total-revenue-pump" class="readonly-cell">-</td>
+                    <td id="total-profit-pump" class="readonly-cell">-</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">🚛</span> Taşıt Tanıma Satışları</span>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ürün</th>
+                    <th>Günlük Satış (L)</th>
+                    <th>Aylık Satış (L)</th>
+                    <th>Aylık Ciro (TL)</th>
+                    <th>Aylık Kar (TL)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>K.Benzin</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="daily-vehicle-kbenzin"
+                        step="1"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="monthly-vehicle-kbenzin" class="readonly-cell">-</td>
+                    <td id="revenue-vehicle-kbenzin" class="readonly-cell">-</td>
+                    <td id="profit-vehicle-kbenzin" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>Motorin</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="daily-vehicle-motorin"
+                        step="1"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="monthly-vehicle-motorin" class="readonly-cell">-</td>
+                    <td id="revenue-vehicle-motorin" class="readonly-cell">-</td>
+                    <td id="profit-vehicle-motorin" class="readonly-cell">-</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>Toplam</td>
+                    <td id="total-daily-vehicle" class="readonly-cell">-</td>
+                    <td id="total-monthly-vehicle" class="readonly-cell">-</td>
+                    <td id="total-revenue-vehicle" class="readonly-cell">-</td>
+                    <td id="total-profit-vehicle" class="readonly-cell">-</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">🏪</span> Market Satışları</span>
+            </div>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ürün</th>
+                    <th>Günlük Ciro (TL)</th>
+                    <th>Aylık Ciro (TL)</th>
+                    <th>Kar Marjı (%)</th>
+                    <th>Aylık Kar (TL)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Market</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="daily-market"
+                        step="0.01"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td id="monthly-market" class="readonly-cell">-</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="margin-market"
+                        step="0.01"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="profit-market" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>Tekel</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="daily-tekel"
+                        step="0.01"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td id="monthly-tekel" class="readonly-cell">-</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="margin-tekel"
+                        step="0.01"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="profit-tekel" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>Madeni Yağ</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="daily-madeni"
+                        step="0.01"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td id="monthly-madeni" class="readonly-cell">-</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="margin-madeni"
+                        step="0.01"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="profit-madeni" class="readonly-cell">-</td>
+                  </tr>
+                  <tr>
+                    <td>Yıkama</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="daily-yikama"
+                        step="0.01"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0,00"
+                      />
+                    </td>
+                    <td id="monthly-yikama" class="readonly-cell">-</td>
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        id="margin-yikama"
+                        step="0.01"
+                        min="0"
+                        oninput="debouncedRecalculate()"
+                        placeholder="0"
+                      />
+                    </td>
+                    <td id="profit-yikama" class="readonly-cell">-</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>Toplam</td>
+                    <td id="total-daily-market" class="readonly-cell">-</td>
+                    <td id="total-monthly-market" class="readonly-cell">-</td>
+                    <td>-</td>
+                    <td id="total-profit-market" class="readonly-cell">-</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">📊</span> Aylık Faaliyet Karı</span>
+            </div>
+            <div class="card-body">
+              <div class="summary-grid">
+                <div class="summary-card">
+                  <h4>Akaryakıt Karı <span id="total-fuel-profit-header" class="total">-</span></h4>
+                  <div class="item">
+                    <span class="lbl">K.Benzin</span
+                    ><span id="summary-profit-kbenzin-final" class="val">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Motorin</span
+                    ><span id="summary-profit-motorin-final" class="val">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">LPG</span
+                    ><span id="summary-profit-lpg-final" class="val">-</span>
+                  </div>
+                </div>
+                <div class="summary-card">
+                  <h4>Market Karı <span id="total-market-profit-header" class="total">-</span></h4>
+                  <div class="item">
+                    <span class="lbl">Market</span
+                    ><span id="summary-profit-market-final" class="val">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Tekel</span
+                    ><span id="summary-profit-tekel-final" class="val">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Madeni Yağ</span
+                    ><span id="summary-profit-madeni-final" class="val">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Yıkama</span
+                    ><span id="summary-profit-yikama-final" class="val">-</span>
+                  </div>
+                </div>
+              </div>
+              <div class="result-hero">
+                <h3>Toplam Faaliyet Karı</h3>
+                <div class="hero-val profit" id="total-operation-profit">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Faaliyet Giderleri -->
+        <div id="faaliyet-gideri" class="tab-page" role="tabpanel">
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">👥</span> Personel Giderleri</span>
+              <span class="head-val" id="total-personnel-cost">-</span>
+            </div>
+            <div class="card-body">
+              <div class="sub-section">
+                <h4>👤 Çalışan Sayısı</h4>
+                <div class="expense-grid">
+                  <div class="exp-group">
+                    <label>Pompa Personeli:</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      id="count-pompa"
+                      step="1"
+                      min="0"
+                      oninput="debouncedRecalculate()"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div class="exp-group">
+                    <label>Market Personeli:</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      id="count-market"
+                      step="1"
+                      min="0"
+                      oninput="debouncedRecalculate()"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div class="exp-group">
+                    <label>Yıkama Personeli:</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      id="count-yikama"
+                      step="1"
+                      min="0"
+                      oninput="debouncedRecalculate()"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div class="exp-group">
+                    <label>İdari Personel:</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      id="count-idari"
+                      step="1"
+                      min="0"
+                      oninput="debouncedRecalculate()"
+                      placeholder="0"
+                    />
+                  </div>
+                </div>
+                <div class="exp-group" style="margin-top: 4px">
+                  <label>Toplam:</label
+                  ><span id="total-personnel-count" class="readonly-display">0 Kişi</span>
+                </div>
+              </div>
+              <div class="sub-section">
+                <h4>💰 Kişi Başı Aylık Giderler</h4>
+                <div class="expense-grid">
+                  <div class="exp-group">
+                    <label>Net Ücret:</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      id="unit-net-salary"
+                      step="0.01"
+                      min="0"
+                      oninput="debouncedRecalculate()"
+                      placeholder="0,00"
+                    />
+                  </div>
+                  <div class="exp-group">
+                    <label>SGK İşveren:</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      id="unit-sgk"
+                      step="0.01"
+                      min="0"
+                      oninput="debouncedRecalculate()"
+                      placeholder="0,00"
+                    />
+                  </div>
+                  <div class="exp-group">
+                    <label>Yemek:</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      id="unit-meal"
+                      step="0.01"
+                      min="0"
+                      oninput="debouncedRecalculate()"
+                      placeholder="0,00"
+                    />
+                  </div>
+                  <div class="exp-group">
+                    <label>Yol:</label
+                    ><input
+                      type="text"
+                      inputmode="decimal"
+                      id="unit-transport-cost"
+                      step="0.01"
+                      min="0"
+                      oninput="debouncedRecalculate()"
+                      placeholder="0,00"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">⚡</span> Elektrik Gideri</span>
+              <span class="head-val" id="total-electricity-cost">-</span>
+            </div>
+            <div class="card-body">
+              <div class="exp-group">
+                <label>Lt Başı Elektrik (TL):</label
+                ><input
+                  type="text"
+                  inputmode="decimal"
+                  id="electricity-per-liter"
+                  step="0.001"
+                  min="0"
+                  oninput="debouncedRecalculate()"
+                  placeholder="0,000"
+                />
+              </div>
+              <div class="exp-group" style="margin-top: 4px">
+                <label>Toplam Akaryakıt Satışı:</label
+                ><span id="total-fuel-liters-display" class="readonly-display">0 Litre</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">🚚</span> Nakliye Gideri</span>
+              <span class="head-val" id="total-transport-cost">-</span>
+            </div>
+            <div class="card-body">
+              <div class="exp-group">
+                <label>Sefer Başı Maliyet (TL):</label
+                ><input
+                  type="text"
+                  inputmode="decimal"
+                  id="transport-unit-cost"
+                  step="0.01"
+                  min="0"
+                  oninput="debouncedRecalculate()"
+                  placeholder="0,00"
+                />
+              </div>
+              <div class="exp-group">
+                <label>Toplam Akaryakıt (L):</label
+                ><span id="total-fuel-delivery-liters-display" class="readonly-display"
+                  >0 Litre</span
+                >
+              </div>
+              <div class="exp-group">
+                <label>Hesaplanan Sefer:</label
+                ><span id="delivery-trips-display" class="readonly-display">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">💳</span> Banka/POS Gideri</span>
+              <span class="head-val" id="total-pos-cost">-</span>
+            </div>
+            <div class="card-body">
+              <div class="exp-group">
+                <label>Kredi Kartı Oranı (%):</label
+                ><input
+                  type="text"
+                  inputmode="decimal"
+                  id="credit-card-ratio"
+                  step="0.01"
+                  min="0"
+                  oninput="debouncedRecalculate()"
+                  placeholder="0"
+                />
+              </div>
+              <div class="exp-group">
+                <label>POS Komisyon (%):</label
+                ><input
+                  type="text"
+                  inputmode="decimal"
+                  id="pos-commission"
+                  step="0.01"
+                  min="0"
+                  oninput="debouncedRecalculate()"
+                  placeholder="0"
+                />
+              </div>
+              <div class="exp-group" style="margin-top: 4px">
+                <label>KK ile Ciro:</label
+                ><span id="total-credit-card-revenue-display" class="readonly-display"
+                  >0,00 TL</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">📄</span> Diğer Giderler</span>
+              <button class="btn-add btn-sm" onclick="addOtherExpense()">+ Ekle</button>
+            </div>
+            <div class="card-body">
+              <div id="other-expenses-container">
+                <div class="exp-group">
+                  <label>Su:</label
+                  ><input
+                    type="text"
+                    inputmode="decimal"
+                    id="water-cost"
+                    step="0.01"
+                    min="0"
+                    oninput="debouncedRecalculate()"
+                    placeholder="0,00"
+                  />
+                </div>
+                <div class="exp-group">
+                  <label>Bakım/Servis:</label
+                  ><input
+                    type="text"
+                    inputmode="decimal"
+                    id="maintenance-cost"
+                    step="0.01"
+                    min="0"
+                    oninput="debouncedRecalculate()"
+                    placeholder="0,00"
+                  />
+                </div>
+                <div class="exp-group">
+                  <label>Kira:</label
+                  ><input
+                    type="text"
+                    inputmode="decimal"
+                    id="rent-cost"
+                    step="0.01"
+                    min="0"
+                    oninput="debouncedRecalculate()"
+                    placeholder="0,00"
+                  />
+                </div>
+                <div class="exp-group">
+                  <label>Finans:</label
+                  ><input
+                    type="text"
+                    inputmode="decimal"
+                    id="finance-cost"
+                    step="0.01"
+                    min="0"
+                    oninput="debouncedRecalculate()"
+                    placeholder="0,00"
+                  />
+                </div>
+              </div>
+              <div class="exp-group" style="margin-top: 4px">
+                <label>Toplam Diğer:</label
+                ><span
+                  id="total-other-costs"
+                  class="readonly-display"
+                  style="font-weight: 700; color: #dc2626"
+                  >0,00 TL</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="result-hero" style="border-color: #cbd5e1">
+            <h3>Toplam Faaliyet Gideri</h3>
+            <div class="hero-val loss" id="total-expenses">-</div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Faaliyet Dışı -->
+        <div id="faaliyet-disi" class="tab-page" role="tabpanel">
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"
+                ><span class="ico">🔄</span> Faaliyet Dışı Gelir ve Gider</span
+              >
+            </div>
+            <div class="card-body">
+              <div class="sub-section">
+                <h4>
+                  📈 Faaliyet Dışı Gelirler
+                  <button
+                    class="btn-add btn-sm"
+                    onclick="addNonOperatingIncome()"
+                    style="margin-left: auto"
+                  >
+                    + Gelir Ekle (Max 5)
+                  </button>
+                </h4>
+                <div id="non-operating-income-container"></div>
+              </div>
+              <div class="sub-section">
+                <h4>
+                  📉 Faaliyet Dışı Giderler
+                  <button
+                    class="btn-add btn-sm"
+                    onclick="addNonOperatingExpense()"
+                    style="margin-left: auto"
+                  >
+                    + Gider Ekle (Max 5)
+                  </button>
+                </h4>
+                <div id="non-operating-expense-container"></div>
+              </div>
+              <div class="result-hero" style="margin-top: 4px">
+                <h3>Net Faaliyet Dışı Sonuç</h3>
+                <div class="hero-val profit" id="non-operating-net">-</div>
+              </div>
+              <div class="info-box">
+                Örnek Kalemler:<br />• Gelir: Faiz, kira, kur farkı karı, temettü<br />• Gider:
+                Faiz, kur farkı zararı, ceza, bağış
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: Net Kar/Zarar -->
+        <div id="net-kar" class="tab-page" role="tabpanel">
+          <div class="card">
+            <div class="card-head">
+              <span class="head-title"><span class="ico">📊</span> Net Kar/Zarar</span>
+            </div>
+            <div class="card-body">
+              <div class="summary-grid">
+                <div class="summary-card">
+                  <h4>
+                    Gelirler
+                    <span id="nk-total-profit" class="total" style="color: #14532d">-</span>
+                  </h4>
+                  <div
+                    style="
+                      font-size: 0.72rem;
+                      font-weight: 700;
+                      color: #1e3a5f;
+                      margin: 3px 0 1px;
+                      display: flex;
+                      justify-content: space-between;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                    "
+                  >
+                    <span>Akaryakıt</span
+                    ><span id="nk-subtotal-fuel" style="color: #14532d">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">K.Benzin</span
+                    ><span id="nk-profit-kbenzin" class="val positive">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Motorin</span
+                    ><span id="nk-profit-motorin" class="val positive">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">LPG</span
+                    ><span id="nk-profit-lpg" class="val positive">-</span>
+                  </div>
+                  <div
+                    style="
+                      font-size: 0.72rem;
+                      font-weight: 700;
+                      color: #1e3a5f;
+                      margin: 3px 0 1px;
+                      display: flex;
+                      justify-content: space-between;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                    "
+                  >
+                    <span>Market</span><span id="nk-subtotal-market" style="color: #14532d">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Market</span
+                    ><span id="nk-profit-market" class="val positive">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Tekel</span
+                    ><span id="nk-profit-tekel" class="val positive">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Madeni Yağ</span
+                    ><span id="nk-profit-madeni" class="val positive">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Yıkama</span
+                    ><span id="nk-profit-yikama" class="val positive">-</span>
+                  </div>
+                  <div
+                    style="
+                      font-size: 0.72rem;
+                      font-weight: 700;
+                      color: #0f766e;
+                      margin: 3px 0 1px;
+                      display: flex;
+                      justify-content: space-between;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                    "
+                  >
+                    <span>Faaliyet Dışı Gelirler</span
+                    ><span id="nk-subtotal-nonop-income" style="color: #14532d">-</span>
+                  </div>
+                  <div id="nk-nonop-income-list"></div>
+                </div>
+                <div class="summary-card">
+                  <h4>
+                    Giderler
+                    <span id="nk-total-expense" class="total" style="color: #dc2626">-</span>
+                  </h4>
+                  <div class="item">
+                    <span class="lbl">Personel</span
+                    ><span id="nk-expense-personnel" class="val negative">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Elektrik</span
+                    ><span id="nk-expense-electricity" class="val negative">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Nakliye</span
+                    ><span id="nk-expense-transport" class="val negative">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">POS</span
+                    ><span id="nk-expense-pos" class="val negative">-</span>
+                  </div>
+                  <div class="item">
+                    <span class="lbl">Diğer</span
+                    ><span id="nk-expense-other" class="val negative">-</span>
+                  </div>
+                  <div
+                    style="
+                      font-size: 0.72rem;
+                      font-weight: 700;
+                      color: #dc2626;
+                      margin: 3px 0 1px;
+                      display: flex;
+                      justify-content: space-between;
+                      text-transform: uppercase;
+                      letter-spacing: 0.3px;
+                    "
+                  >
+                    <span>Faaliyet Dışı Giderler</span
+                    ><span id="nk-subtotal-nonop-expense" style="color: #dc2626">-</span>
+                  </div>
+                  <div id="nk-nonop-expense-list"></div>
+                </div>
+              </div>
+              <div class="result-hero">
+                <h3>Net Kar / Zarar</h3>
+                <div class="hero-val profit" id="net-profit-loss">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="print-area">
+      <button class="btn-corp sm no-print" id="pdfBtn" type="button">🖨️ PDF Olarak Kaydet</button>
+    </div>
+
+    <script>
+      (function () {
+        var data = {
+          fuel: {
+            kbenzin: { tupras: 0, pump: 0, agreement: 0, station: 0, stationSales: 0 },
+            motorin: { tupras: 0, pump: 0, agreement: 0, station: 0, stationSales: 0 },
+            lpg: { tupras: 0, pump: 0, agreement: 0, station: 0, stationSales: 0 },
+          },
+          sales: {
+            pump: {
+              kbenzin: { daily: 0, monthly: 0, profit: 0, revenue: 0 },
+              motorin: { daily: 0, monthly: 0, profit: 0, revenue: 0 },
+              lpg: { daily: 0, monthly: 0, profit: 0, revenue: 0 },
+            },
+            vehicle: {
+              kbenzin: { daily: 0, monthly: 0, profit: 0, revenue: 0 },
+              motorin: { daily: 0, monthly: 0, profit: 0, revenue: 0 },
+            },
+            market: {
+              market: { daily: 0, monthly: 0, margin: 0, profit: 0 },
+              tekel: { daily: 0, monthly: 0, margin: 0, profit: 0 },
+              madeni: { daily: 0, monthly: 0, margin: 0, profit: 0 },
+              yikama: { daily: 0, monthly: 0, margin: 0, profit: 0 },
+            },
+          },
+          expenses: {
+            personnel: {
+              counts: { pompa: 0, market: 0, yikama: 0, idari: 0 },
+              unit: { salary: 0, sgk: 0, meal: 0, transport: 0 },
+              total: 0,
+            },
+            electricity: { perLiter: 0, total: 0 },
+            transport: { unitCost: 0, total: 0 },
+            pos: { ccRatio: 0, commission: 0, total: 0 },
+            other: { water: 0, maintenance: 0, rent: 0, finance: 0, dynamic: [], total: 0 },
+          },
+          nonOperating: { incomes: [], expenses: [], net: 0 },
+          results: { operationProfit: 0, totalExpenses: 0, nonOpNet: 0, netProfit: 0 },
+        };
+        var counters = { other: 0, nonOpIncome: 0, nonOpExpense: 0 };
+        var recalculateTimeout = null;
+
+        function fmt(num, integer) {
+          if (num === null || num === undefined || isNaN(num)) return integer ? '0' : '0,00';
+          return num.toLocaleString(
+            'tr-TR',
+            integer
+              ? { minimumFractionDigits: 0, maximumFractionDigits: 0 }
+              : { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+          );
+        }
+        function safeNum(v) {
+          if (v === null || v === undefined || v === '') return 0;
+          var s = String(v).replace(/\./g, '').replace(',', '.');
+          var n = parseFloat(s);
+          return isNaN(n) ? 0 : n;
+        }
+        function val(id) {
+          var el = document.getElementById(id);
+          return el ? safeNum(el.value) : 0;
+        }
+        function fmtInput(num) {
+          if (num === null || num === undefined || isNaN(num)) return '';
+          return num.toLocaleString('tr-TR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+        }
+        function fmtInputInt(num) {
+          if (num === null || num === undefined || isNaN(num)) return '';
+          return num.toLocaleString('tr-TR', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+          });
+        }
+        function txt(id, t) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = t;
+        }
+
+        function debouncedRecalculate() {
+          if (recalculateTimeout) clearTimeout(recalculateTimeout);
+          recalculateTimeout = setTimeout(recalculate, 100);
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            document.querySelectorAll('.tab-page').forEach(function (p) {
+              p.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(function (t) {
+              t.classList.remove('active');
+              t.setAttribute('aria-selected', 'false');
+            });
+            var page = document.getElementById(this.dataset.page);
+            if (page) {
+              page.classList.add('active');
+            }
+            this.classList.add('active');
+            this.setAttribute('aria-selected', 'true');
+            if (window.innerWidth < 768 && page)
+              page.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (this.dataset.page === 'net-kar') renderNetProfit();
+          });
+        });
+
+        function addOtherExpense() {
+          counters.other++;
+          var container = document.getElementById('other-expenses-container');
+          var id = 'dyn-other-' + counters.other;
+          var div = document.createElement('div');
+          div.className = 'exp-group';
+          div.innerHTML =
+            '<label>Diğer ' +
+            counters.other +
+            ':</label><input type="text" inputmode="decimal" id="' +
+            id +
+            '" class="dynamic-expense" step="0.01" min="0" oninput="debouncedRecalculate()" placeholder="0,00"><button class="btn-del btn-sm" onclick="this.parentElement.remove();debouncedRecalculate()">×</button>';
+          container.appendChild(div);
+          debouncedRecalculate();
+        }
+
+        function addNonOperatingIncome() {
+          if (data.nonOperating.incomes.length >= 5) {
+            alert('Maksimum 5 gelir kalemi ekleyebilirsiniz.');
+            return;
+          }
+          counters.nonOpIncome++;
+          var container = document.getElementById('non-operating-income-container');
+          var div = document.createElement('div');
+          div.className = 'dynamic-row';
+          div.dataset.id = counters.nonOpIncome;
+          div.dataset.type = 'income';
+          div.innerHTML =
+            '<input type="text" id="noi-name-' +
+            counters.nonOpIncome +
+            '" placeholder="Ad" oninput="syncNonOperating()"><input type="text" inputmode="decimal" id="noi-amount-' +
+            counters.nonOpIncome +
+            '" step="0.01" min="0" placeholder="TL" oninput="syncNonOperating()"><button class="btn-del btn-sm" onclick="removeNonOp(this)">×</button>';
+          container.appendChild(div);
+          data.nonOperating.incomes.push({ id: counters.nonOpIncome, name: '', amount: 0 });
+          debouncedRecalculate();
+        }
+
+        function addNonOperatingExpense() {
+          if (data.nonOperating.expenses.length >= 5) {
+            alert('Maksimum 5 gider kalemi ekleyebilirsiniz.');
+            return;
+          }
+          counters.nonOpExpense++;
+          var container = document.getElementById('non-operating-expense-container');
+          var div = document.createElement('div');
+          div.className = 'dynamic-row';
+          div.dataset.id = counters.nonOpExpense;
+          div.dataset.type = 'expense';
+          div.innerHTML =
+            '<input type="text" id="noe-name-' +
+            counters.nonOpExpense +
+            '" placeholder="Ad" oninput="syncNonOperating()"><input type="text" inputmode="decimal" id="noe-amount-' +
+            counters.nonOpExpense +
+            '" step="0.01" min="0" placeholder="TL" oninput="syncNonOperating()"><button class="btn-del btn-sm" onclick="removeNonOp(this)">×</button>';
+          container.appendChild(div);
+          data.nonOperating.expenses.push({ id: counters.nonOpExpense, name: '', amount: 0 });
+          debouncedRecalculate();
+        }
+
+        function removeNonOp(btn) {
+          var row = btn.parentElement;
+          var type = row.dataset.type;
+          var id = parseInt(row.dataset.id);
+          if (type === 'income')
+            data.nonOperating.incomes = data.nonOperating.incomes.filter(function (i) {
+              return i.id !== id;
+            });
+          else
+            data.nonOperating.expenses = data.nonOperating.expenses.filter(function (e) {
+              return e.id !== id;
+            });
+          row.remove();
+          debouncedRecalculate();
+        }
+
+        function syncNonOperating() {
+          data.nonOperating.incomes.forEach(function (item) {
+            var nameEl = document.getElementById('noi-name-' + item.id);
+            var amountEl = document.getElementById('noi-amount-' + item.id);
+            item.name = nameEl ? nameEl.value || 'Gelir ' + item.id : 'Gelir ' + item.id;
+            item.amount = safeNum(amountEl ? amountEl.value : 0);
+          });
+          data.nonOperating.expenses.forEach(function (item) {
+            var nameEl = document.getElementById('noe-name-' + item.id);
+            var amountEl = document.getElementById('noe-amount-' + item.id);
+            item.name = nameEl ? nameEl.value || 'Gider ' + item.id : 'Gider ' + item.id;
+            item.amount = safeNum(amountEl ? amountEl.value : 0);
+          });
+          var net =
+            data.nonOperating.incomes.reduce(function (s, i) {
+              return s + i.amount;
+            }, 0) -
+            data.nonOperating.expenses.reduce(function (s, e) {
+              return s + e.amount;
+            }, 0);
+          data.nonOperating.net = net;
+          var el = document.getElementById('non-operating-net');
+          if (el) {
+            el.textContent = fmt(net) + ' TL';
+            el.className = 'hero-val ' + (net >= 0 ? 'profit' : 'loss');
+          }
+        }
+
+        function recalculate() {
+          ['kbenzin', 'motorin', 'lpg'].forEach(function (p) {
+            data.fuel[p].tupras = val('tupras-' + p);
+            data.fuel[p].pump = val('pompa-' + p);
+            data.fuel[p].agreement = val('anlasma-' + p);
+            data.fuel[p].stationSales = val('station-sales-' + p) || data.fuel[p].pump;
+            var diff = data.fuel[p].pump - data.fuel[p].tupras;
+            data.fuel[p].station =
+              data.fuel[p].tupras + (diff * (100 - data.fuel[p].agreement)) / 100;
+            txt('station-' + p, fmt(data.fuel[p].station) + ' TL');
+            txt('diff-' + p, fmt(data.fuel[p].pump - data.fuel[p].tupras) + ' TL');
+            txt(
+              'margin-' + p,
+              fmt(
+                data.fuel[p].tupras
+                  ? ((data.fuel[p].pump - data.fuel[p].tupras) / data.fuel[p].tupras) * 100
+                  : 0,
+              ) + '%',
+            );
+            var profitTL = data.fuel[p].stationSales - data.fuel[p].station;
+            txt('station-profit-' + p, fmt(profitTL) + ' TL');
+            txt(
+              'station-margin-' + p,
+              fmt(data.fuel[p].station ? (profitTL / data.fuel[p].station) * 100 : 0) + '%',
+            );
+          });
+
+          ['kbenzin', 'motorin', 'lpg'].forEach(function (p) {
+            data.sales.pump[p].daily = val('daily-pump-' + p);
+            data.sales.pump[p].monthly = data.sales.pump[p].daily * 30;
+            txt('monthly-pump-' + p, fmt(data.sales.pump[p].monthly, true));
+            var profitPerLiter = data.fuel[p].stationSales - data.fuel[p].station;
+            data.sales.pump[p].profit = profitPerLiter * data.sales.pump[p].monthly;
+            data.sales.pump[p].revenue = data.fuel[p].stationSales * data.sales.pump[p].monthly;
+            txt('profit-pump-' + p, fmt(data.sales.pump[p].profit) + ' TL');
+            txt('revenue-pump-' + p, fmt(data.sales.pump[p].revenue) + ' TL');
+          });
+
+          ['kbenzin', 'motorin'].forEach(function (p) {
+            data.sales.vehicle[p].daily = val('daily-vehicle-' + p);
+            data.sales.vehicle[p].monthly = data.sales.vehicle[p].daily * 30;
+            txt('monthly-vehicle-' + p, fmt(data.sales.vehicle[p].monthly, true));
+            var profitPerLiter = (data.fuel[p].pump - data.fuel[p].tupras) * 0.5;
+            data.sales.vehicle[p].profit = profitPerLiter * data.sales.vehicle[p].monthly;
+            data.sales.vehicle[p].revenue = data.fuel[p].pump * data.sales.vehicle[p].monthly;
+            txt('profit-vehicle-' + p, fmt(data.sales.vehicle[p].profit) + ' TL');
+            txt('revenue-vehicle-' + p, fmt(data.sales.vehicle[p].revenue) + ' TL');
+          });
+
+          var pumpTotalDaily = 0,
+            pumpTotalMonthly = 0,
+            pumpTotalRevenue = 0,
+            pumpTotalProfit = 0;
+          ['kbenzin', 'motorin', 'lpg'].forEach(function (p) {
+            pumpTotalDaily += data.sales.pump[p].daily;
+            pumpTotalMonthly += data.sales.pump[p].monthly;
+            pumpTotalRevenue += data.sales.pump[p].revenue;
+            pumpTotalProfit += data.sales.pump[p].profit;
+          });
+          txt('total-daily-pump', fmt(pumpTotalDaily, true));
+          txt('total-monthly-pump', fmt(pumpTotalMonthly, true));
+          txt('total-revenue-pump', fmt(pumpTotalRevenue) + ' TL');
+          txt('total-profit-pump', fmt(pumpTotalProfit) + ' TL');
+
+          var vehicleTotalDaily = 0,
+            vehicleTotalMonthly = 0,
+            vehicleTotalRevenue = 0,
+            vehicleTotalProfit = 0;
+          ['kbenzin', 'motorin'].forEach(function (p) {
+            vehicleTotalDaily += data.sales.vehicle[p].daily;
+            vehicleTotalMonthly += data.sales.vehicle[p].monthly;
+            vehicleTotalRevenue += data.sales.vehicle[p].revenue;
+            vehicleTotalProfit += data.sales.vehicle[p].profit;
+          });
+          txt('total-daily-vehicle', fmt(vehicleTotalDaily, true));
+          txt('total-monthly-vehicle', fmt(vehicleTotalMonthly, true));
+          txt('total-revenue-vehicle', fmt(vehicleTotalRevenue) + ' TL');
+          txt('total-profit-vehicle', fmt(vehicleTotalProfit) + ' TL');
+
+          var marketTotalDaily = 0,
+            marketTotalMonthly = 0,
+            marketTotalProfit = 0;
+          ['market', 'tekel', 'madeni', 'yikama'].forEach(function (t) {
+            data.sales.market[t].daily = val('daily-' + t);
+            data.sales.market[t].monthly = data.sales.market[t].daily * 30;
+            data.sales.market[t].margin = val('margin-' + t);
+            txt('monthly-' + t, fmt(data.sales.market[t].monthly) + ' TL');
+            data.sales.market[t].profit =
+              data.sales.market[t].monthly * (data.sales.market[t].margin / 100);
+            txt('profit-' + t, fmt(data.sales.market[t].profit) + ' TL');
+            marketTotalDaily += data.sales.market[t].daily;
+            marketTotalMonthly += data.sales.market[t].monthly;
+            marketTotalProfit += data.sales.market[t].profit;
+          });
+          txt('total-daily-market', fmt(marketTotalDaily) + ' TL');
+          txt('total-monthly-market', fmt(marketTotalMonthly) + ' TL');
+          txt('total-profit-market', fmt(marketTotalProfit) + ' TL');
+
+          var fuelProfits = {
+            kbenzin: data.sales.pump.kbenzin.profit + (data.sales.vehicle.kbenzin?.profit || 0),
+            motorin: data.sales.pump.motorin.profit + (data.sales.vehicle.motorin?.profit || 0),
+            lpg: data.sales.pump.lpg.profit,
+          };
+          txt('summary-profit-kbenzin-final', fmt(fuelProfits.kbenzin) + ' TL');
+          txt('summary-profit-motorin-final', fmt(fuelProfits.motorin) + ' TL');
+          txt('summary-profit-lpg-final', fmt(fuelProfits.lpg) + ' TL');
+          txt('summary-profit-market-final', fmt(data.sales.market.market.profit) + ' TL');
+          txt('summary-profit-tekel-final', fmt(data.sales.market.tekel.profit) + ' TL');
+          txt('summary-profit-madeni-final', fmt(data.sales.market.madeni.profit) + ' TL');
+          txt('summary-profit-yikama-final', fmt(data.sales.market.yikama.profit) + ' TL');
+          var totalFuelProfit = Object.values(fuelProfits).reduce(function (a, b) {
+            return a + b;
+          }, 0);
+          txt('total-fuel-profit-header', fmt(totalFuelProfit) + ' TL');
+          txt('total-market-profit-header', fmt(marketTotalProfit) + ' TL');
+          var operationProfit = totalFuelProfit + marketTotalProfit;
+          txt('total-operation-profit', fmt(operationProfit) + ' TL');
+          data.results.operationProfit = operationProfit;
+
+          var counts = {
+            pompa: val('count-pompa'),
+            market: val('count-market'),
+            yikama: val('count-yikama'),
+            idari: val('count-idari'),
+          };
+          var totalStaff = Object.values(counts).reduce(function (a, b) {
+            return a + b;
+          }, 0);
+          txt('total-personnel-count', totalStaff + ' Kişi');
+          var unitCost =
+            val('unit-net-salary') +
+            val('unit-sgk') +
+            val('unit-meal') +
+            val('unit-transport-cost');
+          var personnelCost = totalStaff * unitCost;
+          data.expenses.personnel.total = personnelCost;
+          txt('total-personnel-cost', fmt(personnelCost) + ' TL');
+
+          var totalLiters = 0;
+          ['kbenzin', 'motorin', 'lpg'].forEach(function (p) {
+            totalLiters += data.sales.pump[p].monthly;
+          });
+          ['kbenzin', 'motorin'].forEach(function (p) {
+            totalLiters += data.sales.vehicle[p]?.monthly || 0;
+          });
+          var electricityCost = val('electricity-per-liter') * totalLiters;
+          data.expenses.electricity.total = electricityCost;
+          txt('total-fuel-liters-display', fmt(totalLiters, true) + ' Litre');
+          txt('total-electricity-cost', fmt(electricityCost) + ' TL');
+
+          var deliveryLiters = data.sales.pump.kbenzin.monthly + data.sales.pump.motorin.monthly;
+          var trips = deliveryLiters > 0 ? Math.ceil(deliveryLiters / 24600) : 0;
+          var transportCost = trips * val('transport-unit-cost');
+          data.expenses.transport.total = transportCost;
+          txt('total-fuel-delivery-liters-display', fmt(deliveryLiters, true) + ' Litre');
+          txt('delivery-trips-display', '' + trips);
+          txt('total-transport-cost', fmt(transportCost) + ' TL');
+
+          var fuelRevenue = 0;
+          ['kbenzin', 'motorin', 'lpg'].forEach(function (p) {
+            fuelRevenue += data.fuel[p].stationSales * data.sales.pump[p].monthly;
+          });
+          ['kbenzin', 'motorin'].forEach(function (p) {
+            fuelRevenue += data.fuel[p].pump * (data.sales.vehicle[p]?.monthly || 0);
+          });
+          var marketRevenue = 0;
+          ['market', 'tekel', 'madeni', 'yikama'].forEach(function (t) {
+            marketRevenue += data.sales.market[t].monthly;
+          });
+          var totalRevenue = fuelRevenue + marketRevenue;
+          var ccRevenue = totalRevenue * (val('credit-card-ratio') / 100);
+          var posCost = ccRevenue * (val('pos-commission') / 100);
+          data.expenses.pos.total = posCost;
+          txt('total-credit-card-revenue-display', fmt(ccRevenue) + ' TL');
+          txt('total-pos-cost', fmt(posCost) + ' TL');
+
+          var baseOther =
+            val('water-cost') + val('maintenance-cost') + val('rent-cost') + val('finance-cost');
+          var dynamicOther = 0;
+          document
+            .querySelectorAll('#other-expenses-container input.dynamic-expense')
+            .forEach(function (el) {
+              dynamicOther += safeNum(el.value);
+            });
+          var totalOther = baseOther + dynamicOther;
+          data.expenses.other.total = totalOther;
+          txt('total-other-costs', fmt(totalOther) + ' TL');
+
+          var totalExpenses =
+            personnelCost + electricityCost + transportCost + posCost + totalOther;
+          txt('total-expenses', fmt(totalExpenses) + ' TL');
+          data.results.totalExpenses = totalExpenses;
+
+          syncNonOperating();
+          data.results.nonOpNet = data.nonOperating.net;
+
+          var netProfit = operationProfit + data.nonOperating.net - totalExpenses;
+          txt('net-profit-loss', fmt(netProfit) + ' TL');
+          var netEl = document.getElementById('net-profit-loss');
+          if (netEl) {
+            netEl.className = 'hero-val ' + (netProfit >= 0 ? 'profit' : 'loss');
+          }
+          data.results.netProfit = netProfit;
+
+          var nkPage = document.getElementById('net-kar');
+          if (nkPage && nkPage.classList.contains('active')) renderNetProfit();
+        }
+
+        function renderNetProfit() {
+          var kbenzinProfit =
+            data.sales.pump.kbenzin.profit + (data.sales.vehicle.kbenzin?.profit || 0);
+          var motorinProfit =
+            data.sales.pump.motorin.profit + (data.sales.vehicle.motorin?.profit || 0);
+          var lpgProfit = data.sales.pump.lpg.profit;
+          txt('nk-profit-kbenzin', fmt(kbenzinProfit) + ' TL');
+          txt('nk-profit-motorin', fmt(motorinProfit) + ' TL');
+          txt('nk-profit-lpg', fmt(lpgProfit) + ' TL');
+          txt('nk-profit-market', fmt(data.sales.market.market.profit) + ' TL');
+          txt('nk-profit-tekel', fmt(data.sales.market.tekel.profit) + ' TL');
+          txt('nk-profit-madeni', fmt(data.sales.market.madeni.profit) + ' TL');
+          txt('nk-profit-yikama', fmt(data.sales.market.yikama.profit) + ' TL');
+
+          var incomeList = document.getElementById('nk-nonop-income-list');
+          if (incomeList) {
+            incomeList.innerHTML = '';
+            data.nonOperating.incomes.forEach(function (item) {
+              if (item.amount > 0) {
+                var d = document.createElement('div');
+                d.className = 'item';
+                d.innerHTML =
+                  '<span class="lbl">' +
+                  (item.name || 'Gelir') +
+                  '</span><span class="val positive">' +
+                  fmt(item.amount) +
+                  ' TL</span>';
+                incomeList.appendChild(d);
+              }
+            });
+          }
+          txt(
+            'nk-subtotal-nonop-income',
+            fmt(
+              data.nonOperating.incomes.reduce(function (s, i) {
+                return s + i.amount;
+              }, 0),
+            ) + ' TL',
+          );
+
+          var expenseList = document.getElementById('nk-nonop-expense-list');
+          if (expenseList) {
+            expenseList.innerHTML = '';
+            data.nonOperating.expenses.forEach(function (item) {
+              if (item.amount > 0) {
+                var d = document.createElement('div');
+                d.className = 'item';
+                d.innerHTML =
+                  '<span class="lbl">' +
+                  (item.name || 'Gider') +
+                  '</span><span class="val negative">' +
+                  fmt(item.amount) +
+                  ' TL</span>';
+                expenseList.appendChild(d);
+              }
+            });
+          }
+          txt(
+            'nk-subtotal-nonop-expense',
+            fmt(
+              data.nonOperating.expenses.reduce(function (s, e) {
+                return s + e.amount;
+              }, 0),
+            ) + ' TL',
+          );
+
+          var fuelProfit = kbenzinProfit + motorinProfit + lpgProfit;
+          var marketProfit = 0;
+          ['market', 'tekel', 'madeni', 'yikama'].forEach(function (t) {
+            marketProfit += data.sales.market[t].profit;
+          });
+          txt('nk-total-profit', fmt(data.results.operationProfit || 0) + ' TL');
+          txt('nk-subtotal-fuel', fmt(fuelProfit) + ' TL');
+          txt('nk-subtotal-market', fmt(marketProfit) + ' TL');
+          var cts =
+            val('count-pompa') + val('count-market') + val('count-yikama') + val('count-idari');
+          var uc =
+            val('unit-net-salary') +
+            val('unit-sgk') +
+            val('unit-meal') +
+            val('unit-transport-cost');
+          txt('nk-expense-personnel', fmt(cts * uc) + ' TL');
+          var ecEl = document.getElementById('total-electricity-cost');
+          txt('nk-expense-electricity', ecEl ? ecEl.textContent : '0,00 TL');
+          var tcEl = document.getElementById('total-transport-cost');
+          txt('nk-expense-transport', tcEl ? tcEl.textContent : '0,00 TL');
+          var pcEl = document.getElementById('total-pos-cost');
+          txt('nk-expense-pos', pcEl ? pcEl.textContent : '0,00 TL');
+          var ocEl = document.getElementById('total-other-costs');
+          txt('nk-expense-other', ocEl ? ocEl.textContent : '0,00 TL');
+          var teEl = document.getElementById('total-expenses');
+          txt('nk-total-expense', teEl ? teEl.textContent : '0,00 TL');
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+          recalculate();
+          var firstTab = document.querySelector('.tab-btn');
+          if (firstTab) firstTab.setAttribute('aria-selected', 'true');
+          document.querySelectorAll('input[inputmode="decimal"]').forEach(function (el) {
+            el.addEventListener('blur', function () {
+              if (!this.value) return;
+              var raw = this.value.replace(/\./g, '').replace(',', '.');
+              var num = parseFloat(raw);
+              if (isNaN(num)) return;
+              var hasDecimal = this.value.includes(',') || this.value.includes('.');
+              if (
+                hasDecimal ||
+                this.getAttribute('step') === '0.01' ||
+                this.getAttribute('step') === '0.001'
+              ) {
+                this.value = num.toLocaleString('tr-TR', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                });
+              } else {
+                this.value = num.toLocaleString('tr-TR', {
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 0,
+                });
+              }
+            });
+            el.addEventListener('focus', function () {
+              var raw = this.value.replace(/\./g, '').replace(',', '.');
+              var num = parseFloat(raw);
+              if (!isNaN(num)) this.value = num;
+            });
+          });
+        });
+        window.debouncedRecalculate = debouncedRecalculate;
+        window.addOtherExpense = addOtherExpense;
+        window.addNonOperatingIncome = addNonOperatingIncome;
+        window.addNonOperatingExpense = addNonOperatingExpense;
+        window.removeNonOp = removeNonOp;
+        window.syncNonOperating = syncNonOperating;
+
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          parent.postMessage({ type: 'print' }, '*');
+        });
+      })();
+    </script>
+  </body>
+</html>

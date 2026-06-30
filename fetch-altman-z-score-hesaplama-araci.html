@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Altman Z-Score | Finansal Sıkıntı & İflas Riski Analiz Aracı</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9eff7 0%, #dce3ec 100%);
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .card-header {
+            background: #0b2b3b;
+            color: white;
+            padding: 1.6rem 2rem;
+        }
+
+        .card-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .card-header h1 small {
+            font-size: 0.85rem;
+            background: #1f5e7a;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        .sub {
+            margin-top: 8px;
+            opacity: 0.8;
+            font-size: 0.9rem;
+            border-left: 3px solid #4db6ac;
+            padding-left: 12px;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 880px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            body {
+                padding: 1rem;
+            }
+            .card-body {
+                padding: 1.5rem;
+            }
+        }
+
+        .form-panel {
+            background: #f9fbfe;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            border: 1px solid #eef2f8;
+        }
+
+        .form-title {
+            font-weight: 600;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #1a2c3e;
+            border-left: 4px solid #2c7da0;
+            padding-left: 12px;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #2c3e50;
+            margin-bottom: 6px;
+        }
+
+        .input-group input {
+            padding: 12px 14px;
+            border-radius: 16px;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+            font-size: 1rem;
+            transition: all 0.2s;
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44, 125, 160, 0.2);
+        }
+
+        .input-group input::placeholder {
+            text-align: right;
+            color: #a0b3c9;
+        }
+
+        .input-hint {
+            font-size: 0.7rem;
+            color: #5d6f83;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #eef2f8;
+            color: #1f3b4c;
+        }
+
+        .btn-primary {
+            background: #1f5e7a;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .btn-primary:hover {
+            background: #0b445b;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            border: 1px solid #cddae9;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .result-panel {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid #eef2f8;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .zscore-badge {
+            background: #f1f5f9;
+            border-radius: 2rem;
+            padding: 0.8rem 1.2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .zscore-value {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #0f2c39;
+            line-height: 1;
+        }
+
+        .risk-tag {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 5px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .comment-box {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            margin: 1rem 0;
+            border-left: 5px solid #2c7da0;
+        }
+
+        .comment-text {
+            font-size: 0.95rem;
+            line-height: 1.45;
+            color: #1e2f3d;
+        }
+
+        .ratio-table {
+            margin-top: 1.2rem;
+            background: #fefefe;
+            border-radius: 1rem;
+            overflow-x: auto;
+        }
+
+        .ratio-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .ratio-table th, .ratio-table td {
+            padding: 8px 6px;
+            text-align: left;
+            border-bottom: 1px solid #e9edf2;
+        }
+
+        .ratio-table th {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .warning {
+            background: #fff3e0;
+            color: #b45f06;
+            border-radius: 12px;
+            padding: 10px;
+            font-size: 0.8rem;
+            margin-top: 12px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #4a627a;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h1>
+                📊 Altman Z-Score Hesaplama Aracı 
+                <small>Finansal Sıkıntı / İflas Riski</small>
+            </h1>
+            <div class="sub">Otomatik yorumlar & oran analizi — Tek başına çalışır, tüm hesaplamalar yerel</div>
+        </div>
+        <div class="card-body">
+            <div class="grid-2">
+                <!-- SOL TARAF: Girdi Formu -->
+                <div class="form-panel">
+                    <div class="form-title">📁 Finansal Veriler (TL / USD / birim fark etmez)</div>
+                    <div class="input-group">
+                        <label>🏦 Dönen Varlıklar (Current Assets)</label>
+                        <input type="text" id="currentAssets" placeholder="0,00" inputmode="decimal">
+                        <div class="input-hint">Nakit, stoklar, alacaklar vb.</div>
+                    </div>
+                    <div class="input-group">
+                        <label>📆 Kısa Vadeli Yükümlülükler (Current Liabilities)</label>
+                        <input type="text" id="currentLiabilities" placeholder="0,00" inputmode="decimal">
+                    </div>
+                    <div class="input-group">
+                        <label>📈 Dağıtılmamış Karlar (Retained Earnings)</label>
+                        <input type="text" id="retainedEarnings" placeholder="0,00 (negatif olabilir)" inputmode="decimal">
+                        <div class="input-hint">Negatif değer girilebilir (birikmiş zarar).</div>
+                    </div>
+                    <div class="input-group">
+                        <label>⚙️ FVÖK (Faiz ve Vergi Öncesi Kar)</label>
+                        <input type="text" id="ebit" placeholder="0,00" inputmode="decimal">
+                    </div>
+                    <div class="input-group">
+                        <label>📦 Toplam Aktifler (Total Assets)</label>
+                        <input type="text" id="totalAssets" placeholder="0,00" inputmode="decimal">
+                    </div>
+                    <div class="input-group">
+                        <label>📊 Piyasa Değeri (Market Value of Equity)</label>
+                        <input type="text" id="marketEquity" placeholder="0,00" inputmode="decimal">
+                        <div class="input-hint">*Özel şirketlerde özsermaye defter değeri kullanılabilir.</div>
+                    </div>
+                    <div class="input-group">
+                        <label>🧾 Toplam Borçlar (Total Liabilities)</label>
+                        <input type="text" id="totalLiabilities" placeholder="0,00" inputmode="decimal">
+                    </div>
+                    <div class="input-group">
+                        <label>💸 Net Satışlar (Net Sales)</label>
+                        <input type="text" id="netSales" placeholder="0,00" inputmode="decimal">
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="calculateBtn">🔍 HESAPLA & YORUMLA</button>
+                        <button class="btn btn-secondary" id="exampleBtn">📋 Örnek Veri Doldur</button>
+                        <button class="btn btn-secondary" id="clearBtn">⟳ Temizle</button>
+                    </div>
+                    <div id="formWarning" class="warning" style="display: none;"></div>
+                </div>
+
+                <!-- SAĞ TARAF: Sonuçlar + Yorumlar -->
+                <div class="result-panel" id="resultPanel">
+                    <div class="zscore-badge">
+                        <div style="font-size: 0.8rem; font-weight: 500; color: #3b6f8a;">ALTMAN Z‑SKORU</div>
+                        <div class="zscore-value" id="zscoreDisplay">—</div>
+                        <div id="riskBadge" class="risk-tag" style="background:#e2e8f0; color:#2d3e50;">Bekleniyor</div>
+                    </div>
+
+                    <div class="comment-box" id="autoCommentBox">
+                        <div class="comment-text" id="commentText">📌 Finansal verileri girdikten sonra "Hesapla" butonuna basınız. Otomatik yorum ve Z-Score üretilecektir.</div>
+                    </div>
+
+                    <div class="ratio-table">
+                        <table id="ratioTable">
+                            <thead>
+                                <tr><th>Oran</th><th>Değer</th><th>Katsayı</th><th>Katkı</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>X1 (Çalışma Sermayesi / Aktif)</td><td id="x1Val">-</td><td>1.2</td><td id="cont1">-</td></tr>
+                                <tr><td>X2 (Dağıtılmamış Karlar / Aktif)</td><td id="x2Val">-</td><td>1.4</td><td id="cont2">-</td></tr>
+                                <tr><td>X3 (FVÖK / Aktif)</td><td id="x3Val">-</td><td>3.3</td><td id="cont3">-</td></tr>
+                                <tr><td>X4 (Piyasa Değeri / Toplam Borç)</td><td id="x4Val">-</td><td>0.6</td><td id="cont4">-</td></tr>
+                                <tr><td>X5 (Net Satışlar / Aktif)</td><td id="x5Val">-</td><td>1.0</td><td id="cont5">-</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="extraNotes" style="margin-top: 12px; font-size: 0.75rem; color: #4f6f8f; border-top: 1px solid #eef2f8; padding-top: 12px;">
+                        ⚡ Yorum kriteri: Z > 2.99 ➜ Düşük risk · 1.81 ≤ Z ≤ 2.99 ➜ Gri bölge · Z < 1.81 ➜ Yüksek risk
+                    </div>
+                </div>
+            </div>
+            <footer>
+                🧾 Altman Z-Score (1968) modeli: Z = 1.2X1 + 1.4X2 + 3.3X3 + 0.6X4 + 1.0X5. Bilgilendirme amaçlıdır, yatırım kararlarında tek dayanak olarak kullanmayınız.
+            </footer>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOM elementleri
+    const currentAssets = document.getElementById('currentAssets');
+    const currentLiabilities = document.getElementById('currentLiabilities');
+    const retainedEarnings = document.getElementById('retainedEarnings');
+    const ebit = document.getElementById('ebit');
+    const totalAssets = document.getElementById('totalAssets');
+    const marketEquity = document.getElementById('marketEquity');
+    const totalLiabilities = document.getElementById('totalLiabilities');
+    const netSales = document.getElementById('netSales');
+    
+    const calculateBtn = document.getElementById('calculateBtn');
+    const exampleBtn = document.getElementById('exampleBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const formWarning = document.getElementById('formWarning');
+    
+    const zscoreDisplay = document.getElementById('zscoreDisplay');
+    const riskBadge = document.getElementById('riskBadge');
+    const commentText = document.getElementById('commentText');
+    
+    const x1Val = document.getElementById('x1Val');
+    const x2Val = document.getElementById('x2Val');
+    const x3Val = document.getElementById('x3Val');
+    const x4Val = document.getElementById('x4Val');
+    const x5Val = document.getElementById('x5Val');
+    const cont1 = document.getElementById('cont1');
+    const cont2 = document.getElementById('cont2');
+    const cont3 = document.getElementById('cont3');
+    const cont4 = document.getElementById('cont4');
+    const cont5 = document.getElementById('cont5');
+
+    const allInputs = [currentAssets, currentLiabilities, retainedEarnings, ebit, totalAssets, marketEquity, totalLiabilities, netSales];
+
+    // ========== BİÇİMLENDİRME (nokta binlik, virgül ondalık) ==========
+    function formatNumberTR(value) {
+        if (value === undefined || value === null || isNaN(value)) return '0,00';
+        let num = typeof value === 'number' ? value : parseFloat(value);
+        if (isNaN(num)) return '0,00';
+        let rounded = Math.round(num * 100) / 100;
+        let parts = rounded.toFixed(2).split('.');
+        let integerPart = parts[0];
+        let decimalPart = parts[1] || '00';
+        let formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return formattedInteger + ',' + decimalPart;
+    }
+
+    function parseNumberTR(value) {
+        if (!value) return NaN;
+        let cleaned = value.replace(/\./g, '').replace(',', '.');
+        return parseFloat(cleaned);
+    }
+
+    // ========== INPUT KONTROLLERİ (sadece rakam, virgül ve eksi) ==========
+    function sanitizeInput(value) {
+        // sadece rakam, virgül, eksi ve nokta (noktayı kaldırıyoruz ama kullanıcı yanlışlıkla nokta basarsa virgül yapalım)
+        let cleaned = value.replace(/[^0-9,\-]/g, '');
+        // eğer içinde nokta varsa virgüle çevir (kullanıcı nokta basarsa)
+        cleaned = cleaned.replace(/\./g, ',');
+        return cleaned;
+    }
+
+    function validateAndFormatInput(field) {
+        let raw = field.value;
+        if (!raw) return;
+
+        // sadece rakam, virgül ve eksi işaretine izin ver
+        let sanitized = sanitizeInput(raw);
+        
+        // birden fazla virgül varsa sadece ilkini koru
+        let commaCount = (sanitized.match(/,/g) || []).length;
+        if (commaCount > 1) {
+            let firstComma = sanitized.indexOf(',');
+            sanitized = sanitized.substring(0, firstComma + 1) + sanitized.substring(firstComma + 1).replace(/,/g, '');
+        }
+        
+        // eksi işareti sadece başta olabilir
+        if (sanitized.includes('-') && sanitized.indexOf('-') !== 0) {
+            sanitized = sanitized.replace(/-/g, '');
+        }
+        // birden fazla eksi varsa
+        if (sanitized.startsWith('--')) {
+            sanitized = '-' + sanitized.replace(/-/g, '');
+        }
+
+        field.value = sanitized;
+    }
+
+    // input olayında sadece temizlik yap, formatlama blur'da yapılsın
+    allInputs.forEach(inp => {
+        inp.addEventListener('input', function(e) {
+            let cursorPos = this.selectionStart;
+            let oldLength = this.value.length;
+            validateAndFormatInput(this);
+            // imleci koru
+            let newLength = this.value.length;
+            let diff = newLength - oldLength;
+            this.setSelectionRange(cursorPos + diff, cursorPos + diff);
+        });
+
+        inp.addEventListener('blur', function(e) {
+            let raw = this.value;
+            if (!raw || raw === '-' || raw === '0' || raw === '0,') return;
+            let numeric = parseNumberTR(raw);
+            if (!isNaN(numeric)) {
+                this.value = formatNumberTR(numeric);
+            }
+        });
+    });
+
+    // ========== HESAPLAMA MOTORU ==========
+    function getNumericValue(field) {
+        let val = field.value.trim();
+        if (!val) return NaN;
+        return parseNumberTR(val);
+    }
+
+    function resetResults() {
+        zscoreDisplay.innerText = '—';
+        riskBadge.innerText = 'Bekleniyor';
+        riskBadge.style.backgroundColor = '#e2e8f0';
+        riskBadge.style.color = '#2d3e50';
+        commentText.innerHTML = '📌 Finansal verileri girdikten sonra "Hesapla" butonuna basınız. Otomatik yorum ve Z-Score üretilecektir.';
+        x1Val.innerText = '—';
+        x2Val.innerText = '—';
+        x3Val.innerText = '—';
+        x4Val.innerText = '—';
+        x5Val.innerText = '—';
+        cont1.innerText = '—';
+        cont2.innerText = '—';
+        cont3.innerText = '—';
+        cont4.innerText = '—';
+        cont5.innerText = '—';
+    }
+
+    function calculateAndInterpret() {
+        formWarning.style.display = 'none';
+        formWarning.innerHTML = '';
+
+        const ca = getNumericValue(currentAssets);
+        const cl = getNumericValue(currentLiabilities);
+        const re = getNumericValue(retainedEarnings);
+        const eb = getNumericValue(ebit);
+        const ta = getNumericValue(totalAssets);
+        const me = getNumericValue(marketEquity);
+        const tl = getNumericValue(totalLiabilities);
+        const ns = getNumericValue(netSales);
+
+        const inputs = [ca, cl, re, eb, ta, me, tl, ns];
+        if (inputs.some(v => isNaN(v))) {
+            formWarning.style.display = 'block';
+            formWarning.innerHTML = '❌ Lütfen tüm alanları sayısal olarak doldurun (boş bırakmayın). Örnek doldur butonunu kullanabilirsiniz.';
+            resetResults();
+            return;
+        }
+
+        if (ta <= 0) {
+            formWarning.style.display = 'block';
+            formWarning.innerHTML = '⚠️ Toplam Aktifler sıfır veya negatif olamaz. Lütfen geçerli bir pozitif değer girin.';
+            resetResults();
+            return;
+        }
+        if (tl <= 0) {
+            formWarning.style.display = 'block';
+            formWarning.innerHTML = '⚠️ Toplam Borçlar sıfır veya negatif olamaz (X4 oranı tanımsız olur). Borç tutarını pozitif girin.';
+            resetResults();
+            return;
+        }
+
+        const workingCapital = ca - cl;
+        const X1 = workingCapital / ta;
+        const X2 = re / ta;
+        const X3 = eb / ta;
+        const X4 = me / tl;
+        const X5 = ns / ta;
+
+        const Z = 1.2 * X1 + 1.4 * X2 + 3.3 * X3 + 0.6 * X4 + 1.0 * X5;
+
+        x1Val.innerText = X1.toFixed(4);
+        x2Val.innerText = X2.toFixed(4);
+        x3Val.innerText = X3.toFixed(4);
+        x4Val.innerText = X4.toFixed(4);
+        x5Val.innerText = X5.toFixed(4);
+        cont1.innerText = (1.2 * X1).toFixed(4);
+        cont2.innerText = (1.4 * X2).toFixed(4);
+        cont3.innerText = (3.3 * X3).toFixed(4);
+        cont4.innerText = (0.6 * X4).toFixed(4);
+        cont5.innerText = (1.0 * X5).toFixed(4);
+
+        const zFixed = Z.toFixed(4);
+        zscoreDisplay.innerText = zFixed;
+
+        let riskText = '';
+        let riskColor = '';
+        let mainComment = '';
+
+        if (Z > 2.99) {
+            riskText = '✅ GÜVENLİ BÖLGE (Düşük Risk)';
+            riskColor = '#1f7a5a';
+            mainComment = '📈 Şirket finansal olarak güçlü görünüyor. İflas riski çok düşük. Altman modeline göre "Güvenli Bölge" içerisinde. Yatırımcı güveni yüksek, borç ödeme kapasitesi kuvvetli.';
+        } else if (Z >= 1.81) {
+            riskText = '⚠️ GRİ BÖLGE (Orta Risk)';
+            riskColor = '#d68c2c';
+            mainComment = '🟠 Şirket gri bölgede yer alıyor. Finansal sıkıntı riski orta seviyede. Gelecek dönemde mali tablolar yakından izlenmeli, likidite ve karlılık iyileştirilmeli. Sektör ortalamalarıyla karşılaştırma yapılması önerilir.';
+        } else {
+            riskText = '🔴 SIKINTILI BÖLGE (Yüksek Risk)';
+            riskColor = '#b23c1c';
+            mainComment = '📉 Yüksek iflas riski! Şirketin finansal yapısı ciddi sıkıntılar içeriyor. Acil sermaye yapılandırması, borç yönetimi ve operasyonel iyileştirme gerekli. Bu skor, iflas olasılığının önemli olduğunu işaret ediyor.';
+        }
+
+        riskBadge.style.backgroundColor = riskColor;
+        riskBadge.style.color = 'white';
+        riskBadge.innerText = riskText;
+
+        let detailedInsight = '';
+        if (X1 < 0) detailedInsight += '⚠️ X1 negatif: Çalışma sermayesi açığı var, likidite riski mevcut. ';
+        else if (X1 < 0.1) detailedInsight += '🔎 X1 düşük: Çalışma sermayesi zayıf, kısa vadeli yükümlülükleri karşılama oranı sınırlı. ';
+        
+        if (X2 < 0) detailedInsight += '📉 X2 negatif: Geçmiş yıl zararları birikmiş, özsermaye erozyonu olabilir. ';
+        else if (X2 < 0.05) detailedInsight += '📌 Dağıtılmamış karlar aktif içinde düşük, içsel finansman kapasitesi kısıtlı. ';
+        
+        if (X3 < 0) detailedInsight += '🔥 FVÖK negatif: Faaliyet zararı var, esas faaliyetler nakit yaratmıyor. ';
+        else if (X3 < 0.05) detailedInsight += '⚙️ Varlık karlılığı (FVÖK/Aktif) düşük, operasyonel performans zayıf. ';
+        
+        if (X4 < 0.5) detailedInsight += '🏦 Piyasa değeri/borç oranı çok düşük, sermaye yapısı kırılgan. ';
+        else if (X4 > 2) detailedInsight += '💪 Borçlara göre piyasa değeri yüksek, finansal esneklik iyi. ';
+        
+        if (X5 < 0.6) detailedInsight += '📊 Varlık devir hızı (Net Satış/Aktif) düşük, varlıklar verimsiz kullanılıyor. ';
+        else if (X5 > 1.5) detailedInsight += '🚀 Varlık kullanım etkinliği yüksek, satış üretme gücü iyi. ';
+        
+        if (detailedInsight === '') detailedInsight = '✅ Oranlar genel olarak dengeli, ancak Z-Skor ana risk göstergesidir.';
+
+        commentText.innerHTML = `${mainComment}<br><br>📌 Detaylı Oran Analizi: ${detailedInsight}<br><br>🎯 Z-Skor sınırları: >2.99 güvenli, 1.81-2.99 gri, <1.81 yüksek risk. Mevcut Z: ${zFixed}`;
+    }
+
+    // ========== ÖRNEK VE TEMİZLE ==========
+    function fillExample() {
+        currentAssets.value = formatNumberTR(5200000);
+        currentLiabilities.value = formatNumberTR(2800000);
+        retainedEarnings.value = formatNumberTR(1450000);
+        ebit.value = formatNumberTR(1250000);
+        totalAssets.value = formatNumberTR(9800000);
+        marketEquity.value = formatNumberTR(7200000);
+        totalLiabilities.value = formatNumberTR(4600000);
+        netSales.value = formatNumberTR(18400000);
+        formWarning.style.display = 'none';
+        calculateAndInterpret();
+    }
+
+    function clearAllFields() {
+        allInputs.forEach(inp => inp.value = '');
+        resetResults();
+        formWarning.style.display = 'none';
+        formWarning.innerHTML = '';
+    }
+
+    // ========== BUTON OLAYLARI ==========
+    calculateBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        calculateAndInterpret();
+    });
+
+    exampleBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        fillExample();
+    });
+
+    clearBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        clearAllFields();
+    });
+
+    allInputs.forEach(inp => {
+        inp.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                calculateAndInterpret();
+            }
+        });
+    });
+
+    resetResults();
+</script>
+</body>
+</html>

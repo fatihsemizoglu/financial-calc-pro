@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kredi Yıllık Maliyet Oranı Hesaplama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+        min-height: 100vh;
+        padding: 24px 16px 32px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .page-header {
+        text-align: center;
+        margin-bottom: 24px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -20px -40px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 42, 84, 0.08) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          rgba(15, 42, 84, 0.08) 100%
+        );
+        border-radius: 24px;
+        filter: blur(40px);
+        opacity: 0.9;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #1e3a5f;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        margin-bottom: 8px;
+      }
+      .pill .dot {
+        width: 8px;
+        height: 8px;
+        background: #1e3a5f;
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 11px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        font-size: clamp(1.7rem, 3.5vw, 2.2rem);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.92rem;
+        max-width: 580px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+      .card {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 16px;
+        overflow: hidden;
+      }
+      .card-head {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        padding: 12px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #14532d;
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card-body {
+        padding: 18px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .form-grid + .form-grid {
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px dashed #e2e8f0;
+      }
+      @media (max-width: 600px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .form-field {
+        margin-bottom: 0;
+      }
+      .form-field.full {
+        grid-column: 1/-1;
+      }
+      .form-field label,
+      .form-field .field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .form-field label .ico,
+      .form-field .field .ico {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 42, 84, 0.08);
+        border-radius: 4px;
+        font-size: 0.7rem;
+      }
+      .form-field .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .form-field input,
+      .form-field select {
+        width: 100%;
+        padding: 10px 36px 10px 12px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #000 !important;
+        transition: all 0.2s;
+      }
+      .form-field input:focus,
+      .form-field select:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      .form-field select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230f2a54' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 12px center !important;
+        padding-right: 32px !important;
+      }
+      .btn-corp {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 3px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .btn-corp.green {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        border-color: #0d3d22;
+        box-shadow:
+          0 3px 0 #072615,
+          0 6px 14px rgba(20, 83, 45, 0.25);
+      }
+      .btn-corp.green:hover {
+        box-shadow:
+          0 4px 0 #072615,
+          0 8px 18px rgba(20, 83, 45, 0.35);
+      }
+      .btn-corp.green:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #072615;
+      }
+      .form-grid .btn-corp,
+      .form-grid .btn-corp.green,
+      .form-grid .btn-corp-outline {
+        margin-top: 0;
+      }
+      .btn-corp-outline {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 3px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp-outline:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp-outline:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .empty-state {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 32px 20px;
+        background: #fef9e7;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        text-align: center;
+      }
+      .empty-state.hidden {
+        display: none !important;
+      }
+      .empty-state .ic {
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 10px;
+        border: 2px solid #f59e0b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        opacity: 0.6;
+      }
+      .empty-state .t {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        color: #78350f;
+        font-size: 1rem;
+        margin-bottom: 4px;
+      }
+      .empty-state .s {
+        color: #92400e;
+        font-size: 0.85rem;
+      }
+      @keyframes resultFade {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .results {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin: 0 auto;
+        animation: resultFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      }
+      .results.hidden {
+        display: none !important;
+      }
+      .result-head {
+        background: linear-gradient(135deg, #0d3d22 0%, #14532d 50%, #0f2a54 100%);
+        color: #fff;
+        padding: 16px 20px 14px;
+        text-align: center;
+        border-radius: 8px 8px 0 0;
+        border-bottom: 3px solid #14532d;
+        position: relative;
+        overflow: hidden;
+      }
+      .result-head::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at 30% 50%,
+          rgba(255, 255, 255, 0.08) 0%,
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+      .result-head h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        position: relative;
+      }
+      .result-head .result-icon {
+        display: block;
+        font-size: 1.6rem;
+        margin-bottom: 4px;
+        position: relative;
+      }
+      .headline {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        padding: 22px 20px 20px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .headline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #0f2a54, #14532d, #0f2a54);
+      }
+      .headline::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 50% 0%, rgba(15, 42, 84, 0.03) 0%, transparent 60%);
+        pointer-events: none;
+      }
+      .headline-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1.8px;
+        margin-bottom: 6px;
+        position: relative;
+      }
+      .headline-value {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        font-weight: 900;
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.1;
+        position: relative;
+        letter-spacing: -0.5px;
+      }
+      .headline-sub {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-top: 8px;
+        position: relative;
+      }
+      .headline-sub b {
+        color: #0f2a54;
+        font-weight: 800;
+      }
+      .section-label {
+        background: #f1f5f9;
+        padding: 7px 18px;
+        border-left: 1px solid #cbd5e1;
+        border-right: 1px solid #cbd5e1;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 1px;
+        background: #e2e8f0;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+      }
+      .result-grid:last-of-type {
+        border-bottom: 1px solid #cbd5e1;
+      }
+      @media (max-width: 500px) {
+        .result-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .result-card {
+        background: #fff;
+        padding: 16px 14px 14px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 88px;
+        position: relative;
+        transition: background 0.2s;
+      }
+      .result-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 30%;
+        right: 30%;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+        opacity: 0.5;
+      }
+      .result-card:hover {
+        background: #fafbfc;
+        z-index: 1;
+      }
+      .result-card .rlabel {
+        font-size: 0.6rem;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        justify-content: center;
+      }
+      .result-card .rlabel .r-icon {
+        font-size: 0.75rem;
+        line-height: 1;
+      }
+      .result-card .rvalue {
+        font-family: 'JetBrains Mono', 'Inter', monospace;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.3;
+      }
+      .result-card.highlight {
+        background: linear-gradient(135deg, rgba(20, 83, 45, 0.04), rgba(20, 83, 45, 0.08));
+      }
+      .result-card.highlight::after {
+        background: linear-gradient(90deg, transparent, #86efac, transparent);
+        opacity: 0.7;
+      }
+      .result-card.highlight:hover {
+        background: linear-gradient(135deg, rgba(20, 83, 45, 0.08), rgba(20, 83, 45, 0.12));
+      }
+      .result-card.highlight .rvalue {
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .print-area {
+        text-align: center;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        padding: 12px 18px;
+        border-radius: 0 0 6px 6px;
+      }
+      .print-area .btn-corp {
+        margin-top: 0;
+        display: inline-flex;
+        width: auto;
+        padding: 10px 28px;
+        font-size: 0.9rem;
+      }
+      .no-print {
+        display: block;
+      }
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+      }
+      #tableContainer {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        padding: 4px 8px 8px;
+        overflow-x: auto;
+      }
+      #tableContainer table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.75rem;
+        min-width: 600px;
+      }
+      #tableContainer th {
+        background: #f1f5f9;
+        color: #1e3a5f;
+        font-weight: 700;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 8px 6px;
+        border: 1px solid #e2e8f0;
+        white-space: nowrap;
+      }
+      #tableContainer td {
+        padding: 6px;
+        border: 1px solid #e2e8f0;
+        text-align: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.72rem;
+        font-weight: 500;
+      }
+      #tableContainer tbody tr:nth-child(even) {
+        background: #f8fafc;
+      }
+      #tableContainer tbody tr:hover {
+        background: #e2e8f0;
+      }
+      #tableContainer tfoot td {
+        font-weight: 700;
+        background: #f1f5f9;
+        color: #0f2a54;
+        border: 1px solid #cbd5e1;
+      }
+      .toggle-btn {
+        width: 100%;
+        padding: 11px;
+        background: linear-gradient(135deg, rgba(15, 42, 84, 0.03), rgba(20, 83, 45, 0.01));
+        color: #0f2a54;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .toggle-btn:hover {
+        border-color: #0f2a54;
+        background: linear-gradient(135deg, rgba(15, 42, 84, 0.06), rgba(20, 83, 45, 0.03));
+        box-shadow: 0 3px 10px rgba(15, 42, 84, 0.1);
+      }
+      .toggle-btn:active {
+        background: rgba(15, 42, 84, 0.08);
+      }
+      .info-box {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin-top: 10px;
+        margin-left: auto;
+        margin-right: auto;
+        background: #f0f4f8;
+        border: 1px solid #cbd5e1;
+        border-left: 3px solid #14532d;
+        border-radius: 4px;
+        padding: 11px 16px 11px 13px;
+        color: #1e3a5f;
+        font-size: 0.85rem;
+        line-height: 1.5;
+      }
+      .info-box strong {
+        color: #0f2a54;
+      }
+      input {
+        color: #000 !important;
+      }
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .page-header {
+          display: none !important;
+        }
+        #emptyState {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+        .card,
+        .result-head,
+        .headline,
+        .result-grid,
+        .print-area {
+          break-inside: avoid;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ccc;
+        }
+        .print-area,
+        .no-print {
+          display: none !important;
+        }
+        #tableContainer {
+          break-inside: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-header">
+      <div class="pill"><span class="dot"></span><span class="text">Finans · Kredi</span></div>
+      <h1>🧮 <span class="brand">Kredi Yıllık Maliyet</span> Oranı Hesaplama</h1>
+      <p class="subtitle">
+        Kredinizin tüm masraf ve vergiler dahil gerçek yıllık maliyet oranını (YMO) hesaplayın
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="head-title">Kredi Bilgileri</span></div>
+      <div class="card-body">
+        <form id="ymaForm">
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="field" for="krediTur"><span class="ico">📋</span> Kredi Türü</label>
+              <div class="input-wrap">
+                <select id="krediTur">
+                  <option value="">Seçiniz</option>
+                  <option value="bireysel">Bireysel İhtiyaç Kredisi</option>
+                  <option value="ticari">Ticari İhtiyaç Kredisi</option>
+                  <option value="konut">Konut Kredisi</option>
+                  <option value="tasit">Taşıt Kredisi</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="field" for="krediTutar"
+                ><span class="ico">💰</span> Kredi Tutarı (TL)</label
+              >
+              <div class="input-wrap"><input type="text" id="krediTutar" placeholder="0,00" /></div>
+            </div>
+            <div class="form-field">
+              <label class="field" for="vade"><span class="ico">📅</span> Vade (Ay)</label>
+              <div class="input-wrap">
+                <input type="text" id="vade" inputmode="decimal" placeholder="0" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="field" for="faizOrani"
+                ><span class="ico">📊</span> Aylık Faiz (%)</label
+              >
+              <div class="input-wrap">
+                <input type="text" id="faizOrani" inputmode="decimal" placeholder="0,00" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="field" for="kkdfRate"><span class="ico">📋</span> KKDF Oranı (%)</label>
+              <div class="input-wrap">
+                <input type="text" id="kkdfRate" inputmode="decimal" placeholder="15" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="field" for="bsmvRate"><span class="ico">📋</span> BSMV Oranı (%)</label>
+              <div class="input-wrap">
+                <input type="text" id="bsmvRate" inputmode="decimal" placeholder="15" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="field" for="masrafTutar"
+                ><span class="ico">➕</span> Diğer Masraf (TL)</label
+              >
+              <div class="input-wrap">
+                <input type="text" id="masrafTutar" placeholder="0,00" />
+              </div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <button type="button" class="btn-corp green" id="calculateBtn">
+              <span>🧮</span> Hesapla
+            </button>
+            <button type="button" class="btn-corp-outline" id="btnReset">🔄 Yeniden Hesapla</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="ic">💡</div>
+      <p class="t">Değerleri girin, sonuçlar burada görünsün</p>
+      <p class="s">Kredi bilgilerini doldurduktan sonra sonuçlar hesaplanır.</p>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div class="result-head">
+        <span class="result-icon">🏦</span>
+        <h2>Yıllık Maliyet Oranı</h2>
+      </div>
+      <div class="headline">
+        <div class="headline-label">Yıllık Maliyet Oranı (YMO)</div>
+        <div class="headline-value" id="ymoYillik">-</div>
+        <div class="headline-sub">Aylık: <b id="ymoAylik">-</b></div>
+      </div>
+      <div class="section-label">📊 Ödeme Bilgileri</div>
+      <div class="result-grid">
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">💳</span> Aylık Taksit</div>
+          <div class="rvalue" id="aylikTaksit">-</div>
+        </div>
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">💰</span> Toplam Geri Ödeme</div>
+          <div class="rvalue" id="toplamGeriOdeme">-</div>
+        </div>
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">📈</span> Toplam Faiz</div>
+          <div class="rvalue" id="toplamFaiz">-</div>
+        </div>
+      </div>
+      <div class="section-label">🧾 Vergi ve Maliyet</div>
+      <div class="result-grid">
+        <div class="result-card highlight">
+          <div class="rlabel"><span class="r-icon">🏛️</span> Toplam Vergi (KKDF+BSMV)</div>
+          <div class="rvalue" id="toplamVergi">-</div>
+        </div>
+      </div>
+      <button class="toggle-btn no-print" id="toggleTable">📋 Ödeme Planını Göster</button>
+      <div id="tableContainer" style="display: none">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tarih</th>
+              <th>Taksit</th>
+              <th>Anapara</th>
+              <th>Faiz</th>
+              <th>KKDF</th>
+              <th>BSMV</th>
+              <th>Kalan</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+          <tfoot id="tableFoot"></tfoot>
+        </table>
+      </div>
+      <div class="print-area">
+        <button class="btn-corp sm no-print" id="pdfBtn" type="button">🖨️ PDF Olarak Kaydet</button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>📌 Bilgi:</strong> Yıllık Maliyet Oranı (YMO), kredinin faiz, KKDF, BSMV ve diğer
+      masraflar dahil edildiği efektif yıllık maliyet oranıdır. Hesaplama IRR (İç Verim Oranı)
+      yöntemiyle yapılır.
+    </div>
+
+    <script>
+      (function () {
+        function parseTR(s) {
+          if (!s) return 0;
+          return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+        }
+        function formatTRCurrency(n) {
+          if (!n && n !== 0) return '-';
+          return (
+            n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+            ' TL'
+          );
+        }
+        function formatTRPercent(n, d) {
+          if (n === undefined || n === null) return '-';
+          return (
+            '%' +
+            Number(n).toLocaleString('tr-TR', {
+              minimumFractionDigits: d,
+              maximumFractionDigits: d,
+            })
+          );
+        }
+        function addMonthsToDate(date, months) {
+          var r = new Date(date);
+          r.setMonth(r.getMonth() + months);
+          return r.toLocaleDateString('tr-TR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          });
+        }
+        function setupCurrencyInput(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', function (e) {
+            var v = e.target.value.replace(/[^\d,]/g, ''),
+              p = v.split(',');
+            p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            if (p[1]) p[1] = p[1].substring(0, 2);
+            e.target.value = p.join(',');
+          });
+          el.addEventListener('blur', function (e) {
+            if (!e.target.value) return;
+            if (!e.target.value.includes(',')) e.target.value += ',00';
+            else {
+              var w = e.target.value.split(',')[0],
+                d = e.target.value.split(',')[1];
+              e.target.value = w + ',' + (d + '00').substring(0, 2);
+            }
+          });
+          el.addEventListener('focus', function () {
+            this.select();
+          });
+        }
+        function setupPercentInput(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', function (e) {
+            var v = e.target.value.replace(/[^\d,]/g, ''),
+              p = v.split(',');
+            p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            if (p[1]) p[1] = p[1].substring(0, 2);
+            e.target.value = p.join(',');
+          });
+          el.addEventListener('blur', function (e) {
+            if (!e.target.value) return;
+            if (!e.target.value.includes(',')) e.target.value += ',00';
+            else {
+              var w = e.target.value.split(',')[0],
+                d = e.target.value.split(',')[1];
+              e.target.value = w + ',' + (d + '00').substring(0, 2);
+            }
+            var raw = this.value.replace(/\./g, '').replace(',', '.');
+            var num = parseFloat(raw);
+            if (!isNaN(num)) this.value = num.toString().replace('.', ',');
+          });
+          el.addEventListener('focus', function () {
+            var raw = this.value.replace(/\./g, '').replace(',', '.');
+            var num = parseFloat(raw);
+            if (!isNaN(num)) this.value = num;
+          });
+        }
+
+        setupCurrencyInput('krediTutar');
+        setupCurrencyInput('masrafTutar');
+        setupPercentInput('faizOrani');
+        setupPercentInput('kkdfRate');
+        setupPercentInput('bsmvRate');
+        document.getElementById('kkdfRate').value = '15';
+        document.getElementById('bsmvRate').value = '15';
+
+        document.getElementById('krediTur').addEventListener('change', function (e) {
+          var kkdf = document.getElementById('kkdfRate');
+          var bsmv = document.getElementById('bsmvRate');
+          if (e.target.value === 'bireysel') {
+            kkdf.value = '15';
+            bsmv.value = '15';
+          } else if (e.target.value === 'ticari') {
+            kkdf.value = '0';
+            bsmv.value = '5';
+          } else if (e.target.value === 'konut') {
+            kkdf.value = '0';
+            bsmv.value = '0';
+          } else if (e.target.value === 'tasit') {
+            kkdf.value = '15';
+            bsmv.value = '15';
+          }
+        });
+
+        function calculatePaymentWithTaxes(
+          principal,
+          monthlyRate,
+          months,
+          kkdfRate,
+          bsmvRate,
+          tolerance,
+        ) {
+          tolerance = tolerance || 0.01;
+          var low = principal / months;
+          var high = principal * monthlyRate * (1 + kkdfRate + bsmvRate) * 1.5 + principal / months;
+          for (var iter = 0; iter < 200; iter++) {
+            var payment = (low + high) / 2;
+            var balance = principal;
+            for (var t = 0; t < months; t++) {
+              var interest = balance * monthlyRate;
+              var taxes = interest * (kkdfRate + bsmvRate);
+              var principalPortion = payment - interest - taxes;
+              balance -= principalPortion;
+              if (balance < 0.01) break;
+            }
+            if (Math.abs(balance) < tolerance) return payment;
+            if (balance > 0) low = payment;
+            else high = payment;
+          }
+          return (low + high) / 2;
+        }
+
+        function generateAmortization(principal, monthlyRate, months, payment, kkdfRate, bsmvRate) {
+          var schedule = [];
+          var balance = principal;
+          var tp = 0,
+            ti = 0,
+            tk = 0,
+            tb = 0;
+          var date = new Date();
+          for (var t = 1; t <= months; t++) {
+            var interest = balance * monthlyRate;
+            var kkdf = interest * kkdfRate;
+            var bsmv = interest * bsmvRate;
+            var pp = payment - interest - kkdf - bsmv;
+            if (t === months) {
+              pp = balance;
+              payment = pp + interest + kkdf + bsmv;
+            }
+            balance -= pp;
+            if (balance < 0) balance = 0;
+            tp += pp;
+            ti += interest;
+            tk += kkdf;
+            tb += bsmv;
+            schedule.push({
+              no: t,
+              date: addMonthsToDate(date, t),
+              payment: payment,
+              principal: pp,
+              interest: interest,
+              kkdf: kkdf,
+              bsmv: bsmv,
+              balance: balance,
+            });
+          }
+          return {
+            schedule: schedule,
+            totals: {
+              totalPrincipal: tp,
+              totalInterest: ti,
+              totalKKDF: tk,
+              totalBSMV: tb,
+              totalPayment: payment * months,
+            },
+          };
+        }
+
+        function calculateYMO(loanAmount, payment, months, upfrontFee, maxIter) {
+          upfrontFee = upfrontFee || 0;
+          maxIter = maxIter || 100;
+          var netAmount = loanAmount - upfrontFee;
+          var r = 0.05;
+          for (var iter = 0; iter < maxIter; iter++) {
+            var pv = 0,
+              dpv = 0;
+            for (var t = 1; t <= months; t++) {
+              var factor = Math.pow(1 + r, -t);
+              pv += payment * factor;
+              dpv -= (payment * t * factor) / (1 + r);
+            }
+            var f = pv - netAmount;
+            if (Math.abs(f) < 1e-8) return r;
+            r = r - f / dpv;
+            if (r < 0) r = 0.001;
+            if (r > 1) r = 0.99;
+          }
+          return r;
+        }
+
+        document.getElementById('calculateBtn').addEventListener('click', function () {
+          var principal = parseTR(document.getElementById('krediTutar').value);
+          var months = parseInt(parseTR(document.getElementById('vade').value));
+          var monthlyRate = parseTR(document.getElementById('faizOrani').value) / 100;
+          var kkdfRate = parseTR(document.getElementById('kkdfRate').value) / 100;
+          var bsmvRate = parseTR(document.getElementById('bsmvRate').value) / 100;
+          var upfrontFee = parseTR(document.getElementById('masrafTutar').value);
+          if (principal <= 0 || isNaN(principal)) {
+            alert('Geçerli kredi tutarı giriniz!');
+            return;
+          }
+          if (months < 1 || months > 480 || isNaN(months)) {
+            alert('Vade 1-480 ay arası olmalıdır!');
+            return;
+          }
+          if (monthlyRate <= 0 || monthlyRate > 1 || isNaN(monthlyRate)) {
+            alert('Geçerli faiz oranı giriniz!');
+            return;
+          }
+
+          var payment = calculatePaymentWithTaxes(
+            principal,
+            monthlyRate,
+            months,
+            kkdfRate,
+            bsmvRate,
+          );
+          var result = generateAmortization(
+            principal,
+            monthlyRate,
+            months,
+            payment,
+            kkdfRate,
+            bsmvRate,
+          );
+          var schedule = result.schedule;
+          var totals = result.totals;
+          var ymoMonthly = calculateYMO(principal, payment, months, upfrontFee);
+          var ymoAnnual = (Math.pow(1 + ymoMonthly, 12) - 1) * 100;
+
+          document.getElementById('aylikTaksit').textContent = formatTRCurrency(payment);
+          document.getElementById('toplamGeriOdeme').textContent = formatTRCurrency(
+            totals.totalPayment,
+          );
+          document.getElementById('toplamFaiz').textContent = formatTRCurrency(
+            totals.totalInterest,
+          );
+          document.getElementById('toplamVergi').textContent = formatTRCurrency(
+            totals.totalKKDF + totals.totalBSMV,
+          );
+          document.getElementById('ymoAylik').textContent = formatTRPercent(ymoMonthly * 100, 4);
+          document.getElementById('ymoYillik').textContent = formatTRPercent(ymoAnnual, 4);
+
+          var tbody = document.getElementById('tableBody');
+          tbody.innerHTML = schedule
+            .map(function (r) {
+              var f = function (n) {
+                return n.toLocaleString('tr-TR', { minimumFractionDigits: 2 });
+              };
+              return (
+                '<tr><td>' +
+                r.no +
+                '</td><td>' +
+                r.date +
+                '</td><td>' +
+                f(r.payment) +
+                '</td><td>' +
+                f(r.principal) +
+                '</td><td>' +
+                f(r.interest) +
+                '</td><td>' +
+                f(r.kkdf) +
+                '</td><td>' +
+                f(r.bsmv) +
+                '</td><td>' +
+                f(r.balance) +
+                '</td></tr>'
+              );
+            })
+            .join('');
+          var tfoot = document.getElementById('tableFoot');
+          var ff = function (n) {
+            return n.toLocaleString('tr-TR', { minimumFractionDigits: 2 });
+          };
+          tfoot.innerHTML =
+            '<tr><td colspan="2">TOPLAM:</td><td>' +
+            ff(totals.totalPayment) +
+            '</td><td>' +
+            ff(totals.totalPrincipal) +
+            '</td><td>' +
+            ff(totals.totalInterest) +
+            '</td><td>' +
+            ff(totals.totalKKDF) +
+            '</td><td>' +
+            ff(totals.totalBSMV) +
+            '</td><td>-</td></tr>';
+          document.getElementById('emptyState').classList.add('hidden');
+          document.getElementById('results').classList.remove('hidden');
+          document
+            .getElementById('results')
+            .scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        document.getElementById('btnReset').addEventListener('click', function () {
+          document.getElementById('ymaForm').reset();
+          document.getElementById('kkdfRate').value = '15';
+          document.getElementById('bsmvRate').value = '15';
+          document.getElementById('emptyState').classList.remove('hidden');
+          document.getElementById('results').classList.add('hidden');
+          document.getElementById('tableContainer').style.display = 'none';
+          document.getElementById('toggleTable').textContent = '📋 Ödeme Planını Göster';
+          document.getElementById('krediTutar').focus();
+        });
+
+        document.getElementById('toggleTable').addEventListener('click', function () {
+          var c = document.getElementById('tableContainer');
+          c.style.display = c.style.display === 'none' ? 'block' : 'none';
+          this.textContent =
+            c.style.display === 'none' ? '📋 Ödeme Planını Göster' : '📋 Ödeme Planını Gizle';
+        });
+
+        document.getElementById('ymaForm').addEventListener('keypress', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('calculateBtn').click();
+          }
+        });
+
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          var r = document.getElementById('results');
+          if (!r || r.classList.contains('hidden')) {
+            alert('Lütfen önce hesaplama yapın.');
+            return;
+          }
+          parent.postMessage({ type: 'print' }, '*');
+        });
+      })();
+    </script>
+  </body>
+</html>

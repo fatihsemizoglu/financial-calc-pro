@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>İş Günü Hesaplama 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+        min-height: 100vh;
+        padding: 24px 16px 32px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .page-header {
+        text-align: center;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -16px -32px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 42, 84, 0.08) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          rgba(15, 42, 84, 0.08) 100%
+        );
+        border-radius: 24px;
+        filter: blur(40px);
+        opacity: 0.9;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #1e3a5f;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        margin-bottom: 8px;
+      }
+      .pill .dot {
+        width: 7px;
+        height: 7px;
+        background: #14532d;
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 10px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        font-size: clamp(1.5rem, 3.5vw, 2rem);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.84rem;
+        max-width: 580px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 8px;
+        overflow: hidden;
+      }
+      .card-head {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        padding: 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #14532d;
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.3px;
+      }
+      .card-body {
+        padding: 14px 16px;
+      }
+      .card-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1.5px solid #e2e8f0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      @media (max-width: 600px) {
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .form-field {
+        margin-bottom: 0;
+      }
+      .form-field label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .form-field .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .form-field input {
+        width: 100%;
+        padding: 8px 36px 8px 10px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #000 !important;
+        transition: all 0.2s;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+      .form-field input::-webkit-outer-spin-button,
+      .form-field input::-webkit-inner-spin-button {
+        -webkit-appearance: auto;
+        appearance: auto;
+        margin: 0;
+        cursor: pointer;
+        opacity: 1;
+      }
+      .form-field input:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      .form-field input[type='date'] {
+        appearance: auto;
+        -moz-appearance: auto;
+        -webkit-appearance: auto;
+        padding-right: 10px;
+      }
+      .form-field input[type='date']::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        opacity: 0.6;
+      }
+      .input-with-unit {
+        position: relative;
+      }
+      .input-with-unit input {
+        padding-right: 50px !important;
+      }
+      .input-with-unit .unit {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .radio-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .r-opt {
+        position: relative;
+      }
+      .r-opt input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .r-opt label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 6px;
+        border: 1.5px solid #cbd5e1;
+        background: #fff;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.76rem;
+        color: #475569;
+        text-align: center;
+        text-transform: none;
+        letter-spacing: 0;
+        transition: all 0.2s;
+        min-height: 36px;
+      }
+      .r-opt input:checked + label {
+        background: #0f2a54;
+        border-color: #0f2a54;
+        color: #fff;
+        font-weight: 700;
+      }
+      .r-opt label:hover {
+        border-color: #0f2a54;
+      }
+      .btn-corp {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 5px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .btn-corp.green {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        border-color: #0d3d22;
+        box-shadow: 0 3px 0 #072615;
+        gap: 8px;
+      }
+      .btn-corp.green:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #072615,
+          0 6px 14px rgba(20, 83, 45, 0.25);
+      }
+      .btn-corp.green:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #072615;
+      }
+      .btn-corp.sm {
+        display: inline-flex;
+        width: auto;
+        padding: 10px 24px;
+        font-size: 0.85rem;
+      }
+      .tabs {
+        display: flex;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 4px;
+        margin: 0 auto 8px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        gap: 4px;
+        flex-wrap: wrap;
+        max-width: 780px;
+      }
+      .tab {
+        flex: 1;
+        padding: 10px 16px;
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-size: 0.82rem;
+        font-weight: 700;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-align: center;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        min-width: 120px;
+      }
+      .tab:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+      .tab.active {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        box-shadow:
+          0 2px 0 #050d1f,
+          0 4px 10px rgba(15, 42, 84, 0.2);
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .empty-state {
+        max-width: 780px;
+        margin: 8px auto 0;
+        padding: 28px 16px;
+        background: #fef9e7;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        text-align: center;
+      }
+      .empty-state.hidden {
+        display: none !important;
+      }
+      .empty-state .ic {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 8px;
+        border: 2px solid #f59e0b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        opacity: 0.6;
+      }
+      .empty-state .t {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        color: #78350f;
+        font-size: 0.95rem;
+        margin-bottom: 3px;
+      }
+      .empty-state .s {
+        color: #92400e;
+        font-size: 0.82rem;
+      }
+      .results {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .results.hidden {
+        display: none !important;
+      }
+      .result-head {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        color: #fff;
+        padding: 10px 16px;
+        text-align: center;
+        border-radius: 6px 6px 0 0;
+        border-bottom: 3px solid #0a1f3d;
+      }
+      .result-head h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      .result-section {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        padding: 0;
+        margin-bottom: 6px;
+      }
+      .result-section h3 {
+        background: repeating-linear-gradient(
+          45deg,
+          #f1f5f9,
+          #f1f5f9 6px,
+          #e2e8f0 6px,
+          #e2e8f0 12px
+        );
+        padding: 8px 16px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .headline {
+        text-align: center;
+        padding: 20px 16px;
+        position: relative;
+        overflow: hidden;
+      }
+      .headline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #0f2a54, #14532d);
+      }
+      .headline-label {
+        color: #64748b;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .headline-value {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        font-weight: 900;
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.05;
+        margin-bottom: 4px;
+        letter-spacing: -0.02em;
+      }
+      .headline-sub {
+        color: #475569;
+        font-size: 0.85rem;
+      }
+      .headline-sub b {
+        color: #0f172a;
+      }
+      .result-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        padding: 12px 16px;
+      }
+      @media (max-width: 600px) {
+        .result-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .result-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 12px 10px;
+        text-align: center;
+      }
+      .result-card .rlabel {
+        color: #64748b;
+        font-size: 0.68rem;
+        font-weight: 600;
+        margin-bottom: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .result-card .rvalue {
+        font-family: 'JetBrains Mono', monospace;
+        color: #0f172a;
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .result-card .rvalue.gradient {
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .result-card.highlight {
+        background: linear-gradient(135deg, rgba(15, 42, 84, 0.06) 0%, rgba(20, 83, 45, 0.04) 100%);
+        border-color: rgba(15, 42, 84, 0.2);
+      }
+      .result-card.highlight .rvalue {
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .result-card.full {
+        grid-column: 1/-1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+      }
+      .result-card.full .rlabel {
+        text-transform: none;
+        font-size: 0.82rem;
+        letter-spacing: 0;
+        margin-bottom: 0;
+      }
+      .result-card.full .rvalue {
+        font-size: 1.1rem;
+      }
+      .detail-toggle {
+        width: 100% !important;
+        margin: 0 16px;
+        display: inline-flex;
+        width: auto;
+        padding: 10px 24px;
+        font-size: 0.82rem;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        color: #475569;
+        border-radius: 4px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      .detail-toggle:hover {
+        background: #f1f5f9;
+        border-color: #0f2a54;
+        color: #0f172a;
+      }
+      .detail-toggle.active {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        border-color: #0a1f3d;
+      }
+      .detail-section {
+        padding: 12px 16px;
+        border-top: 1.5px dashed #e2e8f0;
+      }
+      .detail-section.hidden {
+        display: none !important;
+      }
+      .legend {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+        padding: 10px 14px;
+        background: #f8fafc;
+        border-radius: 4px;
+        border: 1px solid #e2e8f0;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.82rem;
+        color: #475569;
+        font-weight: 500;
+      }
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .legend-working {
+        background: #14532d;
+      }
+      .legend-weekend {
+        background: #f59e0b;
+      }
+      .legend-holiday {
+        background: #ef4444;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      @media (max-width: 600px) {
+        .filters {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .filter-btn {
+        padding: 8px 8px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        color: #475569;
+        border-radius: 4px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: 'Inter', sans-serif;
+        text-align: center;
+      }
+      .filter-btn:hover {
+        border-color: #0f2a54;
+        color: #0f172a;
+      }
+      .filter-btn.active {
+        background: #0f2a54;
+        color: #fff;
+        border-color: #0a1f3d;
+      }
+      .search-box {
+        position: relative;
+        margin-bottom: 12px;
+      }
+      .search-box input {
+        width: 100%;
+        padding: 8px 10px 8px 34px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #0f172a;
+        transition: all 0.2s;
+        font-family: 'Inter', sans-serif;
+      }
+      .search-box input:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      .search-box::before {
+        content: '🔍';
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 2;
+        font-size: 0.85rem;
+      }
+      .day-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-height: 340px;
+        overflow-y: auto;
+        padding: 4px;
+        margin-bottom: 12px;
+        background: #f8fafc;
+        border-radius: 4px;
+        border: 1px solid #e2e8f0;
+      }
+      .day-list::-webkit-scrollbar {
+        width: 6px;
+      }
+      .day-list::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .day-list::-webkit-scrollbar-thumb {
+        background: rgba(15, 42, 84, 0.25);
+        border-radius: 3px;
+      }
+      .day-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        background: #fff;
+        border-radius: 4px;
+        border-left: 3px solid #14532d;
+        font-size: 0.84rem;
+        transition: all 0.15s;
+      }
+      .day-item:hover {
+        box-shadow: 0 2px 6px rgba(15, 42, 84, 0.06);
+      }
+      .day-item.weekend {
+        border-left-color: #f59e0b;
+      }
+      .day-item.holiday {
+        border-left-color: #ef4444;
+      }
+      .day-date {
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .day-name {
+        color: #64748b;
+        font-size: 0.76rem;
+        margin-left: 4px;
+      }
+      .day-status {
+        padding: 2px 10px;
+        border-radius: 9999px;
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+      .status-working {
+        background: rgba(20, 83, 45, 0.12);
+        color: #14532d;
+      }
+      .status-weekend {
+        background: rgba(245, 158, 11, 0.12);
+        color: #b45309;
+      }
+      .status-holiday {
+        background: rgba(239, 68, 68, 0.12);
+        color: #b91c1c;
+      }
+      .day-list-empty {
+        padding: 20px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.85rem;
+      }
+      .export-btn {
+        width: 100%;
+        padding: 10px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        color: #475569;
+        border-radius: 4px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-family: 'Inter', sans-serif;
+      }
+      .export-btn:hover {
+        background: #f1f5f9;
+        border-color: #0f2a54;
+        color: #0f172a;
+      }
+      .sep {
+        border: none;
+        border-top: 1px dashed #e2e8f0;
+        margin: 10px 0;
+      }
+      .print-area {
+        text-align: center;
+        padding: 8px 16px 12px;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        border-radius: 0 0 6px 6px;
+      }
+      .info-box {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-left: 3px solid #14532d;
+        border-radius: 6px;
+        padding: 10px 14px;
+        color: #1e3a5f;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        max-width: 780px;
+        margin: 10px auto 0;
+      }
+      .info-box strong {
+        color: #0f2a54;
+      }
+      .section-label {
+        background: repeating-linear-gradient(
+          45deg,
+          #f1f5f9,
+          #f1f5f9 6px,
+          #e2e8f0 6px,
+          #e2e8f0 12px
+        );
+        padding: 8px 16px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .results {
+        animation: resultFade 0.35s ease-out;
+      }
+      @keyframes resultFade {
+        0% {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .form-grid .btn-corp,
+      .form-grid .btn-corp.green,
+      .form-grid .btn-corp-outline {
+        margin-top: 0;
+      }
+      .hidden {
+        display: none !important;
+      }
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .card,
+        .result-section,
+        .result-head,
+        .btn-corp,
+        #pdfBtn {
+          break-inside: avoid;
+        }
+        .page-header {
+          display: none !important;
+        }
+        #emptyState {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+        .print-area,
+        #pdfBtn,
+        .no-print {
+          display: none !important;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ccc;
+        }
+        .tabs {
+          display: none !important;
+        }
+        .detail-toggle,
+        .detail-section {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-header">
+      <div class="pill">
+        <span class="dot"></span><span class="text">İş Günü · Resmi Tatil</span>
+      </div>
+      <h1>📅 İş Günü <span class="brand">Hesaplama</span></h1>
+      <p class="subtitle">
+        Türkiye resmi tatilleri ve hafta sonlarını dikkate alarak detaylı gün listesi.
+      </p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="date-range" type="button">📆 Tarih Aralığı</button>
+      <button class="tab" data-tab="add-days" type="button">➕ Gün Ekle/Çıkar</button>
+    </div>
+
+    <div class="tab-content active" id="date-range">
+      <div class="card">
+        <div class="card-head"><span class="head-title">📆 Tarih Aralığı</span></div>
+        <div class="card-body">
+          <div class="card-title">Tarih Aralığı</div>
+          <div class="grid-2">
+            <div class="form-field">
+              <label for="startDate">🏁 Başlangıç Tarihi</label>
+              <div class="input-wrap"><input type="date" id="startDate" /></div>
+            </div>
+            <div class="form-field">
+              <label for="endDate">🏁 Bitiş Tarihi</label>
+              <div class="input-wrap"><input type="date" id="endDate" /></div>
+            </div>
+          </div>
+          <div class="form-field" style="margin-top: 8px">
+            <label>🗓️ Resmi Tatiller</label>
+            <div class="radio-row">
+              <div class="r-opt">
+                <input type="radio" id="hol-inc" name="holidays" value="include" checked /><label
+                  for="hol-inc"
+                  >Dahil Et</label
+                >
+              </div>
+              <div class="r-opt">
+                <input type="radio" id="hol-exc" name="holidays" value="exclude" /><label
+                  for="hol-exc"
+                  >Hariç Tut</label
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="add-days">
+      <div class="card">
+        <div class="card-head"><span class="head-title">➕ Gün Ekle/Çıkar</span></div>
+        <div class="card-body">
+          <div class="card-title">Tarih &amp; Gün</div>
+          <div class="grid-2">
+            <div class="form-field">
+              <label for="baseDate">🏁 Başlangıç Tarihi</label>
+              <div class="input-wrap"><input type="date" id="baseDate" /></div>
+            </div>
+            <div class="form-field">
+              <label for="daysToAdd">🔢 İş Günü Sayısı</label>
+              <div class="input-wrap input-with-unit">
+                <input type="number" id="daysToAdd" step="1" value="0" /><span class="unit"
+                  >gün</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="form-field" style="margin-top: 8px">
+            <label>🗓️ Resmi Tatiller</label>
+            <div class="radio-row">
+              <div class="r-opt">
+                <input type="radio" id="hol2-inc" name="holidays2" value="include" checked /><label
+                  for="hol2-inc"
+                  >Dahil Et</label
+                >
+              </div>
+              <div class="r-opt">
+                <input type="radio" id="hol2-exc" name="holidays2" value="exclude" /><label
+                  for="hol2-exc"
+                  >Hariç Tut</label
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-corp green" id="calculateBtn" type="button">🔍 HESAPLA</button>
+
+    <div class="empty-state" id="emptyState">
+      <div class="ic">💡</div>
+      <p class="t">Tarihleri girin, sonuçlar burada görünsün</p>
+      <p class="s">Hesapla butonuna bastığınızda iş günleri ve tatiller listelenecek.</p>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div id="results-section">
+        <div class="result-head"><h2>İş Günü Sonucu</h2></div>
+        <div class="result-section">
+          <div class="headline">
+            <div class="headline-label" id="headlineLabel">İş Günü Sayısı</div>
+            <div class="headline-value" id="headlineValue">0</div>
+            <div class="headline-sub" id="headlineSub">—</div>
+          </div>
+
+          <div class="result-grid">
+            <div class="result-card">
+              <div class="rlabel">📅 Toplam Gün</div>
+              <div class="rvalue" id="totalDays">0</div>
+            </div>
+            <div class="result-card">
+              <div class="rlabel">🏖️ Hafta Sonu</div>
+              <div class="rvalue" id="weekendDays">0</div>
+            </div>
+            <div class="result-card">
+              <div class="rlabel">📌 Resmi Tatil</div>
+              <div class="rvalue" id="holidayDays">0</div>
+            </div>
+            <div class="result-card highlight full hidden" id="targetDateRow">
+              <div class="rlabel">📍 Hedef Tarih</div>
+              <div class="rvalue" id="targetDate">-</div>
+            </div>
+          </div>
+
+          <hr class="sep" />
+          <div style="text-align: center; padding: 0 16px 12px">
+            <button class="detail-toggle" id="toggleDetails" type="button">
+              📋 Detaylı Gün Listesini Göster (<span id="dayCount">0</span> gün)
+            </button>
+          </div>
+
+          <div class="detail-section hidden" id="detailSection">
+            <div class="legend">
+              <div class="legend-item">
+                <div class="legend-dot legend-working"></div>
+                İş Günü
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot legend-weekend"></div>
+                Hafta Sonu
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot legend-holiday"></div>
+                Resmi Tatil
+              </div>
+            </div>
+
+            <div class="filters">
+              <button class="filter-btn active" data-filter="all" type="button">Tümü</button>
+              <button class="filter-btn" data-filter="working" type="button">🟢 İş Günleri</button>
+              <button class="filter-btn" data-filter="weekend" type="button">🟡 Hafta Sonu</button>
+              <button class="filter-btn" data-filter="holiday" type="button">🔴 Tatiller</button>
+            </div>
+
+            <div class="search-box">
+              <input
+                type="text"
+                id="daySearch"
+                placeholder="Tarih veya gün ara (örn: 15 Temmuz)..."
+              />
+            </div>
+
+            <div class="day-list" id="dayList"></div>
+
+            <button class="export-btn" id="exportBtn" type="button">📥 CSV Olarak İndir</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="print-area">
+        <button class="btn-corp sm no-print" id="pdfBtn" type="button">🖨️ PDF Olarak Kaydet</button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      💡 <strong>Not:</strong> Hesaplama Türkiye resmi tatillerini (sabit + dini bayramlar
+      2024-2027) ve Cumartesi-Pazar'ı dikkate alır. Dini bayram tarihleri Diyanet onaylı değildir,
+      kritik işlemlerde teyit ediniz.
+    </div>
+
+    <script>
+      (function () {
+        function __parseTR(v) {
+          if (!v && v !== 0) return 0;
+          var s = String(v).trim();
+          if (s.indexOf(',') !== -1) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            var ld = s.lastIndexOf('.');
+            if (ld !== -1) {
+              s = s.substring(0, ld).replace(/\./g, '') + '.' + s.substring(ld + 1);
+            }
+          }
+          return parseFloat(s) || 0;
+        }
+
+        document.querySelectorAll('.tab').forEach(function (t) {
+          t.addEventListener('click', function () {
+            document.querySelectorAll('.tab').forEach(function (x) {
+              x.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(function (x) {
+              x.classList.remove('active');
+            });
+            this.classList.add('active');
+            document.getElementById(this.dataset.tab).classList.add('active');
+          });
+        });
+
+        var getTurkishHolidays = function () {
+          var holidays = [];
+          var fixedHolidays = [
+            { m: 0, d: 1, n: 'Yılbaşı' },
+            { m: 3, d: 23, n: '23 Nisan' },
+            { m: 4, d: 1, n: '1 Mayıs' },
+            { m: 4, d: 19, n: '19 Mayıs' },
+            { m: 6, d: 15, n: '15 Temmuz' },
+            { m: 7, d: 30, n: '30 Ağustos' },
+            { m: 9, d: 29, n: '29 Ekim' },
+          ];
+          var religious = {
+            2024: {
+              r: [
+                { m: 3, d: 10 },
+                { m: 3, d: 11 },
+                { m: 3, d: 12 },
+              ],
+              k: [
+                { m: 5, d: 16 },
+                { m: 5, d: 17 },
+                { m: 5, d: 18 },
+                { m: 5, d: 19 },
+              ],
+            },
+            2025: {
+              r: [
+                { m: 2, d: 30 },
+                { m: 2, d: 31 },
+                { m: 3, d: 1 },
+              ],
+              k: [
+                { m: 5, d: 6 },
+                { m: 5, d: 7 },
+                { m: 5, d: 8 },
+                { m: 5, d: 9 },
+              ],
+            },
+            2026: {
+              r: [
+                { m: 2, d: 20 },
+                { m: 2, d: 21 },
+                { m: 2, d: 22 },
+              ],
+              k: [
+                { m: 4, d: 27 },
+                { m: 4, d: 28 },
+                { m: 4, d: 29 },
+                { m: 4, d: 30 },
+              ],
+            },
+            2027: {
+              r: [
+                { m: 2, d: 9 },
+                { m: 2, d: 10 },
+                { m: 2, d: 11 },
+              ],
+              k: [
+                { m: 4, d: 17 },
+                { m: 4, d: 18 },
+                { m: 4, d: 19 },
+                { m: 4, d: 20 },
+              ],
+            },
+          };
+          for (var y = 2024; y <= 2027; y++) {
+            fixedHolidays.forEach(function (h) {
+              holidays.push({ date: new Date(y, h.m, h.d), name: h.n });
+            });
+            if (religious[y]) {
+              religious[y].r.forEach(function (d) {
+                holidays.push({ date: new Date(y, d.m, d.d), name: 'Ramazan Bayramı' });
+              });
+              religious[y].k.forEach(function (d) {
+                holidays.push({ date: new Date(y, d.m, d.d), name: 'Kurban Bayramı' });
+              });
+            }
+          }
+          return holidays;
+        };
+
+        var formatDateLong = function (d) {
+          return d.toLocaleDateString('tr-TR', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          });
+        };
+        var formatDateShort = function (d) {
+          return d.toLocaleDateString('tr-TR');
+        };
+        var parseDate = function (s) {
+          var a = s.split('-').map(Number);
+          return new Date(a[0], a[1] - 1, a[2]);
+        };
+        var getDayName = function (d) {
+          return d.toLocaleDateString('tr-TR', { weekday: 'long' });
+        };
+
+        var calculateRange = function (start, end, includeHol) {
+          var holidays = getTurkishHolidays();
+          var total = 0,
+            weekend = 0,
+            holiday = 0,
+            working = 0;
+          var days = [];
+          var cur = new Date(start);
+          cur.setHours(0, 0, 0, 0);
+          var endD = new Date(end);
+          endD.setHours(0, 0, 0, 0);
+          while (cur <= endD) {
+            total++;
+            var dow = cur.getDay();
+            var isWE = dow === 0 || dow === 6;
+            var hol = null;
+            for (var hi = 0; hi < holidays.length; hi++) {
+              var hh = holidays[hi];
+              if (
+                hh.date.getFullYear() === cur.getFullYear() &&
+                hh.date.getMonth() === cur.getMonth() &&
+                hh.date.getDate() === cur.getDate()
+              ) {
+                hol = hh;
+                break;
+              }
+            }
+            var isHol = hol && includeHol;
+            var status, statusClass;
+            if (isWE) {
+              weekend++;
+              status = 'Hafta Sonu';
+              statusClass = 'weekend';
+            } else if (isHol) {
+              holiday++;
+              status = hol.name;
+              statusClass = 'holiday';
+            } else {
+              working++;
+              status = 'İş Günü';
+              statusClass = 'working';
+            }
+            days.push({
+              date: new Date(cur),
+              dateStr: formatDateShort(cur),
+              dayName: getDayName(cur),
+              status: status,
+              statusClass: statusClass,
+              isWorking: !isWE && !isHol,
+            });
+            cur.setDate(cur.getDate() + 1);
+          }
+          return { total: total, weekend: weekend, holiday: holiday, working: working, days: days };
+        };
+
+        var addWorkingDays = function (start, days, includeHol) {
+          var holidays = getTurkishHolidays();
+          var cur = new Date(start);
+          cur.setHours(0, 0, 0, 0);
+          var rem = Math.abs(days),
+            dir = days >= 0 ? 1 : -1;
+          while (rem > 0) {
+            cur.setDate(cur.getDate() + dir);
+            var dow = cur.getDay(),
+              isWE = dow === 0 || dow === 6;
+            var hol = null;
+            for (var hi = 0; hi < holidays.length; hi++) {
+              var hh = holidays[hi];
+              if (
+                hh.date.getFullYear() === cur.getFullYear() &&
+                hh.date.getMonth() === cur.getMonth() &&
+                hh.date.getDate() === cur.getDate()
+              ) {
+                hol = hh;
+                break;
+              }
+            }
+            var isHol = hol && includeHol;
+            if (!isWE && !isHol) rem--;
+          }
+          return cur;
+        };
+
+        var currentDays = [];
+        var currentFilter = 'all';
+
+        var emptyState = document.getElementById('emptyState');
+        var results = document.getElementById('results');
+
+        var toggleBtn = document.getElementById('toggleDetails');
+        toggleBtn.addEventListener('click', function () {
+          var section = document.getElementById('detailSection');
+          var isShown = !section.classList.contains('hidden');
+          section.classList.toggle('hidden', isShown);
+          this.classList.toggle('active', !isShown);
+          this.innerHTML =
+            (isShown ? '📋' : '🔼') +
+            ' Detaylı Gün Listesini ' +
+            (isShown ? 'Göster' : 'Gizle') +
+            ' (<span id="dayCount">' +
+            currentDays.length +
+            '</span> gün)';
+          if (!isShown) renderDayList();
+        });
+
+        function renderDayList(filter, search) {
+          if (filter === undefined) filter = 'all';
+          if (search === undefined) search = '';
+          var list = document.getElementById('dayList');
+          list.innerHTML = '';
+          var count = 0;
+          var searchLower = search.toLowerCase();
+          currentDays.forEach(function (day) {
+            if (filter !== 'all' && day.statusClass !== filter) return;
+            if (
+              search &&
+              day.dateStr.toLowerCase().indexOf(searchLower) === -1 &&
+              day.dayName.toLowerCase().indexOf(searchLower) === -1 &&
+              day.status.toLowerCase().indexOf(searchLower) === -1
+            )
+              return;
+            count++;
+            var item = document.createElement('div');
+            item.className = 'day-item ' + day.statusClass;
+            item.innerHTML =
+              '<div><span class="day-date">' +
+              day.dateStr +
+              '</span><span class="day-name">(' +
+              day.dayName +
+              ')</span></div><span class="day-status status-' +
+              day.statusClass +
+              '">' +
+              day.status +
+              '</span>';
+            list.appendChild(item);
+          });
+          if (count === 0 && (filter !== 'all' || search)) {
+            list.innerHTML = '<div class="day-list-empty">Sonuç bulunamadı</div>';
+          }
+          document.getElementById('dayCount').textContent = count;
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            currentFilter = this.dataset.filter;
+            document.querySelectorAll('.filter-btn').forEach(function (x) {
+              x.classList.remove('active');
+            });
+            this.classList.add('active');
+            renderDayList(currentFilter, document.getElementById('daySearch').value);
+          });
+        });
+
+        document.getElementById('daySearch').addEventListener('input', function () {
+          renderDayList(currentFilter, this.value.trim());
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', function () {
+          if (currentDays.length === 0) return alert('Liste boş!');
+          var csv = 'Tarih,Gün,Statü,Tür\n';
+          currentDays.forEach(function (d) {
+            csv +=
+              '"' +
+              d.dateStr +
+              '","' +
+              d.dayName +
+              '","' +
+              d.status +
+              '","' +
+              d.statusClass +
+              '"\n';
+          });
+          var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'is-gunu-listesi-' + new Date().toISOString().slice(0, 10) + '.csv';
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        var doCalculate = function () {
+          var tab = document.querySelector('.tab.active').dataset.tab;
+          var holRadio =
+            document.querySelector('input[name="holidays"]:checked') ||
+            document.querySelector('input[name="holidays2"]:checked');
+          var includeHol = holRadio && holRadio.value === 'include';
+          var targetRow = document.getElementById('targetDateRow');
+          var headlineLabel = document.getElementById('headlineLabel');
+          var headlineValue = document.getElementById('headlineValue');
+          var headlineSub = document.getElementById('headlineSub');
+
+          if (tab === 'date-range') {
+            var s = document.getElementById('startDate').value;
+            var e = document.getElementById('endDate').value;
+            if (!s || !e) {
+              alert('Tarihleri giriniz!');
+              return;
+            }
+            var start = parseDate(s),
+              end = parseDate(e);
+            if (start > end) {
+              alert('Başlangıç bitişten sonra olamaz!');
+              return;
+            }
+            var res = calculateRange(start, end, includeHol);
+            currentDays = res.days;
+            document.getElementById('totalDays').textContent = res.total;
+            document.getElementById('weekendDays').textContent = res.weekend;
+            document.getElementById('holidayDays').textContent = includeHol ? res.holiday : '0';
+            headlineLabel.textContent = 'İş Günü Sayısı';
+            headlineValue.textContent = res.working + ' gün';
+            headlineSub.innerHTML =
+              '<b>' +
+              res.total +
+              '</b> toplam gün içinde • <b>' +
+              res.weekend +
+              '</b> hafta sonu, <b>' +
+              (includeHol ? res.holiday : 0) +
+              '</b> tatil';
+            targetRow.classList.add('hidden');
+          } else {
+            var baseStr = document.getElementById('baseDate').value;
+            var days = parseInt(document.getElementById('daysToAdd').value, 10);
+            if (!baseStr || isNaN(days)) {
+              alert('Tarih ve gün giriniz!');
+              return;
+            }
+            var base = parseDate(baseStr);
+            var target = addWorkingDays(base, days, includeHol);
+            var s2 = days >= 0 ? base : target;
+            var e2 = days >= 0 ? target : base;
+            var res2 = calculateRange(s2, e2, includeHol);
+            currentDays = res2.days;
+            document.getElementById('totalDays').textContent = res2.total;
+            document.getElementById('weekendDays').textContent = res2.weekend;
+            document.getElementById('holidayDays').textContent = includeHol ? res2.holiday : '0';
+            headlineLabel.textContent = 'Hedef Tarih';
+            headlineValue.textContent = formatDateShort(target);
+            headlineSub.innerHTML =
+              'Başlangıç: <b>' +
+              formatDateShort(base) +
+              '</b> • <b>' +
+              Math.abs(days) +
+              '</b> iş günü';
+            targetRow.classList.remove('hidden');
+            targetRow.style.display = 'flex';
+            document.getElementById('targetDate').textContent = formatDateLong(target);
+          }
+
+          var detailSection = document.getElementById('detailSection');
+          detailSection.classList.add('hidden');
+          toggleBtn.classList.remove('active');
+          toggleBtn.innerHTML =
+            '📋 Detaylı Gün Listesini Göster (<span id="dayCount">' +
+            currentDays.length +
+            '</span> gün)';
+          document.getElementById('daySearch').value = '';
+          document.querySelectorAll('.filter-btn').forEach(function (x) {
+            x.classList.remove('active');
+          });
+          document.querySelector('.filter-btn[data-filter="all"]').classList.add('active');
+          currentFilter = 'all';
+
+          emptyState.classList.add('hidden');
+          results.classList.remove('hidden');
+          setTimeout(function () {
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 100);
+        };
+
+        document.getElementById('calculateBtn').addEventListener('click', doCalculate);
+        document.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT'))
+            document.getElementById('calculateBtn').click();
+        });
+
+        window.addEventListener('DOMContentLoaded', function () {
+          var today = new Date().toISOString().split('T')[0];
+          document.getElementById('startDate').value = today;
+          document.getElementById('baseDate').value = today;
+          var nm = new Date();
+          nm.setDate(nm.getDate() + 30);
+          document.getElementById('endDate').value = nm.toISOString().split('T')[0];
+        });
+
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          var r = document.getElementById('results');
+          if (!r || r.classList.contains('hidden')) {
+            alert('Lütfen önce hesaplama yapın.');
+            return;
+          }
+          parent.postMessage({ type: 'print' }, '*');
+        });
+
+        document.querySelectorAll('input[type="number"]').forEach(function (el) {
+          el.addEventListener('focus', function () {
+            if (parseFloat(this.value) === 0) this.value = '';
+            this.select();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

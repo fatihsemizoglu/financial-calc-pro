@@ -937,31 +937,34 @@ export default function CalculationDetail() {
                 </Card>
               )}
 
-              {/* Related Calculations - Moved to bottom */}
+              {/* Diğer Hesaplama Araçları - VakıfBank tarzı kart tasarımı */}
               <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
                 <div className={`h-1.5 bg-gradient-to-r ${categoryColor}`} />
-                <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-3 text-xl">
+                <CardHeader className="pb-4 sm:pb-6">
+                  <CardTitle className="flex items-center gap-3 text-xl sm:text-2xl">
                     <motion.div
                       whileHover={{ scale: 1.1, rotate: 5 }}
                       className={`p-2.5 bg-gradient-to-br ${categoryColor} rounded-xl`}
                     >
-                      <ArrowRight className="h-6 w-6 text-white" />
-                    </motion.div>
+                      <Calculator className="h-6 w-6 text-white" />
+                   </motion.div>
                     <div>
-                      <span className="text-slate-900">İlgili Hesaplamalar</span>
-                    </div>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-4 sm:p-5 pt-0">
+                      <span className="text-slate-900">Diğer Hesaplama Araçları</span>
+                      <p className="text-sm font-normal text-slate-500 mt-0.5">
+                        İhtiyacınıza uygun diğer araçları keşfedin
+                     </p>
+                   </div>
+                 </CardTitle>
+               </CardHeader>
+                <CardContent className="p-4 sm:p-6 pt-0">
                   {relatedLoading ? (
-                    <div className="space-y-3">
-                      {[...Array(3)].map((_, i) => (
-                        <Skeleton key={i} className="h-20 w-full rounded-xl" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                      {[...Array(6)].map((_, i) => (
+                        <Skeleton key={i} className="h-[320px] w-full rounded-2xl" />
                       ))}
-                    </div>
+                   </div>
                   ) : relatedCalculations && relatedCalculations.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                       {relatedCalculations
                         .filter((calc) => calc.slug !== calculation?.slug)
                         .slice(0, 6)
@@ -972,44 +975,85 @@ export default function CalculationDetail() {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.05 }}
-                            whileHover={{ y: -4, scale: 1.02 }}
-                            className="block"
+                            whileHover={{ y: -6 }}
+                            className="group block"
                           >
-                            <div className="p-3 sm:p-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all duration-300 cursor-pointer bg-white group shadow-sm hover:shadow-lg">
-                              <div className="flex items-center gap-2.5 sm:gap-3">
+                            <article className="relative h-full bg-white border border-slate-200 rounded-2xl overflow-hidden transition-all duration-300 group-hover:shadow-2xl group-hover:border-amber-300 flex flex-col">
+                              {/* Görsel Alanı (155x155 tarzı kare alan) */}
+                              <div className="relative aspect-square w-full bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center overflow-hidden border-b border-slate-100">
+                                {/* Arka plan accent */}
                                 <div
-                                  className={`p-2 sm:p-2.5 bg-gradient-to-br ${categoryColor}/10 rounded-lg flex-shrink-0`}
+                                  className={`absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500 bg-gradient-to-br ${categoryColor}`}
+                                />
+                                {calc.mainImage ? (
+                                  <img
+                                    src={calc.mainImage}
+                                    alt={calc.title}
+                                    className="relative z-10 w-[78%] h-[78%] object-contain transition-transform duration-500 group-hover:scale-110"
+                                    loading="lazy"
+                                    onError={(e) => {
+                                      const target = e.currentTarget;
+                                      target.style.display = 'none';
+                                      const parent = target.parentElement;
+                                      if (parent && !parent.querySelector('.fallback-icon')) {
+                                        const fallback = document.createElement('div');
+                                        fallback.className = `fallback-icon flex items-center justify-center w-[78%] h-[78%] rounded-2xl bg-gradient-to-br ${categoryColor} shadow-lg`;
+                                        fallback.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calculator"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01</svg>`;
+                                        parent.appendChild(fallback);
+                                      }
+                                    }}
+                                  />
+                                ) : (
+                                  <div
+                                    className={`relative z-10 flex items-center justify-center w-[78%] h-[78%] rounded-2xl bg-gradient-to-br ${categoryColor} shadow-lg transition-transform duration-500 group-hover:scale-110`}
+                                  >
+                                    <Calculator className="h-12 w-12 sm:h-14 sm:w-14 text-white" strokeWidth={1.8} />
+                                 </div>
+                                )}
+                             </div>
+                              {/* İçerik Alanı */}
+                              <div className="p-4 sm:p-5 flex-1 flex flex-col">
+                                <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-2 line-clamp-2 min-h-[2.75rem] group-hover:text-slate-700 transition-colors">
+                                  {calc.title}
+                               </h3>
+                                <p className="text-sm text-slate-500 leading-relaxed line-clamp-3 mb-4 flex-1">
+                                  {calc.description ||
+                                    (calc.category
+                                      ? `${calc.category} kategorisinde profesyonel hesaplama aracı`
+                                      : 'Profesyonel finansal hesaplama aracı')}
+                               </p>
+                                <Button
+                                  asChild={false}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    window.location.href = `/hesaplama/${calc.slug}`;
+                                  }}
+                                  className="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-300 group-hover:translate-y-[-1px]"
                                 >
-                                  {React.createElement(categoryIcon, {
-                                    className: 'h-4 w-4 sm:h-5 sm:w-5 text-slate-600',
-                                  })}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <h4 className="text-xs sm:text-sm font-semibold text-slate-900 line-clamp-2 group-hover:text-blue-700 transition-colors leading-snug">
-                                    {calc.title}
-                                  </h4>
-                                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs text-blue-600 font-medium mt-1 sm:mt-2 opacity-0 group-hover:opacity-100 transition-all translate-x-0 group-hover:translate-x-1">
+                                  <span className="inline-flex items-center justify-center gap-1.5">
                                     Hesapla
-                                    <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          </motion.a>
+                                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                                 </span>
+                               </Button>
+                             </div>
+                           </article>
+                         </motion.a>
                         ))}
-                    </div>
+                   </div>
                   ) : (
-                    <div className="text-center py-8">
+                    <div className="text-center py-12">
                       <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-slate-100 to-slate-200 rounded-full flex items-center justify-center">
                         <Calculator className="h-8 w-8 text-slate-300" />
-                      </div>
+                     </div>
                       <p className="text-sm text-slate-500">
                         Bu kategoride başka hesaplama bulunmuyor.
-                      </p>
-                    </div>
+                     </p>
+                   </div>
                   )}
-                </CardContent>
-              </Card>
+               </CardContent>
+             </Card>
             </div>
           </div>
         </div>

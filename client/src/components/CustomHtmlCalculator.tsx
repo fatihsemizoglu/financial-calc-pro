@@ -151,7 +151,7 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
   <script>
     (function() {
       function addRecalcButton() {
-        var origBtn = document.getElementById('calcBtn');
+        var origBtn = document.getElementById('calcBtn') || document.getElementById('calculateBtn');
         if (origBtn && !document.getElementById('recalcBtn')) {
           var wrap = document.createElement('div');
           wrap.id = 'btnWrap';

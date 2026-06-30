@@ -150,6 +150,23 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
     const autoResizeScript = `
   <script>
     (function() {
+      function addRecalcButton() {
+        var origBtn = document.getElementById('calcBtn');
+        if (origBtn && !document.getElementById('recalcBtn')) {
+          var btn = document.createElement('button');
+          btn.id = 'recalcBtn';
+          btn.type = 'button';
+          btn.className = origBtn.className;
+          btn.textContent = '\u27F3 Yeniden Hesapla';
+          btn.addEventListener('click', function() { origBtn.click(); });
+          origBtn.parentNode.insertBefore(btn, origBtn.nextSibling);
+        }
+      }
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        addRecalcButton();
+      } else {
+        document.addEventListener('DOMContentLoaded', addRecalcButton);
+      }
       function sendHeight() {
         const body = document.body;
         const html = document.documentElement;

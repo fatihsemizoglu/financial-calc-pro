@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, RotateCcw, Info } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -37,8 +37,6 @@ export function CalcDetailForm({
   onCalculate,
   onReset,
 }: CalcDetailFormProps) {
-  const [htmlResetKey, setHtmlResetKey] = useState(0);
-
   // Keyboard shortcut: Enter key triggers calculation
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -59,20 +57,7 @@ export function CalcDetailForm({
         {/* Section Header */}
 
         {calculation.calculationType === 'custom_html' ? (
-          <>
-            <CustomHtmlCalculator key={htmlResetKey} customHtml={calculation.customHtml || ''} />
-            <div className="mt-4 flex justify-center">
-              <Button
-                onClick={() => setHtmlResetKey((k) => k + 1)}
-                variant="outline"
-                size="lg"
-                className="h-12 px-5 rounded-xl border-slate-300 hover:border-slate-400 gap-2"
-              >
-                <RotateCcw className="h-4 w-4" />
-                Yeniden Hesapla
-              </Button>
-            </div>
-          </>
+          <CustomHtmlCalculator customHtml={calculation.customHtml || ''} />
         ) : (
           <>
             {/* Form Fields */}

@@ -14,12 +14,12 @@ export function HomeEditorPicks({ editorPicks }: HomeEditorPicksProps) {
   if (displayCalculations.length === 0) return null;
 
   return (
-    <section className="relative py-16 sm:py-20 overflow-hidden bg-gradient-to-b from-white via-amber-50/30 to-white">
-      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-amber-200/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-rose-200/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
+    <section className="relative py-12 sm:py-16 overflow-hidden bg-white">
+      <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-amber-200/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-rose-200/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
       <div className="relative container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <SectionHeader
             badge="Editörün Seçtikleri"
             badgeIcon={Award}
@@ -30,18 +30,18 @@ export function HomeEditorPicks({ editorPicks }: HomeEditorPicksProps) {
             titleGradientClass="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 bg-clip-text text-transparent"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-10">
+          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden divide-y divide-slate-200">
             {displayCalculations.map((calc, index) => (
-              <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} />
+              <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} variant="home" />
             ))}
-         </div>
+      </div>
 
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.4, delay: 0.2 }}
             viewport={{ once: true }}
-            className="text-center"
+            className="text-center mt-10"
           >
             <Link
               href="/editor-picks"
@@ -49,10 +49,10 @@ export function HomeEditorPicks({ editorPicks }: HomeEditorPicksProps) {
             >
               Tüm Editör Seçimleri
               <ArrowRight className="h-4 w-4" />
-            </Link>
-          </motion.div>
-        </div>
+          </Link>
+        </motion.div>
       </div>
-    </section>
+    </div>
+  </section>
   );
 }

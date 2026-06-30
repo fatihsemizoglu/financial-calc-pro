@@ -31,11 +31,11 @@ export function HomeLatestCalculators({ latestCalculations }: HomeLatestCalculat
             titleGradientClass="bg-gradient-to-r from-blue-600 via-cyan-600 to-purple-600 bg-clip-text text-transparent"
           />
 
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden divide-y divide-slate-200">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {items.map((calc, index) => (
               <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} variant="home" />
             ))}
-        </div>
+          </div>
 
           <motion.div
             initial={{ opacity: 0 }}
@@ -50,10 +50,10 @@ export function HomeLatestCalculators({ latestCalculations }: HomeLatestCalculat
             >
               Tüm Hesaplamaları Görüntüle
               <ArrowRight className="h-4 w-4" />
-           </Link>
-         </motion.div>
-       </div>
-     </div>
-   </section>
+            </Link>
+          </motion.div>
+        </div>
+      </div>
+    </section>
   );
 }

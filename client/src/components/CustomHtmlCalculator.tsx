@@ -153,17 +153,20 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       function addRecalcButton() {
         var origBtn = document.getElementById('calcBtn');
         if (origBtn && !document.getElementById('recalcBtn')) {
-          origBtn.style.flex = '1';
           var wrap = document.createElement('div');
           wrap.id = 'btnWrap';
-          wrap.style.cssText = 'display:flex;gap:8px;width:100%';
+          wrap.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px';
+          origBtn.style.marginTop = '0';
+          origBtn.style.boxShadow = '0 3px 0 #050d1f,0 6px 14px rgba(15,42,84,0.25)';
           var btn = document.createElement('button');
           btn.id = 'recalcBtn';
           btn.type = 'button';
           btn.textContent = '\u27F3 Yeniden Hesapla';
-          btn.style.cssText = 'flex:1;padding:12px;border:2px solid #0f2a54;border-radius:4px;background:#fff;color:#0f2a54;font-family:inherit;font-size:0.92rem;font-weight:700;cursor:pointer;letter-spacing:1.5px;text-transform:uppercase;transition:all .12s';
-          btn.addEventListener('mouseenter',function(){btn.style.background='#f1f5f9'});
-          btn.addEventListener('mouseleave',function(){btn.style.background='#fff'});
+          btn.style.cssText = 'width:100%;padding:14px;background:linear-gradient(180deg,#0f2a54 0%,#0a1f3d 100%);color:#fff;border:1px solid #0a1f3d;border-radius:4px;font-family:\'Plus Jakarta Sans\',sans-serif;font-size:0.92rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.12s;box-shadow:0 3px 0 #050d1f,0 6px 14px rgba(15,42,84,0.25);display:flex;align-items:center;justify-content:center;gap:8px';
+          btn.addEventListener('mouseenter',function(){btn.style.background='linear-gradient(180deg,#1e3a5f 0%,#0f2a54 100%)'});
+          btn.addEventListener('mouseleave',function(){btn.style.background='linear-gradient(180deg,#0f2a54 0%,#0a1f3d 100%)'});
+          btn.addEventListener('mousedown',function(){btn.style.transform='translateY(2px)';btn.style.boxShadow='0 1px 0 #050d1f'});
+          btn.addEventListener('mouseup',function(){btn.style.transform='';btn.style.boxShadow='0 3px 0 #050d1f,0 6px 14px rgba(15,42,84,0.25)'});
           btn.addEventListener('click', function() { origBtn.click(); });
           origBtn.parentNode.insertBefore(wrap, origBtn);
           wrap.appendChild(origBtn);

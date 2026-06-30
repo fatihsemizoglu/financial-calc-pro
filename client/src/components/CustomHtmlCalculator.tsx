@@ -153,13 +153,18 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       function addRecalcButton() {
         var origBtn = document.getElementById('calcBtn');
         if (origBtn && !document.getElementById('recalcBtn')) {
+          var wrap = document.createElement('div');
+          wrap.id = 'btnWrap';
+          wrap.style.cssText = 'display:flex;gap:8px;width:100%';
           var btn = document.createElement('button');
           btn.id = 'recalcBtn';
           btn.type = 'button';
           btn.className = origBtn.className;
           btn.textContent = '\u27F3 Yeniden Hesapla';
           btn.addEventListener('click', function() { origBtn.click(); });
-          origBtn.parentNode.insertBefore(btn, origBtn.nextSibling);
+          origBtn.parentNode.insertBefore(wrap, origBtn);
+          wrap.appendChild(origBtn);
+          wrap.appendChild(btn);
         }
       }
       if (document.readyState === 'complete' || document.readyState === 'interactive') {

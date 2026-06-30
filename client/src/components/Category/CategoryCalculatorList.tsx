@@ -1,6 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calculator, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { Calculation } from '@shared/schema';
 
@@ -19,22 +18,22 @@ export function CategoryCalculatorList({
 }: CategoryCalculatorListProps) {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {[...Array(6)].map((_, i) => (
           <div
             key={i}
-            className="animate-pulse bg-white rounded-2xl border border-slate-200 overflow-hidden"
+            className="animate-pulse flex items-start gap-4 sm:gap-5 p-4 sm:p-5 bg-white rounded-2xl border border-slate-200"
           >
-            <div className="aspect-square w-full bg-gradient-to-br from-slate-100 to-slate-200" />
-            <div className="p-4 sm:p-5 space-y-3">
+            <div className="flex-shrink-0 w-[96px] h-[96px] sm:w-[120px] sm:h-[120px] bg-gradient-to-br from-slate-100 to-slate-200 rounded-xl" />
+            <div className="flex-1 space-y-2.5 pt-1">
               <div className="h-5 bg-slate-200 w-3/4 rounded" />
               <div className="h-3 bg-slate-200 w-full rounded" />
               <div className="h-3 bg-slate-200 w-5/6 rounded" />
-              <div className="h-10 bg-slate-200 w-full rounded-xl mt-2" />
-           </div>
-         </div>
+              <div className="h-9 bg-slate-200 w-28 rounded-lg mt-2" />
+          </div>
+        </div>
         ))}
-     </div>
+    </div>
     );
   }
 
@@ -49,90 +48,65 @@ export function CategoryCalculatorList({
             className="w-28 h-28 mx-auto mb-8 bg-gradient-to-br from-slate-100 to-slate-200 rounded-3xl flex items-center justify-center shadow-inner"
           >
             <Calculator className="h-14 w-14 text-slate-300" />
-         </motion.div>
+        </motion.div>
           <h3 className="text-2xl font-bold text-slate-900 mb-3">Henüz Hesaplama Yok</h3>
           <p className="text-slate-500 max-w-md mx-auto">
             Bu kategoride henüz hesaplama aracı eklenmemiş. Yakında yeni araçlar eklenecektir.
-         </p>
-       </CardContent>
-     </Card>
+        </p>
+      </CardContent>
+    </Card>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
       <AnimatePresence>
         {calculations.map((calc, index) => (
           <motion.a
             key={calc.id}
             href={`/hesaplama/${calc.slug}`}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.4, delay: index * 0.04, ease: 'easeOut' }}
-            whileHover={{ y: -6 }}
-            className="group block"
+            transition={{ duration: 0.35, delay: index * 0.04, ease: 'easeOut' }}
+            whileHover={{ y: -3 }}
+            className="group flex items-start gap-4 sm:gap-5 p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl transition-all duration-300 hover:shadow-lg hover:border-slate-300"
           >
-            <article className="relative h-full bg-white border border-slate-200 rounded-2xl overflow-hidden transition-all duration-300 group-hover:shadow-2xl group-hover:border-amber-300 flex flex-col">
-              {/* Görsel Alanı */}
-              <div className="relative aspect-square w-full bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center overflow-hidden border-b border-slate-100">
-                <div
-                  className={`absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500 bg-gradient-to-br ${color}`}
+            <div className="relative flex-shrink-0 w-[96px] h-[96px] sm:w-[120px] sm:h-[120px] lg:w-[155px] lg:h-[155px] bg-gradient-to-br from-slate-50 to-slate-100 rounded-xl overflow-hidden flex items-center justify-center border border-slate-100">
+              <div
+                className={`absolute inset-0 opacity-0 group-hover:opacity-15 transition-opacity duration-500 bg-gradient-to-br ${color}`}
+              />
+              {calc.mainImage ? (
+                <img
+                  src={calc.mainImage}
+                  alt={calc.title}
+                  className="relative z-10 w-[78%] h-[78%] object-contain transition-transform duration-500 group-hover:scale-110"
+                  loading="lazy"
                 />
-                {calc.mainImage ? (
-                  <img
-                    src={calc.mainImage}
-                    alt={calc.title}
-                    className="relative z-10 w-[78%] h-[78%] object-contain transition-transform duration-500 group-hover:scale-110"
-                    loading="lazy"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      target.style.display = 'none';
-                      const parent = target.parentElement;
-                      if (parent && !parent.querySelector('.fallback-icon')) {
-                        const fallback = document.createElement('div');
-                        fallback.className = `fallback-icon relative z-10 flex items-center justify-center w-[78%] h-[78%] rounded-2xl bg-gradient-to-br ${color} shadow-lg transition-transform duration-500 group-hover:scale-110`;
-                        fallback.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01</svg>`;
-                        parent.appendChild(fallback);
-                      }
-                    }}
-                  />
-                ) : (
-                  <div
-                    className={`relative z-10 flex items-center justify-center w-[78%] h-[78%] rounded-2xl bg-gradient-to-br ${color} shadow-lg transition-transform duration-500 group-hover:scale-110`}
-                  >
-                    <Calculator className="h-12 w-12 sm:h-14 sm:w-14 text-white" strokeWidth={1.8} />
-                 </div>
-                )}
-             </div>
-
-              {/* İçerik Alanı */}
-              <div className="p-4 sm:p-5 flex-1 flex flex-col">
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-2 line-clamp-2 min-h-[2.75rem] group-hover:text-slate-700 transition-colors">
-                  {calc.title}
-               </h3>
-                <p className="text-sm text-slate-500 leading-relaxed line-clamp-3 mb-4 flex-1">
-                  {calc.description || 'Profesyonel finansal hesaplama aracı'}
-               </p>
-                <Button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    window.location.href = `/hesaplama/${calc.slug}`;
-                  }}
-                  className="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-300 group-hover:translate-y-[-1px]"
+              ) : (
+                <div
+                  className={`relative z-10 flex items-center justify-center w-[78%] h-[78%] rounded-xl bg-gradient-to-br ${color} shadow-md transition-transform duration-500 group-hover:scale-110`}
                 >
-                  <span className="inline-flex items-center justify-center gap-1.5">
-                    Hesapla
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                 </span>
-               </Button>
-             </div>
-           </article>
-         </motion.a>
+                  <Calculator className="h-7 w-7 sm:h-9 sm:w-9 lg:h-11 lg:w-11 text-white" strokeWidth={1.8} />
+              </div>
+              )}
+          </div>
+
+            <div className="flex-1 min-w-0 flex flex-col">
+              <h3 className="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug mb-1.5 sm:mb-2 line-clamp-2 group-hover:text-slate-700 transition-colors">
+                {calc.title}
+            </h3>
+              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-2 sm:line-clamp-3 mb-3 sm:mb-4 flex-1">
+                {calc.description || 'Profesyonel finansal hesaplama aracı'}
+            </p>
+              <span className="self-start inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:border-slate-900 hover:bg-slate-50 rounded-lg transition-all duration-300 group-hover:translate-y-[-1px]">
+                Hesapla
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </div>
+        </motion.a>
         ))}
-     </AnimatePresence>
-   </div>
+    </AnimatePresence>
+  </div>
   );
 }

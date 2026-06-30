@@ -2,7 +2,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Flame } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
-import { CalculatorCard } from '@/components/calculator/CalculatorCard';
+import { HorizontalCalculatorCard } from '@/components/calculator/HorizontalCalculatorCard';
 import { SectionHeader } from '@/components/calculator/SectionHeader';
 
 interface HomeFeaturedCalculatorsProps {
@@ -40,11 +40,11 @@ export function HomeFeaturedCalculators({
             titleGradientClass="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-10">
             {displayCalculations.slice(0, 6).map((calc, index) => (
-              <CalculatorCard key={calc.id} calc={calc} index={index} badge="popular" />
+              <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} />
             ))}
-          </div>
+        </div>
 
           <motion.div
             initial={{ opacity: 0 }}

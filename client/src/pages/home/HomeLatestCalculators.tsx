@@ -2,7 +2,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
-import { CalculatorCard } from '@/components/calculator/CalculatorCard';
+import { HorizontalCalculatorCard } from '@/components/calculator/HorizontalCalculatorCard';
 import { SectionHeader } from '@/components/calculator/SectionHeader';
 
 interface HomeLatestCalculatorsProps {
@@ -32,11 +32,11 @@ export function HomeLatestCalculators({ latestCalculations }: HomeLatestCalculat
             titleGradientClass="bg-gradient-to-r from-blue-600 via-cyan-600 to-purple-600 bg-clip-text text-transparent"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mb-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-10">
             {items.map((calc, index) => (
-              <CalculatorCard key={calc.id} calc={calc} index={index} badge="new" />
+              <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} />
             ))}
-          </div>
+         </div>
 
           <motion.div
             initial={{ opacity: 0 }}

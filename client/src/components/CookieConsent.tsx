@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Cookie, Shield, ChevronRight, Sparkles } from 'lucide-react';
+import { X, Cookie, ChevronRight, Sparkles } from 'lucide-react';
 
 export function CookieConsent() {
   const [showBanner, setShowBanner] = useState(false);
@@ -7,15 +7,15 @@ export function CookieConsent() {
 
   useEffect(() => {
     const consent = localStorage.getItem('cookieConsent');
-    if (!consent) {
-      const timer = setTimeout(() => {
-        setShowBanner(true);
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => setIsVisible(true));
-        });
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
+    if (consent) return;
+
+    const timer = setTimeout(() => {
+      setShowBanner(true);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setIsVisible(true));
+      });
+    }, 2000);
+    return () => clearTimeout(timer);
   }, []);
 
   const acceptCookies = () => {

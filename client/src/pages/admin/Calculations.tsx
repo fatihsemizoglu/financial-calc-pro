@@ -74,11 +74,9 @@ export default function AdminCalculations() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertCalculation) => {
-      console.log('[Calc Create] Sending data:', JSON.stringify(data));
       return apiRequest('POST', '/api/calculations', data);
     },
-    onSuccess: (response) => {
-      console.log('[Calc Create] Success:', response);
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/calculations'] });
       toast({
         title: '✅ Hesaplama Oluşturuldu',
@@ -88,8 +86,6 @@ export default function AdminCalculations() {
       resetForm();
     },
     onError: (error: Error) => {
-      console.error('[Calc Create] Error:', error);
-      console.error('[Calc Create] Error message:', error.message);
       toast({
         title: 'Hata',
         description: error.message || 'Hesaplama oluşturulamadı',
@@ -273,17 +269,11 @@ export default function AdminCalculations() {
       finalData.explanation = JSON.stringify(blocks);
     }
 
-    console.log('[handleSubmit] formData.badge:', formData.badge);
-    console.log('[handleSubmit] finalData:', JSON.stringify(finalData, null, 2));
-    console.log('[handleSubmit] relatedArticles before save:', relatedArticles);
-
     if (editingCalculation) {
       updateMutation.mutate(
         { id: editingCalculation.id, data: finalData },
         {
           onSuccess: () => {
-            console.log('[handleSubmit] Update successful, now saving related articles...');
-            // Save related articles after calculation is updated
             saveRelatedArticles(editingCalculation.id);
           },
         },
@@ -292,9 +282,7 @@ export default function AdminCalculations() {
       createMutation.mutate(finalData, {
         onSuccess: async (response) => {
           const data = await response.json();
-          console.log('[handleSubmit] Create successful, response:', data);
           if (data?.id) {
-            console.log('[handleSubmit] New calculation ID:', data.id);
             saveRelatedArticles(data.id);
           }
         },
@@ -305,24 +293,8 @@ export default function AdminCalculations() {
   // Save related articles to the API
   const saveRelatedArticles = async (calcId: string) => {
     try {
-      console.log('[saveRelatedArticles] ===== STARTING SAVE =====');
-      console.log('[saveRelatedArticles] Calculation ID:', calcId);
-      console.log(
-        '[saveRelatedArticles] Current relatedArticles state:',
-        JSON.stringify(relatedArticles, null, 2),
-      );
-
       const blogPostIds = relatedArticles.map((a) => a.blogPostId);
-      console.log('[saveRelatedArticles] Extracted blogPostIds:', blogPostIds);
-      console.log('[saveRelatedArticles] Number of articles to save:', blogPostIds.length);
-
-      if (blogPostIds.length === 0) {
-        console.log('[saveRelatedArticles] No articles to save, clearing existing...');
-      }
-
       const apiUrl = `/api/calculations/${calcId}/related-articles`;
-      console.log('[saveRelatedArticles] POST URL:', apiUrl);
-      console.log('[saveRelatedArticles] Request body:', JSON.stringify({ blogPostIds }));
 
       const response = await fetch(apiUrl, {
         method: 'POST',
@@ -333,30 +305,12 @@ export default function AdminCalculations() {
         body: JSON.stringify({ blogPostIds }),
       });
 
-      console.log('[saveRelatedArticles] Response status:', response.status);
-      console.log('[saveRelatedArticles] Response ok:', response.ok);
-
-      if (response.ok) {
-        const result = await response.json();
-        console.log('[saveRelatedArticles] ✅ SUCCESS! Saved', blogPostIds.length, 'articles');
-        console.log('[saveRelatedArticles] Response data:', result);
-      } else {
+      if (!response.ok) {
         const errorText = await response.text();
-        console.error('[saveRelatedArticles] ❌ FAILED! Status:', response.status);
-        console.error('[saveRelatedArticles] Response text:', errorText);
-        try {
-          const errorData = JSON.parse(errorText);
-          console.error('[saveRelatedArticles] Error data:', errorData);
-        } catch (e) {
-          // Not JSON
-        }
+        console.error('[saveRelatedArticles] Failed:', response.status, errorText);
       }
     } catch (error) {
-      console.error('[saveRelatedArticles] ❌ EXCEPTION:', error);
-      console.error(
-        '[saveRelatedArticles] Error stack:',
-        error instanceof Error ? error.stack : 'N/A',
-      );
+      console.error('[saveRelatedArticles] Exception:', error);
     }
   };
 
@@ -414,9 +368,6 @@ export default function AdminCalculations() {
       if (response.ok) {
         const data = await response.json();
         setRelatedArticles(data || []);
-        console.log('[loadRelatedArticles] Calculation ID:', calcId);
-        console.log('[loadRelatedArticles] Loaded articles count:', data?.length || 0);
-        console.log('[loadRelatedArticles] Loaded articles:', data);
       } else {
         console.error('[loadRelatedArticles] Failed to load. Status:', response.status);
         setRelatedArticles([]);
@@ -437,7 +388,6 @@ export default function AdminCalculations() {
       // Find the category info
       const category = categories?.find((c) => c.id === categoryId);
       if (!category) {
-        console.log('[Blog Posts] Category not found:', categoryId);
         setAvailableBlogPosts([]);
         return;
       }
@@ -446,10 +396,6 @@ export default function AdminCalculations() {
       const response = await fetch('/api/blog-posts/all');
       if (response.ok) {
         const allPosts = await response.json();
-        console.log('[Blog Posts] Raw posts from API:', allPosts?.length, 'posts');
-        if (allPosts?.length > 0) {
-          console.log('[Blog Posts] First post sample:', allPosts[0]);
-        }
         // Filter by category name, slug, or ID
         const filtered = (allPosts || []).filter((post: any) => {
           // Supabase returns snake_case, so check both formats
@@ -462,12 +408,6 @@ export default function AdminCalculations() {
           );
         });
         setAvailableBlogPosts(filtered);
-        console.log(
-          `[Blog Posts] Loaded ${filtered.length} posts for category "${category.name}" out of ${allPosts?.length || 0} total`,
-        );
-        if (filtered.length > 0) {
-          console.log('[Blog Posts] Sample filtered post:', filtered[0]);
-        }
       } else {
         console.error(`[Blog Posts] Failed to load: ${response.status}`);
         setAvailableBlogPosts([]);
@@ -545,36 +485,18 @@ export default function AdminCalculations() {
         relatedArticles={relatedArticles}
         availableBlogPosts={availableBlogPosts}
         onRelatedArticlesChange={(ids) => {
-          console.log('[onRelatedArticlesChange] Called with IDs:', ids);
-          console.log('[onRelatedArticlesChange] Current relatedArticles:', relatedArticles);
-          console.log(
-            '[onRelatedArticlesChange] Available blog posts:',
-            availableBlogPosts.length,
-            'posts',
-          );
-
           const selected = ids
             .map((id) => {
               const existing = relatedArticles.find((a) => a.blogPostId === id);
-              if (existing) {
-                console.log('[onRelatedArticlesChange] Found existing:', existing.title);
-                return existing;
-              }
+              if (existing) return existing;
               const post = availableBlogPosts.find((p) => p.id === id);
               if (post) {
-                console.log('[onRelatedArticlesChange] Found new post:', post.title);
                 return { id: '', blogPostId: post.id, title: post.title, slug: post.slug };
               }
-              console.warn('[onRelatedArticlesChange] ❌ Could not find post with id:', id);
               return null;
             })
             .filter(Boolean) as typeof relatedArticles;
 
-          console.log(
-            '[onRelatedArticlesChange] Final selected articles:',
-            selected.length,
-            selected,
-          );
           setRelatedArticles(selected);
         }}
       />

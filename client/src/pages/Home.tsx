@@ -9,8 +9,8 @@ import { LazyMount } from '@/components/LazyMount';
 import { useRecentCalculations, useCalculations, useBlogPosts } from '@/lib/apiQueries';
 
 export default function Home() {
-  const { data: latestCalculations } = useRecentCalculations(15);
-  const { data: allCalculations } = useCalculations();
+  const { data: latestCalculations, isLoading: isLoadingLatest } = useRecentCalculations(15);
+  const { data: allCalculations, isLoading: isLoadingAll } = useCalculations();
   const { data: blogPosts } = useBlogPosts();
 
   // Popüler Hesaplamalar - Kullanım istatistiklerine göre otomatik sıralama
@@ -57,13 +57,17 @@ export default function Home() {
         <HomeHero />
 
         <LazyMount minHeight={500}>
-          <HomeLatestCalculators latestCalculations={latestCalculations} />
+          <HomeLatestCalculators 
+            latestCalculations={latestCalculations} 
+            isLoading={isLoadingLatest}
+          />
         </LazyMount>
 
         <LazyMount minHeight={500}>
           <HomeFeaturedCalculators
             popularCalculations={popularCalculations}
             latestCalculations={latestCalculations}
+            isLoading={isLoadingAll}
           />
         </LazyMount>
 

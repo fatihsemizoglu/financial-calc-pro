@@ -10,6 +10,11 @@ import TextAlign from '@tiptap/extension-text-align';
 import Underline from '@tiptap/extension-underline';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { Color } from '@tiptap/extension-color';
+import Highlight from '@tiptap/extension-highlight';
+import Youtube from '@tiptap/extension-youtube';
+import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import CharacterCount from '@tiptap/extension-character-count';
+import { common, createLowlight } from 'lowlight';
 import { Node } from '@tiptap/core';
 import {
   Bold,
@@ -34,6 +39,8 @@ import {
   FunctionSquare,
   Type,
   AlertCircle,
+  Highlighter,
+  Code,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
@@ -41,6 +48,9 @@ import { useCallback, useState } from 'react';
 import { Input } from './ui/input';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
+import './tiptap-styles.css';
+
+const lowlight = createLowlight(common);
 
 interface CalculationResultEditorProps {
   content: string;
@@ -271,7 +281,11 @@ export function CalculationResultEditor({
     extensions: [
       ImageCardNode,
       NoteNode,
-      StarterKit.configure({ underline: false, link: false }),
+      StarterKit.configure({ 
+        underline: false, 
+        link: false,
+        codeBlock: false,
+      }),
       Underline,
       TextStyle,
       Color,
@@ -288,6 +302,15 @@ export function CalculationResultEditor({
       TextAlign.configure({
         types: ['heading', 'paragraph'],
       }),
+      Highlight.configure({ multicolor: true }),
+      Youtube.configure({
+        controls: true,
+        nocookie: true,
+      }),
+      CodeBlockLowlight.configure({
+        lowlight,
+      }),
+      CharacterCount,
     ],
     content,
     editable: mode === 'edit',
@@ -623,6 +646,29 @@ export function CalculationResultEditor({
           <Button type="button" variant="ghost" size="sm" onClick={addImage} title="Resim Ekle">
             <ImageIconLucide className="h-4 w-4" />
           </Button>
+          
+          {/* NEW: Highlight */}
+          <Button
+            type="button"
+            variant={editor.isActive('highlight') ? 'default' : 'ghost'}
+            size="sm"
+            onClick={() => editor.chain().focus().toggleHighlight().run()}
+            title="Highlight"
+          >
+            <Highlighter className="h-4 w-4" />
+          </Button>
+          
+          {/* NEW: Code Block */}
+          <Button
+            type="button"
+            variant={editor.isActive('codeBlock') ? 'default' : 'ghost'}
+            size="sm"
+            onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+            title="Code Block"
+          >
+            <Code className="h-4 w-4" />
+          </Button>
+          
           <Button type="button" variant="ghost" size="sm" onClick={insertTable} title="Tablo Ekle">
             <TableIcon className="h-4 w-4" />
           </Button>
@@ -658,6 +704,24 @@ export function CalculationResultEditor({
         editor={editor}
         className={`bg-white ${mode === 'preview' ? 'pointer-events-none' : ''}`}
       />
+      
+      {/* Word Count Footer */}
+      {mode === 'edit' && editor && (
+        <div className="border-t bg-slate-50 px-4 py-2 text-xs text-slate-600 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1">
+              <Type className="h-3 w-3" />
+              <strong>{editor.storage.characterCount.words()}</strong> kelime
+            </span>
+            <span className="flex items-center gap-1">
+              <strong>{editor.storage.characterCount.characters()}</strong> karakter
+            </span>
+          </div>
+          <div className="text-slate-400">
+            Gelişmiş Editör
+          </div>
+        </div>
+      )}
 
       {/* Mathematical Formula Modal */}
       {showMathModal && (

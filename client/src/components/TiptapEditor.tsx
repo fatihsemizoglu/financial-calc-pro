@@ -8,6 +8,13 @@ import { Table } from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
 import TableHeader from '@tiptap/extension-table-header';
 import TableCell from '@tiptap/extension-table-cell';
+import Highlight from '@tiptap/extension-highlight';
+import Youtube from '@tiptap/extension-youtube';
+import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import CharacterCount from '@tiptap/extension-character-count';
+import { FontFamily } from '@tiptap/extension-font-family';
+import { TextStyle } from '@tiptap/extension-text-style';
+import { common, createLowlight } from 'lowlight';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -37,8 +44,16 @@ import {
   Redo,
   Grid3x3,
   X,
+  Highlighter,
+  Code,
+  Youtube as YoutubeIcon,
+  Smile,
+  Type,
 } from 'lucide-react';
 import { useRef, useEffect, useState, useCallback } from 'react';
+import './tiptap-styles.css';
+
+const lowlight = createLowlight(common);
 
 interface TiptapEditorProps {
   content: string;
@@ -116,6 +131,11 @@ const MenuBar = ({ editor }: { editor: any }) => {
   const [customRows, setCustomRows] = useState(3);
   const [customCols, setCustomCols] = useState(3);
   const [withHeader, setWithHeader] = useState(true);
+  const [showYoutubeDialog, setShowYoutubeDialog] = useState(false);
+  const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+  const emojis = ['😀', '😂', '❤️', '👍', '🎉', '🔥', '✨', '💡', '📊', '💰', '📈', '🎯', '✅', '⚠️', '❌', '💼', '🏦', '💳', '📱', '⏰'];
 
   const addImage = () => {
     const url = window.prompt('Görsel URL:');
@@ -129,6 +149,23 @@ const MenuBar = ({ editor }: { editor: any }) => {
     if (url) {
       editor.chain().focus().setLink({ href: url }).run();
     }
+  };
+
+  const addYoutubeVideo = () => {
+    if (youtubeUrl) {
+      editor.commands.setYoutubeVideo({
+        src: youtubeUrl,
+        width: 640,
+        height: 360,
+      });
+      setYoutubeUrl('');
+      setShowYoutubeDialog(false);
+    }
+  };
+
+  const insertEmoji = (emoji: string) => {
+    editor.chain().focus().insertContent(emoji).run();
+    setShowEmojiPicker(false);
   };
 
   const insertTable = useCallback(
@@ -325,6 +362,78 @@ const MenuBar = ({ editor }: { editor: any }) => {
         >
           <ImageIcon className="h-4 w-4" />
         </Button>
+        
+        {/* NEW: Highlight Button */}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().toggleHighlight().run()}
+          className={
+            editor.isActive('highlight')
+              ? 'bg-yellow-100 border-yellow-300 text-yellow-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+          title="Highlight"
+        >
+          <Highlighter className="h-4 w-4" />
+        </Button>
+        
+        {/* NEW: Code Block Button */}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+          className={
+            editor.isActive('codeBlock')
+              ? 'bg-gray-100 border-gray-300 text-gray-700'
+              : 'text-slate-700 hover:bg-slate-50'
+          }
+          title="Code Block"
+        >
+          <Code className="h-4 w-4" />
+        </Button>
+        
+        {/* NEW: YouTube Video Button */}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setShowYoutubeDialog(true)}
+          className="text-red-600 hover:bg-red-50"
+          title="YouTube Video Ekle"
+        >
+          <YoutubeIcon className="h-4 w-4" />
+        </Button>
+        
+        {/* NEW: Emoji Picker Button */}
+        <div className="relative">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+            className="text-slate-700 hover:bg-slate-50"
+            title="Emoji Ekle"
+          >
+            <Smile className="h-4 w-4" />
+          </Button>
+          {showEmojiPicker && (
+            <div className="absolute top-full mt-1 left-0 bg-white border rounded-lg shadow-lg p-2 z-50 grid grid-cols-10 gap-1">
+              {emojis.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => insertEmoji(emoji)}
+                  className="w-8 h-8 hover:bg-slate-100 rounded transition-colors text-lg"
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         <div className="w-[1px] h-6 bg-slate-300 mx-1" />
 
@@ -613,6 +722,42 @@ const MenuBar = ({ editor }: { editor: any }) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* YouTube Video Dialog */}
+      <Dialog open={showYoutubeDialog} onOpenChange={setShowYoutubeDialog}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <YoutubeIcon className="h-5 w-5 text-red-600" />
+              YouTube Video Ekle
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <Label htmlFor="youtube-url">Video URL</Label>
+              <Input
+                id="youtube-url"
+                value={youtubeUrl}
+                onChange={(e) => setYoutubeUrl(e.target.value)}
+                placeholder="https://www.youtube.com/watch?v=..."
+                className="mt-2"
+              />
+              <p className="text-xs text-slate-500 mt-2">
+                YouTube video URL'sini buraya yapıştırın
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowYoutubeDialog(false)}>
+              İptal
+            </Button>
+            <Button onClick={addYoutubeVideo} className="bg-red-600 hover:bg-red-700">
+              <YoutubeIcon className="h-4 w-4 mr-2" />
+              Video Ekle
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
@@ -626,7 +771,11 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ underline: false, link: false }),
+      StarterKit.configure({ 
+        underline: false, 
+        link: false,
+        codeBlock: false,
+      }),
       Underline,
       Link.configure({ openOnClick: false }),
       Image,
@@ -637,6 +786,19 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
       TableRow,
       TableHeader,
       TableCell,
+      Highlight.configure({ multicolor: true }),
+      Youtube.configure({
+        controls: true,
+        nocookie: true,
+      }),
+      CodeBlockLowlight.configure({
+        lowlight,
+      }),
+      CharacterCount,
+      TextStyle,
+      FontFamily.configure({
+        types: ['textStyle'],
+      }),
     ],
     content: content,
     onUpdate: ({ editor }) => {
@@ -657,6 +819,23 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
         editor={editor}
         className="prose prose-sm max-w-none p-4 min-h-[400px] focus:outline-none tiptap-editor tiptap-table-styles"
       />
+      {/* Word Count Footer */}
+      {editor && (
+        <div className="border-t bg-slate-50 px-4 py-2 text-xs text-slate-600 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1">
+              <Type className="h-3 w-3" />
+              <strong>{editor.storage.characterCount.words()}</strong> kelime
+            </span>
+            <span className="flex items-center gap-1">
+              <strong>{editor.storage.characterCount.characters()}</strong> karakter
+            </span>
+          </div>
+          <div className="text-slate-400">
+            Tiptap Editör v3.15
+          </div>
+        </div>
+      )}
     </div>
   );
 }

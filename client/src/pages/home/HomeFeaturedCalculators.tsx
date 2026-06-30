@@ -4,15 +4,18 @@ import { ArrowRight, Flame } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
 import { HorizontalCalculatorCard } from '@/components/calculator/HorizontalCalculatorCard';
 import { SectionHeader } from '@/components/calculator/SectionHeader';
+import { CalculatorCardSkeleton } from '@/components/SkeletonLoaders';
 
 interface HomeFeaturedCalculatorsProps {
   popularCalculations?: CalculationData[];
   latestCalculations?: CalculationData[];
+  isLoading?: boolean;
 }
 
 export function HomeFeaturedCalculators({
   popularCalculations,
   latestCalculations,
+  isLoading,
 }: HomeFeaturedCalculatorsProps) {
   const displayCalculations =
     popularCalculations && popularCalculations.length > 0
@@ -21,7 +24,7 @@ export function HomeFeaturedCalculators({
         ? latestCalculations.slice(0, 6)
         : [];
 
-  if (displayCalculations.length === 0) return null;
+  if (!isLoading && displayCalculations.length === 0) return null;
 
   return (
     <section className="relative py-12 sm:py-16 overflow-hidden bg-slate-50/50">
@@ -41,9 +44,15 @@ export function HomeFeaturedCalculators({
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {displayCalculations.slice(0, 6).map((calc, index) => (
-              <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} variant="home" />
-            ))}
+            {isLoading ? (
+              Array.from({ length: 6 }).map((_, index) => (
+                <CalculatorCardSkeleton key={index} />
+              ))
+            ) : (
+              displayCalculations.slice(0, 6).map((calc, index) => (
+                <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} variant="home" />
+              ))
+            )}
           </div>
 
           <motion.div

@@ -24,6 +24,19 @@ export default {
           DEFAULT: 'hsl(var(--color-coral))',
           soft: 'hsl(var(--color-coral-soft))',
           glow: 'hsl(var(--color-coral-glow))',
+          // WCAG AA Compliant variants
+          dark: 'hsl(var(--color-coral-dark))',
+          darker: 'hsl(var(--color-coral-darker))',
+        },
+
+        // WCAG AA Compliant Text & Link Colors
+        'text-primary-a11y': 'hsl(var(--color-text-primary))',
+        'text-secondary-a11y': 'hsl(var(--color-text-secondary))',
+        'text-muted-a11y': 'hsl(var(--color-text-muted))',
+        link: {
+          DEFAULT: 'hsl(var(--color-link))',
+          hover: 'hsl(var(--color-link-hover))',
+          visited: 'hsl(var(--color-link-visited))',
         },
 
         // Semantic Colors

@@ -37,6 +37,9 @@ const UnitConverter = React.lazy(() => import('@/pages/UnitConverter'));
 const EmbedWidget = React.lazy(() => import('@/pages/EmbedWidget'));
 const NotFound = React.lazy(() => import('@/pages/not-found'));
 
+// Test page for new components
+const ComponentTest = React.lazy(() => import('@/pages/ComponentTest'));
+
 // Admin pages
 const AdminLogin = React.lazy(() => import('@/pages/admin/Login'));
 const AdminDashboard = React.lazy(() => import('@/pages/admin/Dashboard'));
@@ -144,6 +147,7 @@ function PublicRouter() {
             <Route path="/kullanim" component={TermsOfUse} />
             <Route path="/cerez" component={CookiePolicy} />
             <Route path="/birim-donusum" component={UnitConverter} />
+            <Route path="/test-components" component={ComponentTest} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>

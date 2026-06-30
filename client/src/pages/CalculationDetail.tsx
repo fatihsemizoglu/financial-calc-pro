@@ -135,17 +135,6 @@ export default function CalculationDetail() {
     }
   }, [slug]);
 
-  // Debug: Log related articles
-  useEffect(() => {
-    if (relatedArticles) {
-      console.log(
-        '[CalculationDetail] Related articles loaded:',
-        relatedArticles.length,
-        relatedArticles,
-      );
-    }
-  }, [relatedArticles]);
-
   // Get category styling
   const categorySlug = (calculation?.category?.toLowerCase() ||
     'genel') as keyof typeof categoryIcons;

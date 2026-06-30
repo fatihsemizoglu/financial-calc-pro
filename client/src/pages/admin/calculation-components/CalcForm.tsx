@@ -771,22 +771,10 @@ result = {
                             onChange={(e) => {
                               const isChecked = e.target.checked;
                               const currentIds = relatedArticles.map((a) => a.blogPostId);
-                              console.log(
-                                '[CalcForm Checkbox]',
-                                post.title,
-                                '- Checked:',
-                                isChecked,
-                              );
-                              console.log('[CalcForm Checkbox] Current IDs:', currentIds);
-
                               if (isChecked) {
-                                const newIds = [...currentIds, post.id];
-                                console.log('[CalcForm Checkbox] Adding post. New IDs:', newIds);
-                                onRelatedArticlesChange(newIds);
+                                onRelatedArticlesChange([...currentIds, post.id]);
                               } else {
-                                const newIds = currentIds.filter((id) => id !== post.id);
-                                console.log('[CalcForm Checkbox] Removing post. New IDs:', newIds);
-                                onRelatedArticlesChange(newIds);
+                                onRelatedArticlesChange(currentIds.filter((id) => id !== post.id));
                               }
                             }}
                             className="w-4 h-4 text-violet-600 rounded border-slate-300 focus:ring-violet-500"

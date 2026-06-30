@@ -117,19 +117,21 @@ export default function CategoryPage() {
             <div className="flex items-center gap-3 mb-8">
               <div className={`p-3 bg-gradient-to-r ${categoryColor} rounded-xl shadow-lg`}>
                 <Calculator className="h-6 w-6 text-white" />
-            </div>
+              </div>
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">
                   {category.name} Hesaplama Araçları
-              </h2>
+                </h2>
                 <p className="text-sm text-slate-500 mt-0.5">
                   İhtiyacınıza uygun hesaplama aracını seçerek hemen başlayın
-              </p>
-            </div>
-              <Badge variant="secondary" className="ml-auto">
+                </p>
+              </div>
+              <Badge
+                className={`ml-auto bg-gradient-to-r ${categoryColor} text-white border-0 shadow-sm`}
+              >
                 {calculations?.length || 0} Araç
-            </Badge>
-          </div>
+              </Badge>
+            </div>
 
             <CategoryCalculatorList
               calculations={calculations}

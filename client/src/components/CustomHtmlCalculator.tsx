@@ -153,14 +153,17 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       function addRecalcButton() {
         var origBtn = document.getElementById('calcBtn');
         if (origBtn && !document.getElementById('recalcBtn')) {
+          origBtn.style.flex = '1';
           var wrap = document.createElement('div');
           wrap.id = 'btnWrap';
           wrap.style.cssText = 'display:flex;gap:8px;width:100%';
           var btn = document.createElement('button');
           btn.id = 'recalcBtn';
           btn.type = 'button';
-          btn.className = origBtn.className;
           btn.textContent = '\u27F3 Yeniden Hesapla';
+          btn.style.cssText = 'flex:1;padding:12px;border:2px solid #0f2a54;border-radius:4px;background:#fff;color:#0f2a54;font-family:inherit;font-size:0.92rem;font-weight:700;cursor:pointer;letter-spacing:1.5px;text-transform:uppercase;transition:all .12s';
+          btn.addEventListener('mouseenter',function(){btn.style.background='#f1f5f9'});
+          btn.addEventListener('mouseleave',function(){btn.style.background='#fff'});
           btn.addEventListener('click', function() { origBtn.click(); });
           origBtn.parentNode.insertBefore(wrap, origBtn);
           wrap.appendChild(origBtn);

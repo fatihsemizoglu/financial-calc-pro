@@ -391,8 +391,8 @@
       .btn-secondary {
         width: 100%;
         padding: 14px 20px;
-        background: transparent;
-        color: #475569;
+        background: #fff;
+        color: #64748b;
         border: 1.5px solid #e2e8f0;
         border-radius: 8px;
         font-family: 'Plus Jakarta Sans', sans-serif;
@@ -401,21 +401,48 @@
         letter-spacing: 0.8px;
         text-transform: uppercase;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: all 0.25s ease;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 10px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-secondary::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(15, 42, 84, 0.06);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.4s ease, height 0.4s ease;
       }
       .btn-secondary:hover {
-        border-color: #cbd5e1;
+        border-color: #94a3b8;
         background: #f8fafc;
         color: #0f2a54;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(15, 42, 84, 0.06);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(15, 42, 84, 0.1);
+      }
+      .btn-secondary:hover::before {
+        width: 300px;
+        height: 300px;
       }
       .btn-secondary:active {
-        transform: translateY(1px);
+        transform: translateY(0px);
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.08);
+      }
+      .btn-secondary .btn-icon {
+        font-size: 1.2rem;
+        transition: transform 0.3s ease;
+      }
+      .btn-secondary:hover .btn-icon {
+        transform: rotate(-180deg);
       }
 
       @keyframes fadeSlideUp {
@@ -681,14 +708,24 @@
         border-top: none;
         padding: 14px 20px;
         border-radius: 0 0 12px 12px;
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
       }
       .print-area .btn-primary {
         margin-top: 0;
         display: inline-flex;
-        width: auto;
-        padding: 10px 28px;
+        padding: 10px 24px;
         font-size: 0.82rem;
         letter-spacing: 1px;
+      }
+      .btn-reset-result {
+        background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+        box-shadow: 0 4px 12px rgba(71, 85, 105, 0.2);
+      }
+      .btn-reset-result:hover {
+        box-shadow: 0 6px 20px rgba(71, 85, 105, 0.25);
       }
       .no-print {
         display: block;
@@ -852,10 +889,10 @@
 
           <div class="btn-row">
             <button type="submit" class="btn-primary green" id="calcBtn">
-              <span>?</span> Hesapla
+              <span>🔍</span> Hesapla
             </button>
             <button type="button" class="btn-secondary" id="btnReset">
-              <span>?</span> Sıfırla
+              <span>↺</span> <span class="btn-text">Sıfırla</span>
             </button>
           </div>
         </form>
@@ -915,7 +952,10 @@
         </div>
       </div>
       <div class="print-area">
-        <button class="btn-primary no-print" id="pdfBtn" type="button">PDF Olarak Kaydet</button>
+        <button class="btn-primary btn-reset-result no-print" id="btnResetResult" type="button">
+          <span>↺</span> Yeniden Hesapla
+        </button>
+        <button class="btn-primary green no-print" id="pdfBtn" type="button">PDF Olarak Kaydet</button>
       </div>
     </div>
 
@@ -1161,6 +1201,34 @@
             return;
           }
           parent.postMessage({ type: 'print' }, '*');
+        });
+
+        document.getElementById('btnResetResult').addEventListener('click', function () {
+          // Formu sıfırla
+          yillikKiraInput.value = '';
+          krediFaizInput.value = '';
+          sigortaVergiInput.value = '';
+          tadilatInput.value = '';
+          var emlakOpts = document.querySelectorAll('#emlakTuruSelector .account-opt');
+          emlakOpts.forEach(function (o) {
+            o.classList.remove('active');
+          });
+          emlakOpts[0].classList.add('active');
+          emlakTuru = 'konut';
+          var giderOpts = document.querySelectorAll('#giderYontemSelector .account-opt');
+          giderOpts.forEach(function (o) {
+            o.classList.remove('active');
+          });
+          giderOpts[0].classList.add('active');
+          giderYontem = 'goturu';
+          gercekGiderAlan.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          results.classList.add('hidden');
+          // Forma scroll yap ve focus ver
+          document.querySelector('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(function() {
+            yillikKiraInput.focus();
+          }, 400);
         });
       })();
     </script>

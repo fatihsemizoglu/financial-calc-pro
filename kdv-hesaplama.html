@@ -227,17 +227,21 @@
       }
       .radio-group .radio-btn {
         flex: 1;
-        padding: 10px 8px;
+        padding: 12px 8px;
         text-align: center;
         cursor: pointer;
         font-weight: 700;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         color: #475569;
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: 0.8px;
         border-radius: 3px;
         transition: all 0.2s;
         font-family: 'Plus Jakarta Sans', sans-serif;
+        line-height: 1.3;
+      }
+      .radio-group .radio-btn small {
+        display: block;
       }
       .radio-group input[type='radio']:checked + .radio-btn {
         background: #0f2a54;
@@ -672,11 +676,11 @@
               <label class="field"><span class="ico">🔄</span> Hesaplama Yönü</label>
               <div class="radio-group">
                 <input type="radio" id="yon-dahil" name="hesaplamaYonu" value="dahil" checked />
-                <label for="yon-dahil" class="radio-btn">KDV Dahil</label>
+                <label for="yon-dahil" class="radio-btn">KDV Dahil<br><small style="font-weight:400;opacity:.7">(Hariçten Dahile)</small></label>
                 <input type="radio" id="yon-haric" name="hesaplamaYonu" value="haric" />
-                <label for="yon-haric" class="radio-btn">KDV Hariç</label>
+                <label for="yon-haric" class="radio-btn">KDV Hariç<br><small style="font-weight:400;opacity:.7">(Dahilden Harice)</small></label>
                 <input type="radio" id="yon-matrah" name="hesaplamaYonu" value="matrah" />
-                <label for="yon-matrah" class="radio-btn">Matrah</label>
+                <label for="yon-matrah" class="radio-btn">Matrah<br><small style="font-weight:400;opacity:.7">(KDV Tutarından)</small></label>
               </div>
             </div>
             <div class="form-field full">

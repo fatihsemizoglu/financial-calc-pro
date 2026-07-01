@@ -157,14 +157,14 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
           if (origBtn && !document.getElementById('recalc' + calcIds[i])) {
             var wrap = document.createElement('div');
             wrap.id = 'btnWrap' + calcIds[i];
-            wrap.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px';
+            wrap.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;grid-column:1/-1';
             origBtn.style.marginTop = '0';
             origBtn.style.boxShadow = '0 3px 0 #050d1f,0 6px 14px rgba(15,42,84,0.25)';
             var btn = document.createElement('button');
             btn.id = 'recalc' + calcIds[i];
             btn.type = 'button';
             btn.textContent = '\u27F3 Yeniden Hesapla';
-            btn.style.cssText = "width:100%;padding:14px;background:linear-gradient(180deg,#0f2a54 0%,#0a1f3d 100%);color:#fff;border:1px solid #0a1f3d;border-radius:4px;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.92rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.12s;box-shadow:0 3px 0 #050d1f,0 6px 14px rgba(15,42,84,0.25);display:flex;align-items:center;justify-content:center;gap:8px";
+            btn.style.cssText = "width:100%;padding:14px;background:linear-gradient(180deg,#0f2a54 0%,#0a1f3d 100%);color:#fff;border:1px solid #0a1f3d;border-radius:4px;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;box-shadow:0 4px 0 #050d1f,0 6px 14px rgba(15,42,84,0.3);display:flex;align-items:center;justify-content:center;gap:10px";
             btn.addEventListener('mouseenter',function(){this.style.background='linear-gradient(180deg,#1e3a5f 0%,#0f2a54 100%)'});
             btn.addEventListener('mouseleave',function(){this.style.background='linear-gradient(180deg,#0f2a54 0%,#0a1f3d 100%)'});
             btn.addEventListener('mousedown',function(){this.style.transform='translateY(2px)';this.style.boxShadow='0 1px 0 #050d1f'});

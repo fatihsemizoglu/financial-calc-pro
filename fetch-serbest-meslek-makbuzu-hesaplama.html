@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serbest Meslek Makbuzu Hesaplama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:transparent!important}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:linear-gradient(180deg,#f1f5f9 0%,#e2e8f0 100%)!important;min-height:100vh;padding:24px 16px!important;color:#0f172a;overflow-x:hidden;overflow-y:visible!important}
+.page-header{text-align:center;margin-bottom:24px;position:relative;z-index:2}
+.page-header::after{content:'';position:absolute;inset:-20px -40px;z-index:-1;background:linear-gradient(135deg,rgba(15,42,84,.10) 0%,rgba(20,83,45,.08) 50%,rgba(15,42,84,.10) 100%);border-radius:24px;filter:blur(40px);opacity:.9}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:4px;background:#fff;border:1px solid #1e3a5f;box-shadow:0 1px 2px rgba(0,0,0,.08);margin-bottom:8px}
+.pill .dot{width:8px;height:8px;background:#1e3a5f;flex-shrink:0}
+.pill .text{font-size:11px;font-weight:700;color:#1e3a5f;text-transform:uppercase;letter-spacing:2px}
+.page-header h1{font-family:'Plus Jakarta Sans','Inter',sans-serif;color:#0f172a;font-weight:800;font-size:clamp(1.7rem,3.5vw,2.2rem);letter-spacing:-.5px;margin-bottom:6px;text-shadow:0 1px 2px rgba(0,0,0,.05)}
+.page-header h1 .brand{background:linear-gradient(135deg,#0f2a54 0%,#14532d 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;font-weight:900}
+.page-header p{color:#475569;font-size:.92rem;max-width:560px;margin:0 auto;line-height:1.5}
+.card{position:relative;z-index:1;max-width:780px;margin:0 auto 16px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;box-shadow:0 2px 8px rgba(15,42,84,.06);overflow:hidden}
+.card-head{background:linear-gradient(180deg,#0f2a54,#1e3a5f);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #14532d}
+.card-head h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.card-head .badge{font-size:.7rem;font-weight:700;background:rgba(255,255,255,.12);color:#cbd5e1;padding:3px 10px;border-radius:3px;letter-spacing:1px;text-transform:uppercase}
+.card-body{padding:18px}
+.card-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;font-weight:700;color:#0f2a54;margin-bottom:14px;padding-bottom:8px;border-bottom:1.5px solid #e2e8f0;text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.card-title .ico{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f2a54,#14532d);color:#fff;font-size:.75rem;flex-shrink:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+.form-field{margin-bottom:0}
+.form-field label{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:.78rem;font-weight:700;color:#1e3a5f;text-transform:uppercase;letter-spacing:.5px}
+.form-field label .ico{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;background:rgba(15,42,84,.08);border-radius:4px;font-size:.7rem}
+.form-field .input-wrap{position:relative;display:flex;align-items:center}
+.form-field input,.form-field select{width:100%;padding:10px 36px 10px 12px;background:#fff;border:1.5px solid #cbd5e1;border-radius:4px;font-family:'Inter',sans-serif;font-size:.95rem;font-weight:600;color:#0f172a;transition:all .2s}
+.form-field input:focus,.form-field select:focus{outline:none;border-color:#0f2a54;box-shadow:0 0 0 3px rgba(15,42,84,.12)}
+.form-field .unit{position:absolute;right:12px;font-size:.82rem;font-weight:700;color:#0f2a54;pointer-events:none}
+.form-field select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230f2a54' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:32px!important}
+input[type="date"]{color:#475569}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.3) sepia(1) saturate(5) hue-rotate(190deg);cursor:pointer}
+.radio-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+@media(max-width:600px){.radio-row{grid-template-columns:1fr}}
+.r-opt{position:relative}
+.r-opt input{position:absolute;opacity:0;pointer-events:none}
+.r-opt label{display:flex;align-items:center;justify-content:center;padding:9px 6px;border:1.5px solid #cbd5e1;background:#fff;border-radius:4px;cursor:pointer;font-weight:600;font-size:.78rem;color:#475569;text-align:center;text-transform:none;letter-spacing:0;transition:all .2s;min-height:38px}
+.r-opt input:checked+label{background:#0f2a54;border-color:#0f2a54;color:#fff;font-weight:700}
+.r-opt label:hover{border-color:#0f2a54}
+.btn-corp{width:100%;padding:14px;background:linear-gradient(180deg,#0f2a54 0%,#0a1f3d 100%);color:#fff;border:1px solid #0a1f3d;border-radius:4px;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .15s;box-shadow:0 4px 0 #050d1f,0 6px 14px rgba(15,42,84,.3);display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px}
+.btn-corp:hover{transform:translateY(-1px);box-shadow:0 5px 0 #050d1f,0 8px 18px rgba(15,42,84,.4)}
+.btn-corp:active{transform:translateY(3px);box-shadow:0 1px 0 #050d1f}
+.btn-corp.green{background:linear-gradient(180deg,#14532d 0%,#0d3d22 100%);border-color:#0d3d22;box-shadow:0 4px 0 #082818,0 6px 14px rgba(20,83,45,.3)}
+.btn-corp.green:hover{box-shadow:0 5px 0 #082818,0 8px 18px rgba(20,83,45,.4)}
+.btn-corp.green:active{box-shadow:0 1px 0 #082818}
+.warning{background:#fef2f2;border:1px solid #f87171;color:#991b1b;padding:10px 14px;border-radius:4px;margin-top:12px;font-size:.85rem;display:none;align-items:center;gap:8px}
+.warning.show{display:flex}
+.empty-state{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:32px 20px;background:#fef9e7;border:1px dashed #cbd5e1;border-radius:6px;text-align:center}
+.empty-state.hidden{display:none}
+.empty-state .ic{width:54px;height:54px;margin:0 auto 10px;border:2px solid #f59e0b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;opacity:.6}
+.empty-state .t{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;color:#78350f;font-size:1rem;margin-bottom:4px}
+.empty-state .s{color:#92400e;font-size:.85rem}
+.results{position:relative;z-index:1;max-width:780px;margin:0 auto}
+.results.hidden{display:none}
+.result-head{background:linear-gradient(180deg,#14532d,#0d3d22);color:#fff;padding:12px 20px;text-align:center;border-radius:6px 6px 0 0;border-bottom:3px solid #0a1f3d}
+.result-head h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.1rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.result-head p{color:rgba(255,255,255,.85);font-size:.78rem;margin-top:4px;letter-spacing:1px}
+.result-head .hl-value{font-size:2rem;font-weight:900;font-family:'Plus Jakarta Sans',sans-serif;margin-top:6px;color:#fff}
+.headline{background:#fff;border:1px solid #cbd5e1;border-top:none;text-align:center;padding:22px 20px 20px;position:relative;overflow:hidden}
+.headline::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#0f2a54,#14532d)}
+.headline-label{color:#64748b;font-size:.72rem;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;margin-bottom:4px}
+.headline-value{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(1.8rem,4vw,2.4rem);font-weight:900;background:linear-gradient(135deg,#0f2a54 0%,#14532d 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1.05;margin-bottom:4px;letter-spacing:-.02em}
+.headline-sub{color:#475569;font-size:.85rem}
+.headline-sub b{color:#0f2a54}
+.result-section{background:#fff;border:1px solid #cbd5e1;border-top:none;padding:0;margin-bottom:6px}
+.result-section h3{background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 6px,#e2e8f0 6px,#e2e8f0 12px);padding:8px 16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.78rem;font-weight:700;color:#0f2a54;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid #cbd5e1;display:flex;align-items:center;gap:8px}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 16px}
+@media(max-width:600px){.result-grid{grid-template-columns:repeat(2,1fr)}}
+.result-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:12px 10px;text-align:center}
+.result-card .rlabel{color:#64748b;font-size:.68rem;font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+.result-card .rvalue{font-family:'JetBrains Mono',monospace;color:#0f172a;font-size:1.05rem;font-weight:800;line-height:1.1}
+.result-card.highlight{background:linear-gradient(135deg,rgba(15,42,84,.06) 0%,rgba(20,83,45,.04) 100%);border-color:rgba(15,42,84,.2)}
+.result-card.highlight .rvalue{background:linear-gradient(135deg,#0f2a54,#14532d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.print-area{text-align:center;padding:8px 16px 12px;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px}
+.print-area .btn-corp{margin-top:0;display:inline-flex;width:auto;padding:10px 28px;font-size:.9rem}
+.info-box{position:relative;z-index:1;max-width:780px;margin:10px auto 0;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:12px 16px;color:#1e3a5f;font-size:.85rem;line-height:1.5}
+.info-box strong{color:#0f2a54}
+.hidden{display:none!important}
+.sep{border:none;border-top:1px dashed #e2e8f0;margin:10px 0}
+.no-print{display:block}
+@media print{.no-print{display:none!important}}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-section{animation:slideIn .35s cubic-bezier(.16,1,.3,1) backwards}
+.result-section:nth-of-type(1){animation-delay:.05s}
+.result-section:nth-of-type(2){animation-delay:.15s}
+.result-section:nth-of-type(3){animation-delay:.25s}
+@media(max-width:500px){.form-grid{grid-template-columns:1fr}}
+input{color:#000!important}
+@media print{body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.result-section,.result-head,.btn-corp,#pdfBtn{break-inside:avoid}.card-body,.results{max-width:100%}.page-header{display:none}.warning{display:none!important}#emptyState{display:none!important}.info-box{display:none!important}.card{box-shadow:none;border:1px solid #ccc}input,select{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+</head>
+<body>
+
+
+  <div class="page-header">
+  <div class="pill"><span class="dot"></span><span class="text">Vergi · Makbuz</span></div>
+  <h1>🧮 <span class="brand">Serbest Meslek Makbuzu</span> Hesaplama</h1>
+  <p>Serbest meslek makbuzu stopaj ve KDV hesaplaması.</p>
+</div>
+
+  <div class="info-box"><strong>ℹ️ Bilgi:</strong> <span>Bu araç serbest meslek makbuzu düzenlenmesi durumunda oluşacak vergi yükümlülüklerini hesaplar. Stopaj oranları alıcının gerçek/tüzel kişi durumuna göre değişir.</span></div>
+
+  <div class="card">
+  <div class="card-head"><h2>Makbuz Bilgileri</h2></div>
+  <div class="card-body">
+  <div class="card-head"><h2>Makbuz Bilgileri</h2></div>
+  <div class="card-body">
+    <div class="card-title"><span class="ico">🎯</span> Hesaplama Başlangıcı</div>
+    <div class="radio-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-bottom:18px">
+      <div class="radio-opt"><input type="radio" id="brut-radio" name="hesaplama-tipi-radio" value="brut" checked><label for="brut-radio">Brüt Ücret</label></div>
+      <div class="radio-opt"><input type="radio" id="tahsil-radio" name="hesaplama-tipi-radio" value="tahsil"><label for="tahsil-radio">Tahsil Edilen</label></div>
+      <div class="radio-opt"><input type="radio" id="net-radio" name="hesaplama-tipi-radio" value="net"><label for="net-radio">Net Ücret</label></div>
+      <div class="radio-opt"><input type="radio" id="toplam-radio" name="hesaplama-tipi-radio" value="toplam"><label for="toplam-radio">Toplam Ücret</label></div>
+    </div>
+
+    <div class="input-grid">
+      <div class="input-group">
+        <label class="field"><span class="ico">💰</span> <span id="tutarLabel">Brüt Ücret (KDV Hariç)</span></label>
+        <div class="input-wrap">
+          <input type="text" id="tutar-input" inputmode="decimal" placeholder="0,00" />
+          <span class="unit">₺</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="field"><span class="ico">📊</span> Stopaj Oranı</label>
+        <div class="radio-grid" style="grid-template-columns:1fr 1fr;margin-top:0">
+          <div class="radio-opt"><input type="radio" id="stopaj-20" name="stopaj-orani-radio" value="20" checked><label for="stopaj-20">%20</label></div>
+          <div class="radio-opt"><input type="radio" id="stopaj-0" name="stopaj-orani-radio" value="0"><label for="stopaj-0">%0</label></div>
+        </div>
+      </div>
+      <div class="input-group" style="grid-column:1/-1">
+        <label class="field"><span class="ico">🧾</span> KDV Oranı</label>
+        <div class="radio-grid cols-3" style="grid-template-columns:repeat(4,1fr);margin-top:0">
+          <div class="radio-opt"><input type="radio" id="kdv-20" name="kdv-orani-radio" value="20" checked><label for="kdv-20">%20</label></div>
+          <div class="radio-opt"><input type="radio" id="kdv-10" name="kdv-orani-radio" value="10"><label for="kdv-10">%10</label></div>
+          <div class="radio-opt"><input type="radio" id="kdv-1" name="kdv-orani-radio" value="1"><label for="kdv-1">%1</label></div>
+          <div class="radio-opt"><input type="radio" id="kdv-0" name="kdv-orani-radio" value="0"><label for="kdv-0">%0</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-corp green" id="calcBtn" type="button">
+    <span>🧮</span> <span id="calcBtnText">Hesapla</span>
+  </button>
+
+  <div class="empty-state" id="emptyState">
+    <div class="ic">💡</div>
+    <p class="t">Değerleri girin, sonuçlar burada görünsün</p>
+    <p class="s">Hesaplama türünü seçin, tutarı girin, stopaj ve KDV oranlarını belirleyin.</p>
+  </div>
+
+  <div class="results hidden" id="results">
+    <div class="headline">
+      <div class="headline-label">Müşteriden Tahsil Edilecek</div>
+      <div class="headline-value" id="tahsil-tutari">₺0,00</div>
+      <div class="headline-sub" id="headlineSub">Net ücret + KDV</div>
+    </div>
+    <div class="result-grid">
+      <div class="result-card">
+        <div class="rlabel">💼 Brüt Ücret (KDV Hariç)</div>
+        <div class="rvalue" id="brut-sonuc">-</div>
+      </div>
+      <div class="result-card">
+        <div class="rlabel">📉 Gelir Vergisi Stopajı</div>
+        <div class="rvalue" id="stopaj-tutari">-</div>
+      </div>
+      <div class="result-card">
+        <div class="rlabel">✅ Net Ücret (Stopaj Sonrası)</div>
+        <div class="rvalue" id="net-ucret">-</div>
+      </div>
+      <div class="result-card">
+        <div class="rlabel">📋 KDV Tutarı</div>
+        <div class="rvalue" id="kdv-tutari">-</div>
+      </div>
+      <div class="result-card total">
+        <div class="rlabel">🎯 Toplam Ücret (KDV Dahil)</div>
+        <div class="rvalue" id="toplam-ucret">-</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="results hidden" id="formulaSection" style="margin-top:16px">
+    <div class="formula-box">
+      <h3><span class="ico">🔢</span> Hesaplama Adımları</h3>
+      <ul>
+        <li><strong>1.</strong> Brüt ücret belirlenir (Hizmet bedeli KDV hariç)</li>
+        <li><strong>2.</strong> Stopaj hesaplanır (Brüt × Stopaj Oranı)</li>
+        <li><strong>3.</strong> Net ücret bulunur (Brüt - Stopaj)</li>
+        <li><strong>4.</strong> KDV hesaplanır (Brüt × KDV Oranı)</li>
+        <li><strong>5.</strong> Tahsil tutarı = Net Ücret + KDV</li>
+      </ul>
+    </div>
+  
+
+<script>
+(function() {
+  const calcBtn = document.getElementById('calcBtn');
+  const emptyState = document.getElementById('emptyState');
+  const results = document.getElementById('results');
+  const formulaSection = document.getElementById('formulaSection');
+
+  function hasAnyValue() {
+    return ['tutar-input'].some(id => {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      const v = el.value || '';
+      if (el.type === 'radio') return false;
+      const num = parseFloat(v.toString().replace(/\./g, '').replace(',', '.'));
+      return !isNaN(num) && num > 0;
+    });
+  }
+
+  function runCalc(isAuto) {
+    if (!hasAnyValue()) {
+      emptyState.classList.remove('hidden');
+      results.classList.add('hidden');
+      if (formulaSection) formulaSection.classList.add('hidden');
+      if (!isAuto) {
+        const firstInput = document.querySelector('input[type="text"], input[type="number"]');
+        if (firstInput) firstInput.focus();
+      }
+      return;
+    }
+    emptyState.classList.add('hidden');
+    results.classList.remove('hidden');
+    if (formulaSection) formulaSection.classList.remove('hidden');
+    
+    const tutarEl = document.getElementById('tutar-input');
+    const tipRadios = document.querySelectorAll('input[name="hesaplama-tipi-radio"]');
+    const stopajRadios = document.querySelectorAll('input[name="stopaj-orani-radio"]');
+    const kdvRadios = document.querySelectorAll('input[name="kdv-orani-radio"]');
+    const tutarLabel = document.getElementById('tutarLabel');
+
+    const labels = { 'brut': 'Brüt Ücret (KDV Hariç)', 'tahsil': 'Tahsil Edilecek Tutar', 'net': 'Net Ücret (Stopaj Sonrası)', 'toplam': 'Toplam Ücret (KDV Dahil)' };
+    tipRadios.forEach(r => r.addEventListener('change', () => { tutarLabel.textContent = labels[r.value]; }));
+
+    function formatTR(v) {
+      const nums = v.replace(/[^\d,]/g, '');
+      const parts = nums.split(',');
+      const intPart = parts[0] || '0';
+      const decPart = parts[1] ? parts[1].slice(0, 2) : '00';
+      const num = parseFloat(intPart.replace(/\./g, '') + '.' + decPart);
+      if (isNaN(num)) return '0,00';
+      return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+    }
+    function formatCurrency(v) {
+      return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + ' ₺';
+    }
+    tutarEl.addEventListener('blur', () => { if (tutarEl.value.trim() !== '') tutarEl.value = formatTR(tutarEl.value); });
+    tutarEl.addEventListener('focus', () => tutarEl.select());
+
+    function calc() {
+      const val = parseFloat(tutarEl.value.replace(/\./g, '').replace(',', '.')) || 0;
+      const tip = document.querySelector('input[name="hesaplama-tipi-radio"]:checked').value;
+      const stopajOran = parseFloat(document.querySelector('input[name="stopaj-orani-radio"]:checked').value) || 0;
+      const kdvOran = parseFloat(document.querySelector('input[name="kdv-orani-radio"]:checked').value) || 0;
+      let brut = 0, stopaj = 0, net = 0, kdv = 0, toplam = 0, tahsil = 0;
+      switch (tip) {
+        case 'brut': brut = val; break;
+        case 'net': if (stopajOran < 100) brut = val / (1 - stopajOran / 100); break;
+        case 'toplam': if (kdvOran > -100) brut = val / (1 + kdvOran / 100); break;
+        case 'tahsil': const bolen = (1 - stopajOran / 100) + (kdvOran / 100); if (bolen !== 0) brut = val / bolen; break;
+      }
+      stopaj = brut * (stopajOran / 100); net = brut - stopaj;
+      kdv = brut * (kdvOran / 100); toplam = brut + kdv; tahsil = net + kdv;
+      document.getElementById('brut-sonuc').textContent = formatCurrency(brut);
+      document.getElementById('stopaj-tutari').textContent = formatCurrency(stopaj);
+      document.getElementById('net-ucret').textContent = formatCurrency(net);
+      document.getElementById('kdv-tutari').textContent = formatCurrency(kdv);
+      document.getElementById('toplam-ucret').textContent = formatCurrency(toplam);
+      document.getElementById('tahsil-tutari').textContent = formatCurrency(tahsil);
+      document.getElementById('headlineSub').innerHTML = 'Net <b>' + formatCurrency(net) + '</b> + KDV <b>' + formatCurrency(kdv) + '</b>';
+    }
+    calc();
+  
+  }
+
+  calcBtn.addEventListener('click', () => runCalc(false));
+
+  // Enter tuşu ile hesaplama
+  document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('keypress', (e) => { if (e.key === 'Enter') { e.preventDefault(); runCalc(false); } });
+  });
+
+  // Sayfa yüklendiğinde otomatik hesapla (değerler > 0 ise)
+  setTimeout(() => runCalc(true), 200);
+})();
+</script>
+</body>
+</html>

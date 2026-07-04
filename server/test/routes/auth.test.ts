@@ -35,16 +35,24 @@ vi.mock('../../lib/auth', () => ({
   createRefreshToken: vi.fn(async () => 'mock-refresh-token'),
   hashPassword: vi.fn(async () => ({ hash: 'h', salt: 's' })),
   verifyPassword: vi.fn(),
+  updateUserPassword: vi.fn().mockResolvedValue(true),
 }));
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { createAccessToken } = await import('../../lib/auth');
 
 vi.mock('../../lib/authMiddleware', () => ({
   requireAuth: vi.fn((req: any, _res: any, next: any) => {
-    // Simulate successful auth by setting user
+    // Simulate successful auth by setting user based on token role hint
     const auth = req.headers?.authorization;
     if (auth?.startsWith('Bearer ')) {
-      req.user = { userId: 'mock-user-id', role: 'admin' };
+      const token = auth.substring(7);
+      if (token === 'admin-token') {
+        req.user = { userId: 'admin-id', role: 'admin' };
+      } else if (token === 'user-token') {
+        req.user = { userId: 'user-id', role: 'user' };
+      } else {
+        req.user = { userId: 'mock-user-id', role: 'admin' };
+      }
     }
     next();
   }),
@@ -52,7 +60,14 @@ vi.mock('../../lib/authMiddleware', () => ({
     // Simulate optional auth: set user only if token is present and verifies
     const auth = req.headers?.authorization;
     if (auth?.startsWith('Bearer ')) {
-      req.user = { userId: 'mock-user-id', role: 'admin' };
+      const token = auth.substring(7);
+      if (token === 'admin-token') {
+        req.user = { userId: 'admin-id', role: 'admin' };
+      } else if (token === 'user-token') {
+        req.user = { userId: 'user-id', role: 'user' };
+      } else {
+        req.user = { userId: 'mock-user-id', role: 'admin' };
+      }
     }
     next();
   }),
@@ -194,6 +209,48 @@ describe('Auth Routes', () => {
         .post('/api/auth/refresh')
         .set('Cookie', 'refreshToken=valid-token');
       expect(res.status).not.toBe(404);
+    });
+  });
+
+  describe('POST /api/admin/change-password', () => {
+    it('should allow an admin to change any users password', async () => {
+      const res = await request(app)
+        .post('/api/admin/change-password')
+        .set('Authorization', 'Bearer admin-token')
+        .send({ userId: 'target-id', newPassword: 'NewPass123!' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+    });
+
+    it('should allow a non-admin to change their own password', async () => {
+      const res = await request(app)
+        .post('/api/admin/change-password')
+        .set('Authorization', 'Bearer user-token')
+        .send({ userId: 'user-id', newPassword: 'NewPass123!' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+    });
+
+    it('should forbid a non-admin from changing another users password', async () => {
+      const res = await request(app)
+        .post('/api/admin/change-password')
+        .set('Authorization', 'Bearer user-token')
+        .send({ userId: 'other-id', newPassword: 'NewPass123!' });
+
+      expect(res.status).toBe(403);
+      expect(res.body.error).toBe('Forbidden');
+    });
+
+    it('should reject missing required fields', async () => {
+      const res = await request(app)
+        .post('/api/admin/change-password')
+        .set('Authorization', 'Bearer admin-token')
+        .send({});
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe('Missing required fields');
     });
   });
 });

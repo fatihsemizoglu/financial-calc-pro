@@ -37,12 +37,12 @@ class SupabasePool {
   static getInstance(): SupabaseClient {
     if (!SupabasePool.instance) {
       const supabaseUrl = process.env.SUPABASE_URL;
-      const supabaseKey = process.env.SUPABASE_ANON_KEY;
+      const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
 
       if (!supabaseUrl || !supabaseKey) {
         throw new Error(
           '❌ Missing Supabase credentials for connection pool!\n' +
-            'Please set SUPABASE_URL and SUPABASE_ANON_KEY in .env file',
+            'Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env file',
         );
       }
 
@@ -59,7 +59,11 @@ class SupabasePool {
       });
 
       SupabasePool.initialized = true;
-      logger.info('✅ Supabase connection pool initialized');
+      logger.info(
+        process.env.SUPABASE_SERVICE_ROLE_KEY
+          ? '✅ Supabase connection pool initialized with service role key'
+          : '⚠️ Supabase connection pool initialized with anon key fallback',
+      );
     }
 
     return SupabasePool.instance;

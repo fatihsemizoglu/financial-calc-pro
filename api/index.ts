@@ -69,7 +69,13 @@ function parseCategory(row: Record<string, any>) {
     icon: row.icon,
     order: row.sort_order ?? 0,
     metaTitle: row.meta_title,
-    metaDescription: typeof row.meta_description === 'string' ? row.meta_description.replace(/__FAVICON__=[^\s]*/g, '').replace(/\s+/g, ' ').trim() : row.meta_description,
+    metaDescription:
+      typeof row.meta_description === 'string'
+        ? row.meta_description
+            .replace(/__FAVICON__=[^\s]*/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        : row.meta_description,
     keywords: row.keywords,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -94,7 +100,13 @@ function parseCalculation(row: Record<string, any>) {
     order: row.sort_order ?? 0,
     customHtml: row.custom_html,
     metaTitle: row.meta_title,
-    metaDescription: typeof row.meta_description === 'string' ? row.meta_description.replace(/__FAVICON__=[^\s]*/g, '').replace(/\s+/g, ' ').trim() : row.meta_description,
+    metaDescription:
+      typeof row.meta_description === 'string'
+        ? row.meta_description
+            .replace(/__FAVICON__=[^\s]*/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        : row.meta_description,
     keywords: row.keywords,
     imageUrl: row.image_url,
     mainImage: row.image_url,
@@ -129,7 +141,13 @@ function parseBlogPost(row: Record<string, any>) {
     category: row.category,
     categorySlug: row.category_slug,
     metaTitle: row.meta_title,
-    metaDescription: typeof row.meta_description === 'string' ? row.meta_description.replace(/__FAVICON__=[^\s]*/g, '').replace(/\s+/g, ' ').trim() : row.meta_description,
+    metaDescription:
+      typeof row.meta_description === 'string'
+        ? row.meta_description
+            .replace(/__FAVICON__=[^\s]*/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        : row.meta_description,
     keywords: row.keywords,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -140,7 +158,10 @@ function parseSettings(row: Record<string, any>) {
   let faviconFromTheme: string | null = null;
   if (row.theme_settings) {
     try {
-      const ts = typeof row.theme_settings === 'string' ? JSON.parse(row.theme_settings) : row.theme_settings;
+      const ts =
+        typeof row.theme_settings === 'string'
+          ? JSON.parse(row.theme_settings)
+          : row.theme_settings;
       if (ts && typeof ts.faviconUrl === 'string') faviconFromTheme = ts.faviconUrl;
     } catch {
       // ignore parse errors
@@ -156,7 +177,8 @@ function parseSettings(row: Record<string, any>) {
   }
   // 'og_image' kolonu daha kararli
   const faviconFromOg = typeof row.og_image === 'string' ? row.og_image : null;
-  const resolvedFavicon = faviconFromMeta ?? faviconFromTheme ?? faviconFromOg ?? row.favicon_url ?? row.favicon ?? null;
+  const resolvedFavicon =
+    faviconFromMeta ?? faviconFromTheme ?? faviconFromOg ?? row.favicon_url ?? row.favicon ?? null;
   return {
     id: row.id,
     siteName: row.site_name,
@@ -169,7 +191,13 @@ function parseSettings(row: Record<string, any>) {
     contactCountry: row.contact_country,
     aboutText: row.about_text,
     footerText: row.footer_text,
-    metaDescription: typeof row.meta_description === 'string' ? row.meta_description.replace(/__FAVICON__=[^\s]*/g, '').replace(/\s+/g, ' ').trim() : row.meta_description,
+    metaDescription:
+      typeof row.meta_description === 'string'
+        ? row.meta_description
+            .replace(/__FAVICON__=[^\s]*/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        : row.meta_description,
     logo: row.logo ?? row.logo_url ?? null,
     logoUrl: row.logo_url ?? row.logo ?? null,
     favicon: resolvedFavicon,
@@ -215,10 +243,23 @@ function isOriginAllowed(origin: string | undefined): boolean {
   if (!origin) return false;
   // Exact match
   if (ALLOWED_ORIGINS.includes(origin)) return true;
-  // Allow all vercel.app preview deployments
-  if (origin.endsWith('.vercel.app')) return true;
+  // Allow this project's Vercel preview deployments only.
+  // Do not reflect arbitrary *.vercel.app origins when credentials are enabled.
+  try {
+    const { hostname, protocol } = new URL(origin);
+    if (
+      protocol === 'https:' &&
+      (hostname === 'financial-calc-pro.vercel.app' ||
+        hostname.endsWith('-financial-calc-pro.vercel.app') ||
+        hostname.endsWith('-fatihsemizoglu.vercel.app'))
+    ) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
   // Allow localhost for development
-  if (origin.startsWith('http://localhost:')) return true;
+  if (process.env.NODE_ENV !== 'production' && origin.startsWith('http://localhost:')) return true;
   return false;
 }
 
@@ -230,11 +271,10 @@ function setCorsHeaders(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   } else if (!origin) {
     // No origin header (server-to-server requests)
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGINS[0]);
   } else {
-    // Unknown origin - still allow but log warning
+    // Unknown origin: do not reflect it when credentials are enabled.
     console.warn('[CORS] Request from unknown origin:', origin);
-    res.setHeader('Access-Control-Allow-Origin', origin);
   }
 
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
@@ -370,7 +410,6 @@ async function requireAdminAuth(
       try {
         const payload = JSON.parse(Buffer.from(parts[1]!, 'base64url').toString());
         const userId = payload.sub || payload.user_id;
-        const userRole = payload.role || payload.user_role || 'authenticated';
         const userEmail = payload.email || '';
 
         if (userId) {
@@ -383,7 +422,10 @@ async function requireAdminAuth(
             .single();
 
           if (user) {
-            return { userId: user.id, role: user.role || 'admin' };
+            if (user.role === 'admin') {
+              return { userId: user.id, role: 'admin' };
+            }
+            return null;
           }
 
           // If not in users table but has admin role in metadata, allow
@@ -392,11 +434,6 @@ async function requireAdminAuth(
           const metaRole = appMetadata.role || userMetadata.role || userMetadata.isAdmin;
 
           if (metaRole === 'admin' || metaRole === true) {
-            return { userId, role: 'admin' };
-          }
-
-          // Allow any authenticated Supabase user with 'authenticated' role
-          if (userRole === 'authenticated') {
             return { userId, role: 'admin' };
           }
         }
@@ -947,9 +984,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             .single();
           metaDesc = existingRow?.meta_description || '';
         }
-        metaDesc = metaDesc.replace(/__FAVICON__=[^\s]*/g, '').replace(/\s+/g, ' ').trim();
+        metaDesc = metaDesc
+          .replace(/__FAVICON__=[^\s]*/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
         if (faviconValue) {
-          metaDesc = metaDesc ? `${metaDesc} __FAVICON__=${faviconValue}` : `__FAVICON__=${faviconValue}`;
+          metaDesc = metaDesc
+            ? `${metaDesc} __FAVICON__=${faviconValue}`
+            : `__FAVICON__=${faviconValue}`;
         }
         updateData.meta_description = metaDesc;
       }
@@ -2738,12 +2780,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const filePath = `uploads/${Date.now()}-${safeName}`;
       const bucketName = 'media';
 
-      const { error: uploadError } = await sb.storage
-        .from(bucketName)
-        .upload(filePath, buffer, {
-          contentType: mimeType || 'image/jpeg',
-          upsert: true,
-        });
+      const { error: uploadError } = await sb.storage.from(bucketName).upload(filePath, buffer, {
+        contentType: mimeType || 'image/jpeg',
+        upsert: true,
+      });
 
       if (uploadError) {
         console.error('[POST /api/admin/media] Storage error:', JSON.stringify(uploadError));

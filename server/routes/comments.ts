@@ -5,6 +5,19 @@ import { requireAuth } from '../lib/authMiddleware';
 import { logger } from '../lib/logger.js';
 import { asyncHandler, NotFoundError } from '../lib/error-handler';
 
+const summarizeCommentBody = (body: unknown) => {
+  if (!body || typeof body !== 'object') {
+    return { hasBody: false };
+  }
+  const b = body as Record<string, unknown>;
+  const content = typeof b.content === 'string' ? b.content : '';
+  return {
+    hasBody: true,
+    contentLength: content.length,
+    fields: Object.keys(b),
+  };
+};
+
 export function registerCommentRoutes(app: Express) {
   // Get comments for a blog post
   app.get(
@@ -29,9 +42,12 @@ export function registerCommentRoutes(app: Express) {
   app.post(
     '/api/comments',
     asyncHandler(async (req, res) => {
-      logger.info('[POST /api/comments] Request body:', JSON.stringify(req.body, null, 2));
+      logger.info('[POST /api/comments] Request body:', summarizeCommentBody(req.body));
       const validated = insertCommentSchema.parse(req.body);
-      logger.info('[POST /api/comments] Validated data:', JSON.stringify(validated, null, 2));
+      logger.info('[POST /api/comments] Validated data:', {
+        valid: true,
+        fields: Object.keys(validated),
+      });
       const comment = await storage.createComment(validated);
       logger.info('[POST /api/comments] Comment created:', comment.id);
       return res.status(201).json(comment);

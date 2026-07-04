@@ -17,6 +17,8 @@ import { logActivity } from '../lib/activityLogger.js';
 import { logger } from '../lib/logger.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 
+const maskUsername = (value?: string) => (value ? '***' : undefined);
+
 export function registerAuthRoutes(app: Express) {
   // ============================================================================
   // Admin Login - HARDENED
@@ -40,7 +42,7 @@ export function registerAuthRoutes(app: Express) {
         const user = await storage.getUserByUsername(username.trim());
         if (!user || user.role !== 'admin') {
           // Generic message - prevent user enumeration
-          logger.warn(`⚠️ Failed admin login attempt for username: ${username}`);
+          logger.warn(`⚠️ Failed admin login attempt for username: ${maskUsername(username)}`);
           return res.status(401).json({
             error: 'Invalid credentials or insufficient permissions',
             code: 'AUTH_FAILED',
@@ -49,7 +51,7 @@ export function registerAuthRoutes(app: Express) {
 
         // ✅ STEP 3: Check if user is active
         if (!user.isActive) {
-          logger.warn(`⚠️ Inactive admin login attempt: ${username}`);
+          logger.warn(`⚠️ Inactive admin login attempt: ${maskUsername(username)}`);
           return res.status(401).json({
             error: 'Account is inactive',
             code: 'ACCOUNT_INACTIVE',
@@ -58,7 +60,7 @@ export function registerAuthRoutes(app: Express) {
 
         // ✅ STEP 4: Verify password (NO plaintext fallback)
         if (!user.salt || !user.passwordHash) {
-          logger.error(`❌ Admin user ${username} missing password hash`);
+          logger.error(`❌ Admin user missing password hash (id: ${user?.id ?? 'unknown'})`);
           return res.status(401).json({
             error: 'User account misconfigured. Contact administrator.',
             code: 'AUTH_FAILED',
@@ -67,7 +69,7 @@ export function registerAuthRoutes(app: Express) {
 
         const verification = await verifyPassword(password, user.passwordHash!);
         if (!verification.valid) {
-          logger.warn(`⚠️ Invalid password for admin user: ${username}`);
+          logger.warn(`⚠️ Invalid password for admin user (id: ${user?.id ?? 'unknown'})`);
           return res.status(401).json({
             error: 'Invalid credentials or insufficient permissions',
             code: 'AUTH_FAILED',
@@ -110,7 +112,7 @@ export function registerAuthRoutes(app: Express) {
         res.cookie('accessToken', accessToken, cookieOptions);
         res.cookie('refreshToken', refreshToken, refreshCookieOptions);
 
-        logger.info(`✅ Admin login successful: ${username} from ${req.ip}`);
+        logger.info(`✅ Admin login successful for user id: ${user.id}`);
 
         return res.json({
           success: true,
@@ -122,7 +124,7 @@ export function registerAuthRoutes(app: Express) {
           accessToken, // Also return in body for API clients
         });
       } catch (error) {
-        logger.error('Admin login error:', error);
+        logger.error('Admin login error:', error instanceof Error ? error.message : String(error));
         return res.status(500).json({
           error: 'Login failed. Try again later.',
           code: 'SERVER_ERROR',
@@ -155,7 +157,10 @@ export function registerAuthRoutes(app: Express) {
       try {
         await sb.from('refresh_tokens').delete().eq('token', refreshTokenValue);
       } catch (e) {
-        logger.warn('Failed to revoke old refresh token:', e);
+        logger.warn(
+          'Failed to revoke old refresh token:',
+          e instanceof Error ? e.message : String(e),
+        );
       }
 
       const newAccessToken = createAccessToken(user.id, user.role!);
@@ -281,7 +286,7 @@ export function registerAuthRoutes(app: Express) {
         },
       });
     } catch (error) {
-      logger.error('Login error:', error);
+      logger.error('Login error:', error instanceof Error ? error.message : String(error));
       return res.status(500).json({ error: 'Login failed' });
     }
   });
@@ -398,7 +403,10 @@ export function registerAuthRoutes(app: Express) {
           message: 'Eğer bu e-posta adresi kayıtlıysa, şifre sıfırlama linki gönderildi.',
         });
       } catch (error) {
-        logger.error('Forgot password error:', error);
+        logger.error(
+          'Forgot password error:',
+          error instanceof Error ? error.message : String(error),
+        );
         return res.status(500).json({ error: 'Şifre sıfırlama isteği başarısız oldu' });
       }
     }),
@@ -430,7 +438,10 @@ export function registerAuthRoutes(app: Express) {
 
       return res.json({ valid: true });
     } catch (error) {
-      logger.error('Verify reset token error:', error);
+      logger.error(
+        'Verify reset token error:',
+        error instanceof Error ? error.message : String(error),
+      );
       return res.status(500).json({ valid: false, error: 'Token doğrulama başarısız' });
     }
   });
@@ -493,7 +504,10 @@ export function registerAuthRoutes(app: Express) {
 
         return res.json({ success: true, message: 'Şifreniz başarıyla sıfırlandı' });
       } catch (error) {
-        logger.error('Reset password error:', error);
+        logger.error(
+          'Reset password error:',
+          error instanceof Error ? error.message : String(error),
+        );
         return res.status(500).json({ error: 'Şifre sıfırlama başarısız oldu' });
       }
     }),
@@ -508,6 +522,14 @@ export function registerAuthRoutes(app: Express) {
         const { userId, newPassword } = req.body;
         if (!userId || !newPassword) {
           return res.status(400).json({ error: 'Missing required fields' });
+        }
+
+        const authReq = req as AuthenticatedRequest;
+        if (authReq.user?.role !== 'admin' && authReq.user?.userId !== userId) {
+          return res.status(403).json({
+            error: 'Forbidden',
+            message: 'You can only change your own password or be an admin',
+          });
         }
 
         const { hash } = await hashPassword(newPassword);

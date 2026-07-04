@@ -31,12 +31,15 @@ if (!envLoaded) {
 // Lazy credential validation - prevents crash at module import time
 // Credentials are validated when getSupabase() is first called (via SupabasePool)
 const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_ANON_KEY;
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
   logger.warn('⚠️  Supabase credentials not found at startup. Will retry on first database call.');
   logger.warn('SUPABASE_URL:', supabaseUrl ? '✅ SET' : '❌ MISSING');
-  logger.warn('SUPABASE_ANON_KEY:', supabaseKey ? '✅ SET' : '❌ MISSING');
+  logger.warn(
+    'SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY:',
+    supabaseKey ? '✅ SET' : '❌ MISSING',
+  );
   logger.warn('Environment:', process.env.NODE_ENV);
 }
 

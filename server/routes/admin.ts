@@ -14,6 +14,22 @@ import { asyncHandler, NotFoundError, ValidationError } from '../lib/error-handl
 import { validate } from '../lib/validation';
 import { z } from 'zod';
 
+function stripSensitiveUserFields(user: unknown) {
+  if (typeof user !== 'object' || user === null) {
+    return user;
+  }
+  const {
+    password: _password,
+    passwordHash: _passwordHash,
+    salt: _salt,
+    resetToken: _resetToken,
+    resetTokenExpiry: _resetTokenExpiry,
+    verificationToken: _verificationToken,
+    ...safeUser
+  } = user as Record<string, unknown>;
+  return safeUser;
+}
+
 export function clearAdminCache() {
   apiCache.clear();
 }
@@ -82,7 +98,7 @@ export function registerAdminRoutes(app: Express) {
     requireAuth,
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const users = await storage.getAllUsers();
-      return res.json(users);
+      return res.json(users.map(stripSensitiveUserFields));
     }),
   );
 
@@ -117,7 +133,7 @@ export function registerAdminRoutes(app: Express) {
         throw new ValidationError('Password is required');
       }
       const user = await storage.createUser({ ...userData, password });
-      return res.status(201).json(user);
+      return res.status(201).json(stripSensitiveUserFields(user));
     }),
   );
 
@@ -130,7 +146,7 @@ export function registerAdminRoutes(app: Express) {
       if (!user) {
         throw new NotFoundError('User', req.params.id);
       }
-      return res.json(user);
+      return res.json(stripSensitiveUserFields(user));
     }),
   );
 
@@ -152,7 +168,7 @@ export function registerAdminRoutes(app: Express) {
     requireAuth,
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const users = await storage.getAllUsers();
-      return res.json(users);
+      return res.json(users.map(stripSensitiveUserFields));
     }),
   );
 
@@ -164,7 +180,7 @@ export function registerAdminRoutes(app: Express) {
       if (!user) {
         throw new NotFoundError('User', req.params.id);
       }
-      return res.json(user);
+      return res.json(stripSensitiveUserFields(user));
     }),
   );
 
@@ -176,7 +192,7 @@ export function registerAdminRoutes(app: Express) {
       if (!user) {
         throw new NotFoundError('User');
       }
-      return res.json(user);
+      return res.json(stripSensitiveUserFields(user));
     }),
   );
 
@@ -186,7 +202,7 @@ export function registerAdminRoutes(app: Express) {
     validate(insertUserSchema),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const user = await storage.createUser(req.body);
-      return res.status(201).json(user);
+      return res.status(201).json(stripSensitiveUserFields(user));
     }),
   );
 
@@ -199,7 +215,7 @@ export function registerAdminRoutes(app: Express) {
       if (!user) {
         throw new NotFoundError('User', req.params.id);
       }
-      return res.json(user);
+      return res.json(stripSensitiveUserFields(user));
     }),
   );
 

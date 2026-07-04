@@ -26,6 +26,13 @@ export function log(message: string, source = 'express') {
 
 export const app = express();
 
+// Trust proxy hops so req.ip reflects the real client IP behind reverse proxies
+// (e.g. Vercel, Cloudflare). Configure TRUST_PROXY_HOPS for your infra.
+const trustProxyHops = process.env.TRUST_PROXY_HOPS
+  ? parseInt(process.env.TRUST_PROXY_HOPS, 10)
+  : true;
+app.set('trust proxy', trustProxyHops);
+
 declare module 'http' {
   interface IncomingMessage {
     rawBody: unknown;

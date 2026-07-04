@@ -5,19 +5,6 @@ import { requireAuth } from '../lib/authMiddleware';
 import { logger } from '../lib/logger.js';
 import { asyncHandler, NotFoundError } from '../lib/error-handler';
 
-const summarizeCommentBody = (body: unknown) => {
-  if (!body || typeof body !== 'object') {
-    return { hasBody: false };
-  }
-  const b = body as Record<string, unknown>;
-  const content = typeof b.content === 'string' ? b.content : '';
-  return {
-    hasBody: true,
-    contentLength: content.length,
-    fields: Object.keys(b),
-  };
-};
-
 export function registerCommentRoutes(app: Express) {
   // Get comments for a blog post
   app.get(
@@ -42,7 +29,6 @@ export function registerCommentRoutes(app: Express) {
   app.post(
     '/api/comments',
     asyncHandler(async (req, res) => {
-      logger.info('[POST /api/comments] Request body:', summarizeCommentBody(req.body));
       const validated = insertCommentSchema.parse(req.body);
       logger.info('[POST /api/comments] Validated data:', {
         valid: true,

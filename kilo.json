@@ -1,9 +1,15 @@
 {
   "$schema": "https://app.kilo.ai/config.json",
   "provider": {
+    "cloudflare": {
+      "options": {
+        "accountId": "${KILO_CLOUDFLARE_ACCOUNT_ID}",
+        "apiKey": "${KILO_CLOUDFLARE_API_KEY}"
+      }
+    },
     "openai": {
       "options": {
-        "apiKey": "sk-OsMMq65tXdfOIlTUYtocSL7NCsmA7CerN77OkEv29dODg1EA",
+        "apiKey": "${KILO_OPENAI_API_KEY}",
         "baseURL": "https://api.gptgod.online",
         "timeout": 300000
       },

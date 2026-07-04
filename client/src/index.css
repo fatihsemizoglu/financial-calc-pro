@@ -1,3 +1,5 @@
+@import './a11y-improvements.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -1100,5 +1102,3 @@ textarea:focus-visible,
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-
-@import './a11y-improvements.css';

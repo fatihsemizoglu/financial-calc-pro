@@ -217,8 +217,6 @@ export class UpdateNotificationManager {
    * Show critical update with modal
    */
   private async showCriticalUpdate(notification: UpdateNotification): Promise<void> {
-    notification.actions;
-
     const result = await this.showModal({
       type: 'critical',
       title: notification.title,

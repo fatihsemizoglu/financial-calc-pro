@@ -8,7 +8,7 @@ import { getSupabase } from '../database.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 import { logger } from '../lib/logger.js';
 
-const SITE_URL = process.env.SITE_URL || 'https://financialcalcpro.com';
+const SITE_URL = process.env.SITE_URL || 'https://financialcalcpro.vercel.app';
 
 interface SitemapEntry {
   loc: string;

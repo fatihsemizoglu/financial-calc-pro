@@ -8,6 +8,10 @@ import { logger } from './logger.js';
 const BCRYPT_ROUNDS = 12;
 const PEPPER = process.env.PASSWORD_PEPPER || '';
 
+if (process.env.NODE_ENV === 'production' && !process.env.PASSWORD_PEPPER) {
+  throw new Error('PASSWORD_PEPPER is required in production');
+}
+
 // JWT_SECRET tip güvenliği: IIFE ile runtime kontrolü + tip daraltma
 const JWT_SECRET: string = (() => {
   const secret = process.env.JWT_SECRET;

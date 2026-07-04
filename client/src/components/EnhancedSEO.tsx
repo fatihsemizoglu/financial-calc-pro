@@ -251,7 +251,6 @@ export function CalculatorSEO({
 }
 
 interface ContactSEOProps extends PageSEOProps {
-  phone?: string;
   email?: string;
   address?: string;
 }
@@ -261,7 +260,6 @@ export function ContactSEO({
   description,
   keywords,
   image,
-  phone,
   email,
   address,
   children,
@@ -281,11 +279,21 @@ export function ContactSEO({
         url: window.location.origin,
         contactPoint: {
           '@type': 'ContactPoint',
-          telephone: phone || '+90-555-123-4567',
           contactType: 'customer service',
           email: email || 'info@financialcalcpro.com',
           areaServed: 'TR',
           availableLanguage: 'Turkish',
+          url:
+            typeof window !== 'undefined'
+              ? `${window.location.origin}/iletisim`
+              : 'https://financialcalcpro.vercel.app/iletisim',
+        } as unknown as {
+          '@type': string;
+          telephone?: string;
+          contactType?: string;
+          email?: string;
+          areaServed?: string;
+          availableLanguage?: string;
         },
         address: {
           '@type': 'PostalAddress',

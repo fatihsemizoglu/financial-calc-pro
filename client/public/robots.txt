@@ -9,10 +9,6 @@ Allow: /hesaplama/
 Allow: /kategori/
 Allow: /iletisim/
 
-# Admin paneli korunuyor
-Disallow: /admin/
-Disallow: /api/
-
 # Geçici dosyalar ve cache
 Disallow: /tmp/
 Disallow: /cache/
@@ -45,4 +41,4 @@ User-agent: MJ12bot
 Disallow: /
 
 # Sitemap
-Sitemap: https://financialcalcpro.com/sitemap.xml
+Sitemap: https://financialcalcpro.vercel.app/sitemap.xml

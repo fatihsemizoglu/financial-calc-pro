@@ -176,11 +176,18 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
     ],
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: '+90-555-123-4567',
       contactType: 'customer service',
       email: 'info@financialcalcpro.com',
       areaServed: 'TR',
       availableLanguage: 'Turkish',
+      url: 'https://financialcalcpro.vercel.app/iletisim',
+    } as unknown as {
+      '@type': string;
+      telephone?: string;
+      contactType?: string;
+      email?: string;
+      areaServed?: string;
+      availableLanguage?: string;
     },
   });
 
@@ -239,11 +246,18 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
     logo: `${window.location.origin}/logo.png`,
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: '+90-555-123-4567',
       contactType: 'customer service',
       email: 'info@financialcalcpro.com',
       areaServed: 'TR',
       availableLanguage: 'Turkish',
+      url: 'https://financialcalcpro.vercel.app/iletisim',
+    } as unknown as {
+      '@type': string;
+      telephone?: string;
+      contactType?: string;
+      email?: string;
+      areaServed?: string;
+      availableLanguage?: string;
     },
     address: {
       '@type': 'PostalAddress',

@@ -267,7 +267,7 @@ function FooterContact({
   contact?: any;
 }) {
   const email = contact?.email || settings?.contactEmail || 'info@financialcalcpro.com';
-  const phone = contact?.phone || settings?.contactPhone || '+90 212 123 45 67';
+  const phone = contact?.phone || settings?.contactPhone || '';
   const address = contact?.address || settings?.contactAddress || 'İstanbul, Türkiye';
 
   return (

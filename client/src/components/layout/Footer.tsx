@@ -575,10 +575,13 @@ function MobileCollapsibleSections({
             <Mail className="w-4 h-4 text-coral" />
             info@financialcalcpro.com
           </a>
-          <a href="tel:+902121234567" className="flex items-center gap-2 text-slate-400 text-sm">
+          <Link
+            href="/iletisim"
+            className="flex items-center gap-2 text-slate-400 hover:text-white text-sm transition-colors"
+          >
             <Phone className="w-4 h-4 text-green-500" />
-            +90 212 123 45 67
-          </a>
+            İletişim formu
+          </Link>
         </div>
       </CollapsibleSection>
     </div>

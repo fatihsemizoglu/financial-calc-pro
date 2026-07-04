@@ -58,11 +58,13 @@ export function registerHealthRoutes(app: Express): void {
         .from('categories')
         .select('id', { count: 'exact', head: true });
 
+      // Match the key resolution used by server/database.ts
+      const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
       const ready: ReadinessStatus = {
         ready: !error && data !== null,
         checks: {
           database: !error,
-          environment: !!process.env.SUPABASE_URL && !!process.env.SUPABASE_KEY,
+          environment: !!process.env.SUPABASE_URL && !!supabaseKey,
         },
       };
 

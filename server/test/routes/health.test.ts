@@ -109,16 +109,19 @@ describe('Health Routes', () => {
       mockedGetSupabase.mockReturnValue(chain as any);
 
       const originalUrl = process.env.SUPABASE_URL;
-      const originalKey = process.env.SUPABASE_KEY;
+      const originalServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      const originalAnonKey = process.env.SUPABASE_ANON_KEY;
       delete process.env.SUPABASE_URL;
-      delete process.env.SUPABASE_KEY;
+      delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+      delete process.env.SUPABASE_ANON_KEY;
 
       // /ready uses DB for HTTP status, env vars only affect checks.environment
       const res = await request(app).get('/ready').expect(200);
       expect(res.body.checks.environment).toBe(false);
 
       process.env.SUPABASE_URL = originalUrl;
-      process.env.SUPABASE_KEY = originalKey;
+      process.env.SUPABASE_SERVICE_ROLE_KEY = originalServiceRoleKey;
+      process.env.SUPABASE_ANON_KEY = originalAnonKey;
     });
   });
 });

@@ -97,13 +97,6 @@ export class FeedbackStorage implements IFeedbackStorage {
     const categoryValue = feedback.category || 'genel';
     const sourceValue = feedback.source || 'iletisim';
 
-    console.log('[STORAGE DEBUG] Creating feedback:', {
-      inputCategory: feedback.category,
-      inputSource: feedback.source,
-      categoryValue,
-      sourceValue,
-    });
-
     const { error } = await sb.from('feedback').insert({
       id,
       name: feedback.name,
@@ -118,11 +111,9 @@ export class FeedbackStorage implements IFeedbackStorage {
       created_at: new Date().toISOString(),
     });
     if (error) {
-      console.error('[STORAGE DEBUG] Supabase error:', error);
+      console.error('[FeedbackStorage] Supabase insert error:', error);
       throw error;
     }
-
-    console.log('[STORAGE DEBUG] Successfully created feedback');
 
     return {
       id,

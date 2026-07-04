@@ -119,3 +119,4 @@ coverage/
 # Docker overrides (real config in repo)
 docker-compose.override.yml
 Dockerfile.local
+.worktrees/

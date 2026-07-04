@@ -4,17 +4,26 @@ import type { User, InsertUser } from '@shared/schema';
 import type { IUserStorage } from './types';
 import { hashPassword } from '../lib/auth';
 
+// Supabase column lists to avoid leaking sensitive fields in API responses
+const USER_SAFE_COLUMNS =
+  'id, username, email, role, is_active, last_login, created_at, updated_at, email_verified';
+const USER_FULL_COLUMNS = `${USER_SAFE_COLUMNS}, password_hash, salt, reset_token, reset_token_expiry, verification_token`;
+
 export class UserStorage implements IUserStorage {
   async getUser(id: string): Promise<User | undefined> {
     const sb = getSupabase();
-    const { data, error } = await sb.from('users').select('*').eq('id', id).single();
+    const { data, error } = await sb.from('users').select(USER_SAFE_COLUMNS).eq('id', id).single();
     if (error || !data) return undefined;
     return this.parseUserRow(data) as User;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
     const sb = getSupabase();
-    const { data, error } = await sb.from('users').select('*').eq('username', username).single();
+    const { data, error } = await sb
+      .from('users')
+      .select(USER_FULL_COLUMNS)
+      .eq('username', username)
+      .single();
     if (error || !data) return undefined;
     return this.parseUserRow(data) as User;
   }
@@ -78,7 +87,7 @@ export class UserStorage implements IUserStorage {
     const sb = getSupabase();
     const { data, error } = await sb
       .from('users')
-      .select('*')
+      .select(USER_SAFE_COLUMNS)
       .order('created_at', { ascending: false });
 
     if (error || !data) return [];
@@ -87,7 +96,7 @@ export class UserStorage implements IUserStorage {
 
   async getUserById(id: string): Promise<User | null> {
     const sb = getSupabase();
-    const { data, error } = await sb.from('users').select('*').eq('id', id).single();
+    const { data, error } = await sb.from('users').select(USER_SAFE_COLUMNS).eq('id', id).single();
     if (error || !data) return null;
     return this.parseUserRow(data) as User;
   }

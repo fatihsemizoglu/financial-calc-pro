@@ -114,7 +114,7 @@ export function registerCalculationRoutes(app: Express) {
       // Clean empty strings to null before validation
       const cleanedData = cleanFormData(req.body);
       logger.info(
-        `[POST /api/calculations] calculatorId=${cleanedData.id ?? 'n/a'} slug=${cleanedData.slug ?? 'n/a'} ip=${req.ip ?? 'unknown'}`,
+        `[POST /api/calculations] calculatorId=${cleanedData.id ?? 'n/a'} slug=${cleanedData.slug ?? 'n/a'}`,
       );
 
       const validated = insertCalculationSchema.parse(cleanedData);

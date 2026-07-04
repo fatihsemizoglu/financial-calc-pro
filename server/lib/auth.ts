@@ -369,7 +369,7 @@ function parseUserRow(row: any): User {
     username: row.username,
     password: row.password || '',
     email: row.email || null,
-    role: row.role || 'admin',
+    role: row.role || 'user',
     permissions: row.permissions || null,
     isActive: row.is_active !== undefined ? !!row.is_active : true,
     salt: row.salt || null,

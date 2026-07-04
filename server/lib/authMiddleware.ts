@@ -113,7 +113,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
     (req as AuthenticatedRequest).user = {
       userId: user.id,
-      role: user.user_metadata?.role || 'admin',
+      role: user.user_metadata?.role || 'user',
       email: user.email || '',
     };
 
@@ -219,7 +219,7 @@ export async function optionalAuth(req: Request, res: Response, next: NextFuncti
       if (user) {
         authReq.user = {
           userId: user.id,
-          role: user.user_metadata?.role || 'admin',
+          role: user.user_metadata?.role || 'user',
           email: user.email || '',
         };
       }

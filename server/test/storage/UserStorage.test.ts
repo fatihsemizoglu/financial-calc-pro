@@ -96,7 +96,7 @@ describe('UserStorage', () => {
       expect(result.emailVerified).toBe(true);
     });
 
-    it('should default role to "admin" when missing', () => {
+    it('should default role to "user" when missing', () => {
       const row = {
         id: 'u-2',
         username: 'user',
@@ -106,7 +106,7 @@ describe('UserStorage', () => {
         created_at: '2025-01-01T00:00:00Z',
       };
       const result = (storage as any).parseUserRow(row);
-      expect(result.role).toBe('admin');
+      expect(result.role).toBe('user');
     });
 
     it('should default isActive to true when undefined', () => {

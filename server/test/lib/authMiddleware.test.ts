@@ -186,7 +186,7 @@ describe('authMiddleware', () => {
       });
 
       await requireAuth(req, res, next);
-      expect((req as AuthenticatedRequest).user?.role).toBe('admin');
+      expect((req as AuthenticatedRequest).user?.role).toBe('user');
     });
 
     it('should handle non-Bearer authorization header', async () => {

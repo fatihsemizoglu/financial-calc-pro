@@ -69,7 +69,7 @@ if (REDIS_URL) {
         logger.warn('⚠️ Redis rate limiter error:', err.message);
         useRedis = false;
       });
-    } catch (err) {
+    } catch {
       logger.warn('⚠️ Redis dynamic import failed, using memory rate limiter');
     }
   })();
@@ -149,7 +149,7 @@ export function getClientIP(req: Request): string {
     }
   }
 
-  if (remoteAddress && !isPrivateIP(remoteAddress)) {
+  if (remoteAddress && remoteAddress !== 'unknown') {
     return remoteAddress;
   }
 

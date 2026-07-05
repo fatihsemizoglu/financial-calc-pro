@@ -14,6 +14,7 @@ import crypto from 'crypto';
 const CSRF_COOKIE_NAME = '_csrf';
 const CSRF_HEADER_NAME = 'x-csrf-token';
 const CSRF_TOKEN_LENGTH = 32;
+const CSRF_MAX_AGE_MS = 60 * 60 * 1000; // 1 hour
 
 // Methods that are considered "safe" and don't need CSRF validation
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -38,6 +39,7 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
       path: '/',
+      maxAge: CSRF_MAX_AGE_MS,
     });
   }
 
@@ -86,6 +88,16 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
     });
     return;
   }
+
+  // Rotate CSRF token after successful validation
+  const newToken = generateCsrfToken();
+  res.cookie(CSRF_COOKIE_NAME, newToken, {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/',
+    maxAge: CSRF_MAX_AGE_MS,
+  });
 
   next();
 }

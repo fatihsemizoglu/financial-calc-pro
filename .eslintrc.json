@@ -34,7 +34,6 @@
     "@typescript-eslint/no-namespace": "off",
     "@typescript-eslint/no-invalid-void-args": "off",
     "@typescript-eslint/no-require-imports": "off",
-    "@typescript-eslint/no-empty-object-type": "warn",
     "no-prototype-builtins": "off",
     "no-var": "warn",
     "react-hooks/rules-of-hooks": "off",

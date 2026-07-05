@@ -114,13 +114,6 @@ export function registerAuthRoutes(app: Express) {
         });
 
         // ✅ STEP 8: Set secure cookies
-        const cookieOptions = {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'strict' as const, // Changed from 'lax' to 'strict'
-          maxAge: 15 * 60 * 1000, // 15 minutes
-        };
-
         const refreshCookieOptions = {
           httpOnly: true,
           secure: process.env.NODE_ENV === 'production',
@@ -128,7 +121,6 @@ export function registerAuthRoutes(app: Express) {
           maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
         };
 
-        res.cookie('accessToken', accessToken, cookieOptions);
         res.cookie('refreshToken', refreshToken, refreshCookieOptions);
 
         logger.info(`✅ Admin login successful for user id: ${user.id}`);
@@ -185,13 +177,6 @@ export function registerAuthRoutes(app: Express) {
       const newAccessToken = createAccessToken(user.id, user.role!);
       const newRefreshToken = await createRefreshToken(user.id, req);
 
-      res.cookie('accessToken', newAccessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 15 * 60 * 1000,
-      });
-
       res.cookie('refreshToken', newRefreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -199,7 +184,7 @@ export function registerAuthRoutes(app: Express) {
         maxAge: 7 * 24 * 60 * 60 * 1000,
       });
 
-      return res.json({ success: true });
+      return res.json({ success: true, accessToken: newAccessToken });
     }),
   );
 
@@ -210,7 +195,6 @@ export function registerAuthRoutes(app: Express) {
     asyncHandler(async (req: Request, res: Response) => {
       try {
         await revokeRefreshToken(req.cookies?.refreshToken || req.body?.refreshToken);
-        res.clearCookie('accessToken');
         res.clearCookie('refreshToken');
         return res.json({ success: true });
       } catch {
@@ -279,13 +263,6 @@ export function registerAuthRoutes(app: Express) {
 
       await storage.updateUserLastLogin(user.id);
 
-      res.cookie('accessToken', accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 15 * 60 * 1000,
-      });
-
       res.cookie('refreshToken', refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -316,7 +293,6 @@ export function registerAuthRoutes(app: Express) {
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
       await revokeRefreshToken(req.cookies?.refreshToken || req.body?.refreshToken);
-      res.clearCookie('accessToken');
       res.clearCookie('refreshToken');
       return res.json({ success: true });
     }),

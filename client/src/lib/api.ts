@@ -3,32 +3,42 @@
 
 let API_BASE_URL = import.meta.env.VITE_API_URL;
 
-// In-memory access token store (defensive fallback if cookies fail).
-// The server also sets HttpOnly cookies, but some browsers/extensions
-// strip them. The Authorization header guarantees the request still authenticates.
+// In-memory access token store. Token is persisted to localStorage so it
+// survives page reloads without exposing it in a readable cookie.
 let inMemoryAccessToken: string | null = null;
 
-export function setAccessToken(token: string | null) {
-  inMemoryAccessToken = token;
-  if (typeof window !== 'undefined') {
+const ACCESS_TOKEN_KEY = 'fc_access_token';
+
+function saveTokenToStorage(token: string | null) {
+  if (typeof window === 'undefined') return;
+  try {
     if (token) {
-      // Also keep a non-HttpOnly mirror cookie as a last-resort fallback for
-      // environments where the HttpOnly cookie is dropped (e.g. some browser
-      // privacy settings, embedded WebViews, or proxy stripping).
-      const isProd = import.meta.env.PROD;
-      const secureFlag = isProd ? '; Secure' : '';
-      const maxAge = 15 * 60; // match server cookie
-      document.cookie = `accessToken=${encodeURIComponent(
-        token,
-      )}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secureFlag}`;
+      localStorage.setItem(ACCESS_TOKEN_KEY, token);
     } else {
-      document.cookie = 'accessToken=; Path=/; Max-Age=0';
+      localStorage.removeItem(ACCESS_TOKEN_KEY);
     }
+  } catch {
+    // Ignore storage errors (e.g. private mode)
   }
 }
 
+function loadTokenFromStorage(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem(ACCESS_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAccessToken(token: string | null) {
+  inMemoryAccessToken = token;
+  saveTokenToStorage(token);
+}
+
 export function getAccessToken(): string | null {
-  return inMemoryAccessToken;
+  if (inMemoryAccessToken) return inMemoryAccessToken;
+  return loadTokenFromStorage();
 }
 
 // Log environment for debugging
@@ -88,8 +98,9 @@ function getAuthHeaders(): HeadersInit {
     'Content-Type': 'application/json',
   };
 
-  if (inMemoryAccessToken) {
-    headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+  const token = getAccessToken();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
   }
 
   const csrfToken = getCookie('_csrf');
@@ -265,6 +276,7 @@ export const auth = {
   getSession: async () => {
     try {
       const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        headers: getAuthHeaders(),
         credentials: 'include',
       });
       if (!response.ok) return null;
@@ -342,9 +354,7 @@ export const db = {
         headers: getAuthHeaders(),
         body: JSON.stringify({ newPassword }),
       });
-      return handleResponse<{ success: boolean; user: { id: string; username: string } }>(
-        response,
-      );
+      return handleResponse<{ success: boolean; user: { id: string; username: string } }>(response);
     },
   },
 

@@ -41,6 +41,12 @@ vi.mock('../../lib/auth', () => ({
 const { createAccessToken } = await import('../../lib/auth');
 
 vi.mock('../../lib/authMiddleware', () => ({
+  requireRole: vi.fn((...roles: string[]) => (req: any, res: any, next: any) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
+    next();
+  }),
   requireAuth: vi.fn((req: any, _res: any, next: any) => {
     // Simulate successful auth by setting user based on token role hint
     const auth = req.headers?.authorization;

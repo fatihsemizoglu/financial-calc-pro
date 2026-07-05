@@ -251,6 +251,7 @@ export function CalculatorSEO({
 }
 
 interface ContactSEOProps extends PageSEOProps {
+  phone?: string;
   email?: string;
   address?: string;
 }
@@ -260,6 +261,7 @@ export function ContactSEO({
   description,
   keywords,
   image,
+  phone,
   email,
   address,
   children,
@@ -280,6 +282,7 @@ export function ContactSEO({
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'customer service',
+          telephone: phone,
           email: email || 'info@financialcalcpro.com',
           areaServed: 'TR',
           availableLanguage: 'Turkish',

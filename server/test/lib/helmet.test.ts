@@ -10,7 +10,12 @@ function createAppWithHelmet() {
   app.use(
     helmet({
       contentSecurityPolicy: isProduction
-        ? false
+        ? {
+            directives: {
+              defaultSrc: ["'self'"],
+              frameAncestors: ["'self'"],
+            },
+          }
         : {
             directives: {
               defaultSrc: ["'self'"],

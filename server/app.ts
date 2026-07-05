@@ -89,7 +89,12 @@ const isProduction = process.env.NODE_ENV === 'production';
 app.use(
   helmet({
     contentSecurityPolicy: isProduction
-      ? false // Production CSP with nonces is set in index-prod.ts
+      ? {
+          directives: {
+            defaultSrc: ["'self'"],
+            frameAncestors: ["'self'"],
+          },
+        }
       : {
           directives: {
             defaultSrc: ["'self'"],

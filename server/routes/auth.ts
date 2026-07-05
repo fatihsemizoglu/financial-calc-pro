@@ -15,6 +15,11 @@ import {
   verifyRefreshToken,
   updateUserPassword as authUpdateUserPassword,
 } from '../lib/auth';
+import {
+  signInWithSupabaseAuth,
+  refreshSupabaseSession,
+  signOutSupabaseAuth,
+} from '../lib/supabaseAuth.js';
 import { randomBytes } from 'crypto';
 import { getSupabase } from '../database';
 import { sendPasswordResetEmail } from '../lib/email';
@@ -237,33 +242,14 @@ export function registerAuthRoutes(app: Express) {
         return res.status(400).json({ error: 'Username and password required' });
       }
 
-      const user = await storage.getUserByUsername(username);
-      if (!user) {
+      const result = await signInWithSupabaseAuth(username, password);
+      if (!result) {
         return res.status(401).json({ error: 'Invalid credentials' });
       }
 
-      const userSalt = user.salt;
-      const userHash = user.passwordHash;
+      const { session, appUser } = result;
 
-      if (!userSalt || !userHash) {
-        return res.status(401).json({ error: 'Invalid credentials' });
-      }
-
-      const verification = await verifyPassword(password, userHash);
-
-      if (!verification.valid) {
-        return res.status(401).json({ error: 'Invalid credentials' });
-      }
-
-      if (!user.id || !user.role) {
-        return res.status(401).json({ error: 'Invalid user data' });
-      }
-      const accessToken = createAccessToken(user.id, user.role);
-      const refreshToken = await createRefreshToken(user.id, req);
-
-      await storage.updateUserLastLogin(user.id);
-
-      res.cookie('refreshToken', refreshToken, {
+      res.cookie('refreshToken', session.refresh_token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
@@ -271,15 +257,15 @@ export function registerAuthRoutes(app: Express) {
       });
 
       return res.json({
-        accessToken,
-        refreshToken,
+        accessToken: session.access_token,
+        refreshToken: session.refresh_token,
         user: {
-          id: user.id,
-          username: user.username,
-          email: user.email,
-          role: user.role,
-          is_active: user.isActive,
-          created_at: user.createdAt,
+          id: appUser.id,
+          username: appUser.username,
+          email: appUser.email,
+          role: appUser.role,
+          is_active: appUser.isActive,
+          created_at: appUser.createdAt,
         },
       });
     } catch (error) {
@@ -292,7 +278,12 @@ export function registerAuthRoutes(app: Express) {
     '/api/auth/logout',
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
-      await revokeRefreshToken(req.cookies?.refreshToken || req.body?.refreshToken);
+      const authHeader = req.headers.authorization;
+      const accessToken = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : undefined;
+      const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
+
+      await Promise.all([revokeRefreshToken(refreshToken), signOutSupabaseAuth(accessToken)]);
+
       res.clearCookie('refreshToken');
       return res.json({ success: true });
     }),
@@ -329,18 +320,19 @@ export function registerAuthRoutes(app: Express) {
         return res.status(400).json({ error: 'Refresh token required' });
       }
 
-      const decodedUserId = await verifyRefreshToken(refreshToken);
-      if (!decodedUserId) {
+      const session = await refreshSupabaseSession(refreshToken);
+      if (!session) {
         return res.status(401).json({ error: 'Invalid refresh token' });
       }
 
-      const user = await storage.getUserById(decodedUserId);
-      if (!user) {
-        return res.status(401).json({ error: 'User not found' });
-      }
+      res.cookie('refreshToken', session.refresh_token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      });
 
-      const newAccessToken = createAccessToken(user.id, user.role!);
-      return res.json({ accessToken: newAccessToken });
+      return res.json({ accessToken: session.access_token, refreshToken: session.refresh_token });
     } catch {
       return res.status(500).json({ error: 'Token refresh failed' });
     }

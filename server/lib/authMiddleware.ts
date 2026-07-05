@@ -1,14 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { createClient } from '@supabase/supabase-js';
 import { verifyAccessToken } from './auth.js';
 import { createSupabaseClient, runWithSupabase } from '../database.js';
-
-const supabaseUrl = process.env.SUPABASE_URL || 'https://dkhbhrxpkfztkamyiddr.supabase.co';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: { autoRefreshToken: false, persistSession: false },
-});
+import { supabaseAdmin } from './supabaseAuth.js';
 
 const DEV_BYPASS_AUTH =
   process.env.NODE_ENV === 'development' && process.env.DEV_BYPASS_AUTH === 'true';
@@ -88,6 +81,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 
   try {
+    // Try legacy custom JWT first for backward compatibility
     const decodedToken = verifyAccessToken(token);
     if (decodedToken) {
       (req as AuthenticatedRequest).user = {
@@ -98,6 +92,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return next();
     }
 
+    // Fall back to Supabase Auth session token
     const {
       data: { user },
       error: authError,
@@ -203,6 +198,7 @@ export async function optionalAuth(req: Request, res: Response, next: NextFuncti
 
   if (token) {
     try {
+      // Try legacy custom JWT first for backward compatibility
       const decodedToken = verifyAccessToken(token);
       if (decodedToken) {
         authReq.user = {

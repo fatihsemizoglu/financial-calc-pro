@@ -223,17 +223,7 @@ describe('Auth Routes', () => {
       expect(res.body.success).toBe(true);
     });
 
-    it('should allow a non-admin to change their own password', async () => {
-      const res = await request(app)
-        .post('/api/admin/change-password')
-        .set('Authorization', 'Bearer user-token')
-        .send({ userId: 'user-id', newPassword: 'NewPass123!' });
-
-      expect(res.status).toBe(200);
-      expect(res.body.success).toBe(true);
-    });
-
-    it('should forbid a non-admin from changing another users password', async () => {
+    it('should forbid a non-admin from changing any password', async () => {
       const res = await request(app)
         .post('/api/admin/change-password')
         .set('Authorization', 'Bearer user-token')

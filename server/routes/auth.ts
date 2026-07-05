@@ -1,6 +1,11 @@
 import { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
-import { requireAuth, optionalAuth, type AuthenticatedRequest } from '../lib/authMiddleware';
+import {
+  requireAuth,
+  requireRole,
+  optionalAuth,
+  type AuthenticatedRequest,
+} from '../lib/authMiddleware';
 import { rateLimiter } from '../lib/rateLimiter';
 import {
   hashPassword,
@@ -529,23 +534,16 @@ export function registerAuthRoutes(app: Express) {
     }),
   );
 
-  // Change password (admin)
+  // Change password (admin only)
   app.post(
     '/api/admin/change-password',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: Request, res: Response) => {
       try {
         const { userId, newPassword } = req.body;
         if (!userId || !newPassword) {
           return res.status(400).json({ error: 'Missing required fields' });
-        }
-
-        const authReq = req as AuthenticatedRequest;
-        if (authReq.user?.role !== 'admin' && authReq.user?.userId !== userId) {
-          return res.status(403).json({
-            error: 'Forbidden',
-            message: 'You can only change your own password or be an admin',
-          });
         }
 
         const { hash } = await hashPassword(newPassword);

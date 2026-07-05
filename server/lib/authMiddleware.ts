@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { createClient } from '@supabase/supabase-js';
 import { verifyAccessToken } from './auth.js';
+import { createSupabaseClient, runWithSupabase } from '../database.js';
 
 const supabaseUrl = process.env.SUPABASE_URL || 'https://dkhbhrxpkfztkamyiddr.supabase.co';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -233,6 +234,25 @@ export async function optionalAuth(req: Request, res: Response, next: NextFuncti
 
 export function getUserPermissions(role: string): string[] {
   return PERMISSIONS[role] || [];
+}
+
+/**
+ * Bind a request-scoped Supabase client to the current request so that
+ * downstream storage calls use the current user's token and Supabase RLS
+ * policies are enforced.
+ */
+export function bindSupabaseClient(req: Request, res: Response, next: NextFunction): void {
+  let token: string | undefined;
+
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.substring(7);
+  } else if (req.cookies?.accessToken) {
+    token = req.cookies.accessToken;
+  }
+
+  const client = createSupabaseClient(token);
+  runWithSupabase(client, next);
 }
 
 export function hasPermission(role: string, permission: string): boolean {

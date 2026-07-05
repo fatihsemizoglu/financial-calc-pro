@@ -8,6 +8,7 @@ import helmet from 'helmet';
 import { rateLimiter } from './lib/rateLimiter.js';
 import { csrfProtection } from './lib/csrf.js';
 import { autoCache } from './lib/http-cache.js';
+import { bindSupabaseClient } from './lib/authMiddleware.js';
 import { logger } from './lib/logger.js';
 
 import { registerRoutes } from './routes';
@@ -153,6 +154,11 @@ app.use(cookieParser());
 // ✅ CSRF Protection (double-submit cookie pattern)
 // Applied after cookieParser, before route handlers
 app.use(csrfProtection);
+
+// ✅ Request-scoped Supabase client (RLS)
+// Binds the current user's token to the AsyncLocalStorage context so storage
+// calls use RLS-aware client instead of global service-role client.
+app.use(bindSupabaseClient);
 
 // ✅ Request ID Tracking - Add unique ID to each request for tracing
 app.use((req: Request, res: Response, next: NextFunction) => {

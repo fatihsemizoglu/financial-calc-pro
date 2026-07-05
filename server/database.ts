@@ -1,4 +1,5 @@
-import { SupabaseClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { AsyncLocalStorage } from 'async_hooks';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -44,8 +45,50 @@ if (!supabaseUrl || !supabaseKey) {
 }
 
 // Use singleton pool instead of creating multiple instances
+// Per-request RLS client context. When set, getSupabase() returns this client
+// instead of the global service-role pool so that Supabase RLS policies run
+// against the current user's token.
+const supabaseContext = new AsyncLocalStorage<SupabaseClient>();
+
 export function getSupabase(): SupabaseClient {
-  return SupabasePool.getInstance();
+  return supabaseContext.getStore() ?? SupabasePool.getInstance();
+}
+
+/**
+ * Create a request-scoped Supabase client that sends the user's access token.
+ * Supabase applies RLS policies based on this token.
+ */
+export function createSupabaseClient(authToken?: string): SupabaseClient {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error('Missing SUPABASE_URL or SUPABASE_ANON_KEY for RLS client');
+  }
+
+  return createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+    global: {
+      headers: authToken
+        ? {
+            Authorization: `Bearer ${authToken}`,
+            'User-Agent': 'FinancialCalcPro/1.0',
+          }
+        : {
+            'User-Agent': 'FinancialCalcPro/1.0',
+          },
+    },
+  });
+}
+
+/**
+ * Run the callback with a request-scoped Supabase client.
+ */
+export function runWithSupabase<T>(client: SupabaseClient, callback: () => T): T {
+  return supabaseContext.run(client, callback);
 }
 
 export async function testConnection(retries = 3): Promise<boolean> {

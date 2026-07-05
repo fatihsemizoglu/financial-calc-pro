@@ -19,6 +19,20 @@ import { asyncHandler } from '../lib/asyncHandler.js';
 
 const maskUsername = (value?: string) => (value ? '***' : undefined);
 
+async function revokeRefreshToken(token?: string): Promise<void> {
+  if (!token) return;
+  try {
+    const sb = getSupabase();
+    if (!sb) return;
+    await sb.from('refresh_tokens').delete().eq('token', token);
+  } catch (e) {
+    logger.warn(
+      'Failed to revoke refresh token on logout:',
+      e instanceof Error ? e.message : String(e),
+    );
+  }
+}
+
 export function registerAuthRoutes(app: Express) {
   // ============================================================================
   // Admin Login - HARDENED
@@ -188,12 +202,13 @@ export function registerAuthRoutes(app: Express) {
   app.post(
     '/api/admin/logout',
     requireAuth,
-    asyncHandler(async (_req: Request, res: Response) => {
+    asyncHandler(async (req: Request, res: Response) => {
       try {
+        await revokeRefreshToken(req.cookies?.refreshToken || req.body?.refreshToken);
         res.clearCookie('accessToken');
         res.clearCookie('refreshToken');
         return res.json({ success: true });
-      } catch (error) {
+      } catch {
         return res.status(500).json({ error: 'Logout failed' });
       }
     }),
@@ -218,7 +233,7 @@ export function registerAuthRoutes(app: Express) {
           username: user.username,
           role: user.role,
         });
-      } catch (error) {
+      } catch {
         return res.json(null);
       }
     }),
@@ -294,7 +309,8 @@ export function registerAuthRoutes(app: Express) {
   app.post(
     '/api/auth/logout',
     requireAuth,
-    asyncHandler(async (_req: Request, res: Response) => {
+    asyncHandler(async (req: Request, res: Response) => {
+      await revokeRefreshToken(req.cookies?.refreshToken || req.body?.refreshToken);
       res.clearCookie('accessToken');
       res.clearCookie('refreshToken');
       return res.json({ success: true });
@@ -319,7 +335,7 @@ export function registerAuthRoutes(app: Express) {
           is_active: user.isActive,
           created_at: user.createdAt,
         });
-      } catch (error) {
+      } catch {
         return res.status(500).json({ error: 'Failed to get user' });
       }
     }),
@@ -344,7 +360,7 @@ export function registerAuthRoutes(app: Express) {
 
       const newAccessToken = createAccessToken(user.id, user.role!);
       return res.json({ accessToken: newAccessToken });
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: 'Token refresh failed' });
     }
   });
@@ -539,7 +555,7 @@ export function registerAuthRoutes(app: Express) {
         } else {
           return res.status(404).json({ error: 'User not found' });
         }
-      } catch (error) {
+      } catch {
         return res.status(500).json({ error: 'Failed to update password' });
       }
     }),

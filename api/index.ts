@@ -3088,7 +3088,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!requestedDate || !/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
         return res.status(400).json({ error: 'Lütfen geçerli bir tarih seçin.' });
       }
-      const today = new Date().toISOString().split('T')[0];
+      const today = new Date().toISOString().split('T')[0] ?? '';
       if (requestedDate > today) {
         return res.status(400).json({ error: 'Gelecek bir tarih seçemezsiniz.' });
       }

@@ -1,13 +1,7 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import {
-  Building2,
-  Send,
-  CheckCircle2,
-  Phone,
-  ShieldCheck,
-} from 'lucide-react';
+import { Building2, Send, CheckCircle2, Phone, ShieldCheck } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -81,9 +75,7 @@ export function ConsultancyRequestDialog({ trigger }: ConsultancyRequestDialogPr
 
   const consultancyMutation = useMutation({
     mutationFn: async (data: ConsultancyFormData) => {
-      const selectedService = SERVICE_OPTIONS.find(
-        (opt) => opt.value === data.serviceCategory,
-      );
+      const selectedService = SERVICE_OPTIONS.find((opt) => opt.value === data.serviceCategory);
       return apiRequest('POST', '/api/feedback', {
         name: data.name,
         phone: data.phone,
@@ -194,23 +186,20 @@ export function ConsultancyRequestDialog({ trigger }: ConsultancyRequestDialogPr
               </DialogTitle>
             </div>
             <DialogDescription className="text-slate-600 leading-relaxed pt-1">
-              Size nasıl yardımcı olabiliriz? İhtiyacınız olan hizmeti seçin,
-              uzman ekibimiz en kısa sürede sizinle iletişime geçsin.
+              Size nasıl yardımcı olabiliriz? İhtiyacınız olan hizmeti seçin, uzman ekibimiz en kısa
+              sürede sizinle iletişime geçsin.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-5 mt-4">
             <div className="space-y-2">
               <Label htmlFor="c-name" className="text-slate-700 font-medium">
-                Adınız Soyadınız / Firma Ünvanı{' '}
-                <span className="text-red-500">*</span>
+                Adınız Soyadınız / Firma Ünvanı <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="c-name"
                 value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="Ahmet Yılmaz / ABC Ltd. Şti."
                 required
                 maxLength={150}
@@ -227,9 +216,7 @@ export function ConsultancyRequestDialog({ trigger }: ConsultancyRequestDialogPr
                   id="c-phone"
                   type="tel"
                   value={formData.phone}
-                  onChange={(e) =>
-                    setFormData({ ...formData, phone: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="0 5XX XXX XX XX"
                   required
                   maxLength={20}
@@ -239,17 +226,13 @@ export function ConsultancyRequestDialog({ trigger }: ConsultancyRequestDialogPr
               <div className="space-y-2">
                 <Label htmlFor="c-email" className="text-slate-700 font-medium">
                   E-Posta Adresi{' '}
-                  <span className="text-slate-400 font-normal text-xs ml-1">
-                    (İsteğe Bağlı)
-                  </span>
+                  <span className="text-slate-400 font-normal text-xs ml-1">(İsteğe Bağlı)</span>
                 </Label>
                 <Input
                   id="c-email"
                   type="email"
                   value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="ornek@firma.com"
                   maxLength={150}
                   className="bg-slate-50 border-slate-200 focus:border-emerald-500 focus:ring-emerald-500"
@@ -258,19 +241,13 @@ export function ConsultancyRequestDialog({ trigger }: ConsultancyRequestDialogPr
             </div>
 
             <div className="space-y-2">
-              <Label
-                htmlFor="c-service"
-                className="text-slate-700 font-medium"
-              >
-                İlgilendiğiniz Hizmet Kategorisi{' '}
-                <span className="text-red-500">*</span>
+              <Label htmlFor="c-service" className="text-slate-700 font-medium">
+                İlgilendiğiniz Hizmet Kategorisi <span className="text-red-500">*</span>
               </Label>
               <select
                 id="c-service"
                 value={formData.serviceCategory}
-                onChange={(e) =>
-                  setFormData({ ...formData, serviceCategory: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, serviceCategory: e.target.value })}
                 required
                 className="flex h-11 w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 focus:outline-none"
               >
@@ -290,9 +267,7 @@ export function ConsultancyRequestDialog({ trigger }: ConsultancyRequestDialogPr
                 id="c-message"
                 rows={5}
                 value={formData.message}
-                onChange={(e) =>
-                  setFormData({ ...formData, message: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 placeholder="İhtiyacınızı, mevcut durumunuzu ve varsa hedeflerinizi kısaca açıklayın..."
                 maxLength={1500}
                 className="bg-slate-50 border-slate-200 focus:border-emerald-500 focus:ring-emerald-500 resize-none"
@@ -304,9 +279,7 @@ export function ConsultancyRequestDialog({ trigger }: ConsultancyRequestDialogPr
 
             <div className="flex items-start gap-2 text-xs text-slate-500 bg-slate-50 rounded-lg p-3 border border-slate-100">
               <ShieldCheck className="h-4 w-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <p>
-                Kişisel verileriniz KVKK Aydınlatma Metni kapsamında korunmaktadır.
-              </p>
+              <p>Kişisel verileriniz KVKK Aydınlatma Metni kapsamında korunmaktadır.</p>
             </div>
 
             <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
@@ -347,7 +320,7 @@ export function ConsultancyRequestDialog({ trigger }: ConsultancyRequestDialogPr
             <p className="text-sm text-slate-700 leading-relaxed">
               Acil aksiyon gerektiren durumlar için{' '}
               <a
-                href="https://wa.me/905418742455"
+                href="https://wa.me/905322915255"
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold text-emerald-700 hover:underline"

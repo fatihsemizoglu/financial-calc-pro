@@ -338,7 +338,6 @@ export async function sendWelcomeEmail(email: string, name: string) {
         <h3 style="margin:0 0 8px">Neler Yapabilirsiniz?</h3>
         <ul style="margin:0;padding-left:20px;line-height:1.8">
           <li>KDV, vergi, kredi hesaplamaları yapın</li>
-          <li>Güncel döviz kurlarını takip edin</li>
           <li>Blog yazılarımızı okuyun</li>
           <li>Vergi hatırlatmaları alın</li>
         </ul>

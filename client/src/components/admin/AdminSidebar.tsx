@@ -223,21 +223,6 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
     },
 
     {
-      title: 'Kurlar',
-      href: '/admin/kurlar',
-      icon: TrendingUp,
-      description: 'Döviz, altın ve faiz oranları',
-      colorScheme: {
-        gradientFrom: 'from-emerald-600',
-        gradientTo: 'to-green-600',
-        iconBg: 'bg-emerald-100',
-        iconColor: 'text-emerald-600',
-        textColor: 'text-emerald-600',
-        borderColor: 'border-emerald-200',
-        activeBg: 'bg-emerald-50',
-      },
-    },
-    {
       title: 'Sistem Durumu',
       href: '/admin/sistem-durumu',
       icon: HeartPulse,

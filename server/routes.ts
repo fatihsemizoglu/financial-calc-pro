@@ -30,7 +30,6 @@ import { registerSitemapRoute } from './routes/sitemap.js';
 
 import { registerNotificationRoutes } from './routes/notifications.js';
 import { registerCalculationResultsRoutes } from './routes/calculation-results.js';
-import { registerRateRoutes } from './routes/rates.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Wait for storage to be fully initialized before registering routes
@@ -51,7 +50,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerMediaRoutes(app);
   registerNotificationRoutes(app);
   registerCalculationResultsRoutes(app);
-  registerRateRoutes(app);
 
   // Global admin auth middleware - protects all /api/admin/* routes
   app.use('/api/admin', requireAuth);
@@ -94,12 +92,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Register search routes
   registerSearchRoutes(app);
-
-  // Start rate fetcher cron (non-blocking)
-  const { startRateCron } = await import('./lib/rate-fetcher.js');
-  startRateCron().catch((err: unknown) => {
-    console.error('[RateCron] Failed to start:', err);
-  });
 
   // Initialize Redis connection for email queue (non-blocking)
   const { getRedis } = await import('./lib/redis-email-queue.js');
@@ -151,7 +143,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   console.log('Real-time communication and update notification systems initialized');
-  console.log('[Cron] Email queue: 30s | Tax reminders: 60min | Campaigns: 5min | Rates: 30min');
+  console.log('[Cron] Email queue: 30s | Tax reminders: 60min | Campaigns: 5min');
 
   return httpServer;
 }

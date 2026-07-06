@@ -24,7 +24,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { CalculatorWidget } from './CalculatorWidget';
 import { BottomNav } from './BottomNav';
-import { RateWidget } from '@/components/RateWidget';
 import { useCalculationNotifications } from '@/hooks/useCalculationNotifications';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { NotificationPermissionPrompt } from '@/components/NotificationPermissionPrompt';
@@ -112,11 +111,6 @@ const LayoutInner = ({ children }: LayoutProps) => {
       </a>
       <div className="min-h-screen flex flex-col bg-slate-50">
         <Header2026 settings={settings} categories={categories} />
-        <div className="sticky top-0 z-40 bg-gradient-to-b from-white to-white/95 backdrop-blur-sm border-b border-slate-200/60">
-          <div className="container mx-auto px-4 py-1.5">
-            <RateWidget />
-          </div>
-        </div>
         <main id="main-content" className="flex-1 pb-20 md:pb-0" role="main">
           {children}
         </main>

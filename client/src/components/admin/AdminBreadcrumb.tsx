@@ -49,10 +49,6 @@ export function AdminBreadcrumb() {
       { label: 'Yönetim Paneli', href: '/admin/dashboard' },
       { label: 'Aktivite Logu' },
     ],
-    '/admin/kurlar': [
-      { label: 'Yönetim Paneli', href: '/admin/dashboard' },
-      { label: 'Kur Yönetimi' },
-    ],
     '/admin/sistem-durumu': [
       { label: 'Yönetim Paneli', href: '/admin/dashboard' },
       { label: 'Sistem Durumu' },

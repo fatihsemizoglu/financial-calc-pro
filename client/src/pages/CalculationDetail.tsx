@@ -36,7 +36,6 @@ import PythonCalculator from '@/components/PythonCalculator';
 import { exportCalculationPdf } from '@/lib/pdfExport';
 import { useCalculationHistory } from '@/hooks/useCalculationHistory';
 import { useOfflineCalculationSync } from '@/hooks/useOfflineCalculationSync';
-import { useRates } from '@/hooks/useRates';
 import { motion } from 'framer-motion';
 import type { Calculation } from '@shared/schema';
 import { CalcDetailHeader, CalcDetailForm, CalcDetailResult } from './calculation-detail';
@@ -94,7 +93,6 @@ export default function CalculationDetail() {
   const { toast } = useToast();
   const { addToHistory } = useCalculationHistory();
   const { saveCalculation: saveOffline } = useOfflineCalculationSync();
-  const { rates: liveRates } = useRates();
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [results, setResults] = useState<CalculationResult | null>(null);
   const [isAutoCalculated, setIsAutoCalculated] = useState(false);
@@ -233,27 +231,6 @@ export default function CalculationDetail() {
       const calculatedResults: CalculationResult = {};
 
       const rateVars: Record<string, string> = {};
-      if (liveRates) {
-        for (const er of liveRates.exchangeRates) {
-          const code = er.currency_code.toLowerCase();
-          if (er.sell_rate != null) {
-            rateVars[`rate_${code}_try`] = String(er.sell_rate);
-            rateVars[`rate_${code}`] = String(er.sell_rate);
-          }
-        }
-        for (const gp of liveRates.goldPrices) {
-          const key = gp.gold_type.toLowerCase().replace(/\s+/g, '_');
-          if (gp.sell_rate != null) {
-            rateVars[`rate_${key}`] = String(gp.sell_rate);
-          }
-        }
-        for (const ir of liveRates.interestRates) {
-          const key = ir.rate_type.toLowerCase().replace(/\s+/g, '_');
-          if (ir.avg_rate != null) {
-            rateVars[`rate_faiz_${key}`] = String(ir.avg_rate);
-          }
-        }
-      }
 
       Object.entries(formula).forEach(([key, expression]) => {
         let result = expression as string;

@@ -102,6 +102,19 @@ CREATE INDEX IF NOT EXISTS idx_interest_rates_fetched_at ON interest_rates(fetch
 CREATE INDEX IF NOT EXISTS idx_interest_rates_effective ON interest_rates(rate_type, is_effective) WHERE is_effective = true;
 
 -- ============================================================================
+-- Create the set_updated_at helper if not already defined
+-- ============================================================================
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$;
+
+-- ============================================================================
 -- updated_at triggers
 -- ============================================================================
 DO $$

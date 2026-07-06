@@ -375,6 +375,7 @@ export class QueryCacheManager {
       const queryKeyText = JSON.stringify(entry.queryKey);
       if (
         queryKeyText.includes('/api/admin') ||
+        queryKeyText.includes('/api/rates') ||
         queryKeyText.includes('/api/media') ||
         queryKeyText.includes('/api/comments') ||
         queryKeyText.includes('/api/feedback')

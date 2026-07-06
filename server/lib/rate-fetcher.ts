@@ -286,6 +286,25 @@ const FALLBACK_INTEREST = [
   },
 ];
 
+function keepLatestByKey<T extends Record<string, any>>(rows: T[], key: keyof T): T[] {
+  const latest = new Map<string, T>();
+
+  for (const row of rows) {
+    const mapKey = String(row[key] ?? '');
+    if (!mapKey) continue;
+
+    const current = latest.get(mapKey);
+    const currentTime = current?.fetched_at ? new Date(current.fetched_at).getTime() : 0;
+    const rowTime = row.fetched_at ? new Date(row.fetched_at).getTime() : 0;
+
+    if (!current || rowTime >= currentTime) {
+      latest.set(mapKey, row);
+    }
+  }
+
+  return Array.from(latest.values());
+}
+
 async function upsertExchangeRates(
   sourceId: string | null,
   currencies: TcmbCurrency[],
@@ -447,16 +466,19 @@ export async function getCurrentRates() {
         .from('exchange_rates')
         .select('*')
         .eq('is_effective', true)
+        .order('fetched_at', { ascending: false, nullsFirst: false })
         .order('currency_code', { ascending: true }),
       sb
         .from('gold_prices')
         .select('*')
         .eq('is_effective', true)
+        .order('fetched_at', { ascending: false, nullsFirst: false })
         .order('gold_type', { ascending: true }),
       sb
         .from('interest_rates')
         .select('*')
         .eq('is_effective', true)
+        .order('fetched_at', { ascending: false, nullsFirst: false })
         .order('rate_type', { ascending: true }),
       sb
         .from('rate_sources')
@@ -470,10 +492,21 @@ export async function getCurrentRates() {
       last_fetch_status: string | null;
     } | null;
 
-    exchangeRates = (exchangeRes.data ?? []) as any[];
-    goldPrices = (goldRes.data ?? []) as any[];
-    interestRates = (interestRes.data ?? []) as any[];
-    lastUpdate = sourceData?.last_fetch_at ?? null;
+    exchangeRates = keepLatestByKey((exchangeRes.data ?? []) as any[], 'currency_code').sort(
+      (a, b) => String(a.currency_code).localeCompare(String(b.currency_code)),
+    );
+    goldPrices = keepLatestByKey((goldRes.data ?? []) as any[], 'gold_type').sort((a, b) =>
+      String(a.gold_type).localeCompare(String(b.gold_type)),
+    );
+    interestRates = ((interestRes.data ?? []) as any[]).sort((a, b) =>
+      String(a.rate_type).localeCompare(String(b.rate_type)),
+    );
+    const latestFetchedAt = [...exchangeRates, ...goldPrices, ...interestRates]
+      .map((row) => row.fetched_at as string | null | undefined)
+      .filter(Boolean)
+      .sort()
+      .at(-1);
+    lastUpdate = sourceData?.last_fetch_at ?? latestFetchedAt ?? null;
     source = sourceData?.last_fetch_status ?? 'never';
   } catch (err) {
     logger.warn(

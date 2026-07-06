@@ -6,6 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
+import webpush from 'web-push';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,6 +46,14 @@ if (!supabaseUrl || !supabaseKey) {
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const JWT_SECRET = process.env.JWT_SECRET || '';
 const PASSWORD_PEPPER = process.env.PASSWORD_PEPPER || '';
+
+// VAPID keys for push notifications
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY ?? '';
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY ?? '';
+const VAPID_SUBJECT = process.env.VAPID_SUBJECT ?? 'mailto:admin@financialcalcpro.com';
+if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
+  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+}
 
 function getSupabase() {
   if (!supabaseUrl || !supabaseKey) {
@@ -231,6 +240,35 @@ function parseStory(row: Record<string, any>) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+function keepLatestByKey<T extends Record<string, any>>(rows: T[], key: keyof T): T[] {
+  const latest = new Map<string, T>();
+
+  for (const row of rows) {
+    const mapKey = String(row[key] ?? '');
+    if (!mapKey) continue;
+
+    const current = latest.get(mapKey);
+    const currentTime = current?.fetched_at ? new Date(current.fetched_at).getTime() : 0;
+    const rowTime = row.fetched_at ? new Date(row.fetched_at).getTime() : 0;
+
+    if (!current || rowTime >= currentTime) {
+      latest.set(mapKey, row);
+    }
+  }
+
+  return Array.from(latest.values());
+}
+
+function getLatestFetchedAt(rows: Array<Record<string, any>>): string | null {
+  return (
+    rows
+      .map((row) => row.fetched_at as string | null | undefined)
+      .filter(Boolean)
+      .sort()
+      .at(-1) ?? null
+  );
 }
 
 const ALLOWED_ORIGINS = [
@@ -2830,16 +2868,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             .from('exchange_rates')
             .select('*')
             .eq('is_effective', true)
+            .order('fetched_at', { ascending: false, nullsFirst: false })
             .order('currency_code', { ascending: true }),
           sb
             .from('gold_prices')
             .select('*')
             .eq('is_effective', true)
+            .order('fetched_at', { ascending: false, nullsFirst: false })
             .order('gold_type', { ascending: true }),
           sb
             .from('interest_rates')
             .select('*')
             .eq('is_effective', true)
+            .order('fetched_at', { ascending: false, nullsFirst: false })
             .order('rate_type', { ascending: true }),
           sb
             .from('rate_sources')
@@ -2848,17 +2889,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             .maybeSingle(),
         ]);
 
-        const exchangeRates = (exchangeRes.data ?? []) as any[];
-        const goldPrices = (goldRes.data ?? []) as any[];
-        const interestRates = (interestRes.data ?? []) as any[];
+        const exchangeRates = keepLatestByKey(
+          (exchangeRes.data ?? []) as any[],
+          'currency_code',
+        ).sort((a, b) => String(a.currency_code).localeCompare(String(b.currency_code)));
+        const goldPrices = keepLatestByKey((goldRes.data ?? []) as any[], 'gold_type').sort(
+          (a, b) => String(a.gold_type).localeCompare(String(b.gold_type)),
+        );
+        const interestRates = ((interestRes.data ?? []) as any[]).sort((a, b) =>
+          String(a.rate_type).localeCompare(String(b.rate_type)),
+        );
         const sourceData = sourceRes.data as {
           last_fetch_at: string | null;
           last_fetch_status: string | null;
         } | null;
+        const latestFetchedAt = getLatestFetchedAt([
+          ...exchangeRates,
+          ...goldPrices,
+          ...interestRates,
+        ]);
 
         if (exchangeRates.length > 0 || goldPrices.length > 0 || interestRates.length > 0) {
           return res.json({
-            lastUpdate: sourceData?.last_fetch_at ?? null,
+            lastUpdate: sourceData?.last_fetch_at ?? latestFetchedAt,
             source: sourceData?.last_fetch_status ?? 'never',
             exchangeRates,
             goldPrices,
@@ -3056,13 +3109,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               return c ? Number.parseFloat(c) : null;
             };
             currencies.push({
-              currency_code: m[1],
-              unit: Number.parseInt(m[2]) || 1,
+              currency_code: m[1] ?? '',
+              unit: Number.parseInt(m[2] ?? '1') || 1,
               currency_name: m[3]?.trim() ?? '',
-              forex_buy: parse(m[4]),
-              forex_sell: parse(m[5]),
-              buy_rate: parse(m[6]),
-              sell_rate: parse(m[7]),
+              forex_buy: parse(m[4] ?? ''),
+              forex_sell: parse(m[5] ?? ''),
+              buy_rate: parse(m[6] ?? ''),
+              sell_rate: parse(m[7] ?? ''),
             });
           }
         }
@@ -3289,12 +3342,118 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           },
         ]);
 
+        const source = currencies.length > 0 ? (xmlData ? 'tcmb' : 'fallback') : 'fallback';
+        await sbAdmin
+          .from('rate_sources')
+          .update({
+            last_fetch_at: now,
+            last_fetch_status: source,
+            last_error: null,
+          })
+          .eq('name', 'tcmb');
+
         return res.json({
           success: true,
-          source: currencies.length > 0 ? (xmlData ? 'tcmb' : 'fallback') : 'fallback',
+          source,
         });
       } catch (err: any) {
         return res.status(500).json({ error: 'Rate refresh failed', message: err.message });
+      }
+    }
+
+    // ========== PUSH NOTIFICATION ROUTES ==========
+    // GET /api/notifications/health — check push service status
+    if (url === '/api/notifications/health' && req.method === 'GET') {
+      return res.json({
+        pushEnabled: !!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY),
+        vapidConfigured: !!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY),
+      });
+    }
+
+    // POST /api/notifications/send — send push notification to all subscribers (admin only)
+    if (url === '/api/notifications/send' && req.method === 'POST') {
+      if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
+
+      if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
+        return res.status(503).json({ error: 'Push notifications not configured' });
+      }
+
+      const body = (req.body ?? {}) as Record<string, any>;
+      const {
+        title,
+        body: messageBody,
+        url: notificationUrl,
+        icon,
+        category,
+        tag,
+        requireInteraction,
+        silent,
+        userId,
+      } = body;
+
+      if (!title || !messageBody) {
+        return res.status(400).json({ error: 'Title and body are required' });
+      }
+
+      try {
+        const sbAdmin = getSupabaseAdmin();
+        const { data: subscriptions } = await sbAdmin
+          .from('push_subscriptions')
+          .select('*')
+          .eq('is_active', true)
+          .eq('failure_count', 0);
+
+        const subs = (subscriptions ?? []) as Array<{
+          id: string;
+          user_id: string | null;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+        }>;
+
+        let sent = 0;
+        let failed = 0;
+
+        for (const sub of subs) {
+          const pushPayload = JSON.stringify({
+            title,
+            body: messageBody,
+            icon: icon ?? '/favicon.png',
+            badge: '/favicon.png',
+            tag: tag ?? 'default',
+            url: notificationUrl ?? '/',
+            requireInteraction: requireInteraction ?? false,
+            silent: silent ?? false,
+            data: { category: category ?? 'general' },
+          });
+
+          try {
+            await webpush.sendNotification(
+              { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+              pushPayload,
+            );
+            sent++;
+          } catch {
+            failed++;
+          }
+
+          await sbAdmin.from('notification_history').insert({
+            user_id: sub.user_id,
+            subscription_id: sub.id,
+            category: category ?? null,
+            title,
+            body: messageBody,
+            url: notificationUrl ?? null,
+            status: 'sent',
+            created_at: new Date().toISOString(),
+          });
+        }
+
+        return res.json({ success: true, sent, failed });
+      } catch (err: any) {
+        return res
+          .status(500)
+          .json({ error: 'Failed to send notifications', message: err.message });
       }
     }
 

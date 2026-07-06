@@ -315,12 +315,16 @@ export default function ExchangeRateManagement() {
 
   const { data: rates, isLoading } = useQuery<RatesData>({
     queryKey: ['/api/rates'],
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: 'always',
   });
 
   const refreshMutation = useMutation({
     mutationFn: async () => apiRequest('POST', '/api/rates/refresh', {}),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/rates'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/rates'] });
+      await queryClient.refetchQueries({ queryKey: ['/api/rates'] });
       toast({ title: 'Kurlar güncellendi' });
     },
     onError: (err: any) => {

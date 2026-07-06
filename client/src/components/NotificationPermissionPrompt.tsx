@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, X, ArrowRight } from 'lucide-react';
+import { Bell, X, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 
@@ -9,6 +9,7 @@ interface NotificationPermissionPromptProps {
 }
 
 const DISMISS_KEY = 'fc_notif_prompt_dismissed';
+const ALLOW_KEY = 'fc_notif_prompt_allowed';
 
 export function NotificationPermissionPrompt({
   onAllow,
@@ -27,11 +28,17 @@ export function NotificationPermissionPrompt({
       if (Date.now() - ts < 7 * 24 * 60 * 60 * 1000) return;
     }
 
+    const allowed = localStorage.getItem(ALLOW_KEY);
+    if (allowed) {
+      const { ts } = JSON.parse(allowed) as { ts: number };
+      if (Date.now() - ts < 30 * 24 * 60 * 60 * 1000) return;
+    }
+
     if (Notification.permission === 'granted' || Notification.permission === 'denied') return;
 
     setIsIOS(/iPad|iPhone|iPod/.test(navigator.userAgent));
 
-    const timer = setTimeout(() => setVisible(true), 5000);
+    const timer = setTimeout(() => setVisible(true), 3000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -42,6 +49,7 @@ export function NotificationPermissionPrompt({
   };
 
   const handleAllow = () => {
+    localStorage.setItem(ALLOW_KEY, JSON.stringify({ ts: Date.now() }));
     setVisible(false);
     onAllow();
   };
@@ -50,57 +58,43 @@ export function NotificationPermissionPrompt({
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+          initial={{ opacity: 0, y: -80 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -80 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+          className="fixed top-0 left-0 right-0 z-[9999] bg-gradient-to-r from-violet-600 via-fuchsia-600 to-indigo-600 shadow-lg shadow-violet-500/20"
         >
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className="relative bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden"
-          >
-            <div className="h-1.5 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-indigo-500" />
-            <div className="p-6">
-              <button
-                onClick={handleDismiss}
-                className="absolute top-3 right-3 p-1 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
-                aria-label="Kapat"
-              >
-                <X className="h-4 w-4" />
-              </button>
-
-              <div className="w-12 h-12 bg-violet-100 rounded-2xl flex items-center justify-center mb-4">
-                <Bell className="h-6 w-6 text-violet-600" />
+          <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-1.5 bg-white/20 rounded-lg shrink-0">
+                <Bell className="h-4 w-4 text-white" />
               </div>
-
-              <h3 className="text-lg font-semibold text-slate-900 mb-1">Bildirimlere izin ver</h3>
-              <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+              <p className="text-sm text-white/90 truncate">
                 {isIOS
-                  ? 'Önemli finansal gelişmeleri kaçırmayın. Ayarlar &gt; Bildirimler bölümünden izin verebilirsiniz.'
-                  : 'Önemli vergi tarihlerini, Merkez Bankası faiz kararlarını ve yeni hesaplama araçlarını anında öğrenin.'}
-              </p>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  onClick={handleAllow}
-                  className="flex-1 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white"
-                >
-                  İzin Ver
-                  <ArrowRight className="h-4 w-4 ml-1" />
-                </Button>
-                <Button variant="ghost" onClick={handleDismiss} className="text-slate-500">
-                  Daha sonra
-                </Button>
-              </div>
-
-              <p className="text-xs text-slate-400 mt-4 text-center">
-                Bildirimleri daha sonra ayarlardan yönetebilirsiniz.
+                  ? 'Önemli finansal gelişmeleri kaçırmayın.'
+                  : 'Vergi tarihleri, faiz kararları ve yeni araçlar için bildirim alın.'}
               </p>
             </div>
-          </motion.div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                onClick={handleAllow}
+                size="sm"
+                className="bg-white text-violet-700 hover:bg-white/90 hover:text-violet-800 font-medium shadow-sm"
+              >
+                <Check className="h-3.5 w-3.5 mr-1" />
+                İzin Ver
+              </Button>
+              <Button
+                onClick={handleDismiss}
+                size="sm"
+                variant="ghost"
+                className="text-white/80 hover:text-white hover:bg-white/10"
+              >
+                <X className="h-3.5 w-3.5 mr-1" />
+                Reddet
+              </Button>
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

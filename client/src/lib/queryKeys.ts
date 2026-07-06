@@ -67,6 +67,15 @@ export const queryKeys = {
     media: ['/api/admin/media'] as const,
     stories: ['/api/stories/admin/all'] as const,
   },
+  newsletter: {
+    subscribers: ['/api/newsletter/subscribers'] as const,
+    campaigns: ['/api/newsletter/campaigns'] as const,
+    campaignStats: ['/api/newsletter/campaigns/stats'] as const,
+    queueStats: ['/api/newsletter/queue/stats'] as const,
+    redisQueueStats: ['/api/newsletter/queue/redis-stats'] as const,
+    taxReminders: ['/api/newsletter/tax-reminders'] as const,
+    taxCalendar: ['/api/newsletter/tax-calendar'] as const,
+  },
   api: {
     settings: ['/api/settings'] as const,
     categories: ['/api/categories'] as const,

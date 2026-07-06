@@ -188,7 +188,7 @@ export class QueryCacheManager {
 
       try {
         localStorage.setItem(this.CACHE_KEY, serialized);
-      } catch (_quotaError) {
+      } catch (quotaError) {
         if (!this.isQuotaExceededError(quotaError)) {
           throw quotaError;
         }
@@ -215,7 +215,7 @@ export class QueryCacheManager {
       }
 
       console.log('💾 Query cache saved with backup');
-    } catch (_error) {
+    } catch (error) {
       // Persistent cache is a performance optimization; it must not break the app.
       console.warn('⚠️ Query cache save skipped:', error);
     }

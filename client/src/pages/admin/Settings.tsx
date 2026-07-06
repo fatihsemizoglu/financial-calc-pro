@@ -8,6 +8,8 @@ import {
   SettingsGeneral,
   SettingsContact,
   SettingsSocial,
+  SettingsRegional,
+  SettingsHero,
   SettingsMaintenance,
 } from './settings/index';
 
@@ -18,16 +20,35 @@ export default function Settings() {
     siteSlogan: '',
     siteDescription: '',
     logo: '',
+    favicon: '',
+    language: '',
+    region: '',
+    currency: '',
+    dateFormat: '',
+    timeFormat: '',
     contactEmail: '',
     contactPhone: '',
     contactAddress: '',
+    contactCity: '',
+    contactCountry: '',
+    workingHours: '',
+    timezone: '',
     socialFacebook: '',
     socialTwitter: '',
     socialLinkedin: '',
     socialInstagram: '',
+    socialYoutube: '',
+    socialTiktok: '',
+    socialGithub: '',
+    socialTelegram: '',
+    socialWhatsapp: '',
     aboutText: '',
     footerText: '',
     metaDescription: '',
+    heroBadgeText: '',
+    heroTitle1: '',
+    heroTitle2: '',
+    heroDescription: '',
   });
 
   const { data: settings, isLoading } = useQuery<SiteSettings>({
@@ -41,16 +62,35 @@ export default function Settings() {
         siteSlogan: settings.siteSlogan || '',
         siteDescription: settings.siteDescription || '',
         logo: settings.logo || '',
+        favicon: settings.favicon || '',
+        language: settings.language || '',
+        region: settings.region || '',
+        currency: settings.currency || '',
+        dateFormat: settings.dateFormat || '',
+        timeFormat: settings.timeFormat || '',
         contactEmail: settings.contactEmail || '',
         contactPhone: settings.contactPhone || '',
         contactAddress: settings.contactAddress || '',
+        contactCity: settings.contactCity || '',
+        contactCountry: settings.contactCountry || '',
+        workingHours: settings.workingHours || '',
+        timezone: settings.timezone || '',
         socialFacebook: settings.socialFacebook || '',
         socialTwitter: settings.socialTwitter || '',
         socialLinkedin: settings.socialLinkedin || '',
         socialInstagram: settings.socialInstagram || '',
+        socialYoutube: settings.socialYoutube || '',
+        socialTiktok: settings.socialTiktok || '',
+        socialGithub: settings.socialGithub || '',
+        socialTelegram: settings.socialTelegram || '',
+        socialWhatsapp: settings.socialWhatsapp || '',
         aboutText: settings.aboutText || '',
         footerText: settings.footerText || '',
         metaDescription: settings.metaDescription || '',
+        heroBadgeText: settings.heroBadgeText || '',
+        heroTitle1: settings.heroTitle1 || '',
+        heroTitle2: settings.heroTitle2 || '',
+        heroDescription: settings.heroDescription || '',
       });
     }
   }, [settings]);
@@ -124,6 +164,10 @@ export default function Settings() {
 
       <div className="grid gap-6">
         <SettingsGeneral formData={formData} onFormDataChange={setFormData} />
+
+        <SettingsHero formData={formData} onFormDataChange={setFormData} />
+
+        <SettingsRegional formData={formData} onFormDataChange={setFormData} />
 
         <SettingsContact formData={formData} onFormDataChange={setFormData} />
 

@@ -57,6 +57,12 @@ const AdminTraffic = React.lazy(() => import('@/pages/admin/TrafficDashboard'));
 const AdminUserManagement = React.lazy(() => import('@/pages/admin/UserManagement'));
 const AdminContentSchedule = React.lazy(() => import('@/pages/admin/ContentSchedule'));
 const AdminStoriesManagement = React.lazy(() => import('@/pages/admin/StoriesManagement'));
+const AdminActivityLog = React.lazy(() => import('@/pages/admin/ActivityLog'));
+const AdminNewsletterManagement = React.lazy(() => import('@/pages/admin/NewsletterManagement'));
+const AdminExchangeRates = React.lazy(() => import('@/pages/admin/ExchangeRateManagement'));
+const AdminSystemHealth = React.lazy(() => import('@/pages/admin/SystemHealth'));
+const AdminPushNotifications = React.lazy(() => import('@/pages/admin/PushNotificationManagement'));
+const AdminDeletedItems = React.lazy(() => import('@/pages/admin/DeletedItemsManagement'));
 
 // Simple loading component
 function PageLoader() {
@@ -120,6 +126,12 @@ function AdminRouter() {
             <Route path="/admin/kullanicilar" component={AdminUserManagement} />
             <Route path="/admin/icerik-planlama" component={AdminContentSchedule} />
             <Route path="/admin/hikayeler" component={AdminStoriesManagement} />
+            <Route path="/admin/aktivite-logu" component={AdminActivityLog} />
+            <Route path="/admin/bulten" component={AdminNewsletterManagement} />
+            <Route path="/admin/kurlar" component={AdminExchangeRates} />
+            <Route path="/admin/sistem-durumu" component={AdminSystemHealth} />
+            <Route path="/admin/bildirim-gonder" component={AdminPushNotifications} />
+            <Route path="/admin/cop-kutusu" component={AdminDeletedItems} />
             <Route component={AdminDashboard} />
           </Switch>
         </Suspense>

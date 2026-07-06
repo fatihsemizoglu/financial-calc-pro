@@ -43,7 +43,7 @@ export function SettingsGeneral({ formData, onFormDataChange }: SettingsGeneralP
             onChange={(e) => onFormDataChange({ ...formData, siteDescription: e.target.value })}
           />
         </div>
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid md:grid-cols-3 gap-4">
           <div className="space-y-2">
             <Label>Logo URL</Label>
             <Input
@@ -52,10 +52,34 @@ export function SettingsGeneral({ formData, onFormDataChange }: SettingsGeneralP
             />
           </div>
           <div className="space-y-2">
+            <Label>Favicon URL</Label>
+            <Input
+              placeholder="/favicon.ico"
+              value={formData.favicon || ''}
+              onChange={(e) => onFormDataChange({ ...formData, favicon: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
             <Label>Meta Açıklama (SEO)</Label>
             <Input
               value={formData.metaDescription || ''}
               onChange={(e) => onFormDataChange({ ...formData, metaDescription: e.target.value })}
+            />
+          </div>
+        </div>
+        <div className="grid md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Hakkımızda Metni</Label>
+            <Textarea
+              value={formData.aboutText || ''}
+              onChange={(e) => onFormDataChange({ ...formData, aboutText: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Altbilgi Metni</Label>
+            <Textarea
+              value={formData.footerText || ''}
+              onChange={(e) => onFormDataChange({ ...formData, footerText: e.target.value })}
             />
           </div>
         </div>

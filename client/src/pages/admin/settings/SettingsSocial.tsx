@@ -47,6 +47,41 @@ export function SettingsSocial({ formData, onFormDataChange }: SettingsSocialPro
             onChange={(e) => onFormDataChange({ ...formData, socialInstagram: e.target.value })}
           />
         </div>
+        <div className="space-y-2">
+          <Label>YouTube</Label>
+          <Input
+            value={formData.socialYoutube || ''}
+            onChange={(e) => onFormDataChange({ ...formData, socialYoutube: e.target.value })}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>TikTok</Label>
+          <Input
+            value={formData.socialTiktok || ''}
+            onChange={(e) => onFormDataChange({ ...formData, socialTiktok: e.target.value })}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>GitHub</Label>
+          <Input
+            value={formData.socialGithub || ''}
+            onChange={(e) => onFormDataChange({ ...formData, socialGithub: e.target.value })}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>Telegram</Label>
+          <Input
+            value={formData.socialTelegram || ''}
+            onChange={(e) => onFormDataChange({ ...formData, socialTelegram: e.target.value })}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>WhatsApp</Label>
+          <Input
+            value={formData.socialWhatsapp || ''}
+            onChange={(e) => onFormDataChange({ ...formData, socialWhatsapp: e.target.value })}
+          />
+        </div>
       </CardContent>
     </Card>
   );

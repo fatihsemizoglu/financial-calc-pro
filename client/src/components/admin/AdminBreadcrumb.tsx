@@ -49,6 +49,26 @@ export function AdminBreadcrumb() {
       { label: 'Yönetim Paneli', href: '/admin/dashboard' },
       { label: 'Aktivite Logu' },
     ],
+    '/admin/kurlar': [
+      { label: 'Yönetim Paneli', href: '/admin/dashboard' },
+      { label: 'Kur Yönetimi' },
+    ],
+    '/admin/sistem-durumu': [
+      { label: 'Yönetim Paneli', href: '/admin/dashboard' },
+      { label: 'Sistem Durumu' },
+    ],
+    '/admin/bildirim-gonder': [
+      { label: 'Yönetim Paneli', href: '/admin/dashboard' },
+      { label: 'Bildirim Gönder' },
+    ],
+    '/admin/cop-kutusu': [
+      { label: 'Yönetim Paneli', href: '/admin/dashboard' },
+      { label: 'Çöp Kutusu' },
+    ],
+    '/admin/bulten': [
+      { label: 'Yönetim Paneli', href: '/admin/dashboard' },
+      { label: 'Bülten Yönetimi' },
+    ],
     '/admin/icerik-planlama': [
       { label: 'Yönetim Paneli', href: '/admin/dashboard' },
       { label: 'İçerik Planlama' },

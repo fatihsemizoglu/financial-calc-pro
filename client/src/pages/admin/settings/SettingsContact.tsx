@@ -37,12 +37,46 @@ export function SettingsContact({ formData, onFormDataChange }: SettingsContactP
             />
           </div>
         </div>
+        <div className="grid md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Şehir</Label>
+            <Input
+              value={formData.contactCity || ''}
+              onChange={(e) => onFormDataChange({ ...formData, contactCity: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Ülke</Label>
+            <Input
+              value={formData.contactCountry || ''}
+              onChange={(e) => onFormDataChange({ ...formData, contactCountry: e.target.value })}
+            />
+          </div>
+        </div>
         <div className="space-y-2">
           <Label>Adres</Label>
           <Textarea
             value={formData.contactAddress || ''}
             onChange={(e) => onFormDataChange({ ...formData, contactAddress: e.target.value })}
           />
+        </div>
+        <div className="grid md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Çalışma Saatleri</Label>
+            <Input
+              placeholder="Hafta içi 09:00 - 18:00"
+              value={formData.workingHours || ''}
+              onChange={(e) => onFormDataChange({ ...formData, workingHours: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Saat Dilimi</Label>
+            <Input
+              placeholder="Europe/Istanbul"
+              value={formData.timezone || ''}
+              onChange={(e) => onFormDataChange({ ...formData, timezone: e.target.value })}
+            />
+          </div>
         </div>
       </CardContent>
     </Card>

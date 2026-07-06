@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -24,91 +23,289 @@ interface RateItem {
   buying: number;
   selling: number;
   change: number;
-  updatedAt: string;
+}
+
+interface RawExchangeRate {
+  currency_code: string;
+  currency_name: string;
+  unit: number;
+  buy_rate: number | null;
+  sell_rate: number | null;
+  forex_buy: number | null;
+  forex_sell: number | null;
+}
+
+interface RawGoldPrice {
+  gold_type: string;
+  display_name: string;
+  buy_rate: number | null;
+  sell_rate: number | null;
+  change_rate: number | null;
+}
+
+interface RawInterestRate {
+  rate_type: string;
+  display_name: string;
+  avg_rate: number | null;
+  min_rate: number | null;
+  max_rate: number | null;
+  term_months: number | null;
+  bank_count: number | null;
 }
 
 interface RatesData {
-  exchangeRates: RateItem[];
-  goldPrices: RateItem[];
-  interestRates: RateItem[];
+  exchangeRates: RawExchangeRate[];
+  goldPrices: RawGoldPrice[];
+  interestRates: RawInterestRate[];
   lastUpdate: string;
   source: string;
 }
 
-function RateTable({ rates, type }: { rates: RateItem[] | undefined; type: string }) {
+function ExchangeRateTable({ rates }: { rates: RawExchangeRate[] | undefined }) {
   const [search, setSearch] = useState('');
 
-  const filtered = (rates || []).filter(
+  const items = useMemo(
+    () =>
+      (rates || []).map((r) => ({
+        code: r.currency_code,
+        name: r.currency_name,
+        buying: r.buy_rate ?? r.forex_buy ?? 0,
+        selling: r.sell_rate ?? r.forex_sell ?? 0,
+        change: 0,
+      })),
+    [rates],
+  );
+
+  const filtered = items.filter(
     (r) =>
       r.code.toLowerCase().includes(search.toLowerCase()) ||
       r.name.toLowerCase().includes(search.toLowerCase()),
   );
 
-  if (!rates || rates.length === 0) {
-    return (
-      <div className="text-center py-12 text-slate-500">
-        <SearchX className="h-12 w-12 mx-auto mb-3 text-slate-300" />
-        <p>Kur bilgisi bulunamadı</p>
-      </div>
-    );
+  if (items.length === 0) {
+    return <EmptyState />;
   }
 
   return (
     <div>
-      <div className="relative mb-4">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-        <Input
-          placeholder="Ara..."
-          className="pl-9 w-64 rounded-lg"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="text-left text-xs text-slate-500 uppercase tracking-wider">
-              <th className="pb-3 font-medium">Kod</th>
-              <th className="pb-3 font-medium">Ad</th>
-              <th className="pb-3 font-medium text-right">Alış</th>
-              <th className="pb-3 font-medium text-right">Satış</th>
-              <th className="pb-3 font-medium text-right">Değişim</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {filtered.map((item, idx) => (
-              <motion.tr
-                key={item.code}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3, delay: idx * 0.03 }}
-                className="hover:bg-slate-50 transition-colors"
-              >
-                <td className="py-3">
-                  <span className="font-mono font-bold text-slate-900">{item.code}</span>
-                </td>
-                <td className="py-3">
-                  <span className="text-slate-700">{item.name}</span>
-                </td>
-                <td className="py-3 text-right">
-                  <span className="font-mono text-slate-900">{item.buying.toFixed(4)}</span>
-                </td>
-                <td className="py-3 text-right">
-                  <span className="font-mono text-slate-900">{item.selling.toFixed(4)}</span>
-                </td>
-                <td className="py-3 text-right">
-                  <span
-                    className={`font-mono ${item.change >= 0 ? 'text-emerald-600' : 'text-red-600'}`}
-                  >
-                    {item.change >= 0 ? '+' : ''}
-                    {item.change.toFixed(2)}%
-                  </span>
-                </td>
-              </motion.tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <SearchInput value={search} onChange={setSearch} />
+      <table className="w-full">
+        <thead>
+          <tr className="text-left text-xs text-slate-500 uppercase tracking-wider">
+            <th className="pb-3 font-medium">Kod</th>
+            <th className="pb-3 font-medium">Ad</th>
+            <th className="pb-3 font-medium text-right">Alış</th>
+            <th className="pb-3 font-medium text-right">Satış</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {filtered.map((item, idx) => (
+            <motion.tr
+              key={item.code}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: idx * 0.03 }}
+              className="hover:bg-slate-50 transition-colors"
+            >
+              <td className="py-3">
+                <span className="font-mono font-bold text-slate-900">{item.code}</span>
+              </td>
+              <td className="py-3">
+                <span className="text-slate-700">{item.name}</span>
+              </td>
+              <td className="py-3 text-right">
+                <span className="font-mono text-slate-900">{item.buying.toFixed(4)}</span>
+              </td>
+              <td className="py-3 text-right">
+                <span className="font-mono text-slate-900">{item.selling.toFixed(4)}</span>
+              </td>
+            </motion.tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function GoldPricesTable({ rates }: { rates: RawGoldPrice[] | undefined }) {
+  const [search, setSearch] = useState('');
+
+  const items = useMemo(
+    () =>
+      (rates || []).map((r) => ({
+        code: r.gold_type,
+        name: r.display_name,
+        buying: r.buy_rate ?? 0,
+        selling: r.sell_rate ?? 0,
+        change: r.change_rate ?? 0,
+      })),
+    [rates],
+  );
+
+  const filtered = items.filter(
+    (r) =>
+      r.code.toLowerCase().includes(search.toLowerCase()) ||
+      r.name.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  if (items.length === 0) {
+    return <EmptyState />;
+  }
+
+  return (
+    <div>
+      <SearchInput value={search} onChange={setSearch} />
+      <table className="w-full">
+        <thead>
+          <tr className="text-left text-xs text-slate-500 uppercase tracking-wider">
+            <th className="pb-3 font-medium">Tür</th>
+            <th className="pb-3 font-medium">Ad</th>
+            <th className="pb-3 font-medium text-right">Alış</th>
+            <th className="pb-3 font-medium text-right">Satış</th>
+            <th className="pb-3 font-medium text-right">Değişim</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {filtered.map((item, idx) => (
+            <motion.tr
+              key={item.code}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: idx * 0.03 }}
+              className="hover:bg-slate-50 transition-colors"
+            >
+              <td className="py-3">
+                <span className="font-mono font-bold text-slate-900">{item.code}</span>
+              </td>
+              <td className="py-3">
+                <span className="text-slate-700">{item.name}</span>
+              </td>
+              <td className="py-3 text-right">
+                <span className="font-mono text-slate-900">{item.buying.toFixed(2)}</span>
+              </td>
+              <td className="py-3 text-right">
+                <span className="font-mono text-slate-900">{item.selling.toFixed(2)}</span>
+              </td>
+              <td className="py-3 text-right">
+                <span
+                  className={`font-mono ${item.change >= 0 ? 'text-emerald-600' : 'text-red-600'}`}
+                >
+                  {item.change >= 0 ? '+' : ''}
+                  {item.change.toFixed(2)}%
+                </span>
+              </td>
+            </motion.tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function InterestRatesTable({ rates }: { rates: RawInterestRate[] | undefined }) {
+  const [search, setSearch] = useState('');
+
+  const items = useMemo(
+    () =>
+      (rates || []).map((r) => ({
+        code: r.rate_type,
+        name: r.display_name,
+        buying: r.avg_rate ?? 0,
+        selling: r.max_rate ?? 0,
+        change: 0,
+        min_rate: r.min_rate,
+        max_rate: r.max_rate,
+        term_months: r.term_months,
+        bank_count: r.bank_count,
+      })),
+    [rates],
+  );
+
+  const filtered = items.filter(
+    (r) =>
+      r.code.toLowerCase().includes(search.toLowerCase()) ||
+      r.name.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  if (items.length === 0) {
+    return <EmptyState />;
+  }
+
+  return (
+    <div>
+      <SearchInput value={search} onChange={setSearch} />
+      <table className="w-full">
+        <thead>
+          <tr className="text-left text-xs text-slate-500 uppercase tracking-wider">
+            <th className="pb-3 font-medium">Tür</th>
+            <th className="pb-3 font-medium">Ad</th>
+            <th className="pb-3 font-medium text-right">Ort. Oran</th>
+            <th className="pb-3 font-medium text-right">Min</th>
+            <th className="pb-3 font-medium text-right">Max</th>
+            <th className="pb-3 font-medium text-right">Banka</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {filtered.map((item, idx) => (
+            <motion.tr
+              key={item.code}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: idx * 0.03 }}
+              className="hover:bg-slate-50 transition-colors"
+            >
+              <td className="py-3">
+                <span className="font-mono font-bold text-slate-900">{item.code}</span>
+              </td>
+              <td className="py-3">
+                <span className="text-slate-700">
+                  {item.name}
+                  {item.term_months ? ` (${item.term_months} Ay)` : ''}
+                </span>
+              </td>
+              <td className="py-3 text-right">
+                <span className="font-mono text-slate-900">%{item.buying.toFixed(2)}</span>
+              </td>
+              <td className="py-3 text-right">
+                <span className="font-mono text-slate-500">
+                  %{item.min_rate?.toFixed(2) ?? '-'}
+                </span>
+              </td>
+              <td className="py-3 text-right">
+                <span className="font-mono text-slate-500">
+                  %{item.max_rate?.toFixed(2) ?? '-'}
+                </span>
+              </td>
+              <td className="py-3 text-right">
+                <span className="font-mono text-slate-500">{item.bank_count ?? '-'}</span>
+              </td>
+            </motion.tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function SearchInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="relative mb-4">
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+      <Input
+        placeholder="Ara..."
+        className="pl-9 w-64 rounded-lg"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="text-center py-12 text-slate-500">
+      <SearchX className="h-12 w-12 mx-auto mb-3 text-slate-300" />
+      <p>Veri bulunamadı. Kurları Güncelle butonuna tıklayarak verileri çekebilirsiniz.</p>
     </div>
   );
 }
@@ -194,7 +391,7 @@ export default function ExchangeRateManagement() {
                   <CardDescription>Güncel döviz alış-satış fiyatları</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <RateTable rates={rates?.exchangeRates} type="exchange" />
+                  <ExchangeRateTable rates={rates?.exchangeRates} />
                 </CardContent>
               </Card>
             </TabsContent>
@@ -208,7 +405,7 @@ export default function ExchangeRateManagement() {
                   <CardDescription>Güncel altın fiyatları</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <RateTable rates={rates?.goldPrices} type="gold" />
+                  <GoldPricesTable rates={rates?.goldPrices} />
                 </CardContent>
               </Card>
             </TabsContent>
@@ -222,7 +419,7 @@ export default function ExchangeRateManagement() {
                   <CardDescription>Güncel faiz oranları</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <RateTable rates={rates?.interestRates} type="interest" />
+                  <InterestRatesTable rates={rates?.interestRates} />
                 </CardContent>
               </Card>
             </TabsContent>

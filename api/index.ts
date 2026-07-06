@@ -271,6 +271,16 @@ function getLatestFetchedAt(rows: Array<Record<string, any>>): string | null {
   );
 }
 
+function buildTcmbUrl(date?: string): string {
+  if (!date) return 'https://www.tcmb.gov.tr/kurlar/today.xml';
+
+  const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) throw new Error('invalid_date_format');
+
+  const [, year, month, day] = match;
+  return `https://www.tcmb.gov.tr/kurlar/${year}${month}/${day}${month}${year}.xml`;
+}
+
 const ALLOWED_ORIGINS = [
   'https://financialcalcpro.vercel.app',
   'https://www.financialcalcpro.vercel.app',
@@ -3069,21 +3079,31 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    // POST /api/rates/refresh - trigger rate fetch (admin only)
+    // POST /api/rates/refresh - TCMB archive XML fetch for selected date (admin only)
     if (url === '/api/rates/refresh' && req.method === 'POST') {
       const auth = await requireAdminAuth(req);
       if (!auth) return res.status(401).json({ error: 'Unauthorized' });
 
+      const requestedDate = typeof req.body?.date === 'string' ? req.body.date.trim() : '';
+      if (!requestedDate || !/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
+        return res.status(400).json({ error: 'Lütfen geçerli bir tarih seçin.' });
+      }
+      const today = new Date().toISOString().split('T')[0];
+      if (requestedDate > today) {
+        return res.status(400).json({ error: 'Gelecek bir tarih seçemezsiniz.' });
+      }
+
       try {
         const sbAdmin = getSupabaseAdmin();
+        const now = new Date().toISOString();
+        const fetchedAt = `${requestedDate}T12:00:00.000+03:00`;
 
-        // Try fetching TCMB XML
-        const TCMB_URL = 'https://www.tcmb.gov.tr/kurlar/today.xml';
+        // Fetch TCMB archive XML
         let xmlData: string | null = null;
         try {
           const ctrl = new AbortController();
           const timeout = setTimeout(() => ctrl.abort(), 10000);
-          const response = await fetch(TCMB_URL, { signal: ctrl.signal });
+          const response = await fetch(buildTcmbUrl(requestedDate), { signal: ctrl.signal });
           clearTimeout(timeout);
           if (response.ok) xmlData = await response.text();
         } catch {}
@@ -3120,83 +3140,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           }
         }
 
-        // Use fallback if TCMB failed
         if (currencies.length === 0) {
-          currencies = [
-            {
-              currency_code: 'USD',
-              currency_name: 'ABD DOLARI',
-              unit: 1,
-              buy_rate: 32.8,
-              sell_rate: 32.95,
-              forex_buy: 32.85,
-              forex_sell: 32.91,
-            },
-            {
-              currency_code: 'EUR',
-              currency_name: 'EURO',
-              unit: 1,
-              buy_rate: 35.45,
-              sell_rate: 35.62,
-              forex_buy: 35.5,
-              forex_sell: 35.57,
-            },
-            {
-              currency_code: 'GBP',
-              currency_name: 'İNGİLİZ STERLİNİ',
-              unit: 1,
-              buy_rate: 41.1,
-              sell_rate: 41.4,
-              forex_buy: 41.2,
-              forex_sell: 41.3,
-            },
-            {
-              currency_code: 'CHF',
-              currency_name: 'İSVİÇRE FRANGI',
-              unit: 1,
-              buy_rate: 36.0,
-              sell_rate: 36.3,
-              forex_buy: 36.1,
-              forex_sell: 36.2,
-            },
-            {
-              currency_code: 'JPY',
-              currency_name: 'JAPON YENİ',
-              unit: 100,
-              buy_rate: 21.3,
-              sell_rate: 21.9,
-              forex_buy: 21.5,
-              forex_sell: 21.7,
-            },
-            {
-              currency_code: 'SAR',
-              currency_name: 'SUUDİ ARABİSTAN RİYALİ',
-              unit: 1,
-              buy_rate: 8.55,
-              sell_rate: 8.85,
-              forex_buy: 8.65,
-              forex_sell: 8.75,
-            },
-            {
-              currency_code: 'AED',
-              currency_name: 'BAE DİRHEMİ',
-              unit: 1,
-              buy_rate: 8.75,
-              sell_rate: 9.05,
-              forex_buy: 8.85,
-              forex_sell: 8.95,
-            },
-          ];
+          return res.json({
+            success: false,
+            source: 'tcmb',
+            error: 'selected_date_rates_not_found',
+          });
         }
-
-        const now = new Date().toISOString();
         const rows = currencies.map((c) => ({
           ...c,
           source_id: null,
           is_effective: true,
           fetched_at: now,
         }));
-
         // Deactivate old rates, insert new ones
         await sbAdmin
           .from('exchange_rates')
@@ -3216,7 +3172,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             buy_rate: 2470,
             sell_rate: 2490,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             gold_type: 'quarter',
@@ -3224,7 +3180,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             buy_rate: 4050,
             sell_rate: 4120,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             gold_type: 'half',
@@ -3232,7 +3188,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             buy_rate: 8100,
             sell_rate: 8240,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             gold_type: 'full',
@@ -3240,7 +3196,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             buy_rate: 16200,
             sell_rate: 16480,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             gold_type: 'republic',
@@ -3248,7 +3204,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             buy_rate: 16500,
             sell_rate: 16800,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             gold_type: 'ounce',
@@ -3256,7 +3212,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             buy_rate: 2380,
             sell_rate: 2390,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
         ]);
 
@@ -3275,7 +3231,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             term_months: 1,
             bank_count: 12,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             rate_type: 'mevduat',
@@ -3286,7 +3242,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             term_months: 3,
             bank_count: 12,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             rate_type: 'mevduat',
@@ -3297,7 +3253,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             term_months: 6,
             bank_count: 10,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             rate_type: 'mevduat',
@@ -3308,7 +3264,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             term_months: 12,
             bank_count: 10,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             rate_type: 'konut',
@@ -3318,7 +3274,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             max_rate: 3.29,
             bank_count: 8,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             rate_type: 'ihtiyac',
@@ -3328,7 +3284,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             max_rate: 4.49,
             bank_count: 10,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
           {
             rate_type: 'tasit',
@@ -3338,7 +3294,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             max_rate: 3.39,
             bank_count: 6,
             is_effective: true,
-            fetched_at: now,
+            fetched_at: fetchedAt,
           },
         ]);
 
@@ -3346,7 +3302,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         await sbAdmin
           .from('rate_sources')
           .update({
-            last_fetch_at: now,
+            last_fetch_at: fetchedAt,
             last_fetch_status: source,
             last_error: null,
           })

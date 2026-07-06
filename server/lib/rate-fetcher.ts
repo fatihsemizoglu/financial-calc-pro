@@ -435,46 +435,59 @@ export async function fetchAndStoreRates(): Promise<{
 export async function getCurrentRates() {
   const sb = getSupabase();
 
-  const [exchangeRes, goldRes, interestRes, sourceRes] = await Promise.all([
-    sb
-      .from('exchange_rates')
-      .select('*')
-      .eq('is_effective', true)
-      .order('currency_code', { ascending: true }),
-    sb
-      .from('gold_prices')
-      .select('*')
-      .eq('is_effective', true)
-      .order('gold_type', { ascending: true }),
-    sb
-      .from('interest_rates')
-      .select('*')
-      .eq('is_effective', true)
-      .order('rate_type', { ascending: true }),
-    sb
-      .from('rate_sources')
-      .select('last_fetch_at, last_fetch_status')
-      .eq('name', SOURCE_NAME)
-      .maybeSingle(),
-  ]);
+  let exchangeRates: any[] = [];
+  let goldPrices: any[] = [];
+  let interestRates: any[] = [];
+  let lastUpdate: string | null = null;
+  let source = 'never';
 
-  const sourceData = sourceRes.data as {
-    last_fetch_at: string | null;
-    last_fetch_status: string | null;
-  } | null;
+  try {
+    const [exchangeRes, goldRes, interestRes, sourceRes] = await Promise.all([
+      sb
+        .from('exchange_rates')
+        .select('*')
+        .eq('is_effective', true)
+        .order('currency_code', { ascending: true }),
+      sb
+        .from('gold_prices')
+        .select('*')
+        .eq('is_effective', true)
+        .order('gold_type', { ascending: true }),
+      sb
+        .from('interest_rates')
+        .select('*')
+        .eq('is_effective', true)
+        .order('rate_type', { ascending: true }),
+      sb
+        .from('rate_sources')
+        .select('last_fetch_at, last_fetch_status')
+        .eq('name', SOURCE_NAME)
+        .maybeSingle(),
+    ]);
 
-  const exchangeRates = (exchangeRes.data ?? []) as any[];
-  const goldPrices = (goldRes.data ?? []) as any[];
-  const interestRates = (interestRes.data ?? []) as any[];
-  const lastUpdate = sourceData?.last_fetch_at ?? null;
-  const source = sourceData?.last_fetch_status ?? 'never';
+    const sourceData = sourceRes.data as {
+      last_fetch_at: string | null;
+      last_fetch_status: string | null;
+    } | null;
+
+    exchangeRates = (exchangeRes.data ?? []) as any[];
+    goldPrices = (goldRes.data ?? []) as any[];
+    interestRates = (interestRes.data ?? []) as any[];
+    lastUpdate = sourceData?.last_fetch_at ?? null;
+    source = sourceData?.last_fetch_status ?? 'never';
+  } catch (err) {
+    logger.warn(
+      '[RateFetcher] DB query failed, using fallback:',
+      err instanceof Error ? err.message : err,
+    );
+  }
 
   // If DB has data, return it
   if (exchangeRates.length > 0 || goldPrices.length > 0 || interestRates.length > 0) {
     return { lastUpdate, source, exchangeRates, goldPrices, interestRates };
   }
 
-  // DB empty — return fallback data so the admin UI always works
+  // DB empty or error — return fallback data so the admin UI always works
   const fallbackCurrencies = FALLBACK_RATES.currencies.map((c) => ({
     currency_code: c.currencyCode,
     currency_name: c.currencyName,

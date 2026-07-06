@@ -12,7 +12,7 @@ import {
   getOccurrencesInYear,
   getPeriodLabel,
   getPeriodFilter,
-} from '../shared/tax-calendar-data';
+} from '../shared/tax-calendar-data.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

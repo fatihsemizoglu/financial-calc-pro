@@ -309,7 +309,7 @@ function setCorsHeaders(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   } else if (!origin) {
     // No origin header (server-to-server requests)
-    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGINS[0]);
+    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGINS[0] ?? '*');
   } else {
     // Unknown origin: do not reflect it when credentials are enabled.
     console.warn('[CORS] Request from unknown origin:', origin);

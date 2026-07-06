@@ -156,6 +156,8 @@ export class QueryCacheManager {
   private readonly BACKUP_KEY = 'fc_query_cache_backup';
   private readonly MAX_BACKUPS = 3;
   private readonly CACHE_TTL = 1000 * 60 * 60; // 1 hour
+  private readonly MAX_CACHE_CHARS = 1_500_000; // Keep well below browser localStorage quota
+  private readonly MAX_QUERY_CACHE_ITEMS = 30;
 
   static getInstance(): QueryCacheManager {
     if (!QueryCacheManager.instance) {
@@ -169,25 +171,53 @@ export class QueryCacheManager {
    */
   async saveCache(cacheData: any): Promise<void> {
     try {
+      const safeCacheData = this.compactCacheData(cacheData);
       const timestamp = Date.now();
       const cacheRecord = {
-        data: cacheData,
+        data: safeCacheData,
         timestamp,
         version: '1.0.0',
-        checksum: this.calculateChecksum(JSON.stringify(cacheData)),
+        checksum: this.calculateChecksum(JSON.stringify(safeCacheData)),
       };
 
       // Create backup of existing cache
       await this.createBackup();
 
       // Save new cache as raw JSON (base64 increased size by ~33%)
-      const serialized = JSON.stringify(cacheRecord);
-      localStorage.setItem(this.CACHE_KEY, serialized);
+      const serialized = this.stripDataUrls(JSON.stringify(cacheRecord));
+
+      try {
+        localStorage.setItem(this.CACHE_KEY, serialized);
+      } catch (_quotaError) {
+        if (!this.isQuotaExceededError(quotaError)) {
+          throw quotaError;
+        }
+
+        // Cache persistence is optional. If quota is exceeded, drop backups and
+        // retry with a smaller cache. Never surface this as an app error.
+        localStorage.removeItem(this.BACKUP_KEY);
+        const smallerRecord = {
+          ...cacheRecord,
+          data: this.compactCacheData(safeCacheData, 10),
+          checksum: this.calculateChecksum(
+            JSON.stringify(this.compactCacheData(safeCacheData, 10)),
+          ),
+        };
+
+        try {
+          const smallerSerialized = this.stripDataUrls(JSON.stringify(smallerRecord));
+          localStorage.setItem(this.CACHE_KEY, smallerSerialized);
+        } catch {
+          localStorage.removeItem(this.CACHE_KEY);
+          console.warn('⚠️ Query cache skipped: localStorage quota exceeded');
+          return;
+        }
+      }
 
       console.log('💾 Query cache saved with backup');
-    } catch (error) {
-      console.error('❌ Failed to save query cache:', error);
-      throw error;
+    } catch (_error) {
+      // Persistent cache is a performance optimization; it must not break the app.
+      console.warn('⚠️ Query cache save skipped:', error);
     }
   }
 
@@ -308,10 +338,7 @@ export class QueryCacheManager {
         // Quota exceeded: drop oldest backups and retry once
         if (limitedBackups.length > 1) {
           try {
-            localStorage.setItem(
-              this.BACKUP_KEY,
-              JSON.stringify(limitedBackups.slice(0, 1)),
-            );
+            localStorage.setItem(this.BACKUP_KEY, JSON.stringify(limitedBackups.slice(0, 1)));
           } catch {
             // Still too large: clear backup silently
             localStorage.removeItem(this.BACKUP_KEY);
@@ -331,6 +358,53 @@ export class QueryCacheManager {
    */
   private stripDataUrls(input: string): string {
     return input.replace(/data:[a-zA-Z0-9+/.-]+;base64,[A-Za-z0-9+/=]+/g, 'data:');
+  }
+
+  /**
+   * Keep only cache entries that are safe and useful to persist. This prevents
+   * large responses, uploaded images, report payloads, and admin/private data
+   * from exhausting localStorage.
+   */
+  private compactCacheData(cacheData: any, maxItems = this.MAX_QUERY_CACHE_ITEMS): any[] {
+    if (!Array.isArray(cacheData)) return [];
+
+    const compacted: any[] = [];
+    for (const entry of cacheData) {
+      if (!entry?.queryKey || !entry?.state) continue;
+
+      const queryKeyText = JSON.stringify(entry.queryKey);
+      if (
+        queryKeyText.includes('/api/admin') ||
+        queryKeyText.includes('/api/media') ||
+        queryKeyText.includes('/api/comments') ||
+        queryKeyText.includes('/api/feedback')
+      ) {
+        continue;
+      }
+
+      const serializedEntry = this.stripDataUrls(JSON.stringify(entry));
+      if (serializedEntry.length > this.MAX_CACHE_CHARS / 5) {
+        continue;
+      }
+
+      compacted.push(JSON.parse(serializedEntry));
+      if (compacted.length >= maxItems) break;
+    }
+
+    let serialized = JSON.stringify(compacted);
+    while (serialized.length > this.MAX_CACHE_CHARS && compacted.length > 0) {
+      compacted.pop();
+      serialized = JSON.stringify(compacted);
+    }
+
+    return compacted;
+  }
+
+  private isQuotaExceededError(error: unknown): boolean {
+    return (
+      error instanceof DOMException &&
+      (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED')
+    );
   }
 
   /**

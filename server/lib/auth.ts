@@ -147,17 +147,19 @@ export async function createRefreshToken(userId: string, req?: any): Promise<str
     jwtid: crypto.randomBytes(16).toString('hex'),
   });
 
-  // Store token in DB for revocation tracking
+  // Store token in DB for revocation tracking (requires service role)
   try {
-    const sb = getSupabase();
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
-    await sb.from('refresh_tokens').insert({
-      id: crypto.randomUUID(),
-      userId,
-      token,
-      expiresAt,
-      userAgent: req?.headers?.['user-agent'] || null,
-      ipAddress: req?.ip || null,
+    await runWithServiceRole(async () => {
+      const sb = getSupabase();
+      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+      await sb.from('refresh_tokens').insert({
+        id: crypto.randomUUID(),
+        userId,
+        token,
+        expiresAt,
+        userAgent: req?.headers?.['user-agent'] || null,
+        ipAddress: req?.ip || null,
+      });
     });
   } catch (e) {
     logger.error('Failed to store refresh token:', e);

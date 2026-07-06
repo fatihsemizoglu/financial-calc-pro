@@ -275,6 +275,10 @@ export const auth = {
 
   getSession: async () => {
     try {
+      // Avoid an expected 401 request (and noisy browser console message)
+      // when there is clearly no client-side access token to check.
+      if (!getAccessToken()) return null;
+
       const response = await fetch(`${API_BASE_URL}/auth/me`, {
         headers: getAuthHeaders(),
         credentials: 'include',

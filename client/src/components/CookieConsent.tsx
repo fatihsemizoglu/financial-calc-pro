@@ -133,7 +133,7 @@ export function CookieConsent() {
 
       {/* Banner */}
       <div
-        className={`relative w-full bg-white border-t border-slate-200 shadow-[0_-8px_30px_-6px_rgba(0,0,0,0.12)] transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`relative w-full bg-white border-t border-slate-200 shadow-[0_-8px_30px_-6px_rgba(0,0,0,0.12)] transition-all duration-400 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-full'
         }`}
         role="dialog"

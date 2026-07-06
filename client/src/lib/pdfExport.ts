@@ -5,21 +5,78 @@ interface PdfExportOptions {
   results?: Record<string, number | string>;
   url?: string;
   amortization?: { label: string; value: string | number }[][];
+  /** Optional custom company name (defaults to "FinancialCalcPro") */
+  companyName?: string;
+  /** Optional logo image URL (will be drawn in header) */
+  logoUrl?: string;
+  /** Optional custom brand color as hex string (defaults to "#10b981") */
+  brandColor?: string;
+  /** Whether to show "FinancialCalcPro" watermark in footer (default true) */
+  showWatermark?: boolean;
 }
 
-const BRAND = {
-  primary: [16, 185, 129] as [number, number, number],
-  primaryDark: [5, 150, 105] as [number, number, number],
-  accent: [59, 130, 246] as [number, number, number],
-  bg: [245, 247, 250] as [number, number, number],
-  bgLight: [249, 250, 251] as [number, number, number],
-  text: [30, 30, 30] as [number, number, number],
-  textMuted: [100, 100, 100] as [number, number, number],
-  border: [220, 220, 220] as [number, number, number],
-};
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const num = parseInt(clean, 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function getBrand(hex?: string) {
+  const primary = hex ? hexToRgb(hex) : ([16, 185, 129] as [number, number, number]);
+  const darken = (c: number) => Math.max(0, c - 40);
+  return {
+    primary: primary as [number, number, number],
+    primaryDark: primary.map(darken) as [number, number, number],
+    accent: [59, 130, 246] as [number, number, number],
+    bg: [245, 247, 250] as [number, number, number],
+    bgLight: [249, 250, 251] as [number, number, number],
+    text: [30, 30, 30] as [number, number, number],
+    textMuted: [100, 100, 100] as [number, number, number],
+    border: [220, 220, 220] as [number, number, number],
+  };
+}
+
+async function loadLogoImage(logoUrl: string): Promise<string | null> {
+  try {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const loaded = new Promise<string>((resolve, reject) => {
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(img, 0, 0);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.onerror = reject;
+    });
+    const timeout = new Promise<null>((_, reject) =>
+      setTimeout(() => reject(new Error('timeout')), 5000),
+    );
+    img.src = logoUrl;
+    return await Promise.race([loaded, timeout]);
+  } catch {
+    return null;
+  }
+}
 
 export async function exportCalculationPdf(options: PdfExportOptions): Promise<void> {
-  const { title, description, fields, results, url, amortization } = options;
+  const {
+    title,
+    description,
+    fields,
+    results,
+    url,
+    amortization,
+    companyName,
+    logoUrl,
+    brandColor,
+    showWatermark,
+  } = options;
+  const BRAND = getBrand(brandColor);
+  const brandName = companyName || 'FinancialCalcPro';
+  const hasLogo = logoUrl && logoUrl.length > 0;
 
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([
     import('jspdf'),
@@ -47,7 +104,27 @@ export async function exportCalculationPdf(options: PdfExportOptions): Promise<v
   // Brand name + date row
   pdf.setFontSize(9);
   pdf.setTextColor(...BRAND.textMuted);
-  pdf.text('FinancialCalcPro', margin, cursorY);
+
+  // Draw logo if provided
+  let logoDataUrl: string | null = null;
+  if (hasLogo) {
+    logoDataUrl = await loadLogoImage(logoUrl!);
+  }
+
+  if (logoDataUrl) {
+    try {
+      pdf.addImage(logoDataUrl, 'PNG', margin, cursorY - 7, 18, 9);
+    } catch {
+      logoDataUrl = null;
+    }
+  }
+
+  if (!logoDataUrl) {
+    pdf.text(brandName, margin, cursorY);
+  } else {
+    pdf.text(brandName, margin + 21, cursorY);
+  }
+
   const dateStr = new Date().toLocaleDateString('tr-TR', {
     year: 'numeric',
     month: 'long',
@@ -260,7 +337,11 @@ export async function exportCalculationPdf(options: PdfExportOptions): Promise<v
 
     pdf.setFontSize(8);
     pdf.setTextColor(...BRAND.textMuted);
-    pdf.text('FinancialCalcPro - Finansal Hesaplama Araclari', margin, footerY);
+    pdf.text(
+      showWatermark !== false ? `${brandName} - Profesyonel Finansal Analiz Raporu` : brandName,
+      margin,
+      footerY,
+    );
 
     // Page number
     pdf.text(`${i} / ${totalPages}`, pageWidth / 2, footerY, { align: 'center' });

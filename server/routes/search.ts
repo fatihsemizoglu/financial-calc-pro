@@ -1,5 +1,7 @@
 import { type Express, type Request, type Response } from 'express';
 import { getSupabase } from '../database';
+import { logger } from '../lib/logger.js';
+import { errorResponse } from '../lib/error-handler';
 
 export interface SearchResult {
   id: string;
@@ -358,8 +360,8 @@ export function registerSearchRoutes(app: Express): void {
 
       return res.json(response);
     } catch (error) {
-      console.error('Search error:', error);
-      return res.status(500).json({ error: 'Search failed' });
+      logger.error('Search error:', error instanceof Error ? error.message : String(error));
+      return res.status(500).json(errorResponse('SEARCH_FAILED', 'Search failed'));
     }
   });
 

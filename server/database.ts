@@ -51,7 +51,14 @@ if (!supabaseUrl || !supabaseKey) {
 const supabaseContext = new AsyncLocalStorage<SupabaseClient>();
 
 export function getSupabase(): SupabaseClient {
-  return supabaseContext.getStore() ?? SupabasePool.getInstance();
+  const client = supabaseContext.getStore();
+  if (!client) {
+    throw new Error(
+      'No request-scoped Supabase client found. ' +
+        'Make sure bindSupabaseClient middleware is active or wrap the call with runWithServiceRole().',
+    );
+  }
+  return client;
 }
 
 /**
@@ -89,6 +96,21 @@ export function createSupabaseClient(authToken?: string): SupabaseClient {
  */
 export function runWithSupabase<T>(client: SupabaseClient, callback: () => T): T {
   return supabaseContext.run(client, callback);
+}
+
+/**
+ * Get the service-role Supabase client directly (for background workers, seeding, etc.)
+ */
+export function getServiceRoleClient(): SupabaseClient {
+  return SupabasePool.getInstance();
+}
+
+/**
+ * Execute a callback with the service-role context, so that `getSupabase()`
+ * returns a client with full database privileges (bypasses RLS).
+ */
+export function runWithServiceRole<T>(callback: () => T): T {
+  return supabaseContext.run(SupabasePool.getInstance(), callback);
 }
 
 export async function testConnection(retries = 3): Promise<boolean> {

@@ -69,7 +69,10 @@ describe('authMiddleware', () => {
 
       await requireAuth(req, res, next);
       expect(res.status).toHaveBeenCalledWith(401);
-      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'NO_TOKEN' }));
+      expect(res.json).toHaveBeenCalledWith({
+        success: false,
+        error: { code: 'NO_TOKEN', message: 'Authentication required' },
+      });
       expect(next).not.toHaveBeenCalled();
     });
 
@@ -163,7 +166,10 @@ describe('authMiddleware', () => {
 
       await requireAuth(req, res, next);
       expect(res.status).toHaveBeenCalledWith(401);
-      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'INVALID_TOKEN' }));
+      expect(res.json).toHaveBeenCalledWith({
+        success: false,
+        error: { code: 'INVALID_TOKEN', message: 'Invalid or expired token' },
+      });
     });
 
     it('should use admin role as default when metadata is missing', async () => {
@@ -214,7 +220,10 @@ describe('authMiddleware', () => {
 
       await requireAuth(req, res, next);
       expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'AUTH_ERROR' }));
+      expect(res.json).toHaveBeenCalledWith({
+        success: false,
+        error: { code: 'AUTH_ERROR', message: 'Authentication service error' },
+      });
     });
   });
 
@@ -247,7 +256,10 @@ describe('authMiddleware', () => {
 
       requireRole('admin', 'editor')(req, res, next);
       expect(res.status).toHaveBeenCalledWith(403);
-      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'INSUFFICIENT_ROLE' }));
+      expect(res.json).toHaveBeenCalledWith({
+        success: false,
+        error: { code: 'INSUFFICIENT_ROLE', message: 'Insufficient permissions' },
+      });
     });
   });
 
@@ -290,9 +302,14 @@ describe('authMiddleware', () => {
       // Editor doesn't have 'write:users' permission
       requirePermission('write:users')(req, res, next);
       expect(res.status).toHaveBeenCalledWith(403);
-      expect(res.json).toHaveBeenCalledWith(
-        expect.objectContaining({ code: 'INSUFFICIENT_PERMISSION' }),
-      );
+      expect(res.json).toHaveBeenCalledWith({
+        success: false,
+        error: {
+          code: 'INSUFFICIENT_PERMISSION',
+          message: 'Insufficient permissions',
+          details: { required: ['write:users'] },
+        },
+      });
     });
 
     it('should reject viewer with insufficient permissions', () => {

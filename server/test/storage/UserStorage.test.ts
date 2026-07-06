@@ -65,7 +65,7 @@ describe('UserStorage', () => {
     storage = new UserStorage();
   });
 
-  describe('parseUserRow', () => {
+  describe('parseInternalUserRow', () => {
     it('should parse a standard user row', () => {
       const row = {
         id: 'u-1',
@@ -84,7 +84,7 @@ describe('UserStorage', () => {
         email_verified: true,
         verification_token: null,
       };
-      const result = (storage as any).parseUserRow(row);
+      const result = (storage as any).parseInternalUserRow(row);
       expect(result.id).toBe('u-1');
       expect(result.username).toBe('admin');
       expect(result.email).toBe('admin@example.com');
@@ -105,7 +105,7 @@ describe('UserStorage', () => {
         is_active: true,
         created_at: '2025-01-01T00:00:00Z',
       };
-      const result = (storage as any).parseUserRow(row);
+      const result = (storage as any).parseInternalUserRow(row);
       expect(result.role).toBe('user');
     });
 
@@ -116,7 +116,7 @@ describe('UserStorage', () => {
         role: 'admin',
         created_at: '2025-01-01T00:00:00Z',
       };
-      const result = (storage as any).parseUserRow(row);
+      const result = (storage as any).parseInternalUserRow(row);
       expect(result.isActive).toBe(true);
     });
 
@@ -127,7 +127,7 @@ describe('UserStorage', () => {
         role: 'admin',
         created_at: '2025-01-01T00:00:00Z',
       };
-      const result = (storage as any).parseUserRow(row);
+      const result = (storage as any).parseInternalUserRow(row);
       expect(result.emailVerified).toBe(false);
     });
 
@@ -141,7 +141,7 @@ describe('UserStorage', () => {
         updated_at: null,
         reset_token_expiry: null,
       };
-      const result = (storage as any).parseUserRow(row);
+      const result = (storage as any).parseInternalUserRow(row);
       expect(result.lastLogin).toBeNull();
       expect(result.createdAt).toBeNull();
       expect(result.updatedAt).toBeNull();
@@ -179,7 +179,7 @@ describe('UserStorage', () => {
   });
 
   describe('getUserByUsername', () => {
-    it('should query by username and return user', async () => {
+    it('should query by username and return user with safe columns only', async () => {
       const chain = buildQueryChain({
         data: {
           id: 'u-1',
@@ -195,6 +195,8 @@ describe('UserStorage', () => {
 
       const result = await storage.getUserByUsername('admin');
       expect(result?.username).toBe('admin');
+      expect(result?.passwordHash).toBeNull();
+      expect(result?.salt).toBeNull();
       expect(chain.eq).toHaveBeenCalledWith('username', 'admin');
     });
   });

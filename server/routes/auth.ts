@@ -14,6 +14,7 @@ import {
   createRefreshToken,
   verifyRefreshToken,
   updateUserPassword as authUpdateUserPassword,
+  getUserByUsernameWithPassword,
 } from '../lib/auth';
 import {
   signInWithSupabaseAuth,
@@ -63,7 +64,7 @@ export function registerAuthRoutes(app: Express) {
         }
 
         // ✅ STEP 2: Lookup user (without exposing info)
-        const user = await storage.getUserByUsername(username.trim());
+        const user = await getUserByUsernameWithPassword(username.trim());
         if (!user || user.role !== 'admin') {
           // Generic message - prevent user enumeration
           logger.warn(`⚠️ Failed admin login attempt for username: ${maskUsername(username)}`);

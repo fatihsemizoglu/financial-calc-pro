@@ -454,3 +454,164 @@ export const insertActivityLogSchema = z.object({
 });
 
 export type InsertActivityLog = z.infer<typeof insertActivityLogSchema>;
+
+// ===== NEWSLETTER (extended) =====
+export interface NewsletterSubscriber {
+  id: string;
+  email: string;
+  subscribedAt: string | null;
+  active: boolean | null;
+  unsubscribe_token: string | null;
+  unsubscribed_at: string | null;
+  metadata: Record<string, unknown> | null;
+  source: string | null;
+  tags: string[] | null;
+  updated_at: string | null;
+}
+
+export interface EmailQueueItem {
+  id: string;
+  status: string;
+  to_email: string;
+  subject: string;
+  html_body: string;
+  category: string | null;
+  reference_type: string | null;
+  reference_id: string | null;
+  priority: number;
+  max_retries: number;
+  retry_count: number;
+  last_error: string | null;
+  sent_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NewsletterCampaign {
+  id: string;
+  title: string;
+  subject: string;
+  html_template: string;
+  plain_text: string | null;
+  category: string;
+  tags: string[] | null;
+  scheduled_at: string | null;
+  sent_at: string | null;
+  status: string;
+  total_recipients: number;
+  success_count: number;
+  fail_count: number;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CampaignSend {
+  id: string;
+  campaign_id: string;
+  subscriber_id: string;
+  queue_item_id: string | null;
+  status: string;
+  opened_at: string | null;
+  clicked_at: string | null;
+  created_at: string;
+}
+
+export interface TaxReminder {
+  id: string;
+  tax_type: string;
+  display_name: string;
+  description: string | null;
+  reminder_days_before: number[];
+  period_type: string;
+  deadline_dates: string[];
+  auto_reminder_enabled: boolean;
+  icon: string | null;
+  color: string | null;
+  link: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaxReminderStatus {
+  tax: TaxReminder;
+  nextDeadline: string | null;
+  daysUntilDeadline: number | null;
+  periodLabel: string;
+  isUpcoming: boolean;
+  isOverdue: boolean;
+}
+
+// ===== RATE SOURCES =====
+export interface RateSource {
+  id: string;
+  name: string;
+  display_name: string;
+  base_url: string | null;
+  api_key_required: boolean;
+  is_active: boolean;
+  last_fetch_at: string | null;
+  last_fetch_status: string | null;
+  last_error: string | null;
+  fetch_count: number;
+  failure_count: number;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+// ===== EXCHANGE RATES =====
+export interface ExchangeRate {
+  id: string;
+  source_id: string | null;
+  currency_code: string;
+  currency_name: string | null;
+  unit: number;
+  buy_rate: number | null;
+  sell_rate: number | null;
+  forex_buy: number | null;
+  forex_sell: number | null;
+  change_rate: number | null;
+  update_type: string;
+  is_effective: boolean;
+  fetched_at: string;
+  created_at: string;
+}
+
+// ===== GOLD PRICES =====
+export interface GoldPrice {
+  id: string;
+  source_id: string | null;
+  gold_type: string;
+  display_name: string;
+  buy_rate: number | null;
+  sell_rate: number | null;
+  change_rate: number | null;
+  is_effective: boolean;
+  fetched_at: string;
+  created_at: string;
+}
+
+// ===== INTEREST RATES =====
+export interface InterestRate {
+  id: string;
+  source_id: string | null;
+  rate_type: string;
+  display_name: string;
+  min_rate: number | null;
+  max_rate: number | null;
+  avg_rate: number;
+  term_months: number | null;
+  bank_count: number | null;
+  is_effective: boolean;
+  fetched_at: string;
+  created_at: string;
+}
+
+// ===== RATES QUERY RESPONSE =====
+export interface RatesResponse {
+  lastUpdate: string | null;
+  source: string;
+  exchangeRates: ExchangeRate[];
+  goldPrices: GoldPrice[];
+  interestRates: InterestRate[];
+}

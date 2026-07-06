@@ -73,9 +73,11 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
   if (!token) {
     res.status(401).json({
-      error: 'Unauthorized',
-      message: 'Authentication required',
-      code: 'NO_TOKEN',
+      success: false,
+      error: {
+        code: 'NO_TOKEN',
+        message: 'Authentication required',
+      },
     });
     return;
   }
@@ -100,9 +102,11 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
     if (authError || !user) {
       res.status(401).json({
-        error: 'Unauthorized',
-        message: 'Invalid or expired token',
-        code: 'INVALID_TOKEN',
+        success: false,
+        error: {
+          code: 'INVALID_TOKEN',
+          message: 'Invalid or expired token',
+        },
       });
       return;
     }
@@ -116,9 +120,11 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     next();
   } catch {
     res.status(500).json({
-      error: 'Internal Server Error',
-      message: 'Authentication service error',
-      code: 'AUTH_ERROR',
+      success: false,
+      error: {
+        code: 'AUTH_ERROR',
+        message: 'Authentication service error',
+      },
     });
   }
 }
@@ -137,9 +143,11 @@ export function requireRole(...allowedRoles: string[]) {
 
     if (!allowedRoles.includes(authReq.user.role)) {
       res.status(403).json({
-        error: 'Forbidden',
-        message: 'Insufficient permissions',
-        code: 'INSUFFICIENT_ROLE',
+        success: false,
+        error: {
+          code: 'INSUFFICIENT_ROLE',
+          message: 'Insufficient permissions',
+        },
       });
       return;
     }
@@ -173,10 +181,12 @@ export function requirePermission(...requiredPermissions: string[]) {
 
     if (!hasPermission) {
       res.status(403).json({
-        error: 'Forbidden',
-        message: 'Insufficient permissions',
-        code: 'INSUFFICIENT_PERMISSION',
-        required: requiredPermissions,
+        success: false,
+        error: {
+          code: 'INSUFFICIENT_PERMISSION',
+          message: 'Insufficient permissions',
+          details: { required: requiredPermissions },
+        },
       });
       return;
     }

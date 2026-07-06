@@ -5,6 +5,21 @@
 
 import { ZodError } from 'zod';
 
+interface SupabaseErrorLike {
+  code?: string;
+  message?: string;
+  statusCode?: number;
+}
+
+function isSupabaseErrorLike(err: unknown): err is SupabaseErrorLike {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    (('code' in err && typeof (err as SupabaseErrorLike).code === 'string') ||
+      ('message' in err && typeof (err as SupabaseErrorLike).message === 'string'))
+  );
+}
+
 export class AppError extends Error {
   constructor(
     public readonly statusCode: number,
@@ -68,16 +83,39 @@ export class InternalServerError extends AppError {
 }
 
 /**
- * Handle errors and return standardized response
+ * Build a standardized API error payload.
+ * All API error responses follow `{ success: false, error: { code, message, details } }`.
+ */
+export function errorResponse(code: string, message: string, details?: unknown) {
+  const response: {
+    success: false;
+    error: { code: string; message: string; details?: unknown };
+  } = {
+    success: false,
+    error: { code, message },
+  };
+  if (details !== undefined) {
+    response.error.details = details;
+  }
+  return response;
+}
+
+/**
+ * Handle errors and return standardized response.
  */
 export function handleError(err: unknown) {
   if (err instanceof AppError) {
     return {
       statusCode: err.statusCode,
       body: {
-        error: err.message,
-        code: err.code,
-        ...(process.env.NODE_ENV === 'development' && err.details ? { details: err.details } : {}),
+        success: false,
+        error: {
+          code: err.code,
+          message: err.message,
+          ...(process.env.NODE_ENV === 'development' && err.details
+            ? { details: err.details }
+            : {}),
+        },
       },
     };
   }
@@ -86,9 +124,12 @@ export function handleError(err: unknown) {
     return {
       statusCode: 400,
       body: {
-        error: 'Validation error',
-        code: 'VALIDATION_ERROR',
-        details: err.errors.map((e) => ({ path: e.path.join('.'), message: e.message })),
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Validation error',
+          details: err.errors.map((e) => ({ path: e.path.join('.'), message: e.message })),
+        },
       },
     };
   }
@@ -97,9 +138,12 @@ export function handleError(err: unknown) {
     return {
       statusCode: 500,
       body: {
-        error: 'Internal server error',
-        code: 'INTERNAL_ERROR',
-        ...(process.env.NODE_ENV === 'development' ? { message: err.message } : {}),
+        success: false,
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: 'Internal server error',
+          ...(process.env.NODE_ENV === 'development' ? { details: err.message } : {}),
+        },
       },
     };
   }
@@ -107,10 +151,76 @@ export function handleError(err: unknown) {
   return {
     statusCode: 500,
     body: {
-      error: 'Unknown error',
-      code: 'INTERNAL_ERROR',
+      success: false,
+      error: {
+        code: 'INTERNAL_ERROR',
+        message: 'Unknown error',
+      },
     },
   };
+}
+
+/**
+ * Map a Supabase / PostgREST error to a standard AppError.
+ */
+export function mapSupabaseError(err: unknown): AppError {
+  if (!isSupabaseErrorLike(err)) {
+    return new InternalServerError();
+  }
+
+  const code = err.code ?? '';
+  const message = err.message ?? 'Database operation failed';
+
+  switch (code) {
+    case '23505':
+      return new ConflictError('Resource already exists');
+    case '23503':
+      return new ValidationError('Referenced resource does not exist');
+    case '42501':
+      return new AuthorizationError('Insufficient database privileges');
+    case 'PGRST116':
+    case 'PGRST117':
+      return new NotFoundError('Resource');
+    case '22P02':
+    case '23514':
+      return new ValidationError(message);
+    default:
+      return new InternalServerError(
+        process.env.NODE_ENV === 'development' ? message : 'Database operation failed',
+      );
+  }
+}
+
+/**
+ * Map a Supabase Auth or JWT error to a standard AppError.
+ */
+export function mapAuthError(err: unknown): AppError {
+  if (err instanceof AppError) {
+    return err;
+  }
+
+  if (err instanceof Error) {
+    const message = err.message.toLowerCase();
+    if (message.includes('expired') || err.name === 'TokenExpiredError') {
+      return new AuthenticationError('Token has expired');
+    }
+    if (
+      message.includes('invalid') ||
+      message.includes('malformed') ||
+      message.includes('signature') ||
+      err.name === 'JsonWebTokenError'
+    ) {
+      return new AuthenticationError('Invalid token');
+    }
+    if (message.includes('not before') || err.name === 'NotBeforeError') {
+      return new AuthenticationError('Token not yet valid');
+    }
+    if (message.includes('refresh') || err.name === 'AuthRetryableFetchError') {
+      return new AuthenticationError('Session refresh failed');
+    }
+  }
+
+  return new AuthenticationError();
 }
 
 /**

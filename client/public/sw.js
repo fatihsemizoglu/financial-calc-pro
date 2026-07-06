@@ -23,22 +23,26 @@ const PRECACHE_URLS = [
 // ── Install: pre-cache shell ──────────────────────────────────────────
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE)
+    caches
+      .open(STATIC_CACHE)
       .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
+      .then(() => self.skipWaiting()),
   );
 });
 
 // ── Activate: clean old caches ────────────────────────────────────────
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) =>
-      Promise.all(
-        cacheNames
-          .filter((name) => !name.endsWith(CACHE_VERSION))
-          .map((name) => caches.delete(name))
+    caches
+      .keys()
+      .then((cacheNames) =>
+        Promise.all(
+          cacheNames
+            .filter((name) => !name.endsWith(CACHE_VERSION))
+            .map((name) => caches.delete(name)),
+        ),
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -137,6 +141,94 @@ function isStaticAsset(pathname) {
   return /\.(js|css|woff2?|ttf|eot|svg|png|jpe?g|gif|webp|ico)(\?.*)?$/i.test(pathname);
 }
 
+// ── Push: receive push notifications ──────────────────────────────────
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+
+  try {
+    const data = event.data.json();
+    const {
+      title,
+      body,
+      icon,
+      badge,
+      tag,
+      url,
+      requireInteraction,
+      silent,
+      data: extraData,
+    } = data;
+
+    const options = {
+      body: body || '',
+      icon: icon || '/favicon.png',
+      badge: badge || '/favicon.png',
+      tag: tag || 'default',
+      data: {
+        url: url || '/',
+        ...(extraData || {}),
+      },
+      requireInteraction: requireInteraction || false,
+      silent: silent || false,
+      vibrate: [200, 100, 200],
+      actions: [
+        {
+          action: 'open',
+          title: 'Görüntüle',
+        },
+        {
+          action: 'close',
+          title: 'Kapat',
+        },
+      ],
+    };
+
+    event.waitUntil(self.registration.showNotification(title || 'FinancialCalcPro', options));
+  } catch (err) {
+    console.error('[SW] Failed to parse push data:', err);
+    event.waitUntil(
+      self.registration.showNotification('FinancialCalcPro', {
+        body: 'Yeni bir bildirim var.',
+        icon: '/favicon.png',
+        badge: '/favicon.png',
+      }),
+    );
+  }
+});
+
+// ── Notification Click: handle user interaction ──────────────────────
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  const rawUrlToOpen = event.notification.data?.url || '/';
+  const urlToOpen = new URL(rawUrlToOpen, self.location.origin).href;
+
+  if (event.action === 'close') {
+    return;
+  }
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      // If a window tab already has the URL focused, focus it
+      for (const client of windowClients) {
+        if (client.url === urlToOpen && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      // Otherwise open a new window
+      if (clients.openWindow) {
+        return clients.openWindow(urlToOpen);
+      }
+    }),
+  );
+});
+
+// ── Notification Close: track when notification is dismissed ──────────
+self.addEventListener('notificationclose', (event) => {
+  // Could send analytics about dismissed notifications
+  console.log('[SW] Notification dismissed:', event.notification.tag);
+});
+
 // ── Message: manual cache management ──────────────────────────────────
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
@@ -144,9 +236,7 @@ self.addEventListener('message', (event) => {
   }
   if (event.data?.type === 'CLEAR_CACHES') {
     event.waitUntil(
-      caches.keys().then((names) =>
-        Promise.all(names.map((name) => caches.delete(name)))
-      )
+      caches.keys().then((names) => Promise.all(names.map((name) => caches.delete(name)))),
     );
   }
 });

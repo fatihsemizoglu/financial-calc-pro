@@ -27,6 +27,8 @@ const mockSupabaseChain = (result: { data: unknown; error: unknown }) => {
 
 vi.mock('../../database', () => ({
   getSupabase: vi.fn(),
+  runWithServiceRole: vi.fn((cb: any) => cb()),
+  getServiceRoleClient: vi.fn(),
 }));
 
 vi.mock('../../lib/auth', () => ({

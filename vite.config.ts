@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import dotenv from 'dotenv';
@@ -10,6 +10,33 @@ import { visualizer } from 'rollup-plugin-visualizer';
 dotenv.config({ path: `.env.${process.env.NODE_ENV}` });
 dotenv.config({ path: `.env.production` });
 dotenv.config({ path: `.env` });
+
+// Workaround for recharts@2.15.4 packaging bug: the npm package is missing
+// the entire es6/util/cursor/ directory while es6/component/Cursor.js imports from it.
+function rechartsCursorFix(): Plugin {
+  const cursorModuleNames = ['getCursorRectangle', 'getCursorPoints', 'getRadialCursorPoints'];
+  return {
+    name: 'recharts-cursor-fix',
+    enforce: 'pre',
+    resolveId(id, importer) {
+      if (!importer?.includes('recharts/es6/component/Cursor.js')) {
+        return null;
+      }
+      const name = cursorModuleNames.find((n) => id.includes(`util/cursor/${n}`) || id.endsWith(n));
+      if (name) {
+        return path.resolve(
+          import.meta.dirname,
+          'client',
+          'src',
+          'lib',
+          'recharts-cursor',
+          `${name}.ts`,
+        );
+      }
+      return null;
+    },
+  };
+}
 
 // Inject environment variables from process.env (set by Vercel) into Vite client
 function getDefineConfig() {
@@ -33,6 +60,7 @@ function getDefineConfig() {
 export default defineConfig({
   plugins: [
     react(),
+    rechartsCursorFix(),
     ...(process.env.NODE_ENV !== 'production' && process.env.REPL_ID !== undefined
       ? [
           await import('@replit/vite-plugin-cartographer').then((m) => m.cartographer()),

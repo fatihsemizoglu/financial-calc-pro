@@ -1,6 +1,6 @@
-import { useState, useMemo, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { Calculator, Search, X, Plus, GitCompare } from 'lucide-react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Calculator, Search, X, Plus, GitCompare, TrendingUp, TrendingDown } from 'lucide-react';
 import { SEO, Breadcrumb } from '@/components/EnhancedSEO';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Link } from 'wouter';
 import { useCalculationsPaginated } from '@/lib/apiQueries';
+import { useComparisonBasket } from '@/contexts/ComparisonBasketContext';
 import type { CalculationData } from '@/lib/api';
 
 const MAX_COMPARE = 3;
@@ -58,12 +59,43 @@ export default function Compare() {
   const [searchQuery, setSearchQuery] = useState('');
   const [formDataMap, setFormDataMap] = useState<Record<string, Record<string, string>>>({});
   const [resultsMap, setResultsMap] = useState<Record<string, Record<string, number | string>>>({});
+  const { items: basketItems } = useComparisonBasket();
 
   // Fetch calculations for the selector
   const { data: paginatedData } = useCalculationsPaginated(1, 100, {
     search: searchQuery || undefined,
   });
   const availableCalcs = paginatedData?.data || [];
+
+  // Load basket items into comparison on mount
+  const initialLoadDone = useRef(false);
+  useEffect(() => {
+    if (initialLoadDone.current || !paginatedData?.data || basketItems.length === 0) return;
+    initialLoadDone.current = true;
+    const allCalcs = paginatedData.data as CalculationData[];
+    basketItems.forEach((basketItem) => {
+      const match = allCalcs.find(
+        (c) => c.slug === basketItem.slug || String(c.id) === basketItem.slug,
+      );
+      if (
+        match &&
+        !selectedCalcs.some((c) => c.id === match.id) &&
+        selectedCalcs.length < MAX_COMPARE
+      ) {
+        setSelectedCalcs((prev) => [...prev, match]);
+        setFormDataMap((prev) => ({
+          ...prev,
+          [match.id]: basketItem.formData || {},
+        }));
+        if (basketItem.results && Object.keys(basketItem.results).length > 0) {
+          setResultsMap((prev) => ({
+            ...prev,
+            [match.id]: basketItem.results,
+          }));
+        }
+      }
+    });
+  }, [paginatedData?.data, basketItems, selectedCalcs]);
 
   const addCalculation = useCallback(
     (calc: CalculationData) => {
@@ -290,7 +322,7 @@ export default function Compare() {
               </Button>
             </div>
 
-            {/* Comparison Results Table */}
+            {/* Comparison Results Table with Diff Highlighting */}
             {allResultKeys.length > 0 && (
               <Card className="bg-white shadow-xl border-0 rounded-2xl overflow-hidden">
                 <div className="h-1.5 bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500" />
@@ -308,48 +340,107 @@ export default function Compare() {
                           <th className="text-left py-3 px-4 font-semibold text-slate-700">
                             Sonuç
                           </th>
-                          {selectedCalcs.map((calc) => (
+                          {selectedCalcs.map((calc, idx) => (
                             <th
                               key={calc.id}
                               className="text-center py-3 px-4 font-semibold text-slate-700"
                             >
-                              <span className="line-clamp-2 text-xs">{calc.title}</span>
+                              <span className="line-clamp-2 text-xs">
+                                {idx === 0 && selectedCalcs.length > 1 ? (
+                                  <span className="inline-flex items-center gap-1">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                                    {calc.title}
+                                  </span>
+                                ) : (
+                                  calc.title
+                                )}
+                              </span>
                             </th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
-                        {allResultKeys.map((key) => (
-                          <tr
-                            key={key}
-                            className="border-b border-slate-100 hover:bg-slate-50 transition-colors"
-                          >
-                            <td className="py-3 px-4 font-medium text-slate-600 capitalize">
-                              {key.replace(/_/g, ' ')}
-                            </td>
-                            {selectedCalcs.map((calc) => {
-                              const value = resultsMap[calc.id]?.[key];
-                              return (
-                                <td
-                                  key={calc.id}
-                                  className="py-3 px-4 text-center font-bold text-emerald-700"
-                                >
-                                  {value !== undefined
-                                    ? typeof value === 'number'
-                                      ? value.toLocaleString('tr-TR', {
-                                          minimumFractionDigits: 2,
-                                          maximumFractionDigits: 2,
-                                        })
-                                      : value
-                                    : '-'}
+                        <AnimatePresence>
+                          {allResultKeys.map((key) => {
+                            const values = selectedCalcs.map((calc) => resultsMap[calc.id]?.[key]);
+                            const numValues = values.filter(
+                              (v): v is number => typeof v === 'number',
+                            );
+                            const best = numValues.length > 0 ? Math.max(...numValues) : null;
+                            const worst = numValues.length > 0 ? Math.min(...numValues) : null;
+                            return (
+                              <motion.tr
+                                key={key}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ duration: 0.2 }}
+                                className="border-b border-slate-100 hover:bg-slate-50/50 transition-colors"
+                              >
+                                <td className="py-3 px-4 font-medium text-slate-600 capitalize">
+                                  {key.replace(/_/g, ' ')}
                                 </td>
-                              );
-                            })}
-                          </tr>
-                        ))}
+                                {selectedCalcs.map((calc) => {
+                                  const value = resultsMap[calc.id]?.[key];
+                                  const display =
+                                    value !== undefined
+                                      ? typeof value === 'number'
+                                        ? value.toLocaleString('tr-TR', {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2,
+                                          })
+                                        : value
+                                      : '-';
+                                  const isBest =
+                                    typeof value === 'number' &&
+                                    best !== null &&
+                                    value === best &&
+                                    numValues.length > 1;
+                                  const isWorst =
+                                    typeof value === 'number' &&
+                                    worst !== null &&
+                                    value === worst &&
+                                    numValues.length > 1 &&
+                                    value !== best;
+                                  return (
+                                    <td
+                                      key={calc.id}
+                                      className={`py-3 px-4 text-center font-bold transition-colors ${
+                                        isBest
+                                          ? 'bg-emerald-50 text-emerald-700'
+                                          : isWorst
+                                            ? 'bg-red-50 text-red-700'
+                                            : 'text-slate-900'
+                                      }`}
+                                    >
+                                      <span className="inline-flex items-center gap-1">
+                                        {isBest && (
+                                          <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
+                                        )}
+                                        {isWorst && (
+                                          <TrendingDown className="h-3.5 w-3.5 text-red-500" />
+                                        )}
+                                        {display}
+                                      </span>
+                                    </td>
+                                  );
+                                })}
+                              </motion.tr>
+                            );
+                          })}
+                        </AnimatePresence>
                       </tbody>
                     </table>
                   </div>
+                  {selectedCalcs.length > 1 && (
+                    <div className="flex items-center justify-center gap-4 mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                      <span className="flex items-center gap-1">
+                        <TrendingUp className="h-3 w-3 text-emerald-500" /> En iyi değer
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <TrendingDown className="h-3 w-3 text-red-500" /> En düşük değer
+                      </span>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             )}

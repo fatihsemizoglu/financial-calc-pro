@@ -4,3 +4,30 @@ coverage/
 *.min.js
 *.config.js
 *.config.ts
+
+# Generated / third-party files
+*.wasm.js
+**/*.wasm.js
+sw.js
+client/public/sw.js
+
+# Supabase generated types
+supabase/functions/_shared/*.js
+
+# Utility / one-off scripts (not part of runtime app)
+test_*.js
+test-*.js
+check_*.js
+check-*.mjs
+create_admin*.js
+create-admin*.mjs
+migrate-*.js
+connect-db.js
+run-*.js
+download-*.js
+fix_*.cjs
+update_admin*.cjs
+tcp-test.*
+test.json
+extract-html.js
+migrate_custom_html.js

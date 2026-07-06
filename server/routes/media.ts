@@ -9,6 +9,7 @@ import fsPromises from 'fs/promises';
 import { randomUUID } from 'crypto';
 import { logger } from '../lib/logger.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
+import { errorResponse } from '../lib/error-handler';
 
 const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
 
@@ -84,6 +85,10 @@ export function registerMediaRoutes(app: Express) {
     fileFilter,
   });
 
+  // SECURITY NOTE: /uploads is served publicly. Uploaded files are accessible by URL
+  // without authentication. To restrict access, serve files through an authenticated
+  // /api/media/file/:filename endpoint instead of express.static, or wrap this
+  // middleware with requireAuth (may require frontend updates).
   app.use('/uploads', express.static(uploadDir));
   app.use('/uploads/calculations', express.static(calculationsUploadDir));
 
@@ -96,7 +101,7 @@ export function registerMediaRoutes(app: Express) {
         const mediaList = await storage.getAllMedia();
         return res.json(mediaList);
       } catch (error) {
-        return res.status(500).json({ error: 'Failed to fetch media' });
+        return res.status(500).json(errorResponse('MEDIA_FETCH_FAILED', 'Failed to fetch media'));
       }
     }),
   );
@@ -108,7 +113,7 @@ export function registerMediaRoutes(app: Express) {
     asyncHandler(async (req: Request, res: Response) => {
       try {
         if (!req.file) {
-          return res.status(400).json({ error: 'No file uploaded' });
+          return res.status(400).json(errorResponse('NO_FILE_UPLOADED', 'No file uploaded'));
         }
 
         const mediaData = {
@@ -123,7 +128,7 @@ export function registerMediaRoutes(app: Express) {
         return res.status(201).json(newMedia);
       } catch (error) {
         logger.error('Upload error:', error);
-        return res.status(500).json({ error: 'Failed to upload file' });
+        return res.status(500).json(errorResponse('FILE_UPLOAD_FAILED', 'Failed to upload file'));
       }
     }),
   );
@@ -135,16 +140,16 @@ export function registerMediaRoutes(app: Express) {
       try {
         const mediaId = req.params.id!;
         if (!mediaId) {
-          return res.status(400).json({ error: 'Media ID is required' });
+          return res.status(400).json(errorResponse('MEDIA_ID_REQUIRED', 'Media ID is required'));
         }
         const success = await storage.deleteMedia(mediaId);
         if (success) {
           return res.json({ success: true });
         } else {
-          return res.status(404).json({ error: 'Media not found' });
+          return res.status(404).json(errorResponse('NOT_FOUND', 'Media not found'));
         }
       } catch (error) {
-        return res.status(500).json({ error: 'Failed to delete media' });
+        return res.status(500).json(errorResponse('MEDIA_DELETE_FAILED', 'Failed to delete media'));
       }
     }),
   );
@@ -158,7 +163,7 @@ export function registerMediaRoutes(app: Express) {
         const mediaList = await storage.getAllMedia();
         return res.json(mediaList);
       } catch (error) {
-        return res.status(500).json({ error: 'Failed to fetch media' });
+        return res.status(500).json(errorResponse('MEDIA_FETCH_FAILED', 'Failed to fetch media'));
       }
     }),
   );
@@ -170,7 +175,7 @@ export function registerMediaRoutes(app: Express) {
     asyncHandler(async (req: Request, res: Response) => {
       try {
         if (!req.file) {
-          return res.status(400).json({ error: 'No file uploaded' });
+          return res.status(400).json(errorResponse('NO_FILE_UPLOADED', 'No file uploaded'));
         }
 
         const mediaData = {
@@ -185,7 +190,7 @@ export function registerMediaRoutes(app: Express) {
         return res.status(201).json(newMedia);
       } catch (error) {
         logger.error('Upload error:', error);
-        return res.status(500).json({ error: 'Failed to upload file' });
+        return res.status(500).json(errorResponse('FILE_UPLOAD_FAILED', 'Failed to upload file'));
       }
     }),
   );
@@ -197,11 +202,11 @@ export function registerMediaRoutes(app: Express) {
       try {
         const success = await storage.deleteMedia(req.params.id!);
         if (!success) {
-          return res.status(404).json({ error: 'Media not found' });
+          return res.status(404).json(errorResponse('NOT_FOUND', 'Media not found'));
         }
         return res.json({ success: true });
       } catch (error) {
-        return res.status(500).json({ error: 'Failed to delete media' });
+        return res.status(500).json(errorResponse('MEDIA_DELETE_FAILED', 'Failed to delete media'));
       }
     }),
   );
@@ -216,10 +221,12 @@ export function registerMediaRoutes(app: Express) {
         const { calculationId, altText, caption } = req.body;
 
         if (!req.file) {
-          return res.status(400).json({ error: 'Dosya yüklenemedi' });
+          return res.status(400).json(errorResponse('NO_FILE_UPLOADED', 'Dosya yüklenemedi'));
         }
         if (!calculationId) {
-          return res.status(400).json({ error: 'Hesaplama ID gerekli' });
+          return res
+            .status(400)
+            .json(errorResponse('CALCULATION_ID_REQUIRED', 'Hesaplama ID gerekli'));
         }
 
         const baseUrl = process.env.BASE_URL || `https://financialcalcpro.vercel.app`;
@@ -263,7 +270,9 @@ export function registerMediaRoutes(app: Express) {
         return res.json({ success: true, image: newImage });
       } catch (error) {
         logger.error('Calculation image upload error:', error);
-        return res.status(500).json({ error: 'Failed to upload calculation image' });
+        return res
+          .status(500)
+          .json(errorResponse('CALC_IMAGE_UPLOAD_FAILED', 'Failed to upload calculation image'));
       }
     }),
   );
@@ -276,7 +285,9 @@ export function registerMediaRoutes(app: Express) {
         const { calculationId, url, altText, caption } = req.body;
 
         if (!calculationId || !url) {
-          return res.status(400).json({ error: 'Hesaplama ID ve URL gerekli' });
+          return res
+            .status(400)
+            .json(errorResponse('MISSING_CALCULATION_ID_OR_URL', 'Hesaplama ID ve URL gerekli'));
         }
 
         const sb = getSupabase();
@@ -318,7 +329,11 @@ export function registerMediaRoutes(app: Express) {
         return res.json({ success: true, image: newImage });
       } catch (error) {
         logger.error('Calculation image URL upload error:', error);
-        return res.status(500).json({ error: 'Failed to add calculation image from URL' });
+        return res
+          .status(500)
+          .json(
+            errorResponse('CALC_IMAGE_URL_ADD_FAILED', 'Failed to add calculation image from URL'),
+          );
       }
     }),
   );
@@ -332,7 +347,9 @@ export function registerMediaRoutes(app: Express) {
         const sb = getSupabase();
 
         if (!calculationId) {
-          return res.status(400).json({ error: 'Hesaplama ID gerekli' });
+          return res
+            .status(400)
+            .json(errorResponse('CALCULATION_ID_REQUIRED', 'Hesaplama ID gerekli'));
         }
 
         const { data: images, error } = await sb
@@ -346,7 +363,9 @@ export function registerMediaRoutes(app: Express) {
         return res.json({ success: true, images });
       } catch (error) {
         logger.error('Get calculation images error:', error);
-        return res.status(500).json({ error: 'Failed to get calculation images' });
+        return res
+          .status(500)
+          .json(errorResponse('CALC_IMAGES_FETCH_FAILED', 'Failed to get calculation images'));
       }
     }),
   );
@@ -358,7 +377,7 @@ export function registerMediaRoutes(app: Express) {
       try {
         const { id } = req.params;
         if (!id) {
-          return res.status(400).json({ error: 'Görsel ID gerekli' });
+          return res.status(400).json(errorResponse('IMAGE_ID_REQUIRED', 'Görsel ID gerekli'));
         }
 
         const sb = getSupabase();
@@ -369,7 +388,7 @@ export function registerMediaRoutes(app: Express) {
           .single();
 
         if (!image) {
-          return res.status(404).json({ error: 'Görsel bulunamadı' });
+          return res.status(404).json(errorResponse('NOT_FOUND', 'Görsel bulunamadı'));
         }
 
         const filename = image.url.split('/').pop();
@@ -387,7 +406,9 @@ export function registerMediaRoutes(app: Express) {
         return res.json({ success: true });
       } catch (error) {
         logger.error('Delete calculation image error:', error);
-        return res.status(500).json({ error: 'Failed to delete calculation image' });
+        return res
+          .status(500)
+          .json(errorResponse('CALC_IMAGE_DELETE_FAILED', 'Failed to delete calculation image'));
       }
     }),
   );
@@ -399,7 +420,7 @@ export function registerMediaRoutes(app: Express) {
       try {
         const { id } = req.params;
         if (!id) {
-          return res.status(400).json({ error: 'Görsel ID gerekli' });
+          return res.status(400).json(errorResponse('IMAGE_ID_REQUIRED', 'Görsel ID gerekli'));
         }
 
         const sb = getSupabase();
@@ -410,7 +431,7 @@ export function registerMediaRoutes(app: Express) {
           .single();
 
         if (!image) {
-          return res.status(404).json({ error: 'Görsel bulunamadı' });
+          return res.status(404).json(errorResponse('NOT_FOUND', 'Görsel bulunamadı'));
         }
 
         await sb
@@ -423,7 +444,9 @@ export function registerMediaRoutes(app: Express) {
         return res.json({ success: true });
       } catch (error) {
         logger.error('Set main image error:', error);
-        return res.status(500).json({ error: 'Failed to set main image' });
+        return res
+          .status(500)
+          .json(errorResponse('MAIN_IMAGE_SET_FAILED', 'Failed to set main image'));
       }
     }),
   );
@@ -437,7 +460,7 @@ export function registerMediaRoutes(app: Express) {
         const { altText } = req.body;
 
         if (!id) {
-          return res.status(400).json({ error: 'Görsel ID gerekli' });
+          return res.status(400).json(errorResponse('IMAGE_ID_REQUIRED', 'Görsel ID gerekli'));
         }
 
         const sb = getSupabase();
@@ -449,7 +472,9 @@ export function registerMediaRoutes(app: Express) {
         return res.json({ success: true });
       } catch (error) {
         logger.error('Update alt text error:', error);
-        return res.status(500).json({ error: 'Failed to update alt text' });
+        return res
+          .status(500)
+          .json(errorResponse('ALT_TEXT_UPDATE_FAILED', 'Failed to update alt text'));
       }
     }),
   );
@@ -462,7 +487,7 @@ export function registerMediaRoutes(app: Express) {
         const { images } = req.body as { images: { id: string; orderIndex: number }[] };
 
         if (!images || !Array.isArray(images)) {
-          return res.status(400).json({ error: 'Geçersiz veri' });
+          return res.status(400).json(errorResponse('INVALID_DATA', 'Geçersiz veri'));
         }
 
         const sb = getSupabase();
@@ -477,7 +502,9 @@ export function registerMediaRoutes(app: Express) {
         return res.json({ success: true });
       } catch (error) {
         logger.error('Reorder images error:', error);
-        return res.status(500).json({ error: 'Failed to reorder images' });
+        return res
+          .status(500)
+          .json(errorResponse('IMAGES_REORDER_FAILED', 'Failed to reorder images'));
       }
     }),
   );

@@ -1,7 +1,7 @@
 import * as crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
-import { getSupabase } from '../database';
+import { getSupabase, runWithServiceRole } from '../database';
 import type { User } from '@shared/schema';
 import { logger } from './logger.js';
 
@@ -265,32 +265,47 @@ export function validatePasswordStrength(password: string): {
 }
 
 export async function authenticateUser(username: string, password: string): Promise<User | null> {
-  const sb = getSupabase();
+  return runWithServiceRole(async () => {
+    const sb = getSupabase();
 
-  try {
-    const { data, error } = await sb.from('users').select('*').eq('username', username).single();
+    try {
+      const { data, error } = await sb.from('users').select('*').eq('username', username).single();
 
-    if (error || !data) return null;
+      if (error || !data) return null;
 
-    const user = parseUserRow(data);
+      const user = parseUserRow(data);
 
-    if (user.isActive !== undefined && !user.isActive) return null;
+      if (user.isActive !== undefined && !user.isActive) return null;
 
-    if (!data.password_hash) {
-      logger.error('User account not properly configured (missing password hash)', { username });
+      if (!data.password_hash) {
+        logger.error('User account not properly configured (missing password hash)', { username });
+        return null;
+      }
+
+      const { valid } = await verifyPassword(password, data.password_hash);
+      if (!valid) return null;
+
+      await updateUserLastLogin(user.id);
+
+      return user;
+    } catch (error) {
+      logger.error('Authentication error:', error);
       return null;
     }
+  });
+}
 
-    const { valid } = await verifyPassword(password, data.password_hash);
-    if (!valid) return null;
-
-    await updateUserLastLogin(user.id);
-
-    return user;
-  } catch (error) {
-    logger.error('Authentication error:', error);
-    return null;
-  }
+/**
+ * Get a user by username including password hash.
+ * Must only be used inside login flows wrapped in service-role context.
+ */
+export async function getUserByUsernameWithPassword(username: string): Promise<User | null> {
+  return runWithServiceRole(async () => {
+    const sb = getSupabase();
+    const { data, error } = await sb.from('users').select('*').eq('username', username).single();
+    if (error || !data) return null;
+    return parseUserRow(data);
+  });
 }
 
 export async function getUserById(id: string): Promise<User | null> {

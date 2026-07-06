@@ -12,6 +12,9 @@ import {
   Mail,
   Link as LinkIcon,
   Check,
+  ShoppingCart,
+  ShoppingBag,
+  FileText,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,6 +23,9 @@ import { CalcResultSpeech } from './CalcResultSpeech';
 import { ScenarioCompare, type ScenarioSnapshot } from './ScenarioCompare';
 import { readScenariosFromUrl } from '@/lib/scenarioShare';
 import { buildWhatsAppUrl, buildEmailUrl } from '@/lib/shareResults';
+import { useComparisonBasket } from '@/contexts/ComparisonBasketContext';
+import { PdfReportDialog } from '@/components/PdfReportDialog';
+import { exportCalculationPdf } from '@/lib/pdfExport';
 
 interface CalculationResult {
   [key: string]: number | string;
@@ -34,6 +40,8 @@ interface CalcDetailResultProps {
   title?: string;
   /** Calculation slug for share URLs */
   slug?: string;
+  /** Input field label/value pairs for PDF report */
+  fields?: { label: string; value: string }[];
 }
 
 /** Get a status indicator color based on numeric value */
@@ -64,6 +72,11 @@ export function CalcDetailResult({
   slug,
 }: CalcDetailResultProps) {
   const [showInterpretation, setShowInterpretation] = useState(false);
+  const { addItem } = useComparisonBasket();
+  const [basketAdded, setBasketAdded] = useState(false);
+  const [reportDialogOpen, setReportDialogOpen] = useState(false);
+  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+
   const [scenarios, setScenarios] = useState<ScenarioSnapshot[]>(() => {
     const shared = readScenariosFromUrl();
     return shared.length > 0 ? shared : [];
@@ -109,6 +122,32 @@ export function CalcDetailResult({
     };
     setScenarios((prev) => [...prev, snapshot]);
     setShowCompare(true);
+  };
+
+  const handleGenerateReport = async (customSettings: {
+    companyName: string;
+    logoUrl: string;
+    brandColor: string;
+    showWatermark: boolean;
+  }) => {
+    if (!results || !title) return;
+    setIsGeneratingReport(true);
+    try {
+      await exportCalculationPdf({
+        title,
+        results,
+        url: slug ? `${window.location.origin}/hesaplama/${slug}` : window.location.href,
+        companyName: customSettings.companyName || undefined,
+        logoUrl: customSettings.logoUrl || undefined,
+        brandColor: customSettings.brandColor || undefined,
+        showWatermark: customSettings.showWatermark,
+      });
+    } catch {
+      console.error('[Report] PDF generation failed');
+    } finally {
+      setIsGeneratingReport(false);
+      setReportDialogOpen(false);
+    }
   };
 
   const removeScenario = (id: string) => {
@@ -162,9 +201,51 @@ export function CalcDetailResult({
                     </div>
                   </CardTitle>
 
-                  {/* Action buttons: Speech + Scenario Save + Share */}
+                  {/* Action buttons: Speech + Basket + Report + Scenario Save + Share */}
                   <div className="flex items-center gap-1">
                     <CalcResultSpeech results={results} title={title} />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        if (slug && results) {
+                          addItem({
+                            slug,
+                            title: title ?? 'Hesaplama',
+                            category: undefined,
+                            formData: {},
+                            results: { ...results },
+                          });
+                          setBasketAdded(true);
+                          setTimeout(() => setBasketAdded(false), 2000);
+                        }
+                      }}
+                      className={`flex items-center gap-2 rounded-lg transition-colors ${
+                        basketAdded
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
+                      }`}
+                      aria-label="Karşılaştırma sepetine ekle"
+                    >
+                      {basketAdded ? (
+                        <ShoppingBag className="h-4 w-4" />
+                      ) : (
+                        <ShoppingCart className="h-4 w-4" />
+                      )}
+                      <span className="text-xs font-medium">
+                        {basketAdded ? 'Eklendi!' : 'Sepete Ekle'}
+                      </span>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setReportDialogOpen(true)}
+                      className="flex items-center gap-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors"
+                      aria-label="Profesyonel rapor oluştur"
+                    >
+                      <FileText className="h-4 w-4" />
+                      <span className="text-xs font-medium">Rapor</span>
+                    </Button>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -370,6 +451,14 @@ export function CalcDetailResult({
           </Button>
         </motion.div>
       )}
+
+      {/* PDF Report Dialog */}
+      <PdfReportDialog
+        open={reportDialogOpen}
+        onClose={() => setReportDialogOpen(false)}
+        onGenerate={handleGenerateReport}
+        isGenerating={isGeneratingReport}
+      />
     </>
   );
 }

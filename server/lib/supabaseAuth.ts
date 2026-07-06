@@ -1,7 +1,7 @@
 import { createClient, type Session, type User as SupabaseUser } from '@supabase/supabase-js';
 import { logger } from './logger.js';
 import { storage } from '../storage/index.js';
-import { verifyPassword } from './auth.js';
+import { verifyPassword, getUserByUsernameWithPassword } from './auth.js';
 import type { User } from '@shared/schema';
 
 const supabaseUrl = process.env.SUPABASE_URL;
@@ -65,7 +65,7 @@ export async function signInWithSupabaseAuth(
   username: string,
   password: string,
 ): Promise<SupabaseAuthResult | null> {
-  const appUser = await storage.getUserByUsername(username);
+  const appUser = await getUserByUsernameWithPassword(username);
   if (!appUser || !appUser.isActive) {
     return null;
   }

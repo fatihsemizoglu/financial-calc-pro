@@ -47,6 +47,7 @@ const COMPANY_LINKS = [
   { href: '/kullanim', label: 'Kullanım Şartları' },
   { href: '/kvkk', label: 'KVKK' },
   { href: '/cerez', label: 'Çerez Politikası' },
+  { href: '/bildirim-ayarlari', label: 'Bildirim Ayarları' },
 ];
 
 export function Footer2026({ categories }: FooterProps) {

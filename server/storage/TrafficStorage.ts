@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { getSupabase } from '../database';
+import { logger } from '../lib/logger.js';
 import type {
   Comment,
   InsertComment,
@@ -111,7 +112,10 @@ export class FeedbackStorage implements IFeedbackStorage {
       created_at: new Date().toISOString(),
     });
     if (error) {
-      console.error('[FeedbackStorage] Supabase insert error:', error);
+      logger.error('[FeedbackStorage] Supabase insert error:', {
+        error: error.message,
+        code: error.code,
+      });
       throw error;
     }
 

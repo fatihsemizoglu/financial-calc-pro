@@ -9,9 +9,11 @@
  * - Service worker update notifications
  * - Cookie consent banner
  * - Scroll to top button
+ * - Offline detection banner
+ * - Push notification permission prompt
  *
  */
-import { ReactNode, useState, useEffect, memo } from 'react';
+import { ReactNode, useState, useEffect, memo, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { SiteSettings, Category } from '@shared/schema';
 import { Header2026 } from './layout/Header2026';
@@ -22,7 +24,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { CalculatorWidget } from './CalculatorWidget';
 import { BottomNav } from './BottomNav';
+import { RateWidget } from '@/components/RateWidget';
 import { useCalculationNotifications } from '@/hooks/useCalculationNotifications';
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { NotificationPermissionPrompt } from '@/components/NotificationPermissionPrompt';
+import { SyncStatusBadge } from '@/components/SyncStatusBadge';
+import { FloatingBasket } from '@/components/FloatingBasket';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 interface LayoutProps {
   children: ReactNode;
@@ -78,6 +86,11 @@ const LayoutInner = ({ children }: LayoutProps) => {
     staleTime: 1000 * 60 * 5,
   });
   useCalculationNotifications();
+  const { subscribe } = usePushNotifications();
+
+  const handleNotificationAllow = useCallback(() => {
+    subscribe();
+  }, [subscribe]);
 
   const { data: categories } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
@@ -86,7 +99,11 @@ const LayoutInner = ({ children }: LayoutProps) => {
 
   return (
     <>
+      <OfflineBanner />
       <UpdateBanner />
+      <NotificationPermissionPrompt onAllow={handleNotificationAllow} onDismiss={() => {}} />
+      <SyncStatusBadge />
+      <FloatingBasket />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:shadow-lg"
@@ -95,6 +112,11 @@ const LayoutInner = ({ children }: LayoutProps) => {
       </a>
       <div className="min-h-screen flex flex-col bg-slate-50">
         <Header2026 settings={settings} categories={categories} />
+        <div className="sticky top-0 z-40 bg-gradient-to-b from-white to-white/95 backdrop-blur-sm border-b border-slate-200/60">
+          <div className="container mx-auto px-4 py-1.5">
+            <RateWidget />
+          </div>
+        </div>
         <main id="main-content" className="flex-1 pb-20 md:pb-0" role="main">
           {children}
         </main>

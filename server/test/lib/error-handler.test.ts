@@ -122,15 +122,17 @@ describe('error-handler', () => {
       const err = new NotFoundError('User');
       const result = handleError(err);
       expect(result.statusCode).toBe(404);
-      expect(result.body.error).toBe('User not found');
-      expect(result.body.code).toBe('NOT_FOUND');
+      expect(result.body.success).toBe(false);
+      expect(result.body.error.code).toBe('NOT_FOUND');
+      expect(result.body.error.message).toBe('User not found');
     });
 
     it('should handle generic Error as 500', () => {
       const err = new Error('unexpected');
       const result = handleError(err);
       expect(result.statusCode).toBe(500);
-      expect(result.body.code).toBe('INTERNAL_ERROR');
+      expect(result.body.success).toBe(false);
+      expect(result.body.error.code).toBe('INTERNAL_ERROR');
     });
 
     it('should handle ZodError as 400 validation error', () => {
@@ -139,8 +141,9 @@ describe('error-handler', () => {
       if (!result.success) {
         const handled = handleError(result.error);
         expect(handled.statusCode).toBe(400);
-        expect(handled.body.code).toBe('VALIDATION_ERROR');
-        expect(Array.isArray(handled.body.details)).toBe(true);
+        expect(handled.body.success).toBe(false);
+        expect(handled.body.error.code).toBe('VALIDATION_ERROR');
+        expect(Array.isArray(handled.body.error.details)).toBe(true);
       } else {
         throw new Error('Expected ZodError');
       }
@@ -149,7 +152,8 @@ describe('error-handler', () => {
     it('should handle unknown errors', () => {
       const result = handleError('a string error');
       expect(result.statusCode).toBe(500);
-      expect(result.body.error).toBe('Unknown error');
+      expect(result.body.success).toBe(false);
+      expect(result.body.error.message).toBe('Unknown error');
     });
 
     it('should include AppError details in development', () => {
@@ -157,7 +161,7 @@ describe('error-handler', () => {
       process.env.NODE_ENV = 'development';
       const err = new ValidationError('invalid', { field: 'email' });
       const result = handleError(err);
-      expect(result.body.details).toEqual({ field: 'email' });
+      expect(result.body.error.details).toEqual({ field: 'email' });
       process.env.NODE_ENV = original;
     });
 
@@ -166,7 +170,7 @@ describe('error-handler', () => {
       process.env.NODE_ENV = 'production';
       const err = new ValidationError('invalid', { field: 'email' });
       const result = handleError(err);
-      expect(result.body.details).toBeUndefined();
+      expect(result.body.error.details).toBeUndefined();
       process.env.NODE_ENV = original;
     });
   });
@@ -196,12 +200,13 @@ describe('error-handler', () => {
       };
       await handler(req, res, () => {});
       expect(res.status).toHaveBeenCalledWith(404);
-      expect(res.json).toHaveBeenCalledWith(
-        expect.objectContaining({
+      expect(res.json).toHaveBeenCalledWith({
+        success: false,
+        error: {
           code: 'NOT_FOUND',
-          error: 'User not found',
-        }),
-      );
+          message: 'User not found',
+        },
+      });
     });
 
     it('should catch generic errors as 500', async () => {

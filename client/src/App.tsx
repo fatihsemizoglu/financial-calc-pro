@@ -12,6 +12,7 @@ import { SocialProvider } from '@/contexts/SocialContext';
 import { ContactProvider } from '@/contexts/ContactContext';
 import { SEOProvider } from '@/contexts/SEOSettingsContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
+import { ComparisonBasketProvider } from '@/contexts/ComparisonBasketContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Layout } from '@/components/Layout';
 import { AdminLayout } from '@/components/AdminLayout';
@@ -39,6 +40,7 @@ const NotFound = React.lazy(() => import('@/pages/not-found'));
 
 // Test page for new components
 const ComponentTest = React.lazy(() => import('@/pages/ComponentTest'));
+const NotificationSettingsPage = React.lazy(() => import('@/pages/NotificationSettingsPage'));
 
 // Admin pages
 const AdminLogin = React.lazy(() => import('@/pages/admin/Login'));
@@ -148,6 +150,7 @@ function PublicRouter() {
             <Route path="/cerez" component={CookiePolicy} />
             <Route path="/birim-donusum" component={UnitConverter} />
             <Route path="/test-components" component={ComponentTest} />
+            <Route path="/bildirim-ayarlari" component={NotificationSettingsPage} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>
@@ -188,8 +191,10 @@ function App() {
                   <ContactProvider>
                     <SEOProvider>
                       <SettingsProvider>
-                        {routerElement}
-                        {pwaBannerElement}
+                        <ComparisonBasketProvider>
+                          {routerElement}
+                          {pwaBannerElement}
+                        </ComparisonBasketProvider>
                       </SettingsProvider>
                     </SEOProvider>
                   </ContactProvider>

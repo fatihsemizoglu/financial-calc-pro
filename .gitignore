@@ -92,6 +92,7 @@ create-admin*.mjs
 .local/
 .playwright-mcp/
 .kilo/
+.kimchi/
 .claude/
 dashboard.png
 screenshot.png

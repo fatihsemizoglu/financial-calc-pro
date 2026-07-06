@@ -15,15 +15,13 @@ import {
   updateCampaignStatus,
   getCampaignStats,
 } from '../lib/campaign-manager';
+import { getUpcomingReminders, processTaxReminders, TAX_CALENDAR } from '../lib/tax-reminders';
 import {
-  getUpcomingReminders,
-  processTaxReminders,
-  TAX_CALENDAR,
   BEYANNAMELER,
   getOccurrencesInYear,
   getPeriodLabel,
   getPeriodFilter,
-} from '../lib/tax-reminders';
+} from '../../shared/tax-calendar-data';
 import { getQueueStatsRedis, flushRedisQueue } from '../lib/redis-email-queue';
 
 const newsletterSchema = z.object({

@@ -7,6 +7,12 @@ import { fileURLToPath } from 'url';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import webpush from 'web-push';
+import {
+  BEYANNAMELER,
+  getOccurrencesInYear,
+  getPeriodLabel,
+  getPeriodFilter,
+} from '../shared/tax-calendar-data';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -2924,6 +2930,48 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           .status(500)
           .json({ error: 'Failed to send notifications', message: err.message });
       }
+    }
+
+    // GET /api/newsletter/tax-calendar?year=YYYY
+    if (url === '/api/newsletter/tax-calendar' && req.method === 'GET') {
+      const yearParam = Number(query.year);
+      const year =
+        Number.isFinite(yearParam) && yearParam >= 2020 && yearParam <= 2099
+          ? yearParam
+          : new Date().getFullYear();
+
+      const beyannameler = BEYANNAMELER.map((b) => ({
+        tax_type: b.tax_type,
+        slug: b.slug,
+        display_name: b.display_name,
+        description: b.description,
+        period_type: b.period_type,
+        period_label: getPeriodLabel(b.period_type),
+        period_filter: getPeriodFilter(b.period_type),
+        category: b.category,
+        color: b.color,
+        icon: b.icon,
+        link: b.link,
+        notes: b.notes,
+        occurrences: getOccurrencesInYear(b, year).map((d) => d.toISOString()),
+      }));
+
+      return res.json({
+        calendar: BEYANNAMELER.map((b) => ({
+          tax_type: b.tax_type,
+          display_name: b.display_name,
+          description: b.description,
+          deadline_dates: b.deadline_dates,
+          period_type: b.period_type,
+          reminder_days_before: b.reminder_days_before,
+          icon: b.icon,
+          color: b.color,
+          link: b.link,
+        })),
+        beyannameler,
+        upcoming: [],
+        year,
+      });
     }
 
     return res.status(404).json({ error: 'Not found' });

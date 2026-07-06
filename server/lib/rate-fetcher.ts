@@ -3,6 +3,7 @@ import { logger } from './logger';
 
 const SOURCE_NAME = 'tcmb';
 const TCMB_URL = 'https://www.tcmb.gov.tr/kurlar/today.xml';
+const FRANKFURTER_URL = 'https://api.frankfurter.app/latest?from=TRY';
 const FETCH_TIMEOUT = 10000;
 const MIN_FETCH_INTERVAL = 5 * 60 * 1000; // 5 min between fetches
 
@@ -53,6 +54,45 @@ async function updateSourceStatus(sourceId: string, status: string, error?: stri
       .eq('id', sourceId);
   } catch {
     // Non-critical
+  }
+}
+
+/**
+ * Fetch exchange rates from Frankfurter API as a fallback when TCMB is unavailable.
+ * Returns TCMB-compatible format.
+ */
+async function fetchFrankfurterRates(): Promise<ParsedTcmbData | null> {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
+    const response = await fetch(FRANKFURTER_URL, { signal: controller.signal });
+    clearTimeout(timeout);
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data?.rates) return null;
+
+    // Frankfurter returns rates with TRY as base, e.g. { USD: 0.030, EUR: 0.028, ... }
+    // Convert to TCMB format: 1 TRY = X foreign, we want 1 foreign = Y TRY
+    const currencies: TcmbCurrency[] = Object.entries(data.rates)
+      .filter(([code]) => ['USD', 'EUR', 'GBP', 'CHF', 'JPY', 'CAD', 'AUD'].includes(code))
+      .map(([code, rate]) => {
+        const tryRate = (rate as number) > 0 ? 1 / (rate as number) : 0;
+        return {
+          currencyCode: code,
+          currencyName: code,
+          unit: code === 'JPY' ? 100 : 1,
+          forexBuy: Math.round(tryRate * 10000) / 10000,
+          forexSell: Math.round(tryRate * 10000) / 10000,
+          banknoteBuy: null,
+          banknoteSell: null,
+        };
+      });
+
+    return currencies.length > 0
+      ? { date: data.date ?? new Date().toISOString().split('T')[0], currencies }
+      : null;
+  } catch {
+    return null;
   }
 }
 
@@ -345,12 +385,23 @@ export async function fetchAndStoreRates(): Promise<{
       const sourceId = await getSourceId();
       const xml = await fetchXml(TCMB_URL);
       let parsed: ParsedTcmbData | null = null;
+      let sourceLabel = 'tcmb';
 
       if (xml) {
         parsed = parseTcmbXml(xml);
       }
 
+      // Fallback: try Frankfurter API if TCMB failed
+      if (!parsed) {
+        const frankfurterData = await fetchFrankfurterRates();
+        if (frankfurterData) {
+          parsed = frankfurterData;
+          sourceLabel = 'frankfurter';
+        }
+      }
+
       const data = parsed ?? FALLBACK_RATES;
+      if (!parsed) sourceLabel = 'fallback';
 
       await upsertExchangeRates(sourceId, data.currencies);
       await upsertGoldPrices(sourceId);
@@ -361,10 +412,10 @@ export async function fetchAndStoreRates(): Promise<{
       }
 
       logger.info(
-        `[RateFetcher] ${parsed ? 'TCMB' : 'Fallback'} rates stored: ${data.currencies.length} currencies, ${FALLBACK_GOLD.length} gold, ${FALLBACK_INTEREST.length} interest`,
+        `[RateFetcher] ${sourceLabel} rates stored: ${data.currencies.length} currencies, ${FALLBACK_GOLD.length} gold, ${FALLBACK_INTEREST.length} interest`,
       );
 
-      return { success: true, source: parsed ? 'tcmb' : 'fallback' };
+      return { success: true, source: sourceLabel };
     } catch (err) {
       const message = err instanceof Error ? err.message : 'unknown_error';
       logger.error('[RateFetcher] Fetch error:', err);
@@ -411,12 +462,58 @@ export async function getCurrentRates() {
     last_fetch_at: string | null;
     last_fetch_status: string | null;
   } | null;
+
+  const exchangeRates = (exchangeRes.data ?? []) as any[];
+  const goldPrices = (goldRes.data ?? []) as any[];
+  const interestRates = (interestRes.data ?? []) as any[];
+  const lastUpdate = sourceData?.last_fetch_at ?? null;
+  const source = sourceData?.last_fetch_status ?? 'never';
+
+  // If DB has data, return it
+  if (exchangeRates.length > 0 || goldPrices.length > 0 || interestRates.length > 0) {
+    return { lastUpdate, source, exchangeRates, goldPrices, interestRates };
+  }
+
+  // DB empty — return fallback data so the admin UI always works
+  const fallbackCurrencies = FALLBACK_RATES.currencies.map((c) => ({
+    currency_code: c.currencyCode,
+    currency_name: c.currencyName,
+    unit: c.unit,
+    buy_rate: c.banknoteBuy,
+    sell_rate: c.banknoteSell,
+    forex_buy: c.forexBuy,
+    forex_sell: c.forexSell,
+    is_effective: true,
+    fetched_at: null,
+  }));
+
+  const fallbackGold = FALLBACK_GOLD.map((g) => ({
+    gold_type: g.gold_type,
+    display_name: g.display_name,
+    buy_rate: g.buy_rate,
+    sell_rate: g.sell_rate,
+    is_effective: true,
+    fetched_at: null,
+  }));
+
+  const fallbackInterest = FALLBACK_INTEREST.map((r) => ({
+    rate_type: r.rate_type,
+    display_name: r.display_name,
+    avg_rate: r.avg_rate,
+    min_rate: r.min_rate,
+    max_rate: r.max_rate,
+    term_months: r.term_months,
+    bank_count: r.bank_count,
+    is_effective: true,
+    fetched_at: null,
+  }));
+
   return {
-    lastUpdate: sourceData?.last_fetch_at ?? null,
-    source: sourceData?.last_fetch_status ?? 'never',
-    exchangeRates: (exchangeRes.data ?? []) as any[],
-    goldPrices: (goldRes.data ?? []) as any[],
-    interestRates: (interestRes.data ?? []) as any[],
+    lastUpdate: null,
+    source: 'fallback',
+    exchangeRates: fallbackCurrencies,
+    goldPrices: fallbackGold,
+    interestRates: fallbackInterest,
   };
 }
 

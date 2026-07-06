@@ -41,6 +41,8 @@ const HIDDEN_CATEGORIES = [
 const COMPANY_LINKS = [
   { href: '/hakkimizda', label: 'Hakkımızda' },
   { href: '/hesaplamalar', label: 'Hesaplamalar' },
+  { href: '/vergi-takvimi', label: 'Vergi Takvimi' },
+  { href: '/isveren-maliyeti', label: 'İşveren Maliyeti' },
   { href: '/blog', label: 'Blog' },
   { href: '/iletisim', label: 'İletişim' },
   { href: '/gizlilik', label: 'Gizlilik Politikası' },

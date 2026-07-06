@@ -15,7 +15,15 @@ import {
   updateCampaignStatus,
   getCampaignStats,
 } from '../lib/campaign-manager';
-import { getUpcomingReminders, processTaxReminders, TAX_CALENDAR } from '../lib/tax-reminders';
+import {
+  getUpcomingReminders,
+  processTaxReminders,
+  TAX_CALENDAR,
+  BEYANNAMELER,
+  getOccurrencesInYear,
+  getPeriodLabel,
+  getPeriodFilter,
+} from '../lib/tax-reminders';
 import { getQueueStatsRedis, flushRedisQueue } from '../lib/redis-email-queue';
 
 const newsletterSchema = z.object({
@@ -244,11 +252,36 @@ export function registerNewsletterRoutes(app: Express) {
   // ── Tax Calendar (public) ──────────────────────────────────────────
   app.get(
     '/api/newsletter/tax-calendar',
-    asyncHandler(async (_req, res) => {
+    asyncHandler(async (req, res) => {
+      const yearParam = Number(req.query.year);
+      const year =
+        Number.isFinite(yearParam) && yearParam >= 2020 && yearParam <= 2099
+          ? yearParam
+          : new Date().getFullYear();
+
       const reminders = await getUpcomingReminders(90);
+
+      const declarations = BEYANNAMELER.map((b) => ({
+        tax_type: b.tax_type,
+        slug: b.slug,
+        display_name: b.display_name,
+        description: b.description,
+        period_type: b.period_type,
+        period_label: getPeriodLabel(b.period_type),
+        period_filter: getPeriodFilter(b.period_type),
+        category: b.category,
+        color: b.color,
+        icon: b.icon,
+        link: b.link,
+        notes: b.notes,
+        occurrences: getOccurrencesInYear(b, year).map((d) => d.toISOString()),
+      }));
+
       return res.json({
         calendar: TAX_CALENDAR,
+        beyannameler: declarations,
         upcoming: reminders,
+        year,
       });
     }),
   );

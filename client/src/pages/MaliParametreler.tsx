@@ -10,17 +10,33 @@ interface Parameter {
   unit: string;
   date: string;
   slug: string;
+  category: string;
+  categoryColor: string;
 }
 
-interface Category {
+const categoryTabs = [
+  { key: '', label: 'Tümü', color: '#64748b' },
+  { key: 'ucret', label: 'Ücret & Tazminat', color: '#f59e0b' },
+  { key: 'sgk', label: 'SGK', color: '#3b82f6' },
+  { key: 'vergi', label: 'Vergi', color: '#ef4444' },
+  { key: 'belge', label: 'Belge & Tahsilat', color: '#8b5cf6' },
+  { key: 'gider', label: 'Gider & İstisnalar', color: '#10b981' },
+  { key: 'kira', label: 'Kira & Kazanç İstisnaları', color: '#f97316' },
+  { key: 'sirket', label: 'Şirket Sınırları', color: '#06b6d4' },
+  { key: 'arac', label: 'Binek Araç Giderleri', color: '#64748b' },
+  { key: 'diger', label: 'Diğer', color: '#6b7280' },
+];
+
+interface CategoryDef {
+  key: string;
   name: string;
   color: string;
-  items: Parameter[];
+  items: Omit<Parameter, 'category' | 'categoryColor'>[];
 }
 
-// All parameter data extracted from musavirlerkulubu.com.tr/mevzuat/parametreler
-const categories: Category[] = [
+const categories: CategoryDef[] = [
   {
+    key: 'arac',
     name: 'Binek Araç Giderleri',
     color: '#64748b',
     items: [
@@ -55,6 +71,7 @@ const categories: Category[] = [
     ],
   },
   {
+    key: 'belge',
     name: 'Belge & Tahsilat',
     color: '#8b5cf6',
     items: [
@@ -89,6 +106,7 @@ const categories: Category[] = [
     ],
   },
   {
+    key: 'diger',
     name: 'Diğer',
     color: '#6b7280',
     items: [
@@ -102,6 +120,7 @@ const categories: Category[] = [
     ],
   },
   {
+    key: 'gider',
     name: 'Gider & İstisnalar',
     color: '#10b981',
     items: [
@@ -136,6 +155,7 @@ const categories: Category[] = [
     ],
   },
   {
+    key: 'kira',
     name: 'Kira & Kazanç İstisnaları',
     color: '#f97316',
     items: [
@@ -177,6 +197,7 @@ const categories: Category[] = [
     ],
   },
   {
+    key: 'sgk',
     name: 'SGK',
     color: '#3b82f6',
     items: [
@@ -225,6 +246,7 @@ const categories: Category[] = [
     ],
   },
   {
+    key: 'sirket',
     name: 'Şirket Sınırları',
     color: '#06b6d4',
     items: [
@@ -252,6 +274,7 @@ const categories: Category[] = [
     ],
   },
   {
+    key: 'ucret',
     name: 'Ücret & Tazminat',
     color: '#f59e0b',
     items: [
@@ -279,6 +302,7 @@ const categories: Category[] = [
     ],
   },
   {
+    key: 'vergi',
     name: 'Vergi',
     color: '#ef4444',
     items: [
@@ -335,37 +359,49 @@ const categories: Category[] = [
   },
 ];
 
-const categoryKeys: Record<string, string> = {
-  'Binek Araç Giderleri': 'arac',
-  'Belge & Tahsilat': 'belge',
-  Diğer: 'diger',
-  'Gider & İstisnalar': 'gider',
-  'Kira & Kazanç İstisnaları': 'kira',
-  SGK: 'sgk',
-  'Şirket Sınırları': 'sirket',
-  'Ücret & Tazminat': 'ucret',
-  Vergi: 'vergi',
-};
+// Flatten all parameters with category info
+function flattenParameters(cats: CategoryDef[]): Parameter[] {
+  const result: Parameter[] = [];
+  for (const cat of cats) {
+    for (const item of cat.items) {
+      result.push({
+        ...item,
+        category: cat.name,
+        categoryColor: cat.color,
+      });
+    }
+  }
+  return result;
+}
+
+const allParameters = flattenParameters(categories);
 
 export default function MaliParametreler() {
+  const [activeTab, setActiveTab] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
 
-  const filteredCategories = useMemo(() => {
-    return categories
-      .map((cat) => {
-        const filteredItems = cat.items.filter((item) => {
-          const matchesSearch =
-            !searchQuery ||
-            item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            item.value.toLowerCase().includes(searchQuery.toLowerCase());
-          const matchesCategory = !selectedCategory || categoryKeys[cat.name] === selectedCategory;
-          return matchesSearch && matchesCategory;
-        });
-        return { ...cat, items: filteredItems };
-      })
-      .filter((cat) => cat.items.length > 0);
-  }, [searchQuery, selectedCategory]);
+  const catMap: Record<string, string> = {
+    'Binek Araç Giderleri': 'arac',
+    'Belge & Tahsilat': 'belge',
+    Diğer: 'diger',
+    'Gider & İstisnalar': 'gider',
+    'Kira & Kazanç İstisnaları': 'kira',
+    SGK: 'sgk',
+    'Şirket Sınırları': 'sirket',
+    'Ücret & Tazminat': 'ucret',
+    Vergi: 'vergi',
+  };
+
+  const filteredParams = useMemo(() => {
+    return allParameters.filter((item) => {
+      const matchesTab = !activeTab || catMap[item.category] === activeTab;
+      const matchesSearch =
+        !searchQuery ||
+        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.value.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesTab && matchesSearch;
+    });
+  }, [activeTab, searchQuery]);
 
   return (
     <>
@@ -403,98 +439,97 @@ export default function MaliParametreler() {
           </p>
         </div>
 
-        {/* Search & Filter */}
+        {/* Search */}
         <div className="bg-white rounded-lg border border-gray-200 p-3 mb-4">
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <svg
-                className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Parametre ara..."
-                className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0288d1]/20 focus:border-[#0288d1]/40 placeholder-gray-400"
-              />
-            </div>
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="text-[12px] px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0288d1]/20 focus:border-[#0288d1]/40"
+          <div className="relative">
+            <svg
+              className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
             >
-              <option value="">Tüm Kategoriler</option>
-              <option value="ucret">Ücret & Tazminat</option>
-              <option value="sgk">SGK</option>
-              <option value="vergi">Vergi</option>
-              <option value="belge">Belge & Tahsilat</option>
-              <option value="gider">Gider & İstisnalar</option>
-              <option value="kira">Kira & Kazanç İstisnaları</option>
-              <option value="sirket">Şirket Sınırları</option>
-              <option value="arac">Binek Araç Giderleri</option>
-              <option value="diger">Diğer</option>
-            </select>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Parametre ara..."
+              className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0288d1]/20 focus:border-[#0288d1]/40 placeholder-gray-400"
+            />
           </div>
         </div>
 
-        {/* Parameter Cards */}
-        <div className="space-y-4">
-          {filteredCategories.map((cat) => (
-            <div
-              key={cat.name}
-              className="bg-white rounded-lg border border-gray-200 overflow-hidden"
-            >
-              <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
-                <span className="w-3 h-3 rounded" style={{ background: cat.color }} />
-                <h2 className="text-[15px] font-bold text-gray-900">{cat.name}</h2>
-                <span className="text-[11px] text-gray-400 font-medium">({cat.items.length})</span>
-              </div>
-              <div className="divide-y divide-gray-50">
-                {cat.items.map((item) => (
-                  <div
-                    key={item.slug}
-                    className="flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition cursor-default"
-                  >
-                    <div className="flex-1 min-w-0">
-                      <span className="text-[13px] font-medium text-gray-800">{item.name}</span>
-                      <span className="text-[11px] text-gray-400 ml-2">
-                        {item.date}'den itibaren
+        {/* Category Tabs */}
+        <div className="mb-4 overflow-x-auto hide-scrollbar">
+          <div className="flex items-center gap-1.5 min-w-max pb-1">
+            {categoryTabs.map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition-all duration-150 border ${
+                  activeTab === tab.key
+                    ? 'text-white border-transparent shadow-sm'
+                    : 'text-gray-600 bg-white border-gray-200 hover:bg-gray-50 hover:border-gray-300'
+                }`}
+                style={
+                  activeTab === tab.key ? { background: tab.color, borderColor: tab.color } : {}
+                }
+              >
+                {activeTab === tab.key && <span className="w-1.5 h-1.5 rounded-full bg-white/70" />}
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Parameter List */}
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          {filteredParams.length > 0 ? (
+            <div className="divide-y divide-gray-50">
+              {filteredParams.map((item) => (
+                <div
+                  key={item.slug}
+                  className="flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition cursor-default"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span
+                        className="inline-block px-2 py-0.5 rounded text-[10px] font-bold text-white leading-tight"
+                        style={{ background: item.categoryColor }}
+                      >
+                        {item.category}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0 ml-3">
-                      <span className="text-[15px] font-bold text-[#0288d1]">{item.value}</span>
-                      {item.unit && <span className="text-[11px] text-gray-400">{item.unit}</span>}
-                      <svg
-                        className="w-4 h-4 text-gray-300"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M9 5l7 7-7 7"
-                        />
-                      </svg>
-                    </div>
+                    <span className="text-[13px] font-medium text-gray-800">{item.name}</span>
+                    <span className="text-[11px] text-gray-400 ml-2">{item.date}'den itibaren</span>
                   </div>
-                ))}
-              </div>
+                  <div className="flex items-center gap-2 shrink-0 ml-3">
+                    <span className="text-[15px] font-bold text-[#0288d1]">{item.value}</span>
+                    {item.unit && <span className="text-[11px] text-gray-400">{item.unit}</span>}
+                    <svg
+                      className="w-4 h-4 text-gray-300"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-
-          {filteredCategories.length === 0 && (
+          ) : (
             <div className="text-center py-12 text-gray-500">
               <p className="text-[15px] font-semibold">Aramanızla eşleşen parametre bulunamadı.</p>
               <p className="text-[13px] mt-1">

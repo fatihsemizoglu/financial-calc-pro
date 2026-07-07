@@ -27,54 +27,53 @@ export function HorizontalCalculatorCard({
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.03, ease: 'easeOut' }}
       viewport={{ once: true, margin: '-40px' }}
-      className="group flex items-center gap-4 sm:gap-5 py-5 sm:py-6 px-3 sm:px-4 bg-white rounded-xl border border-slate-200 transition-all duration-200 hover:bg-slate-50/60 hover:shadow-sm"
+      className="group flex flex-col bg-white rounded-2xl border border-slate-200 p-3.5 transition-all duration-200 hover:shadow-md hover:border-slate-300"
     >
-      {/* Sol: Kare Görsel - VakıfBank tarzı 155x155 */}
+      {/* Icon */}
       <div
-        className={`relative flex-shrink-0 ${
-          isCategory
-            ? 'w-[96px] h-[96px] sm:w-[120px] sm:h-[120px]'
-            : 'w-[96px] h-[96px] sm:w-[120px] sm:h-[120px] lg:w-[155px] lg:h-[155px]'
-        } bg-gradient-to-br from-slate-50 to-slate-100 rounded-md overflow-hidden flex items-center justify-center`}
+        className="w-10 h-10 rounded-xl flex items-center justify-center mb-2.5 transition-transform duration-200 group-hover:scale-105"
+        style={{
+          background: `linear-gradient(135deg, ${categoryColor.replace('from-', '').split(' ')[0] || '#0288d1'}14, ${categoryColor.replace('to-', '').split(' ')[0] || '#0288d1'}28)`,
+        }}
       >
-        <div
-          className={`absolute inset-0 opacity-0 group-hover:opacity-15 transition-opacity duration-300 bg-gradient-to-br ${categoryColor}`}
-        />
         {calc.mainImage ? (
           <img
             src={calc.mainImage}
             alt={calc.title}
-            className="relative z-10 w-[78%] h-[78%] object-contain transition-transform duration-300 group-hover:scale-105"
+            className="w-5 h-5 object-contain"
             loading="lazy"
           />
         ) : (
-          <div
-            className={`relative z-10 flex items-center justify-center w-[78%] h-[78%] rounded-md bg-gradient-to-br ${categoryColor} shadow-sm transition-transform duration-300 group-hover:scale-105`}
-          >
-            <CalcIcon
-              className="h-7 w-7 sm:h-9 sm:w-9 lg:h-11 lg:w-11 text-white"
-              strokeWidth={1.8}
-            />
-          </div>
+          <CalcIcon className="w-5 h-5" style={{ color: '#0288d1' }} strokeWidth={2} />
         )}
       </div>
 
-      {/* Sağ: Başlık + Açıklama + Buton - VakıfBank tarzı dikey istif */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-slate-800 leading-snug mb-1.5 sm:mb-2 line-clamp-2 group-hover:text-slate-900 transition-colors">
-          {calc.title}
-        </h3>
-        <p className="text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-2 sm:line-clamp-2 mb-3 sm:mb-4">
-          {description ||
-            (calc.category
-              ? `${calc.category} kategorisinde profesyonel hesaplama aracı`
-              : 'Profesyonel finansal hesaplama aracı')}
-        </p>
+      {/* Title */}
+      <h3 className="text-[13px] font-bold text-slate-800 group-hover:text-[#0277bd] transition leading-snug mb-1">
+        {calc.title}
+      </h3>
 
-        {/* Hesapla butonu - VakıfBank tarzı küçük borderli link */}
-        <span className="self-start inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:border-slate-500 hover:bg-slate-50 rounded-md transition-colors duration-200 group-hover:translate-y-[-1px]">
-          Hesapla
-          <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform group-hover:translate-x-0.5" />
+      {/* Description */}
+      {description && (
+        <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-2 leading-relaxed flex-1">
+          {description}
+        </p>
+      )}
+
+      {/* Badge / Popular indicator */}
+      {calc.badge === 'popular' && (
+        <span className="self-start mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200">
+          Popüler
+        </span>
+      )}
+
+      {/* Hover arrow */}
+      <div className="mt-2 flex items-center justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="text-[12px] font-semibold text-[#0288d1] inline-flex items-center gap-1">
+          Başlat
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+          </svg>
         </span>
       </div>
     </motion.a>

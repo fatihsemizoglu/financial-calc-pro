@@ -67,8 +67,8 @@ export interface ThemeContextValue {
 }
 
 const defaultTypography: TypographySettings = {
-  fontFamily: 'Manrope',
-  fontFamilyHeading: 'Fraunces',
+  fontFamily: 'Inter',
+  fontFamilyHeading: 'Inter',
   fontSizeBase: 16,
   fontSizeHeading: 32,
   lineHeight: 1.6,

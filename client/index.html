@@ -1,34 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr" itemscope itemtype="https://schema.org/WebSite">
   <head>
     <meta charset="UTF-8" />
 
     <!-- Viewport ve Responsive -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes, viewport-fit=cover"
+    />
     <meta name="theme-color" content="#7c3aed" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1e1b4b" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
 
     <!-- Preconnect / DNS Prefetch — kritik bağlantılar -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://ltllvljjtxcqibzigjad.supabase.co" crossorigin>
-    <link rel="dns-prefetch" href="//www.google-analytics.com">
-    <link rel="dns-prefetch" href="//www.googletagmanager.com">
-    <link rel="dns-prefetch" href="//tessdata.projectnaptha.com">
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://ltllvljjtxcqibzigjad.supabase.co" crossorigin />
+    <link rel="dns-prefetch" href="//www.google-analytics.com" />
+    <link rel="dns-prefetch" href="//www.googletagmanager.com" />
+    <link rel="dns-prefetch" href="//tessdata.projectnaptha.com" />
+
     <!-- Temel SEO Meta Etiketleri -->
-    <meta name="description" content="Türkiye'nin en kapsamlı finansal hesaplama platformu. KDV, faiz, maaş, kredi ve yatırım hesaplamalarını kolayca yapın. Ücretsiz, hızlı ve güvenilir." />
-    <meta name="keywords" content="finansal hesaplama, kredi hesaplama, faiz hesaplama, KDV hesaplama, maaş hesaplama, yatırım hesaplama, muhasebe araçları" />
+    <meta
+      name="description"
+      content="Türkiye'nin en kapsamlı finansal hesaplama platformu. KDV, faiz, maaş, kredi ve yatırım hesaplamalarını kolayca yapın. Ücretsiz, hızlı ve güvenilir."
+    />
+    <meta
+      name="keywords"
+      content="finansal hesaplama, kredi hesaplama, faiz hesaplama, KDV hesaplama, maaş hesaplama, yatırım hesaplama, muhasebe araçları"
+    />
     <meta name="author" content="FinancialCalcPro" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
     <meta name="googlebot" content="index, follow" />
-    
+
     <!-- Dil ve Bölge -->
     <meta name="language" content="Turkish" />
     <meta name="geo.region" content="TR" />
     <meta name="geo.country" content="Turkey" />
-    
+
     <!-- Open Graph Meta Etiketleri -->
     <meta property="og:site_name" content="FinancialCalcPro" />
     <meta property="og:type" content="website" />
@@ -36,17 +48,17 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    
+
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@financialcalcpro" />
     <meta name="twitter:creator" content="@financialcalcpro" />
-    
+
     <!-- Favicons ve Icons -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    
+
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#3b82f6" />
     <meta name="msapplication-TileColor" content="#3b82f6" />
@@ -55,56 +67,61 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="FinancialCalcPro" />
     <meta name="format-detection" content="telephone=no" />
-    
-    <!-- Fonts: Fraunces (display serif), Manrope (body sans), JetBrains Mono (numerical data) -->
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
+    <!-- Fonts: Inter (sans-serif) -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Critical font loading fix for Turkish characters -->
     <link rel="canonical" href="https://financialcalcpro.com/" />
-    
+
     <!-- Alternate Languages -->
     <link rel="alternate" hreflang="tr" href="https://financialcalcpro.com/" />
     <link rel="alternate" hreflang="x-default" href="https://financialcalcpro.com/" />
-    
-    <title>FinancialCalcPro - Profesyonel Finansal Hesaplama Platformu | Kredi, Faiz, KDV Hesaplayıcı</title>
+
+    <title>
+      FinancialCalcPro - Profesyonel Finansal Hesaplama Platformu | Kredi, Faiz, KDV Hesaplayıcı
+    </title>
   </head>
   <body>
     <!-- Schema.org Yapılandırılmış Veri -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "FinancialCalcPro",
-      "description": "Türkiye'nin en kapsamlı finansal hesaplama platformu",
-      "url": "https://financialcalcpro.com",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": "https://financialcalcpro.com/arama?q={search_term_string}"
-        },
-        "query-input": "required name=search_term_string"
-      },
-      "publisher": {
-        "@type": "Organization",
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
         "name": "FinancialCalcPro",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://financialcalcpro.com/logo.png",
-          "width": 300,
-          "height": 100
-        }
-      },
-      "sameAs": [
-        "https://facebook.com/financialcalcpro",
-        "https://twitter.com/financialcalcpro",
-        "https://linkedin.com/company/financialcalcpro",
-        "https://instagram.com/financialcalcpro"
-      ]
-    }
+        "description": "Türkiye'nin en kapsamlı finansal hesaplama platformu",
+        "url": "https://financialcalcpro.com",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://financialcalcpro.com/arama?q={search_term_string}"
+          },
+          "query-input": "required name=search_term_string"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "FinancialCalcPro",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://financialcalcpro.com/logo.png",
+            "width": 300,
+            "height": 100
+          }
+        },
+        "sameAs": [
+          "https://facebook.com/financialcalcpro",
+          "https://twitter.com/financialcalcpro",
+          "https://linkedin.com/company/financialcalcpro",
+          "https://instagram.com/financialcalcpro"
+        ]
+      }
     </script>
-    
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

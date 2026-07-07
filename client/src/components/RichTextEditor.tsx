@@ -111,6 +111,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
 
   const TEXT_COLORS = [
     { name: 'Siyah', color: '#000000' },
+    { name: 'Beyaz', color: '#ffffff' },
     { name: 'Kırmızı', color: '#ef4444' },
     { name: 'Bordo', color: '#991b1b' },
     { name: 'Turuncu', color: '#f97316' },

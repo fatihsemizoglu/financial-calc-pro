@@ -31,10 +31,11 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  Palette,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 interface RichTextEditorProps {
   content: string;
@@ -105,6 +106,23 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
     if (!editor) return;
     editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
   }, [editor]);
+
+  const [showColorPicker, setShowColorPicker] = useState(false);
+
+  const TEXT_COLORS = [
+    { name: 'Varsayılan', color: '#000000' },
+    { name: 'Kırmızı', color: '#ef4444' },
+    { name: 'Mavi', color: '#3b82f6' },
+    { name: 'Yeşil', color: '#22c55e' },
+    { name: 'Turuncu', color: '#f97316' },
+    { name: 'Mor', color: '#a855f7' },
+    { name: 'Pembe', color: '#ec4899' },
+    { name: 'Gri', color: '#6b7280' },
+    { name: 'Lacivert', color: '#1e40af' },
+    { name: 'Bordo', color: '#991b1b' },
+    { name: 'Zümrüt', color: '#059669' },
+    { name: 'Kahverengi', color: '#92400e' },
+  ];
 
   if (!editor) {
     return null;
@@ -311,6 +329,37 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
         >
           <TableIcon className="h-4 w-4" />
         </Button>
+
+        {/* Color Picker */}
+        <div className="relative">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowColorPicker(!showColorPicker)}
+            title="Yazı Rengi"
+            className="text-slate-700 dark:text-slate-200"
+          >
+            <Palette className="h-4 w-4" />
+          </Button>
+          {showColorPicker && (
+            <div className="absolute top-full mt-1 left-0 bg-white border rounded-lg shadow-lg p-2 z-50 grid grid-cols-6 gap-1">
+              {TEXT_COLORS.map((c) => (
+                <button
+                  key={c.color}
+                  type="button"
+                  onClick={() => {
+                    editor.chain().focus().setColor(c.color).run();
+                    setShowColorPicker(false);
+                  }}
+                  className="w-7 h-7 rounded-full border-2 border-gray-200 hover:scale-110 transition-transform"
+                  style={{ backgroundColor: c.color }}
+                  title={c.name}
+                />
+              ))}
+            </div>
+          )}
+        </div>
 
         <Separator orientation="vertical" className="h-8 mx-1" />
 

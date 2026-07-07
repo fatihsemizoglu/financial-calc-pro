@@ -14,6 +14,7 @@ import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import CharacterCount from '@tiptap/extension-character-count';
 import { FontFamily } from '@tiptap/extension-font-family';
 import { TextStyle } from '@tiptap/extension-text-style';
+import { Color } from '@tiptap/extension-color';
 import { common, createLowlight } from 'lowlight';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,6 +50,7 @@ import {
   Youtube as YoutubeIcon,
   Smile,
   Type,
+  Palette,
 } from 'lucide-react';
 import { useRef, useEffect, useState, useCallback } from 'react';
 import './tiptap-styles.css';
@@ -134,8 +136,45 @@ const MenuBar = ({ editor }: { editor: any }) => {
   const [showYoutubeDialog, setShowYoutubeDialog] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
 
-  const emojis = ['😀', '😂', '❤️', '👍', '🎉', '🔥', '✨', '💡', '📊', '💰', '📈', '🎯', '✅', '⚠️', '❌', '💼', '🏦', '💳', '📱', '⏰'];
+  const TEXT_COLORS = [
+    { name: 'Varsayılan', color: '#000000' },
+    { name: 'Kırmızı', color: '#ef4444' },
+    { name: 'Mavi', color: '#3b82f6' },
+    { name: 'Yeşil', color: '#22c55e' },
+    { name: 'Turuncu', color: '#f97316' },
+    { name: 'Mor', color: '#a855f7' },
+    { name: 'Pembe', color: '#ec4899' },
+    { name: 'Gri', color: '#6b7280' },
+    { name: 'Lacivert', color: '#1e40af' },
+    { name: 'Bordo', color: '#991b1b' },
+    { name: 'Zümrüt', color: '#059669' },
+    { name: 'Kahverengi', color: '#92400e' },
+  ];
+
+  const emojis = [
+    '😀',
+    '😂',
+    '❤️',
+    '👍',
+    '🎉',
+    '🔥',
+    '✨',
+    '💡',
+    '📊',
+    '💰',
+    '📈',
+    '🎯',
+    '✅',
+    '⚠️',
+    '❌',
+    '💼',
+    '🏦',
+    '💳',
+    '📱',
+    '⏰',
+  ];
 
   const addImage = () => {
     const url = window.prompt('Görsel URL:');
@@ -362,7 +401,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         >
           <ImageIcon className="h-4 w-4" />
         </Button>
-        
+
         {/* NEW: Highlight Button */}
         <Button
           type="button"
@@ -378,7 +417,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         >
           <Highlighter className="h-4 w-4" />
         </Button>
-        
+
         {/* NEW: Code Block Button */}
         <Button
           type="button"
@@ -394,7 +433,38 @@ const MenuBar = ({ editor }: { editor: any }) => {
         >
           <Code className="h-4 w-4" />
         </Button>
-        
+
+        {/* Color Picker */}
+        <div className="relative">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowColorPicker(!showColorPicker)}
+            className="text-slate-700 hover:bg-slate-50"
+            title="Yazı Rengi"
+          >
+            <Palette className="h-4 w-4" />
+          </Button>
+          {showColorPicker && (
+            <div className="absolute top-full mt-1 left-0 bg-white border rounded-lg shadow-lg p-2 z-50 grid grid-cols-6 gap-1">
+              {TEXT_COLORS.map((c) => (
+                <button
+                  key={c.color}
+                  type="button"
+                  onClick={() => {
+                    editor.chain().focus().setColor(c.color).run();
+                    setShowColorPicker(false);
+                  }}
+                  className="w-7 h-7 rounded-full border-2 border-gray-200 hover:scale-110 transition-transform"
+                  style={{ backgroundColor: c.color }}
+                  title={c.name}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* NEW: YouTube Video Button */}
         <Button
           type="button"
@@ -406,7 +476,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         >
           <YoutubeIcon className="h-4 w-4" />
         </Button>
-        
+
         {/* NEW: Emoji Picker Button */}
         <div className="relative">
           <Button
@@ -771,8 +841,8 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ 
-        underline: false, 
+      StarterKit.configure({
+        underline: false,
         link: false,
         codeBlock: false,
       }),
@@ -796,6 +866,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
       }),
       CharacterCount,
       TextStyle,
+      Color,
       FontFamily.configure({
         types: ['textStyle'],
       }),
@@ -831,9 +902,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
               <strong>{editor.storage.characterCount.characters()}</strong> karakter
             </span>
           </div>
-          <div className="text-slate-400">
-            Tiptap Editör v3.15
-          </div>
+          <div className="text-slate-400">Tiptap Editör v3.15</div>
         </div>
       )}
     </div>

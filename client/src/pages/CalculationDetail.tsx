@@ -879,12 +879,12 @@ export default function CalculationDetail() {
               {/* Daha Detaylı Bilgi - Related Articles */}
               {relatedArticles && relatedArticles.length > 0 && (
                 <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
-                  <div className="h-1.5 bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-500" />
-                  <CardHeader className="pb-3">
-                    <CardTitle className="flex items-center gap-3 text-xl">
+                  <div className={`h-1.5 bg-gradient-to-r ${categoryColor}`} />
+                  <CardHeader className="pb-4 sm:pb-6">
+                    <CardTitle className="flex items-center gap-3 text-xl sm:text-2xl">
                       <motion.div
                         whileHover={{ scale: 1.1, rotate: 5 }}
-                        className="p-2.5 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl"
+                        className={`p-2.5 bg-gradient-to-br ${categoryColor} rounded-xl`}
                       >
                         <BookOpen className="h-6 w-6 text-white" />
                       </motion.div>
@@ -896,48 +896,44 @@ export default function CalculationDetail() {
                       </div>
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="p-4 sm:p-5 pt-0">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                      {relatedArticles.map((article: any, idx: number) => (
-                        <motion.a
+                  <CardContent className="p-4 sm:p-6 pt-0">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {relatedArticles.map((article: any) => (
+                        <a
                           key={article.id}
                           href={`/blog/${article.slug}`}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: idx * 0.1 }}
-                          whileHover={{ y: -4, scale: 1.02 }}
-                          className="group flex gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-all duration-300 shadow-sm hover:shadow-lg bg-white"
+                          className="group flex items-start gap-4 p-4 rounded-xl border border-slate-100 bg-white hover:border-slate-200 hover:shadow-md transition-all duration-300"
                         >
-                          {article.featuredImage ? (
-                            <div className="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-xl overflow-hidden shadow-md">
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl overflow-hidden shadow-sm bg-slate-50">
+                            {article.featuredImage ? (
                               <img
                                 src={article.featuredImage}
                                 alt={article.title}
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                               />
-                            </div>
-                          ) : (
-                            <div className="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-xl bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center shadow-md">
-                              <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-blue-500" />
-                            </div>
-                          )}
-                          <div className="flex-1 min-w-0 flex flex-col justify-center">
-                            <h4 className="font-semibold text-slate-800 group-hover:text-blue-700 transition-colors line-clamp-2 text-xs sm:text-sm leading-snug">
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center">
+                                <BookOpen className="h-6 w-6 sm:h-7 sm:w-7 text-slate-300" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-sm font-semibold text-slate-800 group-hover:text-slate-900 transition-colors line-clamp-2 leading-snug mb-1">
                               {article.title}
                             </h4>
                             {article.excerpt && (
-                              <p className="text-[10px] sm:text-xs text-slate-500 mt-1 sm:mt-1.5 line-clamp-2 leading-relaxed hidden sm:block">
+                              <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-2">
                                 {article.excerpt.length > 55
                                   ? article.excerpt.slice(0, 55) + '...'
                                   : article.excerpt}
                               </p>
                             )}
-                            <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs text-blue-600 font-medium mt-1.5 sm:mt-2 opacity-0 group-hover:opacity-100 transition-all translate-x-0 group-hover:translate-x-1">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 group-hover:text-violet-600 transition-colors">
                               Yazıyı Oku
-                              <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                             </span>
                           </div>
-                        </motion.a>
+                        </a>
                       ))}
                     </div>
                   </CardContent>

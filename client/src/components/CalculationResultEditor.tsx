@@ -42,6 +42,7 @@ import {
   Highlighter,
   Code,
   Eye,
+  Palette,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
@@ -278,6 +279,22 @@ export function CalculationResultEditor({
     type: 'info',
   });
   const [readingMode, setReadingMode] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
+
+  const TEXT_COLORS = [
+    { name: 'Varsayılan', color: '#000000' },
+    { name: 'Kırmızı', color: '#ef4444' },
+    { name: 'Mavi', color: '#3b82f6' },
+    { name: 'Yeşil', color: '#22c55e' },
+    { name: 'Turuncu', color: '#f97316' },
+    { name: 'Mor', color: '#a855f7' },
+    { name: 'Pembe', color: '#ec4899' },
+    { name: 'Gri', color: '#6b7280' },
+    { name: 'Lacivert', color: '#1e40af' },
+    { name: 'Bordo', color: '#991b1b' },
+    { name: 'Zümrüt', color: '#059669' },
+    { name: 'Kahverengi', color: '#92400e' },
+  ];
 
   const editor = useEditor({
     extensions: [
@@ -359,9 +376,9 @@ export function CalculationResultEditor({
       <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-family: system-ui, sans-serif; font-size: 14px;">
         <thead>
           <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
-            <th style="padding: 12px; text-align: left; border: 1px solid #e2e8f0; font-weight: 600;">Başlık 1</th>
-            <th style="padding: 12px; text-align: left; border: 1px solid #e2e8f0; font-weight: 600;">Başlık 2</th>
-            <th style="padding: 12px; text-align: left; border: 1px solid #e2e8f0; font-weight: 600;">Başlık 3</th>
+            <th style="padding: 12px; text-align: left; border: 1px solid #e2e8f0; font-weight: 600; color: white; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">Başlık 1</th>
+            <th style="padding: 12px; text-align: left; border: 1px solid #e2e8f0; font-weight: 600; color: white; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">Başlık 2</th>
+            <th style="padding: 12px; text-align: left; border: 1px solid #e2e8f0; font-weight: 600; color: white; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">Başlık 3</th>
           </tr>
         </thead>
         <tbody>
@@ -684,6 +701,36 @@ export function CalculationResultEditor({
           >
             <Code className="h-4 w-4" />
           </Button>
+
+          {/* Color Picker */}
+          <div className="relative">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowColorPicker(!showColorPicker)}
+              title="Yazı Rengi"
+            >
+              <Palette className="h-4 w-4" />
+            </Button>
+            {showColorPicker && (
+              <div className="absolute top-full mt-1 left-0 bg-white border rounded-lg shadow-lg p-2 z-50 grid grid-cols-6 gap-1">
+                {TEXT_COLORS.map((c) => (
+                  <button
+                    key={c.color}
+                    type="button"
+                    onClick={() => {
+                      editor.chain().focus().setColor(c.color).run();
+                      setShowColorPicker(false);
+                    }}
+                    className="w-7 h-7 rounded-full border-2 border-gray-200 hover:scale-110 transition-transform"
+                    style={{ backgroundColor: c.color }}
+                    title={c.name}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
 
           <Button type="button" variant="ghost" size="sm" onClick={insertTable} title="Tablo Ekle">
             <TableIcon className="h-4 w-4" />

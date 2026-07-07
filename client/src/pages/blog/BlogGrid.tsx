@@ -99,14 +99,14 @@ export function BlogGrid({
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
                 <Link href={`/blog/${blog.slug}`}>
-                  <Card className="group h-full overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 bg-white/90 backdrop-blur-xl relative">
+                  <Card className="group h-full overflow-hidden border border-slate-100 bg-white shadow-sm hover:shadow-lg transition-all duration-300">
                     {/* Image Container */}
-                    <div className="relative aspect-[16/10] overflow-hidden">
+                    <div className="relative aspect-[16/10] overflow-hidden bg-slate-50">
                       {blog.featuredImage ? (
                         <img
                           src={blog.featuredImage}
                           alt={blog.title}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                           loading="lazy"
                         />
                       ) : (
@@ -116,84 +116,69 @@ export function BlogGrid({
                             'from-violet-500 to-purple-500'
                           } flex items-center justify-center`}
                         >
-                          <FileText className="h-16 w-16 text-white/80" />
+                          <FileText className="h-16 w-16 text-white/40" />
                         </div>
                       )}
 
-                      {/* Gradient Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
-
                       {/* Category Badge */}
-                      <div className="absolute top-4 left-4 flex gap-2">
-                        <Badge className="bg-white/90 text-slate-900 text-xs font-medium shadow-lg backdrop-blur-sm">
+                      <div className="absolute top-3 left-3">
+                        <span className="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold text-slate-600 bg-white/90 backdrop-blur-sm rounded-md border border-slate-200/50 shadow-sm">
                           {blog.category || 'Blog'}
-                        </Badge>
+                        </span>
+                      </div>
+
+                      {/* Badge */}
+                      <div className="absolute top-3 right-3 flex gap-1.5">
                         {blog.badge === 'new' && (
-                          <Badge className="bg-emerald-500 text-white text-xs font-medium shadow-lg">
-                            ✨ Yeni
-                          </Badge>
+                          <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md">
+                            Yeni
+                          </span>
                         )}
                         {blog.badge === 'popular' && (
-                          <Badge className="bg-orange-500 text-white text-xs font-medium shadow-lg">
-                            🔥 Popüler
-                          </Badge>
+                          <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-md">
+                            Popüler
+                          </span>
                         )}
                         {blog.badge === 'editor_pick' && (
-                          <Badge className="bg-violet-500 text-white text-xs font-medium shadow-lg">
-                            ⭐ Seçili
-                          </Badge>
+                          <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold text-violet-700 bg-violet-50 border border-violet-200 rounded-md">
+                            Seçili
+                          </span>
                         )}
-                      </div>
-
-                      {/* Reading Time */}
-                      <div className="absolute top-4 right-4">
-                        <div className="flex items-center gap-1 px-3 py-1.5 bg-white/90 rounded-full text-xs text-slate-600 shadow-lg backdrop-blur-sm">
-                          <Clock className="h-3 w-3" />5 dk
-                        </div>
-                      </div>
-
-                      {/* Title Overlay on Hover */}
-                      <div className="absolute bottom-0 left-0 right-0 p-6 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                        <h3 className="text-xl font-bold text-white mb-2 line-clamp-2">
-                          {blog.title}
-                        </h3>
-                        <p className="text-sm text-slate-200 line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
-                          {blog.excerpt}
-                        </p>
                       </div>
                     </div>
 
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-lg font-bold text-slate-900 line-clamp-2 group-hover:text-violet-600 transition-colors leading-tight">
+                    <CardContent className="p-5">
+                      {/* Meta */}
+                      <div className="flex items-center gap-3 text-[11px] text-slate-400 mb-2.5">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-3 h-3" />
+                          {formatDate(blog.created_at)}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />5 dk
+                        </span>
+                      </div>
+
+                      {/* Title */}
+                      <h3 className="text-[15px] font-semibold text-slate-900 leading-snug mb-2 line-clamp-2 group-hover:text-violet-700 transition-colors">
                         {blog.title}
-                      </CardTitle>
-                    </CardHeader>
+                      </h3>
 
-                    <CardContent>
-                      <CardDescription className="text-slate-500 line-clamp-3 mb-4 text-sm leading-relaxed">
+                      {/* Excerpt */}
+                      <p className="text-[13px] text-slate-500 leading-relaxed line-clamp-2 mb-4">
                         {blog.excerpt}
-                      </CardDescription>
+                      </p>
 
-                      <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-                        <div className="flex items-center gap-4 text-xs text-slate-500">
-                          <div className="flex items-center gap-1.5">
-                            <User className="h-3 w-3" />
-                            {blog.author}
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <Calendar className="h-3 w-3" />
-                            {formatDate(blog.created_at)}
-                          </div>
-                        </div>
-
-                        <motion.div
-                          initial={{ opacity: 0, x: -10 }}
-                          whileHover={{ opacity: 1, x: 0 }}
-                          className="flex items-center gap-1 text-violet-600 text-sm font-medium"
-                        >
-                          Oku
-                          <ArrowRight className="h-4 w-4" />
-                        </motion.div>
+                      {/* Author & CTA */}
+                      <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <span className="flex items-center gap-1.5 text-[12px] text-slate-400">
+                          <User className="w-3 h-3" />
+                          {blog.author}
+                        </span>
+                        <span className="flex items-center gap-1 text-[12px] font-medium text-violet-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                          Devamını Oku
+                          <ArrowRight className="w-3 h-3" />
+                        </span>
                       </div>
                     </CardContent>
                   </Card>

@@ -17,9 +17,16 @@ interface BlogDetailContentProps {
   blog: BlogPost;
   comments?: Comment[];
   onFeedbackClick: () => void;
+  focusMode?: boolean;
+  onToggleFocus?: () => void;
 }
 
-export function BlogDetailContent({ blog, onFeedbackClick }: BlogDetailContentProps) {
+export function BlogDetailContent({
+  blog,
+  onFeedbackClick,
+  focusMode,
+  onToggleFocus,
+}: BlogDetailContentProps) {
   const articleRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => window.print();
@@ -43,7 +50,11 @@ export function BlogDetailContent({ blog, onFeedbackClick }: BlogDetailContentPr
           <CardContent className="py-8 sm:py-12 px-5 sm:px-10">
             {/* Reading Toolbar */}
             <div className="sticky top-0 z-40 flex items-center justify-center mb-6 py-2 bg-white/80 backdrop-blur-sm border-b border-slate-100 -mx-5 sm:-mx-10 px-5 sm:px-10">
-              <ReadingToolbar articleRef={articleRef} />
+              <ReadingToolbar
+                articleRef={articleRef}
+                focusMode={focusMode}
+                onToggleFocus={onToggleFocus}
+              />
             </div>
 
             {blog.featuredImage && (

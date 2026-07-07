@@ -17,6 +17,7 @@ export default function BlogDetail() {
   const params = routeParams as { slug: string } | null;
   const slug = params?.slug;
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
 
   const { data: blog, isLoading } = useQuery<BlogPost>({
     queryKey: slug ? [`/api/blog/${slug}`] : [],
@@ -117,40 +118,52 @@ export default function BlogDetail() {
         }
       />
 
-      <div className="bg-white">
-        {/* Hero Header */}
-        <BlogDetailHeader
-          blog={blog}
-          calculateReadingTime={calculateReadingTime}
-          formatDate={formatDate}
-        />
+      <div className={`bg-white ${focusMode ? 'min-h-screen flex flex-col' : ''}`}>
+        {/* Hero Header - hidden in focus mode */}
+        <div className={focusMode ? 'hidden' : ''}>
+          <BlogDetailHeader
+            blog={blog}
+            calculateReadingTime={calculateReadingTime}
+            formatDate={formatDate}
+          />
+        </div>
 
-        {/* Main Content - Full Width */}
-        <div className="container mx-auto px-4 pb-20">
-          <div className="max-w-4xl mx-auto space-y-8">
+        {/* Main Content */}
+        <div
+          className={`container mx-auto px-4 pb-20 ${focusMode ? 'flex-1 flex items-start pt-8' : ''}`}
+        >
+          <div className={`mx-auto space-y-8 ${focusMode ? 'max-w-3xl w-full' : 'max-w-4xl'}`}>
             {/* Blog Content */}
             <BlogDetailContent
               blog={blog}
               comments={comments}
               onFeedbackClick={() => setFeedbackDialogOpen(true)}
+              focusMode={focusMode}
+              onToggleFocus={() => setFocusMode(!focusMode)}
             />
 
             {/* İlgili Hesaplamalar */}
-            <BlogDetailCalculations calculations={relatedCalculations} />
+            <div className={focusMode ? 'hidden' : ''}>
+              <BlogDetailCalculations calculations={relatedCalculations} />
+            </div>
 
             {/* İlgili Yazılar */}
-            <BlogDetailRelated
-              blog={blog}
-              relatedBlogs={relatedBlogs}
-              calculateReadingTime={calculateReadingTime}
-            />
+            <div className={focusMode ? 'hidden' : ''}>
+              <BlogDetailRelated
+                blog={blog}
+                relatedBlogs={relatedBlogs}
+                calculateReadingTime={calculateReadingTime}
+              />
+            </div>
 
             {/* Yorumlar */}
-            <BlogComments
-              blog={blog}
-              comments={comments}
-              onFeedbackClick={() => setFeedbackDialogOpen(true)}
-            />
+            <div className={focusMode ? 'hidden' : ''}>
+              <BlogComments
+                blog={blog}
+                comments={comments}
+                onFeedbackClick={() => setFeedbackDialogOpen(true)}
+              />
+            </div>
           </div>
         </div>
       </div>

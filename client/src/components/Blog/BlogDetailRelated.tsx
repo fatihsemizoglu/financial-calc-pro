@@ -1,8 +1,5 @@
 import { motion } from 'framer-motion';
 import { Link } from 'wouter';
-import { Clock, FileText, BookOpen, Tag } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import type { BlogPost } from '@shared/schema';
 
 interface BlogDetailRelatedProps {
@@ -11,138 +8,38 @@ interface BlogDetailRelatedProps {
   calculateReadingTime: (content: string | undefined) => number;
 }
 
-// Blog category color mapping
-const categoryColors: Record<string, string> = {
-  finans: 'from-emerald-500 to-teal-500',
-  yatirim: 'from-blue-500 to-cyan-500',
-  kredi: 'from-violet-500 to-purple-500',
-  vergi: 'from-amber-500 to-orange-500',
-  muhasebe: 'from-rose-500 to-pink-500',
-  genel: 'from-indigo-500 to-blue-500',
-  default: 'from-violet-500 to-purple-500',
-};
-
 export function BlogDetailRelated({
-  blog,
+  blog: _blog,
   relatedBlogs,
   calculateReadingTime,
 }: BlogDetailRelatedProps) {
-  const categorySlug = (blog.category?.toLowerCase() || 'genel') as keyof typeof categoryColors;
-  const categoryColor = categoryColors[categorySlug] || categoryColors.default;
+  if (!relatedBlogs || relatedBlogs.length === 0) return null;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
+      transition={{ duration: 0.4 }}
     >
-      {/* Related Posts Card */}
-      {relatedBlogs && relatedBlogs.length > 0 && (
-        <Card className="bg-white/90 backdrop-blur-xl shadow-xl border-0 overflow-hidden">
-          <div className={`h-2 bg-gradient-to-r ${categoryColor}`} />
-          <CardHeader className="text-center items-center">
-            <CardTitle className="flex items-center justify-center gap-3 text-lg">
-              <div className={`p-2 bg-gradient-to-br ${categoryColor} rounded-xl`}>
-                <BookOpen className="h-5 w-5 text-white" />
+      <div className="border-t border-slate-100 pt-6">
+        <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">
+          İlgili Yazılar
+        </h3>
+        <div className="space-y-3">
+          {relatedBlogs.map((relatedBlog) => (
+            <Link key={relatedBlog.id} href={`/blog/${relatedBlog.slug}`}>
+              <div className="group flex items-center justify-between py-2 border-b border-slate-50 last:border-b-0 cursor-pointer">
+                <span className="text-sm text-slate-700 group-hover:text-[#0277bd] transition-colors leading-snug pr-4">
+                  {relatedBlog.title}
+                </span>
+                <span className="text-xs text-slate-400 shrink-0">
+                  {calculateReadingTime(relatedBlog.content)} dk
+                </span>
               </div>
-              İlgili Yazılar
-            </CardTitle>
-            <CardDescription>Benzer konularda diğer blog yazıları</CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 grid gap-4 sm:grid-cols-2">
-            {relatedBlogs.map((relatedBlog) => (
-              <Link key={relatedBlog.id} href={`/blog/${relatedBlog.slug}`}>
-                <motion.div
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="group cursor-pointer block h-full"
-                >
-                  <div className="flex flex-col h-full p-3 rounded-xl border border-slate-100 hover:border-violet-200 hover:bg-violet-50/50 transition-all duration-300">
-                    <div className="relative flex-shrink-0 w-full h-32 rounded-lg overflow-hidden shadow-md mb-3">
-                      {relatedBlog.featuredImage ? (
-                        <img
-                          src={relatedBlog.featuredImage}
-                          alt={relatedBlog.title}
-                          className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center">
-                          <FileText className="h-8 w-8 text-white/80" />
-                        </div>
-                      )}
-                    </div>
-                    <h4 className="font-semibold text-sm text-slate-900 line-clamp-2 group-hover:text-violet-600 transition-colors leading-snug">
-                      {relatedBlog.title}
-                    </h4>
-                    <div className="flex items-center gap-2 mt-2 text-slate-500">
-                      <Clock className="h-3 w-3" />
-                      <span className="text-xs">
-                        {calculateReadingTime(relatedBlog.content)} dk okuma
-                      </span>
-                    </div>
-                  </div>
-                </motion.div>
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-      )}
-    </motion.div>
-  );
-}
-
-interface BlogTagsProps {
-  tags: string | string[] | null | undefined;
-}
-
-export function BlogTags({ tags }: BlogTagsProps) {
-  const tagsArray = Array.isArray(tags)
-    ? tags
-    : typeof tags === 'string' && tags
-      ? tags
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean)
-      : [];
-
-  if (tagsArray.length === 0) return null;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-    >
-      <Card className="bg-white/90 backdrop-blur-xl shadow-xl border-0 overflow-hidden">
-        <div className="h-2 bg-gradient-to-r from-violet-500 to-purple-500" />
-        <CardHeader>
-          <CardTitle className="flex items-center gap-3 text-lg">
-            <div className="p-2 bg-gradient-to-r from-violet-500 to-purple-500 rounded-xl">
-              <Tag className="h-5 w-5 text-white" />
-            </div>
-            Etiketler
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {tagsArray.map((tag, index) => (
-              <motion.div
-                key={tag}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.7 + index * 0.05 }}
-              >
-                <Badge
-                  variant="secondary"
-                  className="cursor-pointer hover:bg-violet-100 transition-colors px-3 py-1"
-                >
-                  {tag}
-                </Badge>
-              </motion.div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            </Link>
+          ))}
+        </div>
+      </div>
     </motion.div>
   );
 }

@@ -24,6 +24,9 @@ function getCategoryDotColor(category: string | undefined): string {
   return CATEGORY_DOT_COLORS[category] || DOT_DEFAULT_COLOR;
 }
 
+const truncate = (text: string, max: number) =>
+  text.length > max ? text.slice(0, max) + '...' : text;
+
 export function HorizontalCalculatorCard({ calc, index = 0 }: HorizontalCalculatorCardProps) {
   const dotColor = getCategoryDotColor(calc.category);
   const description = (calc as any).shortDescription || (calc as any).description || '';
@@ -53,7 +56,9 @@ export function HorizontalCalculatorCard({ calc, index = 0 }: HorizontalCalculat
         {calc.title}
       </h3>
       {description && (
-        <p className="text-[12px] text-slate-500 leading-relaxed flex-1">{description}</p>
+        <p className="text-[12px] text-slate-500 leading-relaxed flex-1">
+          {truncate(description, 55)}
+        </p>
       )}
       <div className="mt-3 flex items-center justify-end">
         <span className="text-[12px] font-semibold text-[#0288d1] group-hover:translate-x-0.5 transition inline-flex items-center gap-1">

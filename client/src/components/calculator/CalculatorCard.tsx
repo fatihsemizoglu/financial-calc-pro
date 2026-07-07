@@ -39,12 +39,14 @@ function formatCount(n: number): string {
   return String(n);
 }
 
+const truncate = (text: string, max: number) =>
+  text.length > max ? text.slice(0, max) + '...' : text;
+
 export function CalculatorCard({ calc, index, badge }: CalculatorCardProps) {
   const categoryColor = getCategoryColor(calc.category || '');
   const displayNumber = (index + 1).toString().padStart(2, '0');
   const views = (calc as any).viewCount ?? (calc as any).views ?? 0;
-  const description =
-    (calc as any).shortDescription || (calc as any).description || '';
+  const description = (calc as any).shortDescription || (calc as any).description || '';
 
   const badgeConfig = badge ? BADGE_CONFIG[badge] : null;
 
@@ -108,10 +110,11 @@ export function CalculatorCard({ calc, index, badge }: CalculatorCardProps) {
 
             {/* Description */}
             <p className="text-sm text-slate-500 line-clamp-2 leading-relaxed mb-4 flex-1">
-              {description ||
-                (calc.category
+              {description
+                ? truncate(description, 55)
+                : calc.category
                   ? `${calc.category} kategorisinde profesyonel hesaplama aracı`
-                  : 'Profesyonel finansal hesaplama aracı')}
+                  : 'Profesyonel finansal hesaplama aracı'}
             </p>
 
             {/* Bottom row: stats + arrow */}

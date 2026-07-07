@@ -41,6 +41,7 @@ import {
   AlertCircle,
   Highlighter,
   Code,
+  Eye,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
@@ -276,13 +277,14 @@ export function CalculationResultEditor({
     content: '',
     type: 'info',
   });
+  const [readingMode, setReadingMode] = useState(false);
 
   const editor = useEditor({
     extensions: [
       ImageCardNode,
       NoteNode,
-      StarterKit.configure({ 
-        underline: false, 
+      StarterKit.configure({
+        underline: false,
         link: false,
         codeBlock: false,
       }),
@@ -462,6 +464,20 @@ export function CalculationResultEditor({
       {/* Toolbar - Only show in edit mode */}
       {mode === 'edit' && (
         <div className="sticky top-0 z-20 bg-white p-2 border-b flex flex-wrap gap-1 shadow-sm">
+          {/* Reading Mode */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setReadingMode(true)}
+            title="Okuma Modu"
+            className="border-violet-200 text-violet-600 hover:bg-violet-50 hover:text-violet-700"
+          >
+            <Eye className="h-4 w-4 mr-1" />
+            <span className="text-xs font-semibold">Okuma</span>
+          </Button>
+          <Separator orientation="vertical" className="h-8 mx-1" />
+
           {/* Text Style */}
           <Button
             type="button"
@@ -646,7 +662,7 @@ export function CalculationResultEditor({
           <Button type="button" variant="ghost" size="sm" onClick={addImage} title="Resim Ekle">
             <ImageIconLucide className="h-4 w-4" />
           </Button>
-          
+
           {/* NEW: Highlight */}
           <Button
             type="button"
@@ -657,7 +673,7 @@ export function CalculationResultEditor({
           >
             <Highlighter className="h-4 w-4" />
           </Button>
-          
+
           {/* NEW: Code Block */}
           <Button
             type="button"
@@ -668,7 +684,7 @@ export function CalculationResultEditor({
           >
             <Code className="h-4 w-4" />
           </Button>
-          
+
           <Button type="button" variant="ghost" size="sm" onClick={insertTable} title="Tablo Ekle">
             <TableIcon className="h-4 w-4" />
           </Button>
@@ -699,28 +715,60 @@ export function CalculationResultEditor({
         </div>
       )}
 
-      {/* Editor Content */}
-      <EditorContent
-        editor={editor}
-        className={`bg-white ${mode === 'preview' ? 'pointer-events-none' : ''}`}
-      />
-      
-      {/* Word Count Footer */}
-      {mode === 'edit' && editor && (
-        <div className="border-t bg-slate-50 px-4 py-2 text-xs text-slate-600 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1">
-              <Type className="h-3 w-3" />
-              <strong>{editor.storage.characterCount.words()}</strong> kelime
-            </span>
-            <span className="flex items-center gap-1">
-              <strong>{editor.storage.characterCount.characters()}</strong> karakter
-            </span>
+      {readingMode ? (
+        <div>
+          {/* Reading Mode Header */}
+          <div className="sticky top-0 z-20 bg-gradient-to-r from-violet-50 to-indigo-50 border-b px-4 py-3 flex items-center justify-between shadow-sm">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-violet-100 rounded-lg">
+                <Eye className="h-4 w-4 text-violet-600" />
+              </div>
+              <div>
+                <span className="text-sm font-semibold text-violet-800">Okuma Modu</span>
+                <span className="text-xs text-violet-500 ml-2">İçeriği önizle</span>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setReadingMode(false)}
+              className="rounded-lg text-xs border-violet-200 text-violet-600 hover:bg-violet-50"
+            >
+              Düzenlemeye Dön
+            </Button>
           </div>
-          <div className="text-slate-400">
-            Gelişmiş Editör
+          {/* Reading Mode Content */}
+          <div className="p-8 sm:p-12 bg-gradient-to-b from-white to-slate-50 min-h-[400px]">
+            <div className="custom-editor-content prose prose-base prose-slate max-w-4xl mx-auto">
+              <div dangerouslySetInnerHTML={{ __html: editor?.getHTML() || content }} />
+            </div>
           </div>
         </div>
+      ) : (
+        <>
+          {/* Editor Content */}
+          <EditorContent
+            editor={editor}
+            className={`bg-white ${mode === 'preview' ? 'pointer-events-none' : ''}`}
+          />
+
+          {/* Word Count Footer */}
+          {mode === 'edit' && editor && (
+            <div className="border-t bg-slate-50 px-4 py-2 text-xs text-slate-600 flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <span className="flex items-center gap-1">
+                  <Type className="h-3 w-3" />
+                  <strong>{editor.storage.characterCount.words()}</strong> kelime
+                </span>
+                <span className="flex items-center gap-1">
+                  <strong>{editor.storage.characterCount.characters()}</strong> karakter
+                </span>
+              </div>
+              <div className="text-slate-400">Gelişmiş Editör</div>
+            </div>
+          )}
+        </>
       )}
 
       {/* Mathematical Formula Modal */}

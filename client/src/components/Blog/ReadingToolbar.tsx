@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
-import { Sun, Moon, Maximize2 } from 'lucide-react';
+import { Sun, Moon, Maximize2, BookOpen, BookOpenCheck } from 'lucide-react';
 
 type ReadingMode = 'compact' | 'comfortable' | 'wide';
 type TextSize = 'sm' | 'base' | 'lg';
@@ -32,6 +32,8 @@ const STORAGE_KEYS = {
 
 interface ReadingToolbarProps {
   articleRef: React.RefObject<HTMLDivElement | null>;
+  focusMode?: boolean;
+  onToggleFocus?: () => void;
 }
 
 export function ReadingProgressBar() {
@@ -77,7 +79,7 @@ export function ReadingProgressBar() {
   );
 }
 
-export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
+export function ReadingToolbar({ articleRef, focusMode, onToggleFocus }: ReadingToolbarProps) {
   const [textSize, setTextSize] = useState<TextSize>('base');
   const [readingMode, setReadingMode] = useState<ReadingMode>('comfortable');
   const [wakeLockActive, setWakeLockActive] = useState(false);
@@ -153,9 +155,32 @@ export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
   }, []);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+    <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm overflow-x-auto sm:overflow-visible scrollbar-none">
+      {/* Odaklan / Okuma Modu */}
+      {onToggleFocus && (
+        <>
+          <button
+            onClick={onToggleFocus}
+            className={`flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+              focusMode
+                ? 'bg-violet-100 text-violet-700 border border-violet-200 shadow-sm'
+                : 'text-slate-500 hover:text-slate-700 bg-slate-100'
+            }`}
+            title={focusMode ? 'Odak modundan çık' : 'Odak modu'}
+          >
+            {focusMode ? (
+              <BookOpenCheck className="w-3.5 h-3.5" />
+            ) : (
+              <BookOpen className="w-3.5 h-3.5" />
+            )}
+            {focusMode ? 'Çık' : 'Odaklan'}
+          </button>
+          <div className="w-px h-6 bg-slate-200 shrink-0" />
+        </>
+      )}
+
       {/* Metin Boyutu */}
-      <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
+      <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1 shrink-0">
         {textSizeSteps.map((step) => (
           <button
             key={step}
@@ -173,10 +198,10 @@ export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
         ))}
       </div>
 
-      <div className="w-px h-6 bg-slate-200" />
+      <div className="w-px h-6 bg-slate-200 shrink-0" />
 
       {/* Okuma Modu */}
-      <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
+      <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1 shrink-0">
         {(['compact', 'comfortable', 'wide'] as ReadingMode[]).map((mode) => (
           <button
             key={mode}
@@ -193,12 +218,12 @@ export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
         ))}
       </div>
 
-      <div className="w-px h-6 bg-slate-200" />
+      <div className="w-px h-6 bg-slate-200 shrink-0" />
 
       {/* Ekranı Açık Tut */}
       <button
         onClick={toggleWakeLock}
-        className={`flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold transition-all ${
+        className={`flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
           wakeLockActive
             ? 'bg-amber-100 text-amber-700 border border-amber-200 shadow-sm'
             : 'text-slate-500 hover:text-slate-700 bg-slate-100'

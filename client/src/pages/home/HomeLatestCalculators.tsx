@@ -43,12 +43,7 @@ export function HomeLatestCalculators({
                 Array.from({ length: 8 }).map((_, index) => <CalculatorCardSkeleton key={index} />)
               : // Show actual data
                 items.map((calc, index) => (
-                  <HorizontalCalculatorCard
-                    key={calc.id}
-                    calc={calc}
-                    index={index}
-                    variant="home"
-                  />
+                  <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} />
                 ))}
           </div>
 

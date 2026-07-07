@@ -56,12 +56,7 @@ export function HomeFeaturedCalculators({
               : displayCalculations
                   .slice(0, 8)
                   .map((calc, index) => (
-                    <HorizontalCalculatorCard
-                      key={calc.id}
-                      calc={calc}
-                      index={index}
-                      variant="home"
-                    />
+                    <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} />
                   ))}
           </div>
 

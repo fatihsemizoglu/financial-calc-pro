@@ -1,24 +1,33 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Calculator as CalcIcon } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
-import { getCategoryColor } from '@/lib/categoryColors';
 
 interface HorizontalCalculatorCardProps {
   calc: CalculationData;
   index?: number;
-  variant?: 'home' | 'category';
 }
 
-export function HorizontalCalculatorCard({
-  calc,
-  index = 0,
-  variant = 'home',
-}: HorizontalCalculatorCardProps) {
-  const categoryColor = getCategoryColor(calc.category || '');
+const CATEGORY_DOT_COLORS: Record<string, string> = {
+  Kredi: '#3b82f6',
+  Faiz: '#22c55e',
+  Yatırım: '#f59e0b',
+  Borsa: '#8b5cf6',
+  Sigorta: '#f43f5e',
+  Vergi: '#ef4444',
+  Maaş: '#6366f1',
+  KDV: '#a855f7',
+};
+
+const DOT_DEFAULT_COLOR = '#8b5cf6';
+
+function getCategoryDotColor(category: string | undefined): string {
+  if (!category) return DOT_DEFAULT_COLOR;
+  return CATEGORY_DOT_COLORS[category] || DOT_DEFAULT_COLOR;
+}
+
+export function HorizontalCalculatorCard({ calc, index = 0 }: HorizontalCalculatorCardProps) {
+  const dotColor = getCategoryDotColor(calc.category);
   const description = (calc as any).shortDescription || (calc as any).description || '';
   const href = `/hesaplama/${calc.slug}`;
-
-  const isCategory = variant === 'category';
 
   return (
     <motion.a
@@ -27,49 +36,27 @@ export function HorizontalCalculatorCard({
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.03, ease: 'easeOut' }}
       viewport={{ once: true, margin: '-40px' }}
-      className="group flex flex-col bg-white rounded-2xl border border-slate-200 p-3.5 transition-all duration-200 hover:shadow-md hover:border-slate-300"
+      className="lux-tool-card rounded-2xl p-4 group flex flex-col"
     >
-      {/* Icon */}
-      <div
-        className="w-10 h-10 rounded-xl flex items-center justify-center mb-2.5 transition-transform duration-200 group-hover:scale-105"
-        style={{
-          background: `linear-gradient(135deg, ${categoryColor.replace('from-', '').split(' ')[0] || '#0288d1'}14, ${categoryColor.replace('to-', '').split(' ')[0] || '#0288d1'}28)`,
-        }}
-      >
-        {calc.mainImage ? (
-          <img
-            src={calc.mainImage}
-            alt={calc.title}
-            className="w-5 h-5 object-contain"
-            loading="lazy"
-          />
-        ) : (
-          <CalcIcon className="w-5 h-5" style={{ color: '#0288d1' }} strokeWidth={2} />
+      <div className="flex items-start justify-between mb-2">
+        <span
+          className="w-2.5 h-2.5 rounded-full mt-1 shrink-0 shadow-sm"
+          style={{ backgroundColor: dotColor }}
+        />
+        {calc.badge === 'popular' && (
+          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200">
+            Popüler
+          </span>
         )}
       </div>
-
-      {/* Title */}
-      <h3 className="text-sm sm:text-base font-bold text-slate-800 group-hover:text-[#0277bd] transition leading-snug mb-1 font-sans">
+      <h3 className="text-[14px] font-bold text-slate-900 group-hover:text-[#0277bd] transition leading-snug mb-1">
         {calc.title}
       </h3>
-
-      {/* Description */}
       {description && (
-        <p className="text-sm sm:text-base text-slate-400 mt-0.5 line-clamp-2 leading-relaxed flex-1">
-          {description}
-        </p>
+        <p className="text-[12px] text-slate-500 leading-relaxed flex-1">{description}</p>
       )}
-
-      {/* Badge / Popular indicator */}
-      {calc.badge === 'popular' && (
-        <span className="self-start mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200">
-          Popüler
-        </span>
-      )}
-
-      {/* Hover arrow */}
-      <div className="mt-2 flex items-center justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-        <span className="text-[12px] font-semibold text-[#0288d1] inline-flex items-center gap-1">
+      <div className="mt-3 flex items-center justify-end">
+        <span className="text-[12px] font-semibold text-[#0288d1] group-hover:translate-x-0.5 transition inline-flex items-center gap-1">
           Başlat
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />

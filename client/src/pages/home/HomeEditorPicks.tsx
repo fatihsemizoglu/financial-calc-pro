@@ -41,7 +41,7 @@ export function HomeEditorPicks({ editorPicks }: HomeEditorPicksProps) {
           {/* Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {displayCalculations.map((calc, index) => (
-              <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} variant="home" />
+              <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} />
             ))}
           </div>
 

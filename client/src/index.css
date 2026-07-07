@@ -567,6 +567,22 @@
     transform: translateY(-1px);
     box-shadow: var(--shadow-md);
   }
+
+  /* Tool Card — musavirlerkulubu tarzi */
+  .lux-tool-card {
+    background: linear-gradient(180deg, #ffffff, #f7fbfe);
+    border: 1px solid #e2e8f0;
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s,
+      border-color 0.2s;
+  }
+
+  .lux-tool-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(2, 136, 209, 0.45);
+    box-shadow: 0 18px 38px -20px rgba(2, 119, 189, 0.5);
+  }
 }
 
 /* =============================================

@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
-import { Type, Maximize2, Minimize2 } from 'lucide-react';
+import { Sun, Moon, Maximize2 } from 'lucide-react';
 
 type ReadingMode = 'compact' | 'comfortable' | 'wide';
 type TextSize = 'sm' | 'base' | 'lg';
@@ -9,12 +9,6 @@ const proseSizeMap: Record<TextSize, string> = {
   sm: 'prose-sm',
   base: 'prose-base',
   lg: 'prose-lg',
-};
-
-const textSizeLabels: Record<TextSize, string> = {
-  sm: 'A-',
-  base: 'A',
-  lg: 'A+',
 };
 
 const textSizeSteps: TextSize[] = ['sm', 'base', 'lg'];
@@ -86,6 +80,8 @@ export function ReadingProgressBar() {
 export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
   const [textSize, setTextSize] = useState<TextSize>('base');
   const [readingMode, setReadingMode] = useState<ReadingMode>('comfortable');
+  const [wakeLockActive, setWakeLockActive] = useState(false);
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
 
   useEffect(() => {
     try {
@@ -111,8 +107,10 @@ export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
   );
 
   useEffect(() => {
-    applyStyles(textSize, readingMode);
-  }, [textSize, readingMode, applyStyles]);
+    if (articleRef.current) {
+      applyStyles(textSize, readingMode);
+    }
+  }, [textSize, readingMode, applyStyles, articleRef]);
 
   const handleTextSizeChange = (newSize: TextSize) => {
     setTextSize(newSize);
@@ -128,72 +126,88 @@ export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
     } catch (e) {}
   };
 
-  const currentSizeIndex = textSizeSteps.indexOf(textSize);
-  const canIncrease = currentSizeIndex < textSizeSteps.length - 1;
-  const canDecrease = currentSizeIndex > 0;
+  const toggleWakeLock = async () => {
+    if (wakeLockActive) {
+      await wakeLockRef.current?.release();
+      wakeLockRef.current = null;
+      setWakeLockActive(false);
+      return;
+    }
+    try {
+      const wl = await navigator.wakeLock.request('screen');
+      wakeLockRef.current = wl;
+      setWakeLockActive(true);
+      wl.addEventListener('release', () => {
+        setWakeLockActive(false);
+        wakeLockRef.current = null;
+      });
+    } catch {
+      setWakeLockActive(false);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      wakeLockRef.current?.release();
+    };
+  }, []);
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
-      <div className="flex items-center gap-1 pl-1">
-        <button
-          onClick={() => {
-            const prev = textSizeSteps[currentSizeIndex - 1];
-            if (prev) handleTextSizeChange(prev);
-          }}
-          disabled={!canDecrease}
-          className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs font-bold"
-          title="Metni küçült"
-        >
-          A-
-        </button>
-        <div className="flex items-center gap-0.5 bg-slate-100 rounded-lg p-0.5">
-          {textSizeSteps.map((step) => (
-            <button
-              key={step}
-              onClick={() => handleTextSizeChange(step)}
-              className={`flex items-center justify-center w-7 h-6 rounded-md text-[11px] font-bold transition-all ${
-                step === textSize
-                  ? 'bg-white text-violet-600 shadow-sm border border-slate-200'
-                  : 'text-slate-400 hover:text-slate-600'
-              }`}
-            >
-              {textSizeLabels[step]}
-            </button>
-          ))}
-        </div>
-        <button
-          onClick={() => {
-            const next = textSizeSteps[currentSizeIndex + 1];
-            if (next) handleTextSizeChange(next);
-          }}
-          disabled={!canIncrease}
-          className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs font-bold"
-          title="Metni büyüt"
-        >
-          A+
-        </button>
+    <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+      {/* Metin Boyutu */}
+      <div className="flex items-center gap-0.5 bg-slate-100 rounded-lg p-0.5">
+        {textSizeSteps.map((step) => (
+          <button
+            key={step}
+            onClick={() => handleTextSizeChange(step)}
+            className={`flex items-center justify-center w-7 h-7 rounded-md text-xs font-bold transition-all ${
+              step === textSize
+                ? 'bg-white text-violet-600 shadow-sm border border-slate-200'
+                : 'text-slate-400 hover:text-slate-600'
+            }`}
+          >
+            {step === 'sm' ? 'A' : step === 'base' ? 'A' : 'A'}
+            {step === 'sm' && <span className="text-[9px] ml-0.5">−</span>}
+            {step === 'lg' && <span className="text-[9px] ml-0.5">+</span>}
+          </button>
+        ))}
       </div>
 
       <div className="w-px h-5 bg-slate-200" />
 
+      {/* Okuma Modu */}
       <div className="flex items-center gap-0.5 bg-slate-100 rounded-lg p-0.5">
         {(['compact', 'comfortable', 'wide'] as ReadingMode[]).map((mode) => (
           <button
             key={mode}
             onClick={() => handleModeChange(mode)}
-            className={`flex items-center gap-1 px-2.5 h-7 rounded-md text-[11px] font-semibold transition-all ${
+            className={`flex items-center gap-1 px-2 h-7 rounded-md text-[11px] font-semibold transition-all ${
               readingMode === mode
                 ? 'bg-white text-violet-600 shadow-sm border border-slate-200'
                 : 'text-slate-400 hover:text-slate-600'
             }`}
           >
-            {mode === 'compact' && <Minimize2 className="w-3 h-3" />}
             {mode === 'wide' && <Maximize2 className="w-3 h-3" />}
-            {mode === 'comfortable' && <Type className="w-3 h-3" />}
             {modeLabels[mode]}
           </button>
         ))}
       </div>
+
+      <div className="w-px h-5 bg-slate-200" />
+
+      {/* Ekranı Açık Tut */}
+      <button
+        onClick={toggleWakeLock}
+        className={`flex items-center gap-1 px-2 h-7 rounded-md text-[11px] font-semibold transition-all ${
+          wakeLockActive
+            ? 'bg-amber-100 text-amber-700 border border-amber-200 shadow-sm'
+            : 'text-slate-400 hover:text-slate-600 bg-slate-100'
+        }`}
+        title="Ekranı açık tut"
+      >
+        {wakeLockActive ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
+        Ekranı Açık Tut
+      </button>
     </div>
   );
 }

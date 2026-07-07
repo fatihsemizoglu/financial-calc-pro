@@ -153,59 +153,59 @@ export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
   }, []);
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
       {/* Metin Boyutu */}
-      <div className="flex items-center gap-0.5 bg-slate-100 rounded-lg p-0.5">
+      <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
         {textSizeSteps.map((step) => (
           <button
             key={step}
             onClick={() => handleTextSizeChange(step)}
-            className={`flex items-center justify-center w-7 h-7 rounded-md text-xs font-bold transition-all ${
+            className={`flex items-center justify-center w-9 h-9 rounded-lg text-sm font-bold transition-all ${
               step === textSize
                 ? 'bg-white text-violet-600 shadow-sm border border-slate-200'
                 : 'text-slate-400 hover:text-slate-600'
             }`}
           >
             {step === 'sm' ? 'A' : step === 'base' ? 'A' : 'A'}
-            {step === 'sm' && <span className="text-[9px] ml-0.5">−</span>}
-            {step === 'lg' && <span className="text-[9px] ml-0.5">+</span>}
+            {step === 'sm' && <span className="text-[10px] ml-0.5">−</span>}
+            {step === 'lg' && <span className="text-[10px] ml-0.5">+</span>}
           </button>
         ))}
       </div>
 
-      <div className="w-px h-5 bg-slate-200" />
+      <div className="w-px h-6 bg-slate-200" />
 
       {/* Okuma Modu */}
-      <div className="flex items-center gap-0.5 bg-slate-100 rounded-lg p-0.5">
+      <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
         {(['compact', 'comfortable', 'wide'] as ReadingMode[]).map((mode) => (
           <button
             key={mode}
             onClick={() => handleModeChange(mode)}
-            className={`flex items-center gap-1 px-2 h-7 rounded-md text-[11px] font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold transition-all ${
               readingMode === mode
                 ? 'bg-white text-violet-600 shadow-sm border border-slate-200'
-                : 'text-slate-400 hover:text-slate-600'
+                : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            {mode === 'wide' && <Maximize2 className="w-3 h-3" />}
+            {mode === 'wide' && <Maximize2 className="w-3.5 h-3.5" />}
             {modeLabels[mode]}
           </button>
         ))}
       </div>
 
-      <div className="w-px h-5 bg-slate-200" />
+      <div className="w-px h-6 bg-slate-200" />
 
       {/* Ekranı Açık Tut */}
       <button
         onClick={toggleWakeLock}
-        className={`flex items-center gap-1 px-2 h-7 rounded-md text-[11px] font-semibold transition-all ${
+        className={`flex items-center gap-1.5 px-3 h-9 rounded-lg text-xs font-semibold transition-all ${
           wakeLockActive
             ? 'bg-amber-100 text-amber-700 border border-amber-200 shadow-sm'
-            : 'text-slate-400 hover:text-slate-600 bg-slate-100'
+            : 'text-slate-500 hover:text-slate-700 bg-slate-100'
         }`}
         title="Ekranı açık tut"
       >
-        {wakeLockActive ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
+        {wakeLockActive ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
         Ekranı Açık Tut
       </button>
     </div>

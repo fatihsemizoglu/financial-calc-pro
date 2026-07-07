@@ -1,29 +1,34 @@
 import { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
+import { Type, Maximize2, Minimize2 } from 'lucide-react';
 
-type ReadingMode = 'comfortable' | 'compact' | 'wide';
-type TextSize = 'sm' | 'md' | 'lg' | 'xl';
+type ReadingMode = 'compact' | 'comfortable' | 'wide';
+type TextSize = 'sm' | 'base' | 'lg';
 
-const textSizeMap: Record<TextSize, { fontSize: string; lineHeight: string }> = {
-  sm: { fontSize: '16px', lineHeight: '1.7' },
-  md: { fontSize: '18px', lineHeight: '1.8' },
-  lg: { fontSize: '20px', lineHeight: '1.9' },
-  xl: { fontSize: '22px', lineHeight: '2.0' },
+const proseSizeMap: Record<TextSize, string> = {
+  sm: 'prose-sm',
+  base: 'prose-base',
+  lg: 'prose-lg',
 };
 
 const textSizeLabels: Record<TextSize, string> = {
-  sm: 'Küçük',
-  md: 'Normal',
-  lg: 'Büyük',
-  xl: 'Çok Büyük',
+  sm: 'A-',
+  base: 'A',
+  lg: 'A+',
 };
 
-const textSizeSteps: TextSize[] = ['sm', 'md', 'lg', 'xl'];
+const textSizeSteps: TextSize[] = ['sm', 'base', 'lg'];
 
-const modeStyles: Record<ReadingMode, { maxW: string; className: string }> = {
-  comfortable: { maxW: 'max-w-3xl', className: '' },
-  compact: { maxW: 'max-w-2xl', className: 'tracking-tight' },
-  wide: { maxW: 'max-w-5xl', className: '' },
+const modeStyles: Record<ReadingMode, string> = {
+  compact: 'max-w-2xl',
+  comfortable: 'max-w-3xl',
+  wide: 'max-w-5xl',
+};
+
+const modeLabels: Record<ReadingMode, string> = {
+  compact: 'Sık',
+  comfortable: 'Normal',
+  wide: 'Geniş',
 };
 
 const STORAGE_KEYS = {
@@ -35,12 +40,53 @@ interface ReadingToolbarProps {
   articleRef: React.RefObject<HTMLDivElement | null>;
 }
 
+export function ReadingProgressBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  });
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    let ticking = false;
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setVisible(window.scrollY > 100);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed top-0 left-0 right-0 z-50 h-1 bg-slate-200"
+        >
+          <motion.div
+            className="h-full bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500 origin-left"
+            style={{ scaleX }}
+          />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [textSize, setTextSize] = useState<TextSize>('md');
+  const [textSize, setTextSize] = useState<TextSize>('base');
   const [readingMode, setReadingMode] = useState<ReadingMode>('comfortable');
 
-  // Load saved preferences
   useEffect(() => {
     try {
       const savedSize = localStorage.getItem(STORAGE_KEYS.textSize) as TextSize | null;
@@ -50,30 +96,26 @@ export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
     } catch (e) {}
   }, []);
 
-  // Apply styles to article
   const applyStyles = useCallback(
     (size: TextSize, mode: ReadingMode) => {
       if (!articleRef.current) return;
       const article = articleRef.current;
-      const sizeStyle = textSizeMap[size];
-      article.style.fontSize = sizeStyle.fontSize;
-      article.style.lineHeight = sizeStyle.lineHeight;
 
-      // Remove all max-width classes
-      article.classList.remove('max-w-3xl', 'max-w-2xl', 'max-w-5xl', 'tracking-tight');
-      // Apply mode
-      const modeStyle = modeStyles[mode];
-      article.classList.add(modeStyle.maxW);
-      if (modeStyle.className) {
-        article.classList.add(...modeStyle.className.split(' '));
-      }
+      article.classList.remove('prose-sm', 'prose-base', 'prose-lg');
+      article.classList.add(proseSizeMap[size]);
+
+      article.classList.remove('max-w-2xl', 'max-w-3xl', 'max-w-5xl');
+      article.classList.add(modeStyles[mode]);
     },
     [articleRef],
   );
 
+  useEffect(() => {
+    applyStyles(textSize, readingMode);
+  }, [textSize, readingMode, applyStyles]);
+
   const handleTextSizeChange = (newSize: TextSize) => {
     setTextSize(newSize);
-    applyStyles(newSize, readingMode);
     try {
       localStorage.setItem(STORAGE_KEYS.textSize, newSize);
     } catch (e) {}
@@ -81,7 +123,6 @@ export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
 
   const handleModeChange = (newMode: ReadingMode) => {
     setReadingMode(newMode);
-    applyStyles(textSize, newMode);
     try {
       localStorage.setItem(STORAGE_KEYS.readingMode, newMode);
     } catch (e) {}
@@ -92,132 +133,67 @@ export function ReadingToolbar({ articleRef }: ReadingToolbarProps) {
   const canDecrease = currentSizeIndex > 0;
 
   return (
-    <div className="relative">
-      {/* Toggle Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all"
-        title="Okuma ayarları"
-      >
-        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
-          />
-        </svg>
-        Okuma
-      </button>
+    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+      <div className="flex items-center gap-1 pl-1">
+        <button
+          onClick={() => {
+            const prev = textSizeSteps[currentSizeIndex - 1];
+            if (prev) handleTextSizeChange(prev);
+          }}
+          disabled={!canDecrease}
+          className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs font-bold"
+          title="Metni küçült"
+        >
+          A-
+        </button>
+        <div className="flex items-center gap-0.5 bg-slate-100 rounded-lg p-0.5">
+          {textSizeSteps.map((step) => (
+            <button
+              key={step}
+              onClick={() => handleTextSizeChange(step)}
+              className={`flex items-center justify-center w-7 h-6 rounded-md text-[11px] font-bold transition-all ${
+                step === textSize
+                  ? 'bg-white text-violet-600 shadow-sm border border-slate-200'
+                  : 'text-slate-400 hover:text-slate-600'
+              }`}
+            >
+              {textSizeLabels[step]}
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={() => {
+            const next = textSizeSteps[currentSizeIndex + 1];
+            if (next) handleTextSizeChange(next);
+          }}
+          disabled={!canIncrease}
+          className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs font-bold"
+          title="Metni büyüt"
+        >
+          A+
+        </button>
+      </div>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.95 }}
-            transition={{ duration: 0.15 }}
-            className="absolute bottom-full left-0 mb-2 z-50 w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-4"
+      <div className="w-px h-5 bg-slate-200" />
+
+      <div className="flex items-center gap-0.5 bg-slate-100 rounded-lg p-0.5">
+        {(['compact', 'comfortable', 'wide'] as ReadingMode[]).map((mode) => (
+          <button
+            key={mode}
+            onClick={() => handleModeChange(mode)}
+            className={`flex items-center gap-1 px-2.5 h-7 rounded-md text-[11px] font-semibold transition-all ${
+              readingMode === mode
+                ? 'bg-white text-violet-600 shadow-sm border border-slate-200'
+                : 'text-slate-400 hover:text-slate-600'
+            }`}
           >
-            {/* Text Size Controls */}
-            <div className="mb-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  Metin Boyutu
-                </span>
-                <span className="text-[11px] text-slate-400 font-medium">
-                  {textSizeLabels[textSize]}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() =>
-                    canDecrease &&
-                    handleTextSizeChange(textSizeSteps[currentSizeIndex - 1] as TextSize)
-                  }
-                  disabled={!canDecrease}
-                  className="flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                  title="Metni küçült"
-                >
-                  <span className="text-sm font-bold">A</span>
-                  <span className="text-[8px] text-slate-400 ml-0.5">−</span>
-                </button>
-
-                {/* Size indicator bar */}
-                <div className="flex-1 flex items-center gap-1 h-8 px-2 bg-slate-50 rounded-lg border border-slate-100">
-                  {textSizeSteps.map((step, i) => (
-                    <button
-                      key={step}
-                      onClick={() => handleTextSizeChange(step)}
-                      className={`flex-1 h-5 rounded-md transition-all text-[10px] font-bold ${
-                        step === textSize
-                          ? 'bg-blue-500 text-white shadow-sm'
-                          : 'text-slate-400 hover:text-slate-600'
-                      }`}
-                      style={{ fontSize: `${12 + i * 2}px` }}
-                    >
-                      A
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  onClick={() =>
-                    canIncrease &&
-                    handleTextSizeChange(textSizeSteps[currentSizeIndex + 1] as TextSize)
-                  }
-                  disabled={!canIncrease}
-                  className="flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                  title="Metni büyüt"
-                >
-                  <span className="text-sm font-bold">A</span>
-                  <span className="text-[8px] text-blue-500 ml-0.5">+</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Reading Mode Controls */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  Okuma Modu
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-1.5">
-                {[
-                  { key: 'compact' as ReadingMode, label: 'Sık', icon: 'M4 6h16M4 12h16M4 18h16' },
-                  {
-                    key: 'comfortable' as ReadingMode,
-                    label: 'Normal',
-                    icon: 'M6 6h12M6 12h12M6 18h12',
-                  },
-                  { key: 'wide' as ReadingMode, label: 'Geniş', icon: 'M8 6h8M8 12h8M8 18h8' },
-                ].map((mode) => (
-                  <button
-                    key={mode.key}
-                    onClick={() => handleModeChange(mode.key)}
-                    className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg border transition-all ${
-                      readingMode === mode.key
-                        ? 'bg-blue-50 border-blue-200 text-blue-700'
-                        : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300'
-                    }`}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d={mode.icon}
-                      />
-                    </svg>
-                    <span className="text-[10px] font-semibold">{mode.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            {mode === 'compact' && <Minimize2 className="w-3 h-3" />}
+            {mode === 'wide' && <Maximize2 className="w-3 h-3" />}
+            {mode === 'comfortable' && <Type className="w-3 h-3" />}
+            {modeLabels[mode]}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

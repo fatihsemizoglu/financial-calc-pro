@@ -49,13 +49,13 @@ export function HorizontalCalculatorCard({
       </div>
 
       {/* Title */}
-      <h3 className="text-[13px] font-bold text-slate-800 group-hover:text-[#0277bd] transition leading-snug mb-1">
+      <h3 className="text-base sm:text-lg font-bold text-slate-800 group-hover:text-[#0277bd] transition leading-snug mb-1">
         {calc.title}
       </h3>
 
       {/* Description */}
       {description && (
-        <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-2 leading-relaxed flex-1">
+        <p className="text-base sm:text-lg text-slate-400 mt-0.5 line-clamp-2 leading-relaxed flex-1">
           {description}
         </p>
       )}

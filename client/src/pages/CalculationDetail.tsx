@@ -27,7 +27,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
-import { ScanLauncher } from '@/components/Scanner/ScanLauncher';
 import { useToast } from '@/hooks/use-toast';
 import { CalculatorSEO } from '@/components/EnhancedSEO';
 import { ShareCard } from '@/components/ShareCard';
@@ -709,16 +708,6 @@ export default function CalculationDetail() {
           categoryIcon={categoryIcon}
           categorySlug={categorySlug}
         />
-
-        {/* OCR Scanner banner (only for payroll-like calculations) */}
-        {slug !== 'issizlik-maasi-hesaplama' &&
-          /net[-_]?maas|maaş|brüt|sgk/i.test(calculation.title) && (
-            <div className="container mx-auto px-4 -mt-2 mb-2">
-              <div className="max-w-4xl mx-auto flex items-center justify-center">
-                <ScanLauncher variant="inline" label="📷 Bordro fotoğrafından otomatik doldur" />
-              </div>
-            </div>
-          )}
 
         <div className="container mx-auto px-4 pb-12">
           {/* Centered layout - similar to BlogDetail */}

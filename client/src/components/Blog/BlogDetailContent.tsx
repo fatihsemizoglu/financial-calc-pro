@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { ShareCard } from '@/components/ShareCard';
+import { ReadingToolbar } from '@/components/Blog/ReadingToolbar';
 import type { BlogPost, Comment } from '@shared/schema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
@@ -39,6 +40,11 @@ export function BlogDetailContent({ blog, onFeedbackClick }: BlogDetailContentPr
         <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
           <div className="h-1.5 bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500" />
           <CardContent className="py-8 sm:py-12 px-5 sm:px-10">
+            {/* Reading Toolbar */}
+            <div className="flex items-center justify-end mb-6">
+              <ReadingToolbar articleRef={articleRef} />
+            </div>
+
             {blog.featuredImage && (
               <div className="mb-8">
                 <div className="relative rounded-2xl overflow-hidden shadow-lg">
@@ -57,7 +63,7 @@ export function BlogDetailContent({ blog, onFeedbackClick }: BlogDetailContentPr
 
             <article
               ref={articleRef}
-              className="prose prose-lg max-w-none text-slate-800 leading-relaxed"
+              className="prose prose-lg max-w-3xl mx-auto text-slate-800 leading-relaxed"
               style={{ fontSize: '18px', lineHeight: '1.8' }}
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog.content) }}
             />

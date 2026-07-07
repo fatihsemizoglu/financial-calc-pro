@@ -1,6 +1,6 @@
 // FinancialCalcPro Service Worker - Offline Cache
-// Version: 2.0
-const CACHE_VERSION = 'fcp-v2';
+// Version: 3.0
+const CACHE_VERSION = 'fcp-v3';
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `dynamic-${CACHE_VERSION}`;
 const API_CACHE = `api-${CACHE_VERSION}`;
@@ -25,7 +25,17 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(async (cache) => {
+        const results = await Promise.allSettled(
+          PRECACHE_URLS.map((url) =>
+            cache.add(url).catch(() => {
+              console.warn('[SW] Failed to precache:', url);
+            }),
+          ),
+        );
+        const failed = results.filter((r) => r.status === 'rejected').length;
+        if (failed > 0) console.warn(`[SW] ${failed} URLs failed to precache`);
+      })
       .then(() => self.skipWaiting()),
   );
 });

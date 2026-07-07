@@ -110,18 +110,19 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
   const [showColorPicker, setShowColorPicker] = useState(false);
 
   const TEXT_COLORS = [
-    { name: 'Varsayılan', color: '#000000' },
+    { name: 'Siyah', color: '#000000' },
     { name: 'Kırmızı', color: '#ef4444' },
-    { name: 'Mavi', color: '#3b82f6' },
-    { name: 'Yeşil', color: '#22c55e' },
+    { name: 'Bordo', color: '#991b1b' },
     { name: 'Turuncu', color: '#f97316' },
+    { name: 'Kahverengi', color: '#92400e' },
+    { name: 'Sarı', color: '#eab308' },
+    { name: 'Yeşil', color: '#22c55e' },
+    { name: 'Zümrüt', color: '#059669' },
+    { name: 'Mavi', color: '#3b82f6' },
+    { name: 'Lacivert', color: '#1e40af' },
     { name: 'Mor', color: '#a855f7' },
     { name: 'Pembe', color: '#ec4899' },
     { name: 'Gri', color: '#6b7280' },
-    { name: 'Lacivert', color: '#1e40af' },
-    { name: 'Bordo', color: '#991b1b' },
-    { name: 'Zümrüt', color: '#059669' },
-    { name: 'Kahverengi', color: '#92400e' },
   ];
 
   if (!editor) {
@@ -334,7 +335,7 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
         <div className="relative">
           <Button
             type="button"
-            variant="outline"
+            variant={editor.getAttributes('textStyle').color ? 'default' : 'outline'}
             size="sm"
             onClick={() => setShowColorPicker(!showColorPicker)}
             title="Yazı Rengi"
@@ -343,20 +344,67 @@ export function RichTextEditor({ content, onChange }: RichTextEditorProps) {
             <Palette className="h-4 w-4" />
           </Button>
           {showColorPicker && (
-            <div className="absolute top-full mt-1 left-0 bg-white border rounded-lg shadow-lg p-2 z-50 grid grid-cols-6 gap-1">
-              {TEXT_COLORS.map((c) => (
+            <div className="absolute top-full mt-1 left-0 z-50 w-56 bg-white rounded-xl shadow-2xl border border-slate-200 p-3">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-slate-100">
+                <Palette className="h-4 w-4 text-slate-600" />
+                <span className="text-sm font-semibold text-slate-700">Yazı Rengi</span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {TEXT_COLORS.map((c) => {
+                  const isActive = editor.getAttributes('textStyle').color === c.color;
+                  return (
+                    <button
+                      key={c.color}
+                      type="button"
+                      onClick={() => {
+                        editor.chain().focus().setColor(c.color).run();
+                        setShowColorPicker(false);
+                      }}
+                      className={`flex flex-col items-center gap-0.5 p-1.5 rounded-lg transition-all ${
+                        isActive
+                          ? 'bg-slate-100 ring-2 ring-slate-400 ring-offset-1'
+                          : 'hover:bg-slate-50'
+                      }`}
+                      title={c.name}
+                    >
+                      <span
+                        className="w-5 h-5 rounded-full border border-slate-300 shadow-sm"
+                        style={{ backgroundColor: c.color }}
+                      />
+                      <span className="text-[9px] text-slate-500 truncate w-full text-center leading-tight">
+                        {c.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center gap-2">
                 <button
-                  key={c.color}
                   type="button"
                   onClick={() => {
-                    editor.chain().focus().setColor(c.color).run();
+                    editor.chain().focus().unsetColor().run();
                     setShowColorPicker(false);
                   }}
-                  className="w-7 h-7 rounded-full border-2 border-gray-200 hover:scale-110 transition-transform"
-                  style={{ backgroundColor: c.color }}
-                  title={c.name}
-                />
-              ))}
+                  className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-700 hover:bg-slate-50 px-2 py-1.5 rounded-md transition-colors"
+                >
+                  <span className="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center">
+                    <span className="w-2.5 h-0.5 bg-slate-400 rotate-45 absolute" />
+                  </span>
+                  Temizle
+                </button>
+                <div className="flex-1" />
+                <label className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-700 cursor-pointer px-2 py-1.5 rounded-md hover:bg-slate-50 transition-colors">
+                  <input
+                    type="color"
+                    onChange={(e) => {
+                      editor.chain().focus().setColor(e.target.value).run();
+                      setShowColorPicker(false);
+                    }}
+                    className="w-5 h-5 rounded cursor-pointer border-0 p-0"
+                  />
+                  Özel
+                </label>
+              </div>
             </div>
           )}
         </div>

@@ -91,7 +91,9 @@ export function ReadingToolbar({ articleRef, focusMode, onToggleFocus }: Reading
       const savedMode = localStorage.getItem(STORAGE_KEYS.readingMode) as ReadingMode | null;
       if (savedSize && textSizeSteps.includes(savedSize)) setTextSize(savedSize);
       if (savedMode) setReadingMode(savedMode);
-    } catch (e) {}
+    } catch {
+      // intentionally ignored
+    }
   }, []);
 
   const applyStyles = useCallback(
@@ -118,14 +120,18 @@ export function ReadingToolbar({ articleRef, focusMode, onToggleFocus }: Reading
     setTextSize(newSize);
     try {
       localStorage.setItem(STORAGE_KEYS.textSize, newSize);
-    } catch (e) {}
+    } catch {
+      // intentionally ignored
+    }
   };
 
   const handleModeChange = (newMode: ReadingMode) => {
     setReadingMode(newMode);
     try {
       localStorage.setItem(STORAGE_KEYS.readingMode, newMode);
-    } catch (e) {}
+    } catch {
+      // intentionally ignored
+    }
   };
 
   const toggleWakeLock = async () => {

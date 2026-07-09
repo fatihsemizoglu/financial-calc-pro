@@ -2839,10 +2839,96 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // ========== PUSH NOTIFICATION ROUTES ==========
     // GET /api/notifications/health — check push service status
     if (url === '/api/notifications/health' && req.method === 'GET') {
+      let activeSubscriptions = 0;
+      try {
+        const sbAdmin = getSupabaseAdmin();
+        const { count } = await sbAdmin
+          .from('push_subscriptions')
+          .select('id', { count: 'exact', head: true })
+          .eq('is_active', true);
+        activeSubscriptions = count ?? 0;
+      } catch (err: any) {
+        console.warn('[Push] Failed to count active subscriptions:', err?.message);
+      }
+
       return res.json({
         pushEnabled: !!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY),
         vapidConfigured: !!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY),
+        activeSubscriptions,
       });
+    }
+
+    // GET /api/notifications/vapid-public-key — public key used by browsers to subscribe
+    if (url === '/api/notifications/vapid-public-key' && req.method === 'GET') {
+      if (!VAPID_PUBLIC_KEY) {
+        return res.status(503).json({ error: 'Push notifications not configured' });
+      }
+
+      return res.json({ publicKey: VAPID_PUBLIC_KEY });
+    }
+
+    // POST /api/notifications/subscribe — save/update browser push subscription
+    if (url === '/api/notifications/subscribe' && req.method === 'POST') {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const { endpoint, p256dh, auth, userAgent, deviceLabel } = body;
+
+      if (!endpoint || !p256dh || !auth) {
+        return res.status(400).json({ error: 'endpoint, p256dh and auth are required' });
+      }
+
+      let userId: string | null = null;
+      const adminAuth = await requireAdminAuth(req).catch(() => null);
+      if (adminAuth?.userId) {
+        userId = adminAuth.userId;
+      }
+
+      const sbAdmin = getSupabaseAdmin();
+      const { data, error } = await sbAdmin
+        .from('push_subscriptions')
+        .upsert(
+          {
+            endpoint,
+            p256dh,
+            auth,
+            user_id: userId,
+            user_agent: typeof userAgent === 'string' ? userAgent.slice(0, 500) : null,
+            device_label: typeof deviceLabel === 'string' ? deviceLabel.slice(0, 100) : null,
+            is_active: true,
+            failure_count: 0,
+            last_seen_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'endpoint', ignoreDuplicates: false },
+        )
+        .select('id')
+        .single();
+
+      if (error) {
+        console.error('[Push] Failed to save subscription:', error);
+        return res.status(500).json({ error: 'Failed to save subscription', details: error.message });
+      }
+
+      return res.status(201).json({ success: true, subscriptionId: data?.id });
+    }
+
+    // DELETE /api/notifications/subscribe?endpoint=... — remove browser push subscription
+    if (url === '/api/notifications/subscribe' && req.method === 'DELETE') {
+      const endpoint = query.endpoint as string | undefined;
+      if (!endpoint) {
+        return res.status(400).json({ error: 'Missing endpoint query parameter' });
+      }
+
+      const sbAdmin = getSupabaseAdmin();
+      const { error } = await sbAdmin
+        .from('push_subscriptions')
+        .delete()
+        .eq('endpoint', decodeURIComponent(endpoint));
+
+      if (error) {
+        return res.status(500).json({ error: 'Failed to remove subscription', details: error.message });
+      }
+
+      return res.json({ success: true });
     }
 
     // POST /api/notifications/send — send push notification to all subscribers (admin only)
@@ -2872,11 +2958,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       try {
         const sbAdmin = getSupabaseAdmin();
-        const { data: subscriptions } = await sbAdmin
+        let subscriptionQuery = sbAdmin
           .from('push_subscriptions')
           .select('*')
           .eq('is_active', true)
           .eq('failure_count', 0);
+
+        if (userId) {
+          subscriptionQuery = subscriptionQuery.eq('user_id', userId);
+        }
+
+        const { data: subscriptions, error: subscriptionsError } = await subscriptionQuery;
+
+        if (subscriptionsError) {
+          console.error('[Push] Failed to fetch subscriptions:', subscriptionsError);
+          return res.status(500).json({
+            error: 'Failed to fetch subscriptions',
+            details: subscriptionsError.message,
+          });
+        }
 
         const subs = (subscriptions ?? []) as Array<{
           id: string;
@@ -2908,8 +3008,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               pushPayload,
             );
             sent++;
-          } catch {
+          } catch (sendError: any) {
             failed++;
+
+            const errorMessage = sendError?.message || String(sendError);
+            if (/410|404|gone|notfound|expired/i.test(errorMessage)) {
+              await sbAdmin
+                .from('push_subscriptions')
+                .update({
+                  is_active: false,
+                  failure_count: 5,
+                  updated_at: new Date().toISOString(),
+                })
+                .eq('id', sub.id);
+            }
           }
 
           await sbAdmin.from('notification_history').insert({

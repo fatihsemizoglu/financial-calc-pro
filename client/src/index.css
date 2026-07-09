@@ -1,5 +1,69 @@
 @import './a11y-improvements.css';
 
+/* Smooth scrolling — mobilde daha iyi his */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Mobil touch feedback */
+@media (hover: none) and (pointer: coarse) {
+  button,
+  a,
+  [role='button'],
+  select,
+  input[type='submit'] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 44px;
+  }
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+  /* Larger tap targets for interactive elements */
+  .nav-link,
+  .menu-item,
+  [role='menuitem'],
+  .tap-target {
+    min-height: 48px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  /* Prevent text selection on interactive elements */
+  button,
+  a,
+  [role='button'] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Better active state feedback */
+  .touch-active:active {
+    transform: scale(0.97);
+    transition: transform 0.1s ease;
+  }
+}
+
+/* Prevent callout on long-press */
+html {
+  -webkit-touch-callout: none;
+}
+
+/* Better scroll behavior on iOS */
+body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* Smooth momentum scrolling for scrollable areas */
+.scroll-touch {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* Inter — Google Fonts (preconnect + display=optional); system-ui fallback */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -1117,4 +1181,36 @@ textarea:focus-visible,
 /* iOS Safe Area for Bottom Navigation */
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Safe area padding for page content behind BottomNav */
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 5rem);
+}
+
+/* Apple HIG minimum tap target (44pt) — only on touch devices */
+@media (pointer: coarse) {
+  .tap-target-44,
+  button,
+  a,
+  [role='button'],
+  select,
+  input[type='submit'],
+  input[type='button'],
+  input[type='reset'],
+  summary,
+  .btn,
+  [tabindex]:not([tabindex='-1']) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Smaller elements that should not get 44px minimum */
+  .chip,
+  .badge,
+  .tag,
+  [role='tab'] {
+    min-height: 32px;
+    min-width: 32px;
+  }
 }

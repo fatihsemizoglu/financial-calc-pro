@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'wouter';
 import { ArrowRight, BookOpen, Calendar, Clock, FileText, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { LazyImage } from '@/components/LazyImage';
 import type { BlogPost } from '@shared/schema';
 
 interface BlogDetailRelatedProps {
@@ -79,16 +80,16 @@ export function BlogDetailRelated({
                   >
                     <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
                       {relatedBlog.featuredImage ? (
-                        <img
+                        <LazyImage
                           src={relatedBlog.featuredImage}
                           alt={relatedBlog.title}
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                          loading="lazy"
+                          aspectRatio={undefined}
+                          className="absolute inset-0 [&_img]:transition-transform [&_img]:duration-700 [&_img]:group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-500 via-purple-500 to-cyan-500">
                           <FileText className="h-12 w-12 text-white/45" />
-                        </div>
+                       </div>
                       )}
 
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 via-slate-950/5 to-transparent opacity-70 transition-opacity group-hover:opacity-50" />

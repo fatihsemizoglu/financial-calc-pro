@@ -30,6 +30,7 @@ import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { useToast } from '@/hooks/use-toast';
 import { CalculatorSEO } from '@/components/EnhancedSEO';
 import { ShareCard } from '@/components/ShareCard';
+import { LazyImage } from '@/components/LazyImage';
 import { sanitizeInput, validateEmail } from '@/lib/sanitize';
 import { apiRequest } from '@/lib/queryClient';
 import PythonCalculator from '@/components/PythonCalculator';
@@ -276,7 +277,7 @@ export default function CalculationDetail() {
           description: 'Sonuçlar aşağıda gösterilmektedir.',
         });
       }
-    } catch (error) {
+    } catch {
       if (!isAuto) {
         toast({
           title: 'Hesaplama Hatası',
@@ -657,17 +658,29 @@ export default function CalculationDetail() {
   return (
     <>
       <CalculatorSEO
-        title={`${calculation.title} | Finansal Hesaplama Aracı`}
+        title={
+          calculation.metaTitle ||
+          `${calculation.title} | Finansal Hesaplama Aracı`
+        }
         description={
+          calculation.metaDescription ||
           calculation.description ||
           `${calculation.title} hesaplama aracı ile kolay ve hızlı finansal hesaplamalar yapın. Profesyonel sonuçlar alın.`
         }
-        keywords={[
-          calculation.title.toLowerCase(),
-          'hesaplama aracı',
-          'finansal hesaplama',
-          calculation.category || 'matematik',
-        ]}
+        keywords={
+          calculation.keywords
+            ? calculation.keywords
+                .split(',')
+                .map((k) => k.trim())
+                .filter(Boolean)
+            : [
+                calculation.title.toLowerCase(),
+                'hesaplama aracı',
+                'finansal hesaplama',
+                calculation.category || 'matematik',
+              ]
+        }
+        image={calculation.mainImage || undefined}
         category={calculation.category || 'Hesaplama'}
         faq={[
           {
@@ -793,6 +806,11 @@ export default function CalculationDetail() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-4 sm:p-6 pt-0">
+                    {/* AI-friendly clean text version (hidden visually, accessible to AI/LLM crawlers) */}
+                    <div className="sr-only explanation-content" aria-hidden="true">
+                      {calculation.explanation.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim()}
+                    </div>
+                    {/* Rich HTML version for users */}
                     <div
                       className="prose prose-slate max-w-none prose-headings:text-slate-900 prose-h2:text-2xl prose-h2:font-bold prose-h2:mt-6 prose-h2:mb-3 prose-h3:text-lg prose-h3:font-semibold prose-h3:mt-5 prose-h3:mb-2 prose-p:text-slate-700 prose-p:leading-relaxed prose-p:my-3 prose-ul:my-3 prose-ol:my-3 prose-li:text-slate-700 prose-li:my-1 prose-table:my-4 prose-th:bg-slate-100 prose-th:text-slate-900 prose-th:font-semibold prose-th:p-2 prose-th:border prose-th:border-slate-200 prose-td:p-2 prose-td:border prose-td:border-slate-200 prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-mono prose-code:text-violet-700 prose-strong:text-slate-900 prose-a:text-violet-600 prose-a:no-underline hover:prose-a:underline prose-hr:my-6 prose-hr:border-slate-200"
                       dangerouslySetInnerHTML={{
@@ -895,17 +913,18 @@ export default function CalculationDetail() {
                         >
                           <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-xl overflow-hidden shadow-sm bg-slate-50">
                             {article.featuredImage ? (
-                              <img
+                              <LazyImage
                                 src={article.featuredImage}
                                 alt={article.title}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                aspectRatio="1/1"
+                                className="h-full w-full [&_img]:group-hover:scale-105 [&_img]:transition-transform [&_img]:duration-500"
                               />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center">
                                 <BookOpen className="h-6 w-6 sm:h-7 sm:w-7 text-slate-300" />
-                              </div>
+                             </div>
                             )}
-                          </div>
+                         </div>
                           <div className="flex-1 min-w-0">
                             <h4 className="text-sm font-semibold text-slate-800 group-hover:text-slate-900 transition-colors line-clamp-2 leading-snug mb-1">
                               {article.title}

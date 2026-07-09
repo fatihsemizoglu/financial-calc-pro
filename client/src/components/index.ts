@@ -18,10 +18,11 @@ export * from './AnimatedSection';
 // Hero
 export * from './Hero';
 
-// SEO - Note: Using renamed exports due to naming conflicts
-export { SEO as BasicSEO } from './SEO';
+// SEO — tek kaynak: EnhancedSEO (eski SEO.tsx re-export)
 export {
+  SEO,
   SEO as HelmetSEO,
+  SEO as BasicSEO,
   HomePageSEO,
   ArticleSEO,
   CalculatorSEO,

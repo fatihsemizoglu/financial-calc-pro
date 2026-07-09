@@ -660,7 +660,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="xl:hidden border-t border-slate-200 bg-white"
+                className="lg:hidden border-t border-slate-200 bg-white"
               >
                 <div className="max-w-7xl mx-auto px-4">
                   <MobileAccordionMenu

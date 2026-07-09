@@ -111,7 +111,7 @@ const LayoutInner = ({ children }: LayoutProps) => {
       </a>
       <div className="min-h-screen flex flex-col bg-slate-50">
         <Header2026 settings={settings} categories={categories} />
-        <main id="main-content" className="flex-1 pb-20 md:pb-0" role="main">
+        <main id="main-content" className="flex-1 pb-safe md:pb-0 min-h-[60vh]" role="main">
           {children}
         </main>
         <Footer2026 categories={categories} />

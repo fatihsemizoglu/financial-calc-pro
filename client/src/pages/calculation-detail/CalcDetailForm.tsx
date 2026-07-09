@@ -73,16 +73,16 @@ export function CalcDetailForm({
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.3, delay: index * 0.05 }}
-                  className="space-y-2"
+                  className="space-y-1.5"
                 >
                   <Label
                     htmlFor={field.name}
-                    className="text-slate-700 font-semibold text-sm flex items-center gap-1.5"
+                    className="text-slate-700 font-semibold text-sm sm:text-xs flex items-center gap-1.5"
                   >
-                    <span className={`w-1 h-4 bg-gradient-to-b ${categoryColor} rounded-full`} />
-                    {field.label}
+                    <span className={`w-1 h-4 bg-gradient-to-b ${categoryColor} rounded-full flex-shrink-0`} />
+                    <span className="truncate">{field.label}</span>
                     {field.required && (
-                      <span className="text-red-500 text-xs" aria-hidden="true">
+                      <span className="text-red-500 text-xs flex-shrink-0" aria-hidden="true">
                         *
                       </span>
                     )}
@@ -91,7 +91,7 @@ export function CalcDetailForm({
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <span
-                              className="ml-1 cursor-help"
+                              className="ml-auto cursor-help flex-shrink-0"
                               tabIndex={0}
                               role="button"
                               aria-label={`${field.label} hakkında bilgi`}
@@ -99,7 +99,7 @@ export function CalcDetailForm({
                               <Info className="h-3.5 w-3.5 text-slate-400 hover:text-slate-600 transition-colors" />
                             </span>
                           </TooltipTrigger>
-                          <TooltipContent side="top" className="max-w-xs">
+                          <TooltipContent side="top" className="max-w-[90vw] sm:max-w-xs">
                             <p className="text-xs">{field.helpText}</p>
                           </TooltipContent>
                         </Tooltip>
@@ -109,10 +109,11 @@ export function CalcDetailForm({
                   <Input
                     id={field.name}
                     type={field.type}
+                    inputMode={field.type === 'number' ? 'decimal' : 'text'}
                     placeholder={field.placeholder || `${field.label} girin`}
                     value={formData[field.name] || ''}
                     onChange={(e) => setFormData({ ...formData, [field.name]: e.target.value })}
-                    className="bg-slate-50/80 border-slate-200 focus:border-primary focus:ring-primary h-11 rounded-xl transition-all"
+                    className="bg-white border-slate-300 focus:border-primary focus:ring-primary h-12 sm:h-11 text-base sm:text-sm rounded-xl transition-all active:scale-[0.99]"
                     data-testid={`input-${field.name}`}
                     aria-required={field.required || false}
                     aria-describedby={field.helpText ? `${field.name}-help` : undefined}
@@ -129,28 +130,28 @@ export function CalcDetailForm({
 
             {/* Calculate Button */}
             <motion.div
-              whileHover={{ scale: 1.01, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              className="mt-6 flex gap-3"
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.97 }}
+              className="mt-6 flex gap-2 sm:gap-3"
             >
               <Button
                 onClick={onCalculate}
-                className={`flex-1 bg-gradient-to-r ${categoryColor} hover:opacity-90 text-white font-bold py-3 h-12 text-base shadow-lg shadow-violet-500/20 rounded-xl transition-all`}
+                className={`flex-1 bg-gradient-to-r ${categoryColor} hover:opacity-90 text-white font-bold py-3.5 sm:py-3 h-[52px] sm:h-12 text-base shadow-lg shadow-violet-500/20 rounded-xl transition-all active:scale-[0.97]`}
                 size="lg"
                 data-testid="button-calculate"
               >
-                <Sparkles className="mr-2 h-4 w-4" />
-                Hesapla
+                <Sparkles className="mr-2 h-5 w-5 sm:h-4 sm:w-4" />
+                <span className="sm:text-sm">Hesapla</span>
               </Button>
               {onReset && (
                 <Button
                   onClick={onReset}
                   variant="outline"
                   size="lg"
-                  className="h-12 px-5 rounded-xl border-slate-300 hover:border-slate-400 gap-2"
+                  className="h-[52px] sm:h-12 px-4 sm:px-5 rounded-xl border-slate-300 hover:border-slate-400 gap-2 active:scale-[0.97]"
                 >
-                  <RotateCcw className="h-4 w-4" />
-                  Yeniden Hesapla
+                  <RotateCcw className="h-5 w-5 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Yeniden Hesapla</span>
                 </Button>
               )}
             </motion.div>

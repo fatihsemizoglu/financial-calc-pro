@@ -334,7 +334,7 @@ export class QueryCacheManager {
 
       try {
         localStorage.setItem(this.BACKUP_KEY, JSON.stringify(limitedBackups));
-      } catch (quotaError) {
+      } catch {
         // Quota exceeded: drop oldest backups and retry once
         if (limitedBackups.length > 1) {
           try {
@@ -347,7 +347,7 @@ export class QueryCacheManager {
           localStorage.removeItem(this.BACKUP_KEY);
         }
       }
-    } catch (error) {
+    } catch {
       // Silently ignore: backup is best-effort
     }
   }

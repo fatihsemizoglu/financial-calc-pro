@@ -1,7 +1,7 @@
 import { Shield } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
-import { SEO } from '@/components/SEO';
+import { SEO } from '@/components/EnhancedSEO';
 
 export function PrivacyHero() {
   return (
@@ -9,8 +9,8 @@ export function PrivacyHero() {
       <SEO
         title="Gizlilik Politikası"
         description="FinancialCalcPro gizlilik politikası - kişisel verilerinizin nasıl korunduğu ve işlendiği hakkında bilgi"
-        keywords="gizlilik politikası, kişisel veri, veri koruma, gizlilik"
-        canonicalUrl="/gizlilik"
+        keywords={['gizlilik politikası', 'kişisel veri', 'veri koruma', 'gizlilik']}
+        canonical={`${typeof window !== 'undefined' ? window.location.origin : ''}/gizlilik`}
       />
 
       <section className="relative py-20 lg:py-28 overflow-hidden">

@@ -264,69 +264,9 @@ export function registerAdminRoutes(app: Express) {
     }),
   );
 
-  // Sitemap routes
-  app.get(
-    '/sitemap.xml',
-    asyncHandler(async (_req, res) => {
-      const sitemap = await sitemapService.generateSitemapIndex();
-      res.set('Content-Type', 'application/xml');
-      return res.send(sitemap);
-    }),
-  );
-
-  app.get(
-    '/sitemap-main.xml',
-    asyncHandler(async (_req, res) => {
-      const sitemap = await sitemapService.generateMainSitemap();
-      res.set('Content-Type', 'application/xml');
-      return res.send(sitemap);
-    }),
-  );
-
-  app.get(
-    '/sitemap-blog.xml',
-    asyncHandler(async (_req, res) => {
-      const sitemap = await sitemapService.generateBlogSitemap();
-      res.set('Content-Type', 'application/xml');
-      return res.send(sitemap);
-    }),
-  );
-
-  app.get(
-    '/sitemap-calculations.xml',
-    asyncHandler(async (_req, res) => {
-      const sitemap = await sitemapService.generateCalculationsSitemap();
-      res.set('Content-Type', 'application/xml');
-      return res.send(sitemap);
-    }),
-  );
-
-  app.get(
-    '/sitemap-categories.xml',
-    asyncHandler(async (_req, res) => {
-      const sitemap = await sitemapService.generateCategoriesSitemap();
-      res.set('Content-Type', 'application/xml');
-      return res.send(sitemap);
-    }),
-  );
-
-  app.get(
-    '/rss.xml',
-    asyncHandler(async (_req, res) => {
-      const rssFeed = await sitemapService.generateRSSFeed();
-      res.set('Content-Type', 'application/rss+xml');
-      return res.send(rssFeed);
-    }),
-  );
-
-  app.get(
-    '/blog/rss.xml',
-    asyncHandler(async (_req, res) => {
-      const rssFeed = await sitemapService.generateRSSFeed();
-      res.set('Content-Type', 'application/rss+xml');
-      return res.send(rssFeed);
-    }),
-  );
+  // Geriye uyumlu RSS yönlendirmeleri
+  app.get('/rss.xml', (_req, res) => res.redirect(301, '/feed.xml'));
+  app.get('/blog/rss.xml', (_req, res) => res.redirect(301, '/feed.xml'));
 
   // Traffic & Analytics
   app.get(

@@ -381,6 +381,7 @@ export default function FinancialHealthScore() {
   }
 
   const question = QUESTIONS[currentQuestion];
+  if (!question) return null;
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
       <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white">
@@ -423,7 +424,7 @@ export default function FinancialHealthScore() {
                 <CardHeader>
                   <div className="flex items-center gap-2 mb-2">
                     {(() => {
-                      const info = CATEGORY_LABELS[question.category];
+                      const info = getCategoryInfo(question.category);
                       const Icon = info.icon;
                       return (
                         <span

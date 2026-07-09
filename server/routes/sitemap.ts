@@ -1,7 +1,9 @@
 /**
- * Dynamic Sitemap Route
- * Generates sitemap.xml at runtime from database content.
- * Replaces the static client/public/sitemap.xml.
+ * Dynamic Sitemap Route (TEK SİSTEM)
+ * Ana sitemap: /sitemap.xml
+ * Geriye uyumluluk: /api/sitemap.xml (redirect)
+ * RSS: /feed.xml
+ * Statik client/public/sitemap.xml yerine DB'den dinamik üretilir.
  */
 import { type Express, type Request, type Response } from 'express';
 import { getSupabase } from '../database.js';
@@ -17,7 +19,6 @@ interface SitemapEntry {
   priority: number;
 }
 
-/** Fetch all published calculation slugs with their updated dates */
 async function getCalculationEntries(): Promise<SitemapEntry[]> {
   try {
     const sb = getSupabase();
@@ -41,7 +42,6 @@ async function getCalculationEntries(): Promise<SitemapEntry[]> {
   }
 }
 
-/** Fetch all published blog post slugs with their updated dates */
 async function getBlogEntries(): Promise<SitemapEntry[]> {
   try {
     const sb = getSupabase();
@@ -65,7 +65,6 @@ async function getBlogEntries(): Promise<SitemapEntry[]> {
   }
 }
 
-/** Fetch category slugs */
 async function getCategoryEntries(): Promise<SitemapEntry[]> {
   try {
     const sb = getSupabase();
@@ -126,7 +125,32 @@ ${urls}
 </urlset>`;
 }
 
-/** Static pages that always appear in the sitemap */
+function buildRssXml(entries: SitemapEntry[]): string {
+  const items = entries
+    .map(
+      (e) =>
+        `  <item>\n` +
+        `    <title>${escapeXml(e.loc.split('/').pop() || '')}</title>\n` +
+        `    <link>${escapeXml(e.loc)}</link>\n` +
+        (e.lastmod ? `    <pubDate>${new Date(e.lastmod).toUTCString()}</pubDate>\n` : '') +
+        `    <guid>${escapeXml(e.loc)}</guid>\n` +
+        `  </item>`,
+    )
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>FinancialCalcPro Blog</title>
+    <link>${SITE_URL}/blog</link>
+    <description>Türkiye'nin kapsamlı finansal hesaplama platformu blog yazıları</description>
+    <language>tr-tr</language>
+    <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>
+${items}
+  </channel>
+</rss>`;
+}
+
 const STATIC_PAGES: SitemapEntry[] = [
   { loc: `${SITE_URL}/`, changefreq: 'daily', priority: 1.0, lastmod: formatDate(new Date()) },
   { loc: `${SITE_URL}/hesaplamalar`, changefreq: 'daily', priority: 0.9 },
@@ -136,27 +160,26 @@ const STATIC_PAGES: SitemapEntry[] = [
   { loc: `${SITE_URL}/gizlilik-politikasi`, changefreq: 'yearly', priority: 0.2 },
   { loc: `${SITE_URL}/kullanim-sartlari`, changefreq: 'yearly', priority: 0.2 },
   { loc: `${SITE_URL}/kvkk`, changefreq: 'yearly', priority: 0.2 },
+  { loc: `${SITE_URL}/cerez-politikasi`, changefreq: 'yearly', priority: 0.2 },
   { loc: `${SITE_URL}/editorun-secimleri`, changefreq: 'weekly', priority: 0.7 },
 ];
 
-// In-memory cache (5 minutes)
 let cachedSitemap: string | null = null;
+let cachedRss: string | null = null;
 let cacheTimestamp = 0;
 const CACHE_TTL = 5 * 60 * 1000;
 
 export function registerSitemapRoute(app: Express): void {
+  // Ana sitemap (robots.txt burayı işaret eder)
   app.get(
-    '/api/sitemap.xml',
+    '/sitemap.xml',
     asyncHandler(async (_req: Request, res: Response) => {
-      // Return cached version if fresh
       if (cachedSitemap && Date.now() - cacheTimestamp < CACHE_TTL) {
         res.setHeader('Content-Type', 'application/xml; charset=utf-8');
         res.setHeader('Cache-Control', 'public, max-age=300');
-        res.send(cachedSitemap);
-        return;
+        return res.send(cachedSitemap);
       }
 
-      // Fetch dynamic entries
       const [calculations, blogPosts, categories] = await Promise.all([
         getCalculationEntries(),
         getBlogEntries(),
@@ -164,16 +187,46 @@ export function registerSitemapRoute(app: Express): void {
       ]);
 
       const allEntries = [...STATIC_PAGES, ...calculations, ...blogPosts, ...categories];
-
       const xml = buildSitemapXml(allEntries);
 
-      // Update cache
       cachedSitemap = xml;
       cacheTimestamp = Date.now();
 
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=300');
-      res.send(xml);
+      return res.send(xml);
     }),
   );
+
+  // Geriye uyumluluk: /api/sitemap.xml → /sitemap.xml
+  app.get(
+    '/api/sitemap.xml',
+    asyncHandler(async (_req: Request, res: Response) => {
+      res.redirect(301, '/sitemap.xml');
+    }),
+  );
+
+  // RSS Feed (blog yazıları)
+  app.get(
+    '/feed.xml',
+    asyncHandler(async (_req: Request, res: Response) => {
+      if (cachedRss && Date.now() - cacheTimestamp < CACHE_TTL) {
+        res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=300');
+        return res.send(cachedRss);
+      }
+
+      const blogPosts = await getBlogEntries();
+      const rss = buildRssXml(blogPosts);
+
+      cachedRss = rss;
+      cacheTimestamp = Date.now();
+
+      res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      return res.send(rss);
+    }),
+  );
+
+  logger.info('[Sitemap] Consolidated sitemap route registered at /sitemap.xml');
 }

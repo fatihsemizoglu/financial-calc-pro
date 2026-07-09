@@ -15,11 +15,13 @@ const POPULAR_SLUGS = [
 ];
 
 export default function NotFound() {
-  // SEO for 404 page
+  // SEO for 404 page — noindex so soft-404s don't enter the index
   useSEO({
-    title: 'Sayfa Bulunamadı (404) | FinancialCalcPro',
+    title: 'Sayfa Bulunamadı (404)',
     description: 'Aradığınız sayfa bulunamadı. Ana sayfaya dönüp aramaya devam edin.',
     keywords: ['404', 'sayfa bulunamadı', 'hata'],
+    noindex: true,
+    nofollow: true,
   });
 
   return (

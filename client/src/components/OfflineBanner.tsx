@@ -1,47 +1,28 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { WifiOff, Wifi, RefreshCw } from 'lucide-react';
-import { useEffect, useState, useRef } from 'react';
+import { WifiOff, Wifi, RefreshCw, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useOffline } from '@/contexts/OfflineContext';
 
 export function OfflineBanner() {
-  const [isOnline, setIsOnline] = useState(
-    typeof navigator !== 'undefined' ? navigator.onLine : true,
-  );
-  const [wasOffline, setWasOffline] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { isOnline, wasOffline, offlineBannerDismissed, dismissOfflineBanner } = useOffline();
+  const [showReconnected, setShowReconnected] = useState(false);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const handleOnline = () => {
-      setIsOnline(true);
-      setWasOffline(true);
-      dismissTimerRef.current = setTimeout(() => setDismissed(true), 5000);
-    };
-
-    const handleOffline = () => {
-      if (dismissTimerRef.current) {
-        clearTimeout(dismissTimerRef.current);
-        dismissTimerRef.current = null;
-      }
-      setIsOnline(false);
-      setWasOffline(false);
-      setDismissed(false);
-    };
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
+    if (isOnline && wasOffline) {
+      setShowReconnected(true);
+      reconnectTimerRef.current = setTimeout(() => setShowReconnected(false), 5000);
+    }
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
     };
-  }, []);
+  }, [isOnline, wasOffline]);
 
-  if (dismissed) return null;
+  if (offlineBannerDismissed) return null;
 
   return (
     <AnimatePresence>
-      {!isOnline && (
+      {!isOnline && !offlineBannerDismissed && (
         <motion.div
           initial={{ y: -40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -49,24 +30,31 @@ export function OfflineBanner() {
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           className="fixed top-0 left-0 right-0 z-[9999]"
         >
-          <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-center gap-2 text-amber-800 text-sm">
+          <div className="bg-amber-50 border-b border-amber-200 px-4 py-2.5 flex items-center justify-center gap-2 text-amber-800 text-sm">
             <WifiOff className="h-4 w-4 flex-shrink-0" />
             <span>
-              Şu anda çevrimdışısınız. Ancak temel hesaplama araçlarını kullanmaya devam
-              edebilirsiniz.
+              Şu anda çevrimdışısınız. Önceden ziyaret ettiğiniz sayfalar ve hesaplamalar hâlâ
+              kullanılabilir.
             </span>
             <button
               onClick={() => window.location.reload()}
-              className="ml-2 p-1 hover:bg-amber-100 rounded transition-colors"
+              className="p-1 hover:bg-amber-100 rounded transition-colors flex-shrink-0"
               aria-label="Yenile"
             >
               <RefreshCw className="h-3.5 w-3.5" />
+            </button>
+            <button
+              onClick={dismissOfflineBanner}
+              className="p-1 hover:bg-amber-100 rounded transition-colors flex-shrink-0"
+              aria-label="Kapat"
+            >
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         </motion.div>
       )}
 
-      {isOnline && wasOffline && (
+      {showReconnected && (
         <motion.div
           initial={{ y: -40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -74,9 +62,9 @@ export function OfflineBanner() {
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           className="fixed top-0 left-0 right-0 z-[9999]"
         >
-          <div className="bg-green-50 border-b border-green-200 px-4 py-2 flex items-center justify-center gap-2 text-green-800 text-sm">
+          <div className="bg-green-50 border-b border-green-200 px-4 py-2.5 flex items-center justify-center gap-2 text-green-800 text-sm">
             <Wifi className="h-4 w-4 flex-shrink-0" />
-            <span>İnternet bağlantınız geri geldi.</span>
+            <span>İnternet bağlantınız geri geldi. Tüm özellikler kullanılabilir.</span>
           </div>
         </motion.div>
       )}

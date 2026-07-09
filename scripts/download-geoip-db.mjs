@@ -2,97 +2,136 @@
  * Download MaxMind GeoLite2 City Database
  */
 
-import { createWriteStream, existsSync, mkdirSync } from 'fs';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+// Load .env
+const envPath = join(__dirname, '..', '.env');
+if (existsSync(envPath)) {
+  const envContent = readFileSync(envPath, 'utf-8');
+  for (const line of envContent.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
+      const eqIdx = trimmed.indexOf('=');
+      const key = trimmed.slice(0, eqIdx).trim();
+      const value = trimmed
+        .slice(eqIdx + 1)
+        .trim()
+        .replace(/^["']|["']$/g, '');
+      if (!process.env[key]) process.env[key] = value;
+    }
+  }
+}
+
+const ACCOUNT_ID = process.env.MAXMIND_ACCOUNT_ID || '1040137';
 const LICENSE_KEY = process.env.MAXMIND_LICENSE_KEY;
 const OUTPUT_DIR = join(__dirname, '..', 'data');
 const OUTPUT_FILE = join(OUTPUT_DIR, 'GeoLite2-City.mmdb');
 
 async function downloadDatabase() {
-  console.log('🌍 MaxMind GeoLite2 Database Downloader\n');
+  console.log('\nMaxMind GeoLite2 Database Downloader\n');
 
   if (!LICENSE_KEY) {
-    console.error('❌ MAXMIND_LICENSE_KEY not set!');
-    console.error('\n📋 Add to .env file:');
-    console.error('   MAXMIND_LICENSE_KEY=your_key_here');
+    console.error('ERROR: MAXMIND_LICENSE_KEY not set in .env!');
     process.exit(1);
   }
 
-  // Create output directory
   if (!existsSync(OUTPUT_DIR)) {
     mkdirSync(OUTPUT_DIR, { recursive: true });
-    console.log('📁 Created data directory');
   }
 
-  const tarGzUrl = `https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-City&license_key=${LICENSE_KEY}&suffix=tar.gz`;
-  const tempFile = join(OUTPUT_DIR, 'GeoLite2-City.tar.gz');
+  const url = 'https://download.maxmind.com/geoip/databases/GeoLite2-City/download?suffix=tar.gz';
+  const auth = Buffer.from(ACCOUNT_ID + ':' + LICENSE_KEY).toString('base64');
 
   try {
-    console.log('📥 Downloading database...');
-    
-    const response = await fetch(tarGzUrl);
+    console.log('Downloading database...');
+
+    const response = await fetch(url, {
+      headers: { Authorization: 'Basic ' + auth },
+    });
+
     if (!response.ok) {
-      throw new Error(`Download failed: ${response.status} ${response.statusText}`);
+      const text = await response.text().catch(() => '');
+      throw new Error('HTTP ' + response.status + (text ? ': ' + text.slice(0, 200) : ''));
     }
 
     const buffer = Buffer.from(await response.arrayBuffer());
+    console.log('Downloaded: ' + (buffer.length / 1024 / 1024).toFixed(2) + ' MB');
 
-    // Check if it's a valid file
     if (buffer.length < 1000) {
-      console.error('❌ Downloaded file is too small. Check your license key.');
-      console.error('   Response:', buffer.toString('utf8').substring(0, 200));
+      console.error('Downloaded file too small - check license key');
       process.exit(1);
     }
 
-    // Save tar.gz file
-    const writeStream = createWriteStream(tempFile);
-    writeStream.write(buffer);
-    writeStream.end();
-    
-    console.log(`✅ Downloaded: ${(buffer.length / 1024 / 1024).toFixed(2)} MB`);
-    console.log(`   Saved to: ${tempFile}`);
-    console.log('\n⚠️  Next step - Extract the database:');
-    console.log('\n   Windows (with PowerShell):');
-    console.log('     cd data');
-    console.log('     tar -xzf GeoLite2-City.tar.gz');
-    console.log('     move GeoLite2-City_*\\GeoLite2-City.mmdb .');
-    console.log('     del GeoLite2-City.tar.gz');
-    console.log('     Remove-Item -Recurse -Force GeoLite2-City_*');
-    console.log('\n   Or use 7-Zip GUI:');
-    console.log('     1. Right-click GeoLite2-City.tar.gz → Extract Here');
-    console.log('     2. Extract the .tar file');
-    console.log('     3. Copy GeoLite2-City.mmdb to data/ folder');
-    console.log('\n   Then run: npm run db:geoip-check');
-    
-  } catch (error) {
-    console.error('❌ Download failed:', error.message);
+    // Save tar.gz temporarily
+    const tarGzPath = join(OUTPUT_DIR, 'GeoLite2-City.tar.gz');
+    writeFileSync(tarGzPath, buffer);
+    console.log('Saved archive to:', tarGzPath);
+
+    // Extract (handle Windows paths)
+    console.log('Extracting...');
+    const { execSync } = await import('child_process');
+    const isWin = process.platform === 'win32';
+    const tarPath = isWin ? tarGzPath.replace(/\\/g, '/').replace(/^(\w):/, '/$1') : tarGzPath;
+    const outPath = isWin ? OUTPUT_DIR.replace(/\\/g, '/').replace(/^(\w):/, '/$1') : OUTPUT_DIR;
+    execSync('tar -xzf "' + tarPath + '" -C "' + outPath + '"', { stdio: 'pipe' });
+
+    // Find and move .mmdb file
+    const { readdirSync, renameSync } = await import('fs');
+    const entries = readdirSync(OUTPUT_DIR);
+    const extractedDir = entries.find((e) => e.startsWith('GeoLite2-City_'));
+    if (extractedDir) {
+      const mmdbFile = join(OUTPUT_DIR, extractedDir, 'GeoLite2-City.mmdb');
+      if (existsSync(mmdbFile)) {
+        renameSync(mmdbFile, OUTPUT_FILE);
+        console.log('Database saved to:', OUTPUT_FILE);
+
+        // Cleanup
+        const dirToRemove = join(OUTPUT_DIR, extractedDir);
+        if (isWin) {
+          execSync('rm -rf "' + dirToRemove.replace(/\\/g, '/').replace(/^(\w):/, '/$1') + '"');
+          execSync('rm "' + tarGzPath.replace(/\\/g, '/').replace(/^(\w):/, '/$1') + '"', {
+            stdio: 'pipe',
+          });
+        } else {
+          execSync('rm -rf "' + dirToRemove + '"');
+          execSync('rm "' + tarGzPath + '"', { stdio: 'pipe' });
+        }
+        console.log('Cleaned up temporary files');
+      }
+    }
+
+    // Verify
+    const stats = await import('fs').then((f) => f.statSync(OUTPUT_FILE));
+    console.log('Size: ' + (stats.size / 1024 / 1024).toFixed(2) + ' MB');
+    console.log('Done!');
+  } catch (err) {
+    console.error('\nDownload failed:', err.message);
     process.exit(1);
   }
 }
 
-function checkDatabase() {
+async function checkDatabase() {
   if (existsSync(OUTPUT_FILE)) {
     const { statSync } = await import('fs');
     const stats = statSync(OUTPUT_FILE);
-    console.log('✅ GeoIP database found:', OUTPUT_FILE);
-    console.log('   Size:', (stats.size / 1024 / 1024).toFixed(2), 'MB');
-    console.log('   Last modified:', stats.mtime.toLocaleDateString('tr-TR'));
+    console.log('GeoIP database found: ' + OUTPUT_FILE);
+    console.log('Size: ' + (stats.size / 1024 / 1024).toFixed(2) + ' MB');
+    console.log('Last modified: ' + stats.mtime.toLocaleDateString('tr-TR'));
   } else {
-    console.log('❌ GeoIP database not found at:', OUTPUT_FILE);
-    console.log('\nRun: npm run db:geoip-download');
+    console.log('GeoIP database not found at: ' + OUTPUT_FILE);
+    console.log('Run: npm run db:geoip-download');
   }
 }
 
-// Run based on argument
 const command = process.argv[2] || 'check';
 
 if (command === 'download') {
-  downloadDatabase();
+  await downloadDatabase();
 } else {
-  checkDatabase();
+  await checkDatabase();
 }

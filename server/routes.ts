@@ -2,6 +2,7 @@ import { type Express } from 'express';
 import { createServer, type Server } from 'http';
 import { storageReady } from './storage';
 import { requireAuth } from './lib/authMiddleware';
+import { crawlerPrerenderMiddleware } from './lib/crawler-prerender';
 
 // Import real-time components
 import { initializeWebSocketServer } from './lib/websocket-server.js';
@@ -27,6 +28,8 @@ import { registerAdminRoutes } from './routes/admin.js';
 import { registerHealthRoutes } from './routes/health.js';
 import { registerStoriesRoutes } from './routes/stories.js';
 import { registerSitemapRoute } from './routes/sitemap.js';
+import { registerAIContentRoutes } from './routes/ai-content.js';
+import { registerAIPrerenderRoutes } from './routes/ai-prerender.js';
 
 import { registerNotificationRoutes } from './routes/notifications.js';
 import { registerCalculationResultsRoutes } from './routes/calculation-results.js';
@@ -38,6 +41,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register health check routes first (no auth required)
   registerHealthRoutes(app);
   registerSitemapRoute(app);
+  registerAIContentRoutes(app);
+  registerAIPrerenderRoutes(app);
 
   // Register all modular routes
   registerCategoryRoutes(app);
@@ -92,6 +97,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Register search routes
   registerSearchRoutes(app);
+
+  // Crawler pre-rendering middleware — intercepts AI/search bots and serves static HTML
+  app.use(crawlerPrerenderMiddleware);
 
   // Initialize Redis connection for email queue (non-blocking)
   const { getRedis } = await import('./lib/redis-email-queue.js');

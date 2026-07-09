@@ -99,9 +99,37 @@ export default function BlogDetail() {
   return (
     <>
       <ArticleSEO
-        title={blog.title}
-        description={blog.excerpt || blog.content?.substring(0, 160) + '...' || blog.title}
+        title={blog.seoTitle || blog.metaTitle || blog.title}
+        description={
+          blog.seoDescription ||
+          blog.metaDescription ||
+          blog.excerpt ||
+          (blog.content ? blog.content.replace(/<[^>]*>/g, '').substring(0, 160) + '...' : blog.title)
+        }
         keywords={
+          blog.seoKeywords
+            ? blog.seoKeywords
+                .split(',')
+                .map((k) => k.trim())
+                .filter(Boolean)
+            : Array.isArray(blog.tags)
+              ? blog.tags
+              : typeof blog.tags === 'string' && blog.tags
+                ? blog.tags
+                    .split(',')
+                    .map((t) => t.trim())
+                    .filter(Boolean)
+                : ['finansal blog', 'hesaplama rehberi']
+        }
+        image={blog.featuredImage || undefined}
+        author={blog.author || 'FinancialCalcPro'}
+        publishedTime={
+          blog.createdAt ? new Date(blog.createdAt).toISOString() : new Date().toISOString()
+        }
+        modifiedTime={
+          blog.updatedAt ? new Date(blog.updatedAt).toISOString() : undefined
+        }
+        tags={
           Array.isArray(blog.tags)
             ? blog.tags
             : typeof blog.tags === 'string' && blog.tags
@@ -109,13 +137,9 @@ export default function BlogDetail() {
                   .split(',')
                   .map((t) => t.trim())
                   .filter(Boolean)
-              : ['finansal blog', 'hesaplama rehberi']
+              : undefined
         }
-        image={blog.featuredImage || undefined}
-        author="FinancialCalcPro"
-        publishedTime={
-          blog.createdAt ? new Date(blog.createdAt).toISOString() : new Date().toISOString()
-        }
+        section={blog.category || undefined}
       />
 
       <div className={`bg-white ${focusMode ? 'min-h-screen flex flex-col' : ''}`}>

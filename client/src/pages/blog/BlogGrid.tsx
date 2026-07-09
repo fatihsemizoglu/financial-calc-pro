@@ -2,9 +2,10 @@ import { Link } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Calendar, Clock, FileText, Search, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { LazyImage } from '@/components/LazyImage';
 import type { BlogPostData } from '@/lib/api';
 
 interface BlogGridProps {
@@ -99,15 +100,15 @@ export function BlogGrid({
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
                 <Link href={`/blog/${blog.slug}`}>
-                  <Card className="group h-full overflow-hidden border border-slate-100 bg-white shadow-sm hover:shadow-lg transition-all duration-300">
+                <Card className="group h-full overflow-hidden border border-slate-100 bg-white shadow-sm hover:shadow-lg transition-all duration-300">
                     {/* Image Container */}
                     <div className="relative aspect-[16/10] overflow-hidden bg-slate-50">
                       {blog.featuredImage ? (
-                        <img
+                        <LazyImage
                           src={blog.featuredImage}
                           alt={blog.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                          loading="lazy"
+                          aspectRatio={undefined}
+                          className="absolute inset-0 [&_img]:group-hover:scale-105 [&_img]:transition-transform [&_img]:duration-700"
                         />
                       ) : (
                         <div
@@ -117,35 +118,35 @@ export function BlogGrid({
                           } flex items-center justify-center`}
                         >
                           <FileText className="h-16 w-16 text-white/40" />
-                        </div>
+                       </div>
                       )}
 
                       {/* Category Badge */}
                       <div className="absolute top-3 left-3">
                         <span className="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold text-slate-600 bg-white/90 backdrop-blur-sm rounded-md border border-slate-200/50 shadow-sm">
                           {blog.category || 'Blog'}
-                        </span>
-                      </div>
+                       </span>
+                     </div>
 
                       {/* Badge */}
                       <div className="absolute top-3 right-3 flex gap-1.5">
                         {blog.badge === 'new' && (
                           <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md">
                             Yeni
-                          </span>
+                         </span>
                         )}
                         {blog.badge === 'popular' && (
                           <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-md">
                             Popüler
-                          </span>
+                         </span>
                         )}
                         {blog.badge === 'editor_pick' && (
                           <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold text-violet-700 bg-violet-50 border border-violet-200 rounded-md">
                             Seçili
-                          </span>
+                         </span>
                         )}
-                      </div>
-                    </div>
+                     </div>
+                   </div>
 
                     <CardContent className="p-5">
                       {/* Meta */}

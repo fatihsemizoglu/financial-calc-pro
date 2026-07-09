@@ -14,6 +14,7 @@ interface ValidatedInputProps {
   placeholder?: string;
   required?: boolean;
   type?: string;
+  inputMode?: 'text' | 'decimal' | 'numeric' | 'tel' | 'url' | 'email';
   className?: string;
 }
 
@@ -30,6 +31,7 @@ export const ValidatedInput = forwardRef<HTMLInputElement, ValidatedInputProps>(
       placeholder,
       required,
       type = 'text',
+      inputMode,
       className = '',
     },
     ref,
@@ -54,6 +56,7 @@ export const ValidatedInput = forwardRef<HTMLInputElement, ValidatedInputProps>(
             ref={ref}
             id={id}
             type={type}
+            inputMode={inputMode || (type === 'number' ? 'decimal' : undefined)}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onBlur={onBlur}

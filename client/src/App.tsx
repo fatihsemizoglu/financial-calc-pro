@@ -13,11 +13,14 @@ import { ContactProvider } from '@/contexts/ContactContext';
 import { SEOProvider } from '@/contexts/SEOSettingsContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
 import { ComparisonBasketProvider } from '@/contexts/ComparisonBasketContext';
+import { OfflineProvider } from '@/contexts/OfflineContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Layout } from '@/components/Layout';
 import { AdminLayout } from '@/components/AdminLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PwaInstallBanner } from '@/components/PwaInstallBanner';
+import { IosInstallGuide } from '@/components/IosInstallGuide';
+import { Analytics } from '@/components/Analytics';
 
 // Lazy loaded pages
 const Home = React.lazy(() => import('@/pages/Home'));
@@ -194,10 +197,12 @@ function Router() {
 function App() {
   const routerElement = useMemo(() => <Router />, []);
   const pwaBannerElement = useMemo(() => <PwaInstallBanner />, []);
+  const iosGuideElement = useMemo(() => <IosInstallGuide />, []);
 
   return (
     <React.Fragment>
       <HelmetProvider>
+        <Analytics />
         <QueryClientProvider client={queryClient}>
           <TooltipProvider>
             <Toaster />
@@ -208,8 +213,11 @@ function App() {
                     <SEOProvider>
                       <SettingsProvider>
                         <ComparisonBasketProvider>
-                          {routerElement}
-                          {pwaBannerElement}
+                          <OfflineProvider>
+                            {routerElement}
+                            {pwaBannerElement}
+                            {iosGuideElement}
+                          </OfflineProvider>
                         </ComparisonBasketProvider>
                       </SettingsProvider>
                     </SEOProvider>

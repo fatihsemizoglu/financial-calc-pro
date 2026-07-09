@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { slugify } from '@/lib/slugify';
 import { CalculationResultEditor } from '@/components/CalculationResultEditor';
+import SEOAnalyzer from '@/components/SEOAnalyzer';
+import { ContentReadinessIndicator } from '@/components/ContentReadinessIndicator';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -410,6 +412,7 @@ export function CalcForm({
                   content={formData.explanation || ''}
                   onChange={handleExplanationChange}
                 />
+                <ContentReadinessIndicator content={formData.explanation || ''} />
               </div>
             </div>
 
@@ -909,6 +912,18 @@ result = {
                   className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
                 />
               </div>
+              <SEOAnalyzer
+                data={{
+                  title: formData.metaTitle || formData.title || '',
+                  description: formData.metaDescription || formData.description || '',
+                  content:
+                    formData.explanation ||
+                    formData.customHtml ||
+                    formData.description ||
+                    '',
+                  keywords: formData.keywords || '',
+                }}
+              />
             </div>
           </form>
         </div>

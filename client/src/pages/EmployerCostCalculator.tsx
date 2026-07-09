@@ -1,17 +1,9 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Briefcase, Calculator, Info, TrendingUp, Users, Download } from 'lucide-react';
+import { Briefcase, Calculator, Info, TrendingUp } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 const SGK_RATES_2024 = {
   employer_sgk: 20.75, // %
@@ -59,9 +51,6 @@ function calculateEmployerCost(grossSalary: number) {
 
 export default function EmployerCostCalculator() {
   const [grossSalary, setGrossSalary] = useState(SGK_RATES_2024.minimum_wage.toString());
-  const [calculatorMode, setCalculatorMode] = useState<'net-to-gross' | 'gross-to-cost'>(
-    'gross-to-cost',
-  );
 
   const gross = Number.parseFloat(grossSalary) || 0;
   const result = calculateEmployerCost(gross);

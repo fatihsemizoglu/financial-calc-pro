@@ -9,11 +9,7 @@ import {
   Plus,
   Search,
   SearchX,
-  Mail,
-  Eye,
   Clock,
-  CheckCircle,
-  XCircle,
   Play,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';

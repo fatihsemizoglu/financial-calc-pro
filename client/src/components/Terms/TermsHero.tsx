@@ -1,7 +1,7 @@
 import { Scale } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
-import { SEO } from '@/components/SEO';
+import { SEO } from '@/components/EnhancedSEO';
 
 export function TermsHero() {
   return (
@@ -9,8 +9,8 @@ export function TermsHero() {
       <SEO
         title="Kullanım Şartları"
         description="FinancialCalcPro kullanım şartları ve koşulları - sitemizi kullanmadan önce okumanız gereken bilgiler"
-        keywords="kullanım şartları, kullanım koşulları, terms of use"
-        canonicalUrl="/kullanim"
+        keywords={['kullanım şartları', 'kullanım koşulları', 'terms of use']}
+        canonical={`${typeof window !== 'undefined' ? window.location.origin : ''}/kullanim`}
       />
 
       <section className="relative py-20 lg:py-28 overflow-hidden">

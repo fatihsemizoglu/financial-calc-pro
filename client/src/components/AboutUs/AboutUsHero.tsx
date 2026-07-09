@@ -1,16 +1,16 @@
 import { Users, Target } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
-import { SEO } from '@/components/SEO';
+import { SEO } from '@/components/EnhancedSEO';
 
 export function AboutUsHero() {
   return (
     <>
       <SEO
-        title="Hakkimizda - FinancialCalcPro"
+        title="Hakkımızda"
         description="FinancialCalcPro olarak finansal hesaplama alanında profesyonel çözümler sunuyoruz. Ekibimiz ve misyonumuz hakkında bilgi edinin."
-        keywords="hakkimizda, financialcalcpro, finansal hesaplama, ekip, misyon"
-        canonicalUrl="/hakkimizda"
+        keywords={['hakkımızda', 'financialcalcpro', 'finansal hesaplama', 'ekip', 'misyon']}
+        canonical={`${typeof window !== 'undefined' ? window.location.origin : ''}/hakkimizda`}
       />
 
       <section className="relative py-20 lg:py-28 overflow-hidden">

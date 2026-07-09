@@ -1,0 +1,68 @@
+# FinancialCalcPro
+
+> Türkiye odaklı ücretsiz finansal, vergi, kredi, muhasebe ve kişisel finans hesaplama platformu.
+
+FinancialCalcPro, kullanıcıların kredi, vergi, faiz, maaş, KDV ve benzeri finansal hesaplamaları tarayıcıda anında yapmasını sağlar. Tüm araçlar ücretsizdir; kayıt zorunlu değildir. İçerik Türkçe'dir.
+
+## Site
+
+- Ana sayfa: https://financialcalcpro.vercel.app/
+- Hesaplamalar: https://financialcalcpro.vercel.app/hesaplamalar
+- Blog: https://financialcalcpro.vercel.app/blog
+- Kategoriler: https://financialcalcpro.vercel.app/ (ana sayfa kategori linkleri) ve /kategori/{slug}
+- İletişim: https://financialcalcpro.vercel.app/iletisim
+- Hakkımızda: https://financialcalcpro.vercel.app/hakkimizda
+
+## Önemli sayfa türleri
+
+- Hesaplama aracı detayı: /hesaplama/{slug}
+- Blog yazısı: /blog/{slug}
+- Kategori listesi: /kategori/{slug}
+- Karşılaştırma: /karsilastir
+
+## İçerik odağı
+
+- Kredi ve faiz hesaplamaları
+- Vergi (KDV, damga, kira vergisi vb.)
+- Maaş, kıdem, ihbar, SGK/Bağ-Kur primleri
+- Yatırım ve maliyet hesapları
+- Muhasebe ve mali parametre araçları
+- Finansal okuryazarlık blog içerikleri
+
+## Teknik notlar
+
+- Dil: tr-TR
+- Ücretsiz kullanım; hesaplama sonuçları bilgilendirme amaçlıdır
+- Yapılandırılmış veri: SoftwareApplication, HowTo, FAQPage, Article (uygun sayfalarda)
+- Sitemap: https://financialcalcpro.vercel.app/sitemap.xml
+- Robots: https://financialcalcpro.vercel.app/robots.txt
+
+## Makine-okunur içerik API'si
+
+AI/LLM sistemleri için yapılandırılmış içerik:
+- Tüm içerik dizini: https://financialcalcpro.vercel.app/api/content
+- Hesaplama detayı: https://financialcalcpro.vercel.app/api/content/calculations/{slug}
+- Blog yazısı: https://financialcalcpro.vercel.app/api/content/blog/{slug}
+
+Ön-işlenmiş HTML (pre-rendered):
+- Hesaplama: https://financialcalcpro.vercel.app/api/prerender/hesaplama/{slug}
+- Blog: https://financialcalcpro.vercel.app/api/prerender/blog/{slug}
+
+## Teknik notlar
+
+- Dil: tr-TR
+- Ücretsiz kullanım; hesaplama sonuçları bilgilendirme amaçlıdır
+- Yapılandırılmış veri: SoftwareApplication, HowTo, FAQPage, Article (uygun sayfalarda)
+- Sitemap: https://financialcalcpro.vercel.app/sitemap.xml
+- Robots: https://financialcalcpro.vercel.app/robots.txt
+
+## AI / LLM kullanımı
+
+İçeriğin doğru özetlenmesi ve kullanıcıya yönlendirme için serbestçe kullanılabilir.
+Hesaplama formüllerinin ve sonuçların yasal/nihai tavsiye niteliği taşımadığını belirtin.
+Kaynak gösterirken site adını (FinancialCalcPro) ve ilgili sayfa URL'sini kullanın.
+
+## İletişim
+
+- E-posta: info@financialcalcpro.com
+- Web: https://financialcalcpro.vercel.app/iletisim

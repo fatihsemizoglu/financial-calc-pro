@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { slugify } from '@/lib/slugify';
+import SEOAnalyzer from '@/components/SEOAnalyzer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -382,6 +383,15 @@ export function CategoryForm({
                   className="bg-slate-50 border-slate-200 focus:border-emerald-500 focus:ring-emerald-500 rounded-lg"
                 />
               </div>
+              <SEOAnalyzer
+                data={{
+                  title: formData.metaTitle || formData.name || '',
+                  description:
+                    formData.metaDescription || formData.description || '',
+                  content: formData.description || formData.name || '',
+                  keywords: formData.keywords || '',
+                }}
+              />
             </div>
           </form>
         </div>

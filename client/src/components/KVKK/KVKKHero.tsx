@@ -1,7 +1,7 @@
 import { Shield } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
-import { SEO } from '@/components/SEO';
+import { SEO } from '@/components/EnhancedSEO';
 
 export function KVKKHero() {
   return (
@@ -9,8 +9,8 @@ export function KVKKHero() {
       <SEO
         title="KVKK ve Gizlilik Politikası"
         description="Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında gizlilik politikamız ve kişisel veri işleme süreçlerimiz hakkında bilgi"
-        keywords="KVKK, gizlilik politikası, kişisel veri, veri güvenliği"
-        canonicalUrl="/kvkk"
+        keywords={['KVKK', 'gizlilik politikası', 'kişisel veri', 'veri güvenliği']}
+        canonical={`${typeof window !== 'undefined' ? window.location.origin : ''}/kvkk`}
       />
 
       <section className="relative py-20 lg:py-28 overflow-hidden">

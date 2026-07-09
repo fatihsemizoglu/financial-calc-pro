@@ -8,7 +8,6 @@ interface CalculationSchemaInput {
   description: string;
   url: string;
   category?: string;
-  rating?: { value: number; count: number };
   features?: string[];
 }
 
@@ -37,16 +36,6 @@ export function generateCalculatorSchema(input: CalculationSchemaInput) {
       url: typeof window !== 'undefined' ? window.location.origin : '',
     },
   };
-
-  if (input.rating) {
-    schema.aggregateRating = {
-      '@type': 'AggregateRating',
-      ratingValue: input.rating.value,
-      reviewCount: input.rating.count,
-      bestRating: 5,
-      worstRating: 1,
-    };
-  }
 
   if (input.features && input.features.length > 0) {
     schema.featureList = input.features.join(', ');

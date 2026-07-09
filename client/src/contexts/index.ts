@@ -18,3 +18,5 @@ export type { SEOSettings } from './SEOSettingsContext';
 
 export { SettingsProvider, useSettings } from './SettingsContext';
 export type { SiteSettings, HeroSettings, FooterSettings, UISettings } from './SettingsContext';
+
+export { OfflineProvider, useOffline } from './OfflineContext';

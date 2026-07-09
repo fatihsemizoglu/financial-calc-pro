@@ -79,6 +79,7 @@ export function useServiceWorker() {
     try {
       const registration = await navigator.serviceWorker.register('/sw.js', {
         scope: '/',
+        type: 'module',
         updateViaCache: 'none',
       });
 

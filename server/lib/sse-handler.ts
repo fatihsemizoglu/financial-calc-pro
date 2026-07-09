@@ -193,7 +193,7 @@ export class SSEHandler {
     if (connection) {
       try {
         connection.response.end();
-      } catch (error) {
+      } catch {
         // Ignore end errors
       }
       this.handleDisconnection(connectionId);

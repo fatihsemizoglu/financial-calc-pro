@@ -200,7 +200,9 @@ export async function processTaxReminders(): Promise<{ sent: number; skipped: nu
           },
           undefined, // all users
         );
-      } catch {}
+      } catch {
+        // intentionally ignored
+      }
     }
 
     return { sent, skipped };

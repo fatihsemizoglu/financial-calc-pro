@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { OptimizedImage } from '@/components/OptimizedImage';
 import { useSettings, type SocialLinks } from '@/contexts';
 import { useToast } from '@/hooks/use-toast';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -66,7 +67,7 @@ export function SettingsSiteEnhanced() {
         title: 'Site ayarları kaydedildi',
         description: 'Tüm değişiklikler başarıyla kaydedildi.',
       });
-    } catch (error) {
+    } catch {
       toast({
         title: 'Kaydetme hatası',
         description: 'Ayarlar kaydedilirken bir hata oluştu.',
@@ -241,7 +242,7 @@ export function SettingsSiteEnhanced() {
                             } else {
                               throw new Error('Yükleme başarısız');
                             }
-                          } catch (error) {
+                          } catch {
                             toast({
                               title: 'Hata',
                               description: 'Logo yüklenirken hata oluştu.',
@@ -319,7 +320,7 @@ export function SettingsSiteEnhanced() {
                             } else {
                               throw new Error('Yükleme başarısız');
                             }
-                          } catch (error) {
+                          } catch {
                             toast({
                               title: 'Hata',
                               description: 'Favicon yüklenirken hata oluştu.',
@@ -464,7 +465,13 @@ export function SettingsSiteEnhanced() {
               <div className="max-w-[500px] mx-auto rounded-xl overflow-hidden border border-slate-200 shadow-lg">
                 {seo.ogImage && (
                   <div className="aspect-video bg-slate-200">
-                    <img src={seo.ogImage} alt="OG Image" className="w-full h-full object-cover" />
+                    <OptimizedImage
+                      src={seo.ogImage}
+                      alt="OG Image"
+                      objectFit="cover"
+                      aspectRatio="16/9"
+                      fallback="/images/placeholder.svg"
+                    />
                   </div>
                 )}
                 <div className="p-4 bg-white">

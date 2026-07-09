@@ -61,7 +61,11 @@ export const LazyImage = forwardRef<HTMLDivElement, LazyImageProps>(function Laz
       }}
       className={cn('relative overflow-hidden', className)}
       style={{
-        aspectRatio: typeof aspectRatio === 'number' ? `${aspectRatio}` : aspectRatio,
+        aspectRatio: aspectRatio
+          ? typeof aspectRatio === 'number'
+            ? `${aspectRatio}`
+            : aspectRatio
+          : undefined,
         width: width ?? '100%',
         height: height ?? 'auto',
       }}

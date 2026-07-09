@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { slugify } from '@/lib/slugify';
 import { CalculationResultEditor } from '@/components/CalculationResultEditor';
+import SEOAnalyzer from '@/components/SEOAnalyzer';
+import { ContentReadinessIndicator } from '@/components/ContentReadinessIndicator';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -120,12 +122,16 @@ const generateSeoFromContent = (
   existingSeoTitle?: string,
   existingSeoDescription?: string,
   existingSeoKeywords?: string,
-): { seoTitle: string; seoDescription: string; seoKeywords: string } => {
+  existingMetaTitle?: string,
+  existingMetaDescription?: string,
+): { seoTitle: string; seoDescription: string; seoKeywords: string; metaTitle: string; metaDescription: string } => {
   const cleanContent = stripHtmlTags(content);
   const seoTitle = existingSeoTitle || title || cleanContent.substring(0, 60).trim();
   const seoDescription = existingSeoDescription || generateExcerpt(content, 155);
   const seoKeywords = existingSeoKeywords || extractKeywords(content);
-  return { seoTitle, seoDescription, seoKeywords };
+  const metaTitle = existingMetaTitle || seoTitle;
+  const metaDescription = existingMetaDescription || seoDescription;
+  return { seoTitle, seoDescription, seoKeywords, metaTitle, metaDescription };
 };
 
 export function BlogForm({
@@ -164,6 +170,8 @@ export function BlogForm({
               seoTitle: formData.seoTitle,
               seoDescription: formData.seoDescription,
               seoKeywords: formData.seoKeywords,
+              metaTitle: formData.metaTitle,
+              metaDescription: formData.metaDescription,
             }),
           );
         } catch {
@@ -220,6 +228,8 @@ export function BlogForm({
         formData.seoTitle || undefined,
         formData.seoDescription || undefined,
         formData.seoKeywords || undefined,
+        formData.metaTitle || undefined,
+        formData.metaDescription || undefined,
       );
 
       onFormDataChange({
@@ -227,6 +237,7 @@ export function BlogForm({
         title,
         slug: slugify(title),
         seoTitle: seoData.seoTitle,
+        metaTitle: seoData.metaTitle,
       });
     },
     [formData, onFormDataChange],
@@ -248,8 +259,14 @@ export function BlogForm({
       if (!formData.seoTitle && formData.title) {
         updates.seoTitle = formData.title.substring(0, 60);
       }
+      if (!formData.metaTitle && formData.title) {
+        updates.metaTitle = formData.title.substring(0, 60);
+      }
       if (!formData.seoDescription) {
         updates.seoDescription = newExcerpt.substring(0, 155);
+      }
+      if (!formData.metaDescription) {
+        updates.metaDescription = newExcerpt.substring(0, 155);
       }
       if (!formData.seoKeywords) {
         updates.seoKeywords = extractKeywords(content);
@@ -519,6 +536,7 @@ export function BlogForm({
                   content={formData.content || ''}
                   onChange={handleContentChange}
                 />
+                <ContentReadinessIndicator content={formData.content || ''} />
               </div>
             </div>
 
@@ -643,6 +661,41 @@ export function BlogForm({
                   className="bg-slate-50 border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-lg"
                 />
               </div>
+              <div className="pt-2 border-t border-dashed border-slate-200">
+                <p className="text-xs text-slate-400 mb-2">AI / Sosyal Medya için ek meta alanları</p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="metaTitle">Meta Başlık (AI/Sosyal Medya)</Label>
+                <Input
+                  id="metaTitle"
+                  value={formData.metaTitle || ''}
+                  onChange={(e) => onFormDataChange({ ...formData, metaTitle: e.target.value })}
+                  placeholder="AI ve sosyal medyada görünecek başlık"
+                  className="bg-slate-50 border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-lg"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="metaDescription">Meta Açıklama (AI/Sosyal Medya)</Label>
+                <Textarea
+                  id="metaDescription"
+                  rows={2}
+                  value={formData.metaDescription || ''}
+                  onChange={(e) =>
+                    onFormDataChange({ ...formData, metaDescription: e.target.value })
+                  }
+                  placeholder="AI ve sosyal medyada görünecek açıklama"
+                  className="bg-slate-50 border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 resize-none rounded-lg"
+                />
+              </div>
+              <SEOAnalyzer
+                data={{
+                  title: formData.metaTitle || formData.seoTitle || formData.title || '',
+                  description:
+                    formData.metaDescription || formData.seoDescription || formData.excerpt || '',
+                  content: formData.content || formData.excerpt || '',
+                  keywords: formData.seoKeywords || formData.keywords || '',
+                }}
+              />
             </div>
 
             {/* Rozet Seçimi */}

@@ -157,7 +157,7 @@ export default function Calculations() {
           'kar zarar hesaplama',
         ]}
         type="website"
-        image="/calculations-og-image.png"
+        image="/calculations-og-image.svg"
         url={`${window.location.origin}/hesaplamalar`}
         schema={{
           '@context': 'https://schema.org',

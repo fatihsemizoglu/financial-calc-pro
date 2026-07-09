@@ -80,17 +80,25 @@ export default function CategoryPage() {
   return (
     <>
       <CalculatorSEO
-        title={`${category.name} | Finansal Hesaplamalar`}
+        title={category.metaTitle || `${category.name} | Finansal Hesaplamalar`}
         description={
+          category.metaDescription ||
           category.description ||
           `${category.name} kategorisindeki finansal hesaplama araçları. Profesyonel hesaplamalar için güvenilir çözümler.`
         }
-        keywords={[
-          category.name.toLowerCase(),
-          'finansal hesaplama',
-          'hesaplama araçları',
-          'matematiksel formüller',
-        ]}
+        keywords={
+          category.keywords
+            ? category.keywords
+                .split(',')
+                .map((k) => k.trim())
+                .filter(Boolean)
+            : [
+                category.name.toLowerCase(),
+                'finansal hesaplama',
+                'hesaplama araçları',
+                'matematiksel formüller',
+              ]
+        }
         category={category.name}
       />
 

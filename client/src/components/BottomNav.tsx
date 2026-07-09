@@ -1,8 +1,3 @@
-/**
- * Mobile Bottom Navigation Bar
- * Shows on mobile only (< 768px), hidden on admin pages.
- * Provides quick access to main sections: Home, Calculations, Blog, Contact.
- */
 import { Link, useLocation } from 'wouter';
 import { Home, Calculator, FileText, Mail, ArrowLeftRight } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -20,45 +15,47 @@ export function BottomNav() {
   const isMobile = useIsMobile();
   const [location] = useLocation();
 
-  // Don't render on desktop or admin pages
   if (!isMobile || location.startsWith('/admin')) return null;
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 md:hidden safe-bottom"
+      className="fixed bottom-0 left-0 right-0 z-50 md:hidden"
       aria-label="Mobil navigasyon"
     >
-      <div className="bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-        <div className="flex items-center justify-around px-2 py-1.5">
+      <div className="bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] safe-bottom">
+        <div className="flex items-center justify-around px-1 py-0.5">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const isActive = href === '/' ? location === '/' : location.startsWith(href);
 
             return (
-              <Link key={href} href={href}>
-                <button
+              <Link key={href} href={href} className="flex-1">
+                <div
                   className={cn(
-                    'flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 min-w-[56px]',
-                    isActive ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600',
+                    'relative flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl transition-all duration-150 active:scale-95',
+                    'min-h-[52px] cursor-pointer select-none',
+                    isActive ? 'text-blue-600' : 'text-slate-400 active:text-slate-600',
                   )}
-                  aria-current={isActive ? 'page' : undefined}
                 >
+                  {isActive && (
+                    <span className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-8 h-1 bg-blue-500 rounded-full" />
+                  )}
                   <div
                     className={cn(
-                      'p-1.5 rounded-lg transition-all duration-200',
-                      isActive && 'bg-blue-100',
+                      'relative flex items-center justify-center w-10 h-8 rounded-xl transition-colors duration-200',
+                      isActive && 'bg-blue-50',
                     )}
                   >
                     <Icon className="h-5 w-5" />
                   </div>
                   <span
                     className={cn(
-                      'text-[10px] font-medium leading-tight',
-                      isActive ? 'text-blue-600' : 'text-slate-500',
+                      'text-[10px] font-semibold leading-none tracking-tight',
+                      isActive ? 'text-blue-600' : 'text-slate-400',
                     )}
                   >
                     {label}
                   </span>
-                </button>
+                </div>
               </Link>
             );
           })}

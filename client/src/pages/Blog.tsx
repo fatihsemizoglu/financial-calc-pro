@@ -88,7 +88,7 @@ export default function Blog() {
           'muhasebe ipuçları',
         ]}
         type="website"
-        image="/blog-og-image.png"
+        image="/blog-og-image.svg"
         url={`${window.location.origin}/blog`}
         schema={{
           '@context': 'https://schema.org',

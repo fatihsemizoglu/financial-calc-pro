@@ -525,7 +525,7 @@ export class WebSocketServerManager {
     this.connections.forEach((connection) => {
       try {
         connection.ws.close(1001, 'Server shutting down');
-      } catch (error) {
+      } catch {
         // Ignore close errors
       }
     });

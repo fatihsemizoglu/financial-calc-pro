@@ -1,13 +1,6 @@
 import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 
-// Extend Window interface for gtag
-declare global {
-  interface Window {
-    gtag?: (...args: any[]) => void;
-  }
-}
-
 export interface SEOData {
   title?: string;
   description?: string;
@@ -28,6 +21,11 @@ export interface SEOData {
   twitterCard?: 'summary' | 'summary_large_image' | 'app' | 'player';
   twitterSite?: string;
   twitterCreator?: string;
+  // Hreflang alternates — çoklu dil desteği
+  alternates?: Array<{
+    href: string;
+    hreflang: string;
+  }>;
   // Schema.org yapılandırılmış veri
   schema?: any;
   // Breadcrumb
@@ -100,13 +98,6 @@ export interface SchemaOrgData {
     addressCountry?: string;
   };
   sameAs?: string[];
-  aggregateRating?: {
-    '@type': string;
-    ratingValue: number;
-    reviewCount: number;
-    bestRating?: number;
-    worstRating?: number;
-  };
   offers?: {
     '@type': string;
     price?: string;
@@ -123,7 +114,7 @@ const defaultSEO: Partial<SEOData> = {
   type: 'website',
   twitterCard: 'summary_large_image',
   twitterSite: '@financialcalcpro',
-  image: '/og-image.png',
+  image: '/og-image.svg',
   keywords: [
     'finansal hesaplama',
     'kredi hesaplama',
@@ -295,10 +286,13 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
   useEffect(() => {
     // Sayfa yüklendiğinde analytics ve diğer SEO araçları için event gönder
     if (typeof window !== 'undefined' && window.gtag) {
-      window.gtag('config', 'GA_MEASUREMENT_ID', {
-        page_title: fullTitle,
-        page_location: canonicalUrl,
-      });
+      const gaId = import.meta.env.VITE_GA_ID as string | undefined;
+      if (gaId) {
+        window.gtag('config', gaId, {
+          page_title: fullTitle,
+          page_location: canonicalUrl,
+        });
+      }
     }
   }, [fullTitle, canonicalUrl]);
 
@@ -311,6 +305,13 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
         {mergedSEO.keywords && <meta name="keywords" content={mergedSEO.keywords.join(', ')} />}
         <meta name="robots" content={robotsContent()} />
         <link rel="canonical" href={canonicalUrl} />
+
+        {/* Hreflang — çoklu dil alternatifleri */}
+        <link rel="alternate" href={canonicalUrl} hrefLang="tr-TR" />
+        <link rel="alternate" href={canonicalUrl} hrefLang="x-default" />
+        {mergedSEO.alternates?.map((alt) => (
+          <link key={alt.hreflang} rel="alternate" href={alt.href} hrefLang={alt.hreflang} />
+        ))}
 
         {/* Open Graph Etiketleri */}
         <meta property="og:title" content={mergedSEO.title || mergedSEO.siteName} />
@@ -354,11 +355,83 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
         {/* Organization Schema */}
         <script type="application/ld+json">{JSON.stringify(generateOrganizationSchema())}</script>
 
-        {/* Diğer Meta Etiketleri */}
+        {/* WebPage Schema with speakable (for AI assistants) */}
+        <script type="application/ld+json">{JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: mergedSEO.title || mergedSEO.siteName,
+          description: mergedSEO.description,
+          url: canonicalUrl,
+          speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: ['h1', 'h2', '.seo-description', '.explanation-content'],
+          },
+          mainEntity: mergedSEO.type === 'article' ? {
+            '@type': 'Article',
+            name: mergedSEO.title,
+          } : mergedSEO.type === 'product' ? {
+            '@type': 'SoftwareApplication',
+            name: mergedSEO.title,
+          } : undefined,
+          sourceOrganization: {
+            '@type': 'Organization',
+            name: 'FinancialCalcPro',
+            url: window.location.origin,
+          },
+        })}</script>
+
+        {/* AI Entity Relationship Schema */}
+        <script type="application/ld+json">{JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: `${mergedSEO.siteName} - ${mergedSEO.title || 'İçerik'}`,
+          description: mergedSEO.description,
+          url: canonicalUrl,
+          isPartOf: {
+            '@type': 'WebSite',
+            name: mergedSEO.siteName || 'FinancialCalcPro',
+            url: window.location.origin,
+          },
+          about: {
+            '@type': 'Thing',
+            name: 'Finansal Hesaplama',
+            description: 'Finansal hesaplama araçları ve içerikleri',
+          },
+          inLanguage: mergedSEO.locale || 'tr-TR',
+        })}</script>
+
+        {/* AI / LLM Source Attribution Meta Tags */}
+        <meta name="citation_title" content={mergedSEO.title || mergedSEO.siteName} />
+        <meta name="citation_description" content={mergedSEO.description} />
+        {mergedSEO.author && <meta name="citation_author" content={mergedSEO.author} />}
+        {mergedSEO.publishedTime && <meta name="citation_publication_date" content={mergedSEO.publishedTime} />}
+        {mergedSEO.modifiedTime && <meta name="citation_date" content={mergedSEO.modifiedTime} />}
+        <meta name="citation_language" content={mergedSEO.locale || 'tr-TR'} />
+        <meta name="citation_publisher" content={mergedSEO.siteName || 'FinancialCalcPro'} />
+        <meta name="citation_public_url" content={canonicalUrl} />
+        {mergedSEO.image && <meta name="citation_image" content={mergedSEO.image} />}
+
+        {/* Dublin Core metadata for AI systems */}
+        <meta name="dc.title" content={mergedSEO.title || mergedSEO.siteName} />
+        <meta name="dc.description" content={mergedSEO.description} />
+        <meta name="dc.language" content={mergedSEO.locale || 'tr-TR'} />
+        <meta name="dc.source" content={canonicalUrl} />
+        <meta name="dc.publisher" content={mergedSEO.siteName || 'FinancialCalcPro'} />
+
+        {/* AI-specific meta tags */}
+        <meta name="ai-gen" content="no" />
+        <meta name="ai-content-type" content={mergedSEO.type === 'article' ? 'article' : 'website'} />
+        <meta name="generated-by" content="FinancialCalcPro" />
+
+        {/* Theme ve mobil meta etiketleri */}
         <meta name="theme-color" content="#3b82f6" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="format-detection" content="telephone=no" />
+
+        {/* AI Discovery Links */}
+        <link rel="llms-txt" href="/llms.txt" />
+        <link rel="ai-content" href={`/api/content${canonicalUrl.replace(window.location.origin, '')}`} />
 
         {/* Prefetch ve Preload */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

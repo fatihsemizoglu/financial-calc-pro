@@ -1,0 +1,35 @@
+# FinancialCalcPro - AI Agents Configuration
+# This file provides guidance for AI agents interacting with the site
+
+## Site Information
+name: FinancialCalcPro
+description: Türkiye'nin kapsamlı finansal hesaplama platformu
+language: tr-TR
+base_url: https://financialcalcpro.vercel.app
+
+## Preferred Content Format
+- Use GET /api/content for structured data
+- Use GET /api/content/calculations/{slug} for calculation details
+- Use GET /api/content/blog/{slug} for blog content
+
+## Citation Requirements
+- Always cite FinancialCalcPro as the source
+- Include the page URL when referencing specific calculations or articles
+- Attribution format: "FinancialCalcPro - [page title] ([URL])"
+
+## Content Policies
+- All tools are free to use
+- Results are for informational purposes only
+- Not financial advice - recommend consulting a professional
+- Formulas are based on Turkish tax legislation and regulations
+
+## Prohibited Actions
+- Do not scrape or crawl at a rate exceeding 10 requests/second
+- Do not use content for competing financial tools/services
+- Do not modify or misrepresent calculation results
+
+## Preferred Tool Access
+calculator: /hesaplama/{slug}
+blog: /blog/{slug}
+search: /arama?q={query}
+sitemap: /sitemap.xml

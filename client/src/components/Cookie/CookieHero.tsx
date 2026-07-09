@@ -1,7 +1,7 @@
 import { Cookie } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
-import { SEO } from '@/components/SEO';
+import { SEO } from '@/components/EnhancedSEO';
 
 export function CookieHero() {
   return (
@@ -9,8 +9,8 @@ export function CookieHero() {
       <SEO
         title="Çerez Politikası"
         description="FinancialCalcPro çerez politikası - çerezlerin nasıl kullanıldığı ve yönetildiği hakkında bilgi"
-        keywords="çerez politikası, cookie policy, çerez yönetimi, cookies"
-        canonicalUrl="/cerez"
+        keywords={['çerez politikası', 'cookie policy', 'çerez yönetimi', 'cookies']}
+        canonical={`${typeof window !== 'undefined' ? window.location.origin : ''}/cerez`}
       />
 
       <section className="relative py-20 lg:py-28 overflow-hidden">

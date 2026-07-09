@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm ci --prefer-offline --no-audit && NODE_ENV=production npx vite build && NODE_ENV=production npx esbuild server/index-prod.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/index.js && npx tsx scripts/prerender.ts 2>&1 || echo '[prerender] skipped'",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist/public",
   "installCommand": "npm ci --prefer-offline --no-audit",
   "framework": "vite",

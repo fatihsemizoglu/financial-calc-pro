@@ -9,10 +9,19 @@ const SITE_URL = 'https://financialcalcpro.vercel.app';
 const SITE_NAME = 'FinancialCalcPro';
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim();
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&[^;]+;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-function htmlTemplate(title: string, description: string, contentHtml: string, canonical: string): string {
+function htmlTemplate(
+  title: string,
+  description: string,
+  contentHtml: string,
+  canonical: string,
+): string {
   return `<!DOCTYPE html>
 <html lang="tr-TR">
 <head>
@@ -86,7 +95,10 @@ export function registerAIPrerenderRoutes(app: Express) {
       }
 
       const title = calculation.metaTitle || `${calculation.title} Hesaplama Aracı`;
-      const description = calculation.metaDescription || calculation.description || `${calculation.title} hesaplama aracı ile kolay ve hızlı finansal hesaplamalar yapın.`;
+      const description =
+        calculation.metaDescription ||
+        calculation.description ||
+        `${calculation.title} hesaplama aracı ile kolay ve hızlı finansal hesaplamalar yapın.`;
       const plainExplanation = calculation.explanation
         ? `<section><h2>${calculation.title} Hakkında Detaylı Bilgi</h2><p>${stripHtml(calculation.explanation)}</p></section>`
         : '';

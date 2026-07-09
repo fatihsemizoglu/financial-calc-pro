@@ -115,7 +115,10 @@ async function seed() {
 
   for (const calc of calculations as Calculation[]) {
     const currentExplanation = calc.explanation || '';
-    const wordCount = currentExplanation.replace(/<[^>]*>/g, '').split(/\s+/).filter(Boolean).length;
+    const wordCount = currentExplanation
+      .replace(/<[^>]*>/g, '')
+      .split(/\s+/)
+      .filter(Boolean).length;
 
     if (wordCount >= 500) {
       console.log(`  [SKIP] ${calc.slug} — zaten ${wordCount} kelime`);
@@ -124,7 +127,10 @@ async function seed() {
     }
 
     const newExplanation = generateExplanation(calc);
-    const newWordCount = newExplanation.replace(/<[^>]*>/g, '').split(/\s+/).filter(Boolean).length;
+    const newWordCount = newExplanation
+      .replace(/<[^>]*>/g, '')
+      .split(/\s+/)
+      .filter(Boolean).length;
 
     const { error: updateError } = await sb
       .from('calculations')

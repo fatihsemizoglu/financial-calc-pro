@@ -40,10 +40,19 @@ function isCrawler(userAgent: string): boolean {
 }
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim();
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&[^;]+;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-function prerenderTemplate(title: string, description: string, contentHtml: string, canonical: string): string {
+function prerenderTemplate(
+  title: string,
+  description: string,
+  contentHtml: string,
+  canonical: string,
+): string {
   return `<!DOCTYPE html>
 <html lang="tr-TR">
 <head>
@@ -96,7 +105,12 @@ export function crawlerPrerenderMiddleware(req: Request, res: Response, next: Ne
   const userAgent = (req.headers['user-agent'] || '').trim();
 
   // Only intercept crawlers for GET requests to HTML pages
-  if (!userAgent || req.method !== 'GET' || req.path.startsWith('/api/') || req.path.startsWith('/assets/')) {
+  if (
+    !userAgent ||
+    req.method !== 'GET' ||
+    req.path.startsWith('/api/') ||
+    req.path.startsWith('/assets/')
+  ) {
     return next();
   }
 
@@ -104,7 +118,9 @@ export function crawlerPrerenderMiddleware(req: Request, res: Response, next: Ne
     return next();
   }
 
-  logger.info(`[CrawlerPrerender] Serving pre-rendered content for ${req.path} (UA: ${userAgent.substring(0, 60)})`);
+  logger.info(
+    `[CrawlerPrerender] Serving pre-rendered content for ${req.path} (UA: ${userAgent.substring(0, 60)})`,
+  );
 
   // Match routes and serve pre-rendered content
   const calculationMatch = req.path.match(/^\/hesaplama\/(.+)/);
@@ -117,27 +133,33 @@ export function crawlerPrerenderMiddleware(req: Request, res: Response, next: Ne
       return res.send(cached);
     }
 
-    storage.getCalculationBySlug(slug).then((calculation) => {
-      if (!calculation) {
-        return next();
-      }
+    storage
+      .getCalculationBySlug(slug)
+      .then((calculation) => {
+        if (!calculation) {
+          return next();
+        }
 
-      const title = calculation.metaTitle || `${calculation.title} Hesaplama Aracı`;
-      const description = calculation.metaDescription || calculation.description || `${calculation.title} hesaplama aracı.`;
-      const explanation = calculation.explanation
-        ? `<section><h2>${calculation.title} Detaylı Açıklama</h2><p>${stripHtml(calculation.explanation)}</p></section>`
-        : '';
+        const title = calculation.metaTitle || `${calculation.title} Hesaplama Aracı`;
+        const description =
+          calculation.metaDescription ||
+          calculation.description ||
+          `${calculation.title} hesaplama aracı.`;
+        const explanation = calculation.explanation
+          ? `<section><h2>${calculation.title} Detaylı Açıklama</h2><p>${stripHtml(calculation.explanation)}</p></section>`
+          : '';
 
-      const html = prerenderTemplate(
-        title,
-        description,
-        `<section><h2>${calculation.title} Nedir?</h2><p>${description}</p></section>${explanation}`,
-        `/hesaplama/${slug}`,
-      );
-      apiCache.set(cacheKey, html);
-      res.setHeader('X-Prerender', 'MISS');
-      res.send(html);
-    }).catch(() => next());
+        const html = prerenderTemplate(
+          title,
+          description,
+          `<section><h2>${calculation.title} Nedir?</h2><p>${description}</p></section>${explanation}`,
+          `/hesaplama/${slug}`,
+        );
+        apiCache.set(cacheKey, html);
+        res.setHeader('X-Prerender', 'MISS');
+        res.send(html);
+      })
+      .catch(() => next());
 
     return;
   }
@@ -152,26 +174,30 @@ export function crawlerPrerenderMiddleware(req: Request, res: Response, next: Ne
       return res.send(cached);
     }
 
-    storage.getBlogPostBySlug(slug).then((blog) => {
-      if (!blog) {
-        return next();
-      }
+    storage
+      .getBlogPostBySlug(slug)
+      .then((blog) => {
+        if (!blog) {
+          return next();
+        }
 
-      const title = blog.seoTitle || blog.metaTitle || blog.title;
-      const description = blog.seoDescription || blog.metaDescription || blog.excerpt || blog.title;
-      const content = blog.content ? stripHtml(blog.content).substring(0, 2000) : '';
-      const author = blog.author || 'FinancialCalcPro';
+        const title = blog.seoTitle || blog.metaTitle || blog.title;
+        const description =
+          blog.seoDescription || blog.metaDescription || blog.excerpt || blog.title;
+        const content = blog.content ? stripHtml(blog.content).substring(0, 2000) : '';
+        const author = blog.author || 'FinancialCalcPro';
 
-      const html = prerenderTemplate(
-        title,
-        description,
-        `<article><p>Yazar: ${author}</p><p>${content}</p></article>`,
-        `/blog/${slug}`,
-      );
-      apiCache.set(cacheKey, html);
-      res.setHeader('X-Prerender', 'MISS');
-      res.send(html);
-    }).catch(() => next());
+        const html = prerenderTemplate(
+          title,
+          description,
+          `<article><p>Yazar: ${author}</p><p>${content}</p></article>`,
+          `/blog/${slug}`,
+        );
+        apiCache.set(cacheKey, html);
+        res.setHeader('X-Prerender', 'MISS');
+        res.send(html);
+      })
+      .catch(() => next());
 
     return;
   }

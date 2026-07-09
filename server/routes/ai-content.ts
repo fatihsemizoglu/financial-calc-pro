@@ -5,7 +5,11 @@ import { apiCache } from '../lib/cache-manager.ts';
 import { logger } from '../lib/logger.js';
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim();
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&[^;]+;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export function registerAIContentRoutes(app: Express) {
@@ -28,9 +32,7 @@ export function registerAIContentRoutes(app: Express) {
         throw new NotFoundError('Calculation');
       }
 
-      const plainExplanation = calculation.explanation
-        ? stripHtml(calculation.explanation)
-        : null;
+      const plainExplanation = calculation.explanation ? stripHtml(calculation.explanation) : null;
 
       const result = {
         title: calculation.title,
@@ -99,7 +101,10 @@ export function registerAIContentRoutes(app: Express) {
       const tags = (() => {
         if (Array.isArray(blog.tags)) return blog.tags;
         if (typeof blog.tags === 'string' && blog.tags) {
-          return blog.tags.split(',').map((t) => t.trim()).filter(Boolean);
+          return blog.tags
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean);
         }
         return [];
       })();
@@ -145,7 +150,7 @@ export function registerAIContentRoutes(app: Express) {
 
       const result = {
         siteName: 'FinancialCalcPro',
-        description: 'Türkiye\'nin kapsamlı finansal hesaplama platformu',
+        description: "Türkiye'nin kapsamlı finansal hesaplama platformu",
         language: 'tr-TR',
         baseUrl: 'https://financialcalcpro.vercel.app',
         calculations: (calculations || []).map((c: any) => ({
@@ -165,7 +170,10 @@ export function registerAIContentRoutes(app: Express) {
           tags: (() => {
             if (Array.isArray(b.tags)) return b.tags;
             if (typeof b.tags === 'string' && b.tags) {
-              return b.tags.split(',').map((t: string) => t.trim()).filter(Boolean);
+              return b.tags
+                .split(',')
+                .map((t: string) => t.trim())
+                .filter(Boolean);
             }
             return [];
           })(),

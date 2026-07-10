@@ -31,7 +31,9 @@ function readBuiltAssets(): { scripts: string[]; styles: string[] } {
       (m) => m[1],
     );
     if (scripts.length === 0) {
-      console.warn('[Prerender] No <script src=".js"> found in built index.html — falling back to /assets/js/index.js');
+      console.warn(
+        '[Prerender] No <script src=".js"> found in built index.html — falling back to /assets/js/index.js',
+      );
       scripts.push('/assets/js/index.js');
     }
     return { scripts, styles };
@@ -98,9 +100,9 @@ ${scriptTags}
      </nav>
    </header>
     <main>
-      <h1>${title</h1>
-      <p>${description</p>
-      <div>${contentHtml</div>
+      <h1>${title}</h1>
+      <p>${description}</p>
+      <div>${contentHtml}</div>
    </main>
     <footer>
       <p>&copy; ${new Date().getFullYear()} FinancialCalcPro</p>
@@ -134,7 +136,13 @@ async function prerender() {
       const explanation = calc.explanation ? stripHtml(calc.explanation) : '';
       const contentHtml = `<section><h2>${calc.title} Nedir?</h2><p>${description}</p></section>${explanation ? `<section><h2>Detaylı Açıklama</h2><p>${explanation}</p></section>` : ''}`;
 
-      const html = htmlTemplate(title, description, `/hesaplama/${calc.slug}`, contentHtml, builtAssets);
+      const html = htmlTemplate(
+        title,
+        description,
+        `/hesaplama/${calc.slug}`,
+        contentHtml,
+        builtAssets,
+      );
 
       const dir = path.join(DIST_DIR, 'hesaplama', calc.slug);
       fs.mkdirSync(dir, { recursive: true });
@@ -189,7 +197,7 @@ async function prerender() {
         title,
         description,
         `/kategori/${cat.slug}`,
-        `<section><h2>${cat.name</h2><p>${description</p</section>`,
+        `<section><h2>${cat.name}</h2><p>${description}</p></section>`,
         builtAssets,
       );
 
@@ -258,7 +266,7 @@ async function prerender() {
       page.title,
       page.description,
       page.path,
-      `<section><h2>${page.title</h2><p>${page.description</p</section>`,
+      `<section><h2>${page.title}</h2><p>${page.description}</p></section>`,
       builtAssets,
     );
     const filePath = path.join(

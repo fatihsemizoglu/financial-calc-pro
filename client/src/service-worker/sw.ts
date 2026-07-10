@@ -3,7 +3,7 @@
 
 declare const self: ServiceWorkerGlobalScope;
 
-const CACHE_VERSION = 'fcp-v5';
+const CACHE_VERSION = 'fcp-v6';
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `dynamic-${CACHE_VERSION}`;
 const API_CACHE = `api-${CACHE_VERSION}`;
@@ -64,7 +64,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isStaticAsset(url.pathname)) {
-    event.respondWith(cacheFirstWithNetwork(request, STATIC_CACHE));
+    event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
     return;
   }
 
@@ -76,23 +76,31 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(networkFirstWithCache(request, DYNAMIC_CACHE, MAX_DYNAMIC));
 });
 
-async function cacheFirstWithNetwork(request: Request, cacheName: string): Promise<Response> {
+async function staleWhileRevalidate(request: Request, cacheName: string): Promise<Response> {
   const cached = await caches.match(request);
-  if (cached) return cached;
 
-  try {
-    const response = await fetch(request);
-    if (response.ok) {
-      const cache = await caches.open(cacheName);
-      cache.put(request, response.clone());
-      trimCache(cacheName, 200);
-    }
-    return response;
-  } catch {
-    const offlinePage = await caches.match('/offline.html');
-    if (offlinePage) return offlinePage;
-    return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+  const fetchPromise = fetch(request)
+    .then(async (response) => {
+      if (response.ok) {
+        const cache = await caches.open(cacheName);
+        cache.put(request, response.clone());
+        trimCache(cacheName, 200);
+      }
+      return response;
+    })
+    .catch(() => undefined as Response | undefined);
+
+  if (cached) {
+    fetchPromise.catch(() => {});
+    return cached;
   }
+
+  const networkResponse = await fetchPromise;
+  if (networkResponse) return networkResponse;
+
+  const offlinePage = await caches.match('/offline.html');
+  if (offlinePage) return offlinePage;
+  return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
 }
 
 async function networkFirstWithCache(

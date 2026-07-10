@@ -43,7 +43,10 @@ function htmlTemplate(
     .map((src) => `  <script type="module" crossorigin src="${src}"></script>`)
     .join('\n  ');
   const styleTags = builtAssets.styles
-    .map((href) => `  <link rel="stylesheet" crossorigin href="${href}">`)
+    .map(
+      (href) => `  <link rel="preload" as="style" href="${href}" />
+  <link rel="stylesheet" crossorigin href="${href}" />`,
+    )
     .join('\n  ');
   return `<!DOCTYPE html>
 <html lang="tr-TR">

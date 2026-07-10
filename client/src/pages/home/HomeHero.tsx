@@ -283,8 +283,17 @@ export function HomeHero() {
             </div>
           )}
 
+          {/* Section divider — subtle spacing before featured cards */}
+          <div className="w-full max-w-3xl mt-8 mb-2 flex items-center gap-3">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+              Öne Çıkan Araçlar
+            </span>
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+          </div>
+
           {/* Featured utility pages */}
-          <div className="w-full max-w-3xl mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="w-full max-w-3xl mt-3 mb-6 grid grid-cols-1 md:grid-cols-2 gap-3">
             {featuredUtilityCards.map(
               ({
                 href,
@@ -333,6 +342,8 @@ export function HomeHero() {
               ),
             )}
           </div>
+          {/* Bottom spacer for visual separation from next section */}
+          <div className="w-full h-8" />
         </motion.div>
       </div>
     </section>

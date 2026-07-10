@@ -1,10 +1,3 @@
-/**
- * Build-time prerender script
- * Tüm hesaplama ve blog sayfaları için statik HTML oluşturur.
- * Vercel bu dosyaları doğrudan serve eder → anında yükleme, crawler dostu.
- *
- * Kullanım: node scripts/prerender.ts  (build:client'den sonra çalıştırılır)
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
@@ -15,10 +8,6 @@ const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_
 const DIST_DIR = path.resolve(import.meta.dirname, '..', 'dist', 'public');
 const BUILT_INDEX_PATH = path.join(DIST_DIR, 'index.html');
 
-/**
- * Read the actual hashed module/style URLs from the Vite build output
- * so prerendered pages load the JS bundle that the browser can fetch.
- */
 function readBuiltAssets(): { scripts: string[]; styles: string[] } {
   try {
     const html = fs.readFileSync(BUILT_INDEX_PATH, 'utf-8');
@@ -43,19 +32,11 @@ function readBuiltAssets(): { scripts: string[]; styles: string[] } {
   }
 }
 
-function stripHtml(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, '')
-    .replace(/&[^;]+;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 function htmlTemplate(
   title: string,
   description: string,
   canonical: string,
-  contentHtml: string,
+  _contentHtml: string,
   builtAssets: { scripts: string[]; styles: string[] },
 ): string {
   const scriptTags = builtAssets.scripts
@@ -92,22 +73,11 @@ ${scriptTags}
 </head>
 <body>
   <div id="root">
-    <header>
-      <nav>
-        <a href="/">FinancialCalcPro</a>
-        <a href="/hesaplamalar">Hesaplamalar</a>
-        <a href="/blog">Blog</a>
-     </nav>
-   </header>
-    <main>
-      <h1>${title}</h1>
-      <p>${description}</p>
-      <div>${contentHtml}</div>
-   </main>
-    <footer>
-      <p>&copy; ${new Date().getFullYear()} FinancialCalcPro</p>
-   </footer>
- </div>
+    <div style="display:flex;align-items:center;justify-content:center;min-height:100vh">
+      <div style="width:48px;height:48px;border-radius:50%;border:3px solid #e2e8f0;border-top-color:#7c3aed;box-sizing:border-box;animation:fc-spin .8s linear infinite"></div>
+    </div>
+    <style>@keyframes fc-spin{to{transform:rotate(360deg)}}</style>
+  </div>
 </body>
 </html>`;
 }
@@ -122,7 +92,6 @@ async function prerender() {
   const builtAssets = readBuiltAssets();
   let rendered = 0;
 
-  // Hesaplama sayfaları
   const { data: calculations } = await sb
     .from('calculations')
     .select('slug, title, description, meta_title, meta_description, explanation')
@@ -133,17 +102,7 @@ async function prerender() {
       const title = calc.meta_title || `${calc.title} Hesaplama Aracı`;
       const description =
         calc.meta_description || calc.description || `${calc.title} hesaplama aracı`;
-      const explanation = calc.explanation ? stripHtml(calc.explanation) : '';
-      const contentHtml = `<section><h2>${calc.title} Nedir?</h2><p>${description}</p></section>${explanation ? `<section><h2>Detaylı Açıklama</h2><p>${explanation}</p></section>` : ''}`;
-
-      const html = htmlTemplate(
-        title,
-        description,
-        `/hesaplama/${calc.slug}`,
-        contentHtml,
-        builtAssets,
-      );
-
+      const html = htmlTemplate(title, description, `/hesaplama/${calc.slug}`, '', builtAssets);
       const dir = path.join(DIST_DIR, 'hesaplama', calc.slug);
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf-8');
@@ -152,7 +111,6 @@ async function prerender() {
     console.log(`[Prerender] ${rendered} hesaplama sayfası oluşturuldu`);
   }
 
-  // Blog sayfaları
   const { data: blogPosts } = await sb
     .from('blog_posts')
     .select(
@@ -166,13 +124,7 @@ async function prerender() {
       const title = post.seo_title || post.meta_title || post.title;
       const description =
         post.seo_description || post.meta_description || post.excerpt || post.title;
-      const content = post.content ? stripHtml(post.content).substring(0, 1500) : '';
-      const author = post.author || 'FinancialCalcPro';
-      const date = post.created_at ? new Date(post.created_at).toLocaleDateString('tr-TR') : '';
-      const contentHtml = `<article><p><strong>Yazar:</strong> ${author} | <strong>Tarih:</strong> ${date}</p><p>${content}</p></article>`;
-
-      const html = htmlTemplate(title, description, `/blog/${post.slug}`, contentHtml, builtAssets);
-
+      const html = htmlTemplate(title, description, `/blog/${post.slug}`, '', builtAssets);
       const dir = path.join(DIST_DIR, 'blog', post.slug);
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf-8');
@@ -181,7 +133,6 @@ async function prerender() {
     console.log(`[Prerender] ${blogRendered} blog sayfası oluşturuldu`);
   }
 
-  // Kategori sayfaları
   const { data: categories } = await sb
     .from('categories')
     .select('slug, name, description, meta_title, meta_description')
@@ -193,14 +144,7 @@ async function prerender() {
       const title = cat.meta_title || `${cat.name} Hesaplamaları`;
       const description =
         cat.meta_description || cat.description || `${cat.name} kategorisi hesaplama araçları`;
-      const html = htmlTemplate(
-        title,
-        description,
-        `/kategori/${cat.slug}`,
-        `<section><h2>${cat.name}</h2><p>${description}</p></section>`,
-        builtAssets,
-      );
-
+      const html = htmlTemplate(title, description, `/kategori/${cat.slug}`, '', builtAssets);
       const dir = path.join(DIST_DIR, 'kategori', cat.slug);
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf-8');
@@ -209,7 +153,6 @@ async function prerender() {
     console.log(`[Prerender] ${catRendered} kategori sayfası oluşturuldu`);
   }
 
-  // Statik sayfalar
   const staticPages = [
     {
       path: '/hesaplamalar',
@@ -262,13 +205,7 @@ async function prerender() {
   ];
 
   for (const page of staticPages) {
-    const html = htmlTemplate(
-      page.title,
-      page.description,
-      page.path,
-      `<section><h2>${page.title}</h2><p>${page.description}</p></section>`,
-      builtAssets,
-    );
+    const html = htmlTemplate(page.title, page.description, page.path, '', builtAssets);
     const filePath = path.join(
       DIST_DIR,
       page.path === '/' ? 'index.html' : page.path.substring(1),
@@ -279,7 +216,6 @@ async function prerender() {
     fs.writeFileSync(filePath, html, 'utf-8');
   }
   console.log(`[Prerender] ${staticPages.length} statik sayfa oluşturuldu`);
-
   console.log(
     `[Prerender] Toplam: ${rendered + (blogPosts?.length || 0) + (categories?.length || 0) + staticPages.length} sayfa oluşturuldu`,
   );

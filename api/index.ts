@@ -108,12 +108,18 @@ function parseCalculation(row: Record<string, any>) {
     slug: row.slug,
     description: row.description,
     calculationType: row.calculation_type,
+    formula: row.formula ?? '{}',
     fields: row.fields,
     explanation: row.explanation,
+    exampleData: row.example_data,
+    showJournalEntry: row.show_journal_entry ?? false,
+    journalTemplate: row.journal_template,
     featured: row.featured ?? false,
     badge: row.badge,
     order: row.sort_order ?? 0,
     customHtml: row.custom_html,
+    pythonCode: row.python_code,
+    outputTemplate: row.output_template,
     metaTitle: row.meta_title,
     metaDescription:
       typeof row.meta_description === 'string'
@@ -125,6 +131,8 @@ function parseCalculation(row: Record<string, any>) {
     keywords: row.keywords,
     imageUrl: row.image_url,
     mainImage: row.image_url,
+    layoutType: row.layout_type,
+    viewCount: row.view_count ?? 0,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -878,6 +886,71 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }));
 
       return res.json(posts);
+    }
+
+    // GET /api/blog/:slug/related-calculators
+    const blogRelatedCalculatorsMatch = url.match(/^\/api\/blog\/([^/]+)\/related-calculators$/);
+    if (blogRelatedCalculatorsMatch && req.method === 'GET') {
+      const slug = blogRelatedCalculatorsMatch[1];
+
+      const { data: blog, error: blogError } = await sb
+        .from('blog_posts')
+        .select('id')
+        .eq('slug', slug)
+        .single();
+
+      if (blogError || !blog) {
+        return res.json([]);
+      }
+
+      const { data: mappings, error: mappingError } = await sb
+        .from('calculator_related_articles')
+        .select('calculator_id, sort_order')
+        .eq('blog_post_id', blog.id)
+        .order('sort_order', { ascending: true });
+
+      if (mappingError || !mappings || mappings.length === 0) {
+        return res.json([]);
+      }
+
+      const calculatorIds = mappings.map((mapping: any) => mapping.calculator_id).filter(Boolean);
+      if (calculatorIds.length === 0) {
+        return res.json([]);
+      }
+
+      const { data: calculations, error: calculationsError } = await sb
+        .from('calculations')
+        .select('*')
+        .in('id', calculatorIds);
+
+      if (calculationsError || !calculations) {
+        return res.json([]);
+      }
+
+      const orderMap = new Map(
+        mappings.map((mapping: any) => [mapping.calculator_id, mapping.sort_order ?? 0]),
+      );
+      const categoryIds = [
+        ...new Set(calculations.map((calc: any) => calc.category_id).filter(Boolean)),
+      ];
+      let categoryMap = new Map<string, string>();
+
+      if (categoryIds.length > 0) {
+        const { data: categories } = await sb
+          .from('categories')
+          .select('id, name')
+          .in('id', categoryIds);
+        categoryMap = new Map((categories || []).map((cat: any) => [cat.id, cat.name]));
+      }
+
+      const relatedCalculations = calculations
+        .map((calc: any) => ({
+          ...parseCalculation(calc),
+          category: calc.category_id ? categoryMap.get(calc.category_id) || null : null,
+        }))
+        .sort((a: any, b: any) => (orderMap.get(a.id) || 0) - (orderMap.get(b.id) || 0));
+
+      return res.json(relatedCalculations);
     }
 
     // GET /api/blog/:slug
@@ -2905,7 +2978,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       if (error) {
         console.error('[Push] Failed to save subscription:', error);
-        return res.status(500).json({ error: 'Failed to save subscription', details: error.message });
+        return res
+          .status(500)
+          .json({ error: 'Failed to save subscription', details: error.message });
       }
 
       return res.status(201).json({ success: true, subscriptionId: data?.id });
@@ -2925,7 +3000,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .eq('endpoint', decodeURIComponent(endpoint));
 
       if (error) {
-        return res.status(500).json({ error: 'Failed to remove subscription', details: error.message });
+        return res
+          .status(500)
+          .json({ error: 'Failed to remove subscription', details: error.message });
       }
 
       return res.json({ success: true });

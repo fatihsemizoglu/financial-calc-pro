@@ -10,7 +10,9 @@ export function useHapticFeedback() {
     if (!isTouchDevice()) return;
     try {
       navigator.vibrate(pattern);
-    } catch {}
+    } catch {
+      // Some browsers/devices expose vibrate but reject calls; haptics are optional.
+    }
   }, []);
 
   const light = useCallback(() => vibrate(10), [vibrate]);

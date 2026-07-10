@@ -38,7 +38,9 @@ function getStoredDismissed(): boolean {
 function storeDismissed() {
   try {
     localStorage.setItem(DISMISS_KEY, JSON.stringify({ ts: Date.now() }));
-  } catch {}
+  } catch {
+    // localStorage may be unavailable or full; dismissal persistence is optional.
+  }
 }
 
 export function OfflineProvider({ children }: { children: ReactNode }) {

@@ -7,7 +7,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { motion } from 'framer-motion';
-import { Share2, ExternalLink } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 
 const STEPS = [
   {
@@ -48,7 +48,6 @@ export function IosInstallGuide() {
 
         <div className="space-y-4 py-2">
           {STEPS.map((step, i) => {
-            const Icon = step.icon;
             return (
               <motion.div
                 key={i}

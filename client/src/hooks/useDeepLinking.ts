@@ -28,7 +28,9 @@ export function useDeepLinking(config: DeepLinkConfig = {}) {
         }
 
         navigate(path);
-      } catch {}
+      } catch {
+        // Ignore invalid deep-link URLs.
+      }
     };
 
     const handleUrlChange = () => {

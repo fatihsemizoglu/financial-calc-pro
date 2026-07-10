@@ -25,7 +25,9 @@ export function getQueue(): QueuedRequest[] {
 function saveQueue(queue: QueuedRequest[]) {
   try {
     localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-  } catch {}
+  } catch {
+    // Queue persistence is best-effort; storage may be unavailable or full.
+  }
 }
 
 export function addToQueue(request: Omit<QueuedRequest, 'id' | 'timestamp' | 'retryCount'>) {
@@ -89,5 +91,7 @@ export function getQueueSize(): number {
 export function clearQueue() {
   try {
     localStorage.removeItem(QUEUE_KEY);
-  } catch {}
+  } catch {
+    // Clearing is best-effort when storage is unavailable.
+  }
 }

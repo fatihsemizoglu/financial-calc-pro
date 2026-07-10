@@ -67,7 +67,9 @@ export async function setCache<T>(key: string, data: T, ttlMs = 5 * 60 * 1000): 
     store.put(entry);
     trimCache(store);
     db.close();
-  } catch {}
+  } catch {
+    // Offline cache writes are best-effort.
+  }
 }
 
 export async function removeCache(key: string): Promise<void> {
@@ -75,7 +77,9 @@ export async function removeCache(key: string): Promise<void> {
     const [db, store] = await ensureStore('readwrite');
     store.delete(key);
     db.close();
-  } catch {}
+  } catch {
+    // Cache deletion is best-effort.
+  }
 }
 
 export async function clearAllCache(): Promise<void> {
@@ -83,7 +87,9 @@ export async function clearAllCache(): Promise<void> {
     const [db, store] = await ensureStore('readwrite');
     store.clear();
     db.close();
-  } catch {}
+  } catch {
+    // Cache clearing is best-effort.
+  }
 }
 
 export async function getCacheSize(): Promise<number> {
@@ -118,7 +124,6 @@ async function trimCache(store: IDBObjectStore): Promise<void> {
     const range = IDBKeyRange.lowerBound(0);
     const cursor = index.openCursor(range);
     let toDelete = count - LRU_MAX;
-    const deletePromises: Promise<void>[] = [];
 
     return new Promise((resolve) => {
       cursor.onsuccess = () => {
@@ -133,5 +138,7 @@ async function trimCache(store: IDBObjectStore): Promise<void> {
         }
       };
     });
-  } catch {}
+  } catch {
+    // Cache trimming is best-effort.
+  }
 }

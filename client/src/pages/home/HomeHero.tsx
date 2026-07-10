@@ -11,6 +11,10 @@ import {
   Sparkles,
   Coins,
   Receipt,
+  CalendarDays,
+  Landmark,
+  ArrowRight,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
 import { AdvancedSearch } from '@/components/Search';
@@ -109,6 +113,31 @@ const floatingIcons: FloatingIcon[] = [
     color: 'text-indigo-400/30',
     delay: 1.3,
     duration: 6.3,
+  },
+];
+
+const featuredUtilityCards = [
+  {
+    href: '/vergi-takvimi',
+    title: 'Vergi Takvimi',
+    description:
+      'Beyanname, ödeme ve SGK tarihlerini kaçırmayın; yaklaşan yükümlülükleri takip edin.',
+    badge: 'Güncel takvim',
+    Icon: CalendarDays,
+    accentIcon: ShieldCheck,
+    gradient: 'from-emerald-500 via-teal-500 to-cyan-500',
+    glow: 'group-hover:shadow-emerald-500/20',
+  },
+  {
+    href: '/mali-parametreler',
+    title: 'Mali Parametreler',
+    description:
+      'Asgari ücret, vergi dilimleri, SGK oranları ve güncel mali verileri tek yerde görün.',
+    badge: '2026 verileri',
+    Icon: Landmark,
+    accentIcon: Sparkles,
+    gradient: 'from-violet-500 via-fuchsia-500 to-indigo-500',
+    glow: 'group-hover:shadow-violet-500/20',
   },
 ];
 
@@ -253,6 +282,57 @@ export function HomeHero() {
               ))}
             </div>
           )}
+
+          {/* Featured utility pages */}
+          <div className="w-full max-w-3xl mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
+            {featuredUtilityCards.map(
+              ({
+                href,
+                title,
+                description,
+                badge,
+                Icon,
+                accentIcon: AccentIcon,
+                gradient,
+                glow,
+              }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`group relative overflow-hidden rounded-2xl border border-white/70 bg-white/80 p-4 text-left shadow-lg shadow-slate-200/60 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-white hover:shadow-2xl ${glow} dark:border-slate-700/70 dark:bg-slate-900/75 dark:shadow-black/20`}
+                >
+                  <div
+                    className={`absolute -right-12 -top-12 h-32 w-32 rounded-full bg-gradient-to-br ${gradient} opacity-15 blur-2xl transition-opacity group-hover:opacity-30`}
+                  />
+                  <div className="relative flex items-start gap-4">
+                    <div
+                      className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${gradient} text-white shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}
+                    >
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
+                        <span className="text-base font-bold text-slate-900 dark:text-white">
+                          {title}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          <AccentIcon className="h-3 w-3" />
+                          {badge}
+                        </span>
+                      </div>
+                      <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                        {description}
+                      </p>
+                      <div className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600 transition-colors group-hover:text-violet-700 dark:text-violet-300 dark:group-hover:text-violet-200">
+                        İncele
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              ),
+            )}
+          </div>
         </motion.div>
       </div>
     </section>

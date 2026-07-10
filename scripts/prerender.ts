@@ -59,7 +59,7 @@ function htmlTemplate(
   builtAssets: { scripts: string[]; styles: string[] },
 ): string {
   const scriptTags = builtAssets.scripts
-    .map((src) => `  <script type="module" crossorigin src="${src}</script>`)
+    .map((src) => `  <script type="module" crossorigin src="${src}"></script>`)
     .join('\n  ');
   const styleTags = builtAssets.styles
     .map((href) => `  <link rel="stylesheet" crossorigin href="${href}">`)

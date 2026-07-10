@@ -1,8 +1,15 @@
+import path from 'path';
+import { fileURLToPath } from 'url';
 import type { Config } from 'tailwindcss';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default {
   darkMode: ['class' as const],
-  content: ['./client/src/**/*.{js,ts,jsx,tsx}', './client/index.html'],
+  content: [
+    path.join(__dirname, 'client/src/**/*.{js,ts,jsx,tsx}'),
+    path.join(__dirname, 'client/index.html'),
+  ],
   theme: {
     container: {
       center: true,

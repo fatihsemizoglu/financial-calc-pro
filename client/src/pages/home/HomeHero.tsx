@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import {
-  TrendingUp,
   Calculator,
   DollarSign,
   PieChart,
@@ -11,6 +10,9 @@ import {
   Sparkles,
   Coins,
   Receipt,
+  CalendarDays,
+  FileText,
+  TrendingUp,
   type LucideIcon,
 } from 'lucide-react';
 import { AdvancedSearch } from '@/components/Search';
@@ -206,18 +208,6 @@ export function HomeHero() {
             finansal hesaplama platformu
           </h1>
 
-          {/* Elegant pill label with pulsing dot */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 rounded-full bg-white/70 backdrop-blur-md border border-violet-200/60 shadow-sm hover:shadow-md hover:border-violet-300/80 transition-all dark:bg-slate-800/70 dark:border-violet-800/50 dark:hover:border-violet-700/80">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-500" />
-            </span>
-            <TrendingUp className="h-3.5 w-3.5 text-violet-500" />
-            <span className="text-xs sm:text-sm font-semibold text-violet-700 tracking-wide uppercase">
-              Popüler Aramalar
-            </span>
-          </div>
-
           {/* Search with multi-layer glow */}
           <div className="w-full max-w-3xl relative">
             <div className="absolute -inset-6 -z-10 bg-gradient-to-r from-violet-500/25 via-fuchsia-500/25 to-indigo-500/25 rounded-[2rem] blur-2xl animate-pulse-glow" />
@@ -229,9 +219,9 @@ export function HomeHero() {
             />
           </div>
 
-          {/* 3 popular calculation cards */}
+          {/* 3 popular calculation cards - directly under search */}
           {popularCalcs.length > 0 && (
-            <div className="w-full max-w-3xl mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="w-full max-w-3xl mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
               {popularCalcs.map((calc) => (
                 <Link
                   key={calc.id}
@@ -253,6 +243,125 @@ export function HomeHero() {
               ))}
             </div>
           )}
+
+          {/* Section divider */}
+          {popularCalcs.length > 0 && (
+            <>
+              <div className="w-full max-w-3xl flex items-center gap-3 mt-5">
+                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent dark:via-slate-600" />
+                <span className="text-xs font-medium text-slate-400 dark:text-slate-500 px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full border border-slate-200 dark:border-slate-700">
+                  Hızlı Erişim
+                </span>
+                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent dark:via-slate-600" />
+              </div>
+            </>
+          )}
+
+          {/* Quick access cards - Row 1 */}
+          <div className="w-full max-w-3xl mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <Link
+              href="/mali-parametreler"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-amber-200 bg-amber-50/70 backdrop-blur-sm hover:bg-amber-100 hover:border-amber-300 hover:shadow-md transition-all text-left dark:border-amber-900/50 dark:bg-amber-950/30 dark:hover:bg-amber-900/40"
+            >
+              <div className="flex-shrink-0 p-2 rounded-lg bg-amber-100 text-amber-600 group-hover:bg-amber-200 group-hover:scale-110 transition-all dark:bg-amber-900/40 dark:text-amber-300 dark:group-hover:bg-amber-900/60">
+                <FileText className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm text-slate-700 group-hover:text-amber-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-amber-300">
+                  Mali Parametreler
+                </p>
+                <p className="text-xs text-slate-400 truncate dark:text-slate-500">
+                  2026 asgari ücret, vergi dilimleri
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/vergi-takvimi"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-orange-200 bg-orange-50/70 backdrop-blur-sm hover:bg-orange-100 hover:border-orange-300 hover:shadow-md transition-all text-left dark:border-orange-900/50 dark:bg-orange-950/30 dark:hover:bg-orange-900/40"
+            >
+              <div className="flex-shrink-0 p-2 rounded-lg bg-orange-100 text-orange-600 group-hover:bg-orange-200 group-hover:scale-110 transition-all dark:bg-orange-900/40 dark:text-orange-300 dark:group-hover:bg-orange-900/60">
+                <CalendarDays className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm text-slate-700 group-hover:text-orange-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-orange-300">
+                  Vergi Takvimi
+                </p>
+                <p className="text-xs text-slate-400 truncate dark:text-slate-500">
+                  Önemli vergi tarihleri
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/tcmb-kurlar"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/70 backdrop-blur-sm hover:bg-cyan-100 hover:border-cyan-300 hover:shadow-md transition-all text-left dark:border-cyan-900/50 dark:bg-cyan-950/30 dark:hover:bg-cyan-900/40"
+            >
+              <div className="flex-shrink-0 p-2 rounded-lg bg-cyan-100 text-cyan-600 group-hover:bg-cyan-200 group-hover:scale-110 transition-all dark:bg-cyan-900/40 dark:text-cyan-300 dark:group-hover:bg-cyan-900/60">
+                <DollarSign className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm text-slate-700 group-hover:text-cyan-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-cyan-300">
+                  TCMB Kurlar
+                </p>
+                <p className="text-xs text-slate-400 truncate dark:text-slate-500">Döviz kurları</p>
+              </div>
+            </Link>
+          </div>
+
+          {/* Quick access cards - Row 2 */}
+          <div className="w-full max-w-3xl mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <Link
+              href="/yif-endeks"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-violet-200 bg-violet-50/70 backdrop-blur-sm hover:bg-violet-100 hover:border-violet-300 hover:shadow-md transition-all text-left dark:border-violet-900/50 dark:bg-violet-950/30 dark:hover:bg-violet-900/40"
+            >
+              <div className="flex-shrink-0 p-2 rounded-lg bg-violet-100 text-violet-600 group-hover:bg-violet-200 group-hover:scale-110 transition-all dark:bg-violet-900/40 dark:text-violet-300 dark:group-hover:bg-violet-900/60">
+                <TrendingUp className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm text-slate-700 group-hover:text-violet-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-violet-300">
+                  YİF Endeks
+                </p>
+                <p className="text-xs text-slate-400 truncate dark:text-slate-500">
+                  Yurt içi fiyat endeksleri
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/tufe-endeks"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 backdrop-blur-sm hover:bg-emerald-100 hover:border-emerald-300 hover:shadow-md transition-all text-left dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:hover:bg-emerald-900/40"
+            >
+              <div className="flex-shrink-0 p-2 rounded-lg bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200 group-hover:scale-110 transition-all dark:bg-emerald-900/40 dark:text-emerald-300 dark:group-hover:bg-emerald-900/60">
+                <BarChart3 className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm text-slate-700 group-hover:text-emerald-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-emerald-300">
+                  TÜFE Endeks
+                </p>
+                <p className="text-xs text-slate-400 truncate dark:text-slate-500">
+                  Tüketici fiyat endeksi
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              href="/resmi-gazete"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 backdrop-blur-sm hover:bg-slate-100 hover:border-slate-300 hover:shadow-md transition-all text-left dark:border-slate-700 dark:bg-slate-800/70 dark:hover:bg-slate-700"
+            >
+              <div className="flex-shrink-0 p-2 rounded-lg bg-slate-200 text-slate-600 group-hover:bg-slate-300 group-hover:scale-110 transition-all dark:bg-slate-700 dark:text-slate-300 dark:group-hover:bg-slate-600">
+                <Receipt className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm text-slate-700 group-hover:text-slate-900 truncate transition-colors dark:text-slate-200 dark:group-hover:text-slate-100">
+                  Resmi Gazete
+                </p>
+                <p className="text-xs text-slate-400 truncate dark:text-slate-500">
+                  Günlük kararlar
+                </p>
+              </div>
+            </Link>
+          </div>
         </motion.div>
       </div>
     </section>

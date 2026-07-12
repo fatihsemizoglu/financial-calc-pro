@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import webpush from 'web-push';
+import { XMLParser } from 'fast-xml-parser';
 import {
   BEYANNAMELER,
   getOccurrencesInYear,
@@ -39,6 +40,18 @@ for (const envPath of envPaths) {
 if (!envLoaded && !process.env.SUPABASE_URL) {
   console.warn('⚠️  .env file not found, using environment variables from Vercel');
 }
+
+function formatDateForTCMB(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+const xmlParser = new XMLParser({
+  ignoreAttributes: false,
+  attributeNamePrefix: '@_',
+});
 
 const supabaseUrl = process.env.SUPABASE_URL || '';
 const supabaseKey = process.env.SUPABASE_ANON_KEY || '';
@@ -2972,6 +2985,324 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         upcoming: [],
         year,
       });
+    }
+
+    // GET /api/tcmb-rates?date=YYYY-MM-DD
+    if (url === '/api/tcmb-rates' && req.method === 'GET') {
+      try {
+        const dateParam = query.date as string;
+        let targetDate: Date;
+
+        if (dateParam) {
+          targetDate = new Date(dateParam);
+        } else {
+          targetDate = new Date();
+        }
+
+        const today = formatDateForTCMB(new Date());
+        const targetDateStr = formatDateForTCMB(targetDate);
+
+        let tcmbUrl: string;
+        if (targetDateStr === today) {
+          tcmbUrl = 'https://www.tcmb.gov.tr/kurlar/today.xml';
+        } else {
+          const yearMonth = `${targetDate.getFullYear()}${String(targetDate.getMonth() + 1).padStart(2, '0')}`;
+          const dayMonthYear = `${String(targetDate.getDate()).padStart(2, '0')}${String(targetDate.getMonth() + 1).padStart(2, '0')}${targetDate.getFullYear()}`;
+          tcmbUrl = `https://www.tcmb.gov.tr/kurlar/${yearMonth}/${dayMonthYear}.xml`;
+        }
+
+        const tcmbResponse = await fetch(tcmbUrl, {
+          headers: {
+            Referer: 'https://www.tcmb.gov.tr/',
+            Accept: 'application/xml, text/xml, */*',
+          },
+        });
+
+        if (!tcmbResponse.ok) {
+          if (tcmbResponse.status === 404) {
+            return res.json({ rates: [], date: targetDateStr, error: 'Veri bulunamadı' });
+          }
+          throw new Error(`TCMB API error: ${tcmbResponse.status}`);
+        }
+
+        const xmlText = await tcmbResponse.text();
+        const parsed = xmlParser.parse(xmlText);
+        const tarihDate = parsed['Tarih_Date'];
+        const currencies = tarihDate?.Currency || [];
+        const currencyList = Array.isArray(currencies) ? currencies : [currencies];
+
+        const rates: any[] = [];
+
+        for (const curr of currencyList) {
+          const code = curr['@_CurrencyCode'] || curr['@_Kod'] || '';
+          if (code === 'XDR' || !code) continue;
+
+          const parseNum = (val: any): number => {
+            if (val === undefined || val === null || val === '') return 0;
+            const str = String(val).replace(',', '.').trim();
+            const num = parseFloat(str);
+            return isNaN(num) ? 0 : num;
+          };
+
+          rates.push({
+            code,
+            name: curr['Isim'] || '',
+            currencyName: curr['CurrencyName'] || '',
+            unit: parseInt(String(curr['Unit'] || '1')),
+            crossOrder: parseInt(String(curr['@_CrossOrder'] || '0')),
+            forexBuying: parseNum(curr['ForexBuying']),
+            forexSelling: parseNum(curr['ForexSelling']),
+            banknoteBuying: parseNum(curr['BanknoteBuying']),
+            banknoteSelling: parseNum(curr['BanknoteSelling']),
+          });
+        }
+
+        rates.sort((a, b) => a.crossOrder - b.crossOrder);
+
+        return res.json({
+          rates,
+          date: targetDateStr,
+          bulletinNo: tarihDate?.['@_Bulten_No'] || '',
+        });
+      } catch (err: any) {
+        console.error('TCMB rates error:', err);
+        return res.status(500).json({ error: 'Kurlar alınamadı', message: err.message });
+      }
+    }
+
+    // GET /api/resmi-gazete - Fetch today's decisions from Resmi Gazete
+    if (url === '/api/resmi-gazete' && req.method === 'GET') {
+      try {
+        const targetDate: string = String(query.date || new Date().toISOString().split('T')[0]);
+        const date = new Date(targetDate);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const dateStr = `${year}${month}${day}`;
+
+        const gazeteUrl = `https://resmigazete.gov.tr/eskiler/${year}/${month}/${dateStr}.htm`;
+
+        const response = await fetch(gazeteUrl, {
+          headers: {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'tr-TR,tr;q=0.9',
+          },
+        });
+
+        if (!response.ok) {
+          return res.json({
+            decisions: [],
+            date: targetDate,
+            error: 'Bu tarihte yayın bulunamadı',
+          });
+        }
+
+        const htmlText = await response.text();
+        const parsed = xmlParser.parse(htmlText);
+
+        const decisions: any[] = [];
+        const seenUrls = new Set<string>();
+
+        const extractLinks = (element: any): void => {
+          if (!element) return;
+
+          if (element.a) {
+            const links = Array.isArray(element.a) ? element.a : [element.a];
+            links.forEach((link: any) => {
+              if (!link) return;
+              const attrs = link['@_href'];
+              const href = typeof attrs === 'string' ? attrs : attrs?.['@_href'] || '';
+              let text = '';
+
+              if (typeof link === 'object') {
+                if (link._) text = String(link._);
+                else if (link['#text']) text = String(link['#text']);
+                else if (typeof link === 'string') text = link;
+              } else {
+                text = String(link);
+              }
+
+              text = text.trim();
+
+              if (
+                href &&
+                text &&
+                text.length > 10 &&
+                (href.includes('.htm') || href.includes('.pdf'))
+              ) {
+                const fullUrl = href.startsWith('http')
+                  ? href
+                  : `https://resmigazete.gov.tr${href}`;
+                const isPdf = href.toLowerCase().includes('.pdf');
+                const cleanTitle = text.replace(/\s+/g, ' ').trim();
+
+                if (
+                  !seenUrls.has(fullUrl) &&
+                  !cleanTitle.includes('javascript') &&
+                  cleanTitle.length > 15
+                ) {
+                  seenUrls.add(fullUrl);
+                  decisions.push({
+                    title: cleanTitle,
+                    url: fullUrl,
+                    type: isPdf ? 'pdf' : 'html',
+                  });
+                }
+              }
+            });
+          }
+
+          for (const key of Object.keys(element)) {
+            if (key === '@_href' || key === '@_class') continue;
+            const child = element[key];
+            if (child && typeof child === 'object') {
+              extractLinks(child);
+            }
+          }
+        };
+
+        if (parsed?.html?.body) {
+          extractLinks(parsed.html.body);
+        }
+
+        const filteredDecisions = decisions.filter(
+          (d) =>
+            d.title.length > 15 &&
+            !d.title.toLowerCase().includes('javascript') &&
+            !d.title.toLowerCase().includes('undefined') &&
+            (d.url.includes('.htm') || d.url.includes('.pdf')),
+        );
+
+        return res.json({
+          decisions: filteredDecisions.slice(0, 200),
+          date: targetDate,
+          sourceUrl: gazeteUrl,
+        });
+      } catch (err: any) {
+        console.error('Resmi Gazete error:', err);
+        return res.status(500).json({ error: 'Veriler alınamadı', message: err.message });
+      }
+    }
+
+    // GET /api/resmi-gazete/detail - Get detail of a specific decision
+    if (url === '/api/resmi-gazete/detail' && req.method === 'GET') {
+      try {
+        const gazeteUrl = query.url as string;
+
+        if (!gazeteUrl) {
+          return res.status(400).json({ error: 'URL parametresi gerekli' });
+        }
+
+        const isPdf = gazeteUrl.toLowerCase().includes('.pdf');
+
+        if (isPdf) {
+          return res.json({
+            type: 'pdf',
+            url: gazeteUrl,
+          });
+        }
+
+        const response = await fetch(gazeteUrl, {
+          headers: {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            Accept: 'text/html,application/xhtml+xml',
+            'Accept-Language': 'tr-TR,tr;q=0.9',
+          },
+        });
+
+        if (!response.ok) {
+          return res.status(404).json({ error: 'İçerik bulunamadı' });
+        }
+
+        const htmlText = await response.text();
+        const parsed = xmlParser.parse(htmlText);
+
+        let content = '';
+        const body = parsed?.html?.body;
+
+        if (body) {
+          const extractText = (element: any, depth = 0): string => {
+            if (!element) return '';
+            if (typeof element === 'string') return element;
+            if (typeof element === 'number') return String(element);
+
+            let text = '';
+
+            if (element['_']) {
+              text += element['_'];
+            }
+            if (element['#text']) {
+              text += element['#text'];
+            }
+            if (element.p) {
+              const ps = Array.isArray(element.p) ? element.p : [element.p];
+              ps.forEach((p: any) => {
+                const pText = extractText(p, depth + 1);
+                if (pText.trim()) text += `<p>${pText}</p>`;
+              });
+            }
+            if (element.div) {
+              const divs = Array.isArray(element.div) ? element.div : [element.div];
+              divs.forEach((div: any) => {
+                const divText = extractText(div, depth + 1);
+                if (divText.trim()) text += divText;
+              });
+            }
+            if (element.span) {
+              const spans = Array.isArray(element.span) ? element.span : [element.span];
+              spans.forEach((span: any) => {
+                const spanText = extractText(span, depth + 1);
+                if (spanText.trim()) text += spanText;
+              });
+            }
+            if (element.table) {
+              const tables = Array.isArray(element.table) ? element.table : [element.table];
+              tables.forEach((table: any) => {
+                text += `<table class="table table-bordered">${extractText(table, depth + 1)}</table>`;
+              });
+            }
+            if (element.tr) {
+              const trs = Array.isArray(element.tr) ? element.tr : [element.tr];
+              trs.forEach((tr: any) => {
+                text += '<tr>';
+                const tds = tr.td ? (Array.isArray(tr.td) ? tr.td : [tr.td]) : [];
+                tds.forEach((td: any) => {
+                  text += `<td>${extractText(td, depth + 1)}</td>`;
+                });
+                text += '</tr>';
+              });
+            }
+            if (element.h1) text += `<h1>${extractText(element.h1, depth + 1)}</h1>`;
+            if (element.h2) text += `<h2>${extractText(element.h2, depth + 1)}</h2>`;
+            if (element.h3) text += `<h3>${extractText(element.h3, depth + 1)}</h3>`;
+            if (element.h4) text += `<h4>${extractText(element.h4, depth + 1)}</h4>`;
+            if (element.ul) text += `<ul>${extractText(element.ul, depth + 1)}</ul>`;
+            if (element.ol) text += `<ol>${extractText(element.ol, depth + 1)}</ol>`;
+            if (element.li) {
+              const lis = Array.isArray(element.li) ? element.li : [element.li];
+              lis.forEach((li: any) => {
+                text += `<li>${extractText(li, depth + 1)}</li>`;
+              });
+            }
+
+            return text;
+          };
+
+          content = extractText(body);
+        }
+
+        return res.json({
+          type: 'html',
+          content: content,
+          url: gazeteUrl,
+        });
+      } catch (err: any) {
+        console.error('Resmi Gazete detail error:', err);
+        return res.status(500).json({ error: 'İçerik alınamadı', message: err.message });
+      }
     }
 
     return res.status(404).json({ error: 'Not found' });

@@ -633,85 +633,105 @@ export function HeroSearch({
                       )}
                     </div>
                     <div className="space-y-1">
-                      {searchResults.map((result, idx) => {
-                        const badgeConfig = getBadgeConfig(result.badge);
-                        return (
-                          <motion.button
-                            key={`${result.type}-${result.id}`}
-                            custom={idx}
-                            variants={resultItemVariants}
-                            initial="hidden"
-                            animate="visible"
-                            className={`w-full flex items-center gap-3 px-3 py-3.5 rounded-xl transition-all ${
-                              focusedIndex === idx
-                                ? 'bg-gradient-to-r from-violet-100 to-purple-100 shadow-sm'
-                                : 'hover:bg-violet-50'
-                            }`}
-                            onClick={() => handleResultSelect(result)}
-                            onMouseEnter={() => setFocusedIndex(idx)}
-                          >
-                            {/* Icon */}
-                            <div
-                              className={`p-2.5 rounded-xl ${
-                                focusedIndex === idx
-                                  ? 'bg-violet-500 text-white'
-                                  : result.type === 'calculation'
-                                    ? 'bg-violet-100 text-violet-600'
-                                    : 'bg-blue-100 text-blue-600'
+                      {(() => {
+                        const calcResults = searchResults.filter((r) => r.type === 'calculation');
+                        const blogResults = searchResults.filter((r) => r.type === 'blog');
+                        let idx = 0;
+                        const renderItem = (result: HeroSearchResult) => {
+                          const currentIdx = idx++;
+                          const badgeConfig = getBadgeConfig(result.badge);
+                          return (
+                            <motion.button
+                              key={`${result.type}-${result.id}`}
+                              custom={currentIdx}
+                              variants={resultItemVariants}
+                              initial="hidden"
+                              animate="visible"
+                              className={`w-full flex items-center gap-3 px-3 py-3.5 rounded-xl transition-all ${
+                                focusedIndex === currentIdx
+                                  ? 'bg-gradient-to-r from-violet-100 to-purple-100 shadow-sm'
+                                  : 'hover:bg-violet-50'
                               }`}
+                              onClick={() => handleResultSelect(result)}
+                              onMouseEnter={() => setFocusedIndex(currentIdx)}
                             >
-                              {result.type === 'calculation' ? (
-                                <Calculator className="h-5 w-5" />
-                              ) : (
-                                <FileText className="h-5 w-5" />
-                              )}
-                            </div>
-
-                            {/* Content */}
-                            <div className="flex-1 text-left min-w-0">
-                              <div className="flex items-center gap-2">
-                                <p
-                                  className={`font-medium truncate ${
-                                    focusedIndex === idx ? 'text-violet-700' : 'text-slate-700'
-                                  }`}
-                                >
-                                  {result.title}
-                                </p>
-                                {badgeConfig && (
-                                  <span
-                                    className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${badgeConfig.color}`}
-                                  >
-                                    <badgeConfig.icon className="h-3 w-3" />
-                                    {badgeConfig.label}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex items-center gap-2 mt-1">
-                                <span className="text-xs text-slate-500">{result.category}</span>
-                                <span
-                                  className={`text-xs px-2 py-0.5 rounded-full ${
-                                    result.type === 'calculation'
+                              <div
+                                className={`p-2.5 rounded-xl ${
+                                  focusedIndex === currentIdx
+                                    ? 'bg-violet-500 text-white'
+                                    : result.type === 'calculation'
                                       ? 'bg-violet-100 text-violet-600'
                                       : 'bg-blue-100 text-blue-600'
-                                  }`}
-                                >
-                                  {result.type === 'calculation' ? 'Hesaplama' : 'Blog'}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* Arrow */}
-                            {focusedIndex === idx && (
-                              <motion.div
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
+                                }`}
                               >
-                                <ArrowRight className="h-5 w-5 text-violet-500" />
-                              </motion.div>
+                                {result.type === 'calculation' ? (
+                                  <Calculator className="h-5 w-5" />
+                                ) : (
+                                  <FileText className="h-5 w-5" />
+                                )}
+                              </div>
+                              <div className="flex-1 text-left min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <p
+                                    className={`font-medium truncate ${
+                                      focusedIndex === currentIdx
+                                        ? 'text-violet-700'
+                                        : 'text-slate-700'
+                                    }`}
+                                  >
+                                    {result.title}
+                                  </p>
+                                  {badgeConfig && (
+                                    <span
+                                      className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${badgeConfig.color}`}
+                                    >
+                                      <badgeConfig.icon className="h-3 w-3" />
+                                      {badgeConfig.label}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <span className="text-xs text-slate-500">{result.category}</span>
+                                </div>
+                              </div>
+                              {focusedIndex === currentIdx && (
+                                <motion.div
+                                  initial={{ opacity: 0, x: -10 }}
+                                  animate={{ opacity: 1, x: 0 }}
+                                >
+                                  <ArrowRight className="h-5 w-5 text-violet-500" />
+                                </motion.div>
+                              )}
+                            </motion.button>
+                          );
+                        };
+                        return (
+                          <>
+                            {calcResults.length > 0 && (
+                              <div>
+                                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-1">
+                                  Hesaplamalar
+                                </p>
+                                <div className="space-y-1">{calcResults.map(renderItem)}</div>
+                              </div>
                             )}
-                          </motion.button>
+                            {blogResults.length > 0 && (
+                              <div
+                                className={
+                                  calcResults.length > 0
+                                    ? 'mt-3 pt-3 border-t border-slate-100'
+                                    : ''
+                                }
+                              >
+                                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-1">
+                                  Blog
+                                </p>
+                                <div className="space-y-1">{blogResults.map(renderItem)}</div>
+                              </div>
+                            )}
+                          </>
                         );
-                      })}
+                      })()}
                     </div>
                   </div>
                 )}

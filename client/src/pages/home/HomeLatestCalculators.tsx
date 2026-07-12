@@ -2,7 +2,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
-import { HorizontalCalculatorCard } from '@/components/calculator/HorizontalCalculatorCard';
+import { QuickAccessCalculatorCard } from '@/components/calculator/QuickAccessCalculatorCard';
 import { SectionHeader } from '@/components/calculator/SectionHeader';
 import { CalculatorCardSkeleton } from '@/components/SkeletonLoaders';
 
@@ -11,10 +11,12 @@ interface HomeLatestCalculatorsProps {
   isLoading?: boolean;
 }
 
-export function HomeLatestCalculators({ latestCalculations, isLoading }: HomeLatestCalculatorsProps) {
+export function HomeLatestCalculators({
+  latestCalculations,
+  isLoading,
+}: HomeLatestCalculatorsProps) {
   const items = (latestCalculations || []).slice(0, 6);
 
-  // Don't render if no data and not loading
   if (!isLoading && items.length === 0) return null;
 
   return (
@@ -34,18 +36,12 @@ export function HomeLatestCalculators({ latestCalculations, isLoading }: HomeLat
             titleGradientClass="bg-gradient-to-r from-blue-600 via-cyan-600 to-purple-600 bg-clip-text text-transparent"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {isLoading ? (
-              // Show skeleton loaders while loading
-              Array.from({ length: 6 }).map((_, index) => (
-                <CalculatorCardSkeleton key={index} />
-              ))
-            ) : (
-              // Show actual data
-              items.map((calc, index) => (
-                <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} variant="home" />
-              ))
-            )}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {isLoading
+              ? Array.from({ length: 6 }).map((_, index) => <CalculatorCardSkeleton key={index} />)
+              : items.map((calc, index) => (
+                  <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
+                ))}
           </div>
 
           <motion.div

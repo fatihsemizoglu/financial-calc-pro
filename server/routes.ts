@@ -30,6 +30,7 @@ import { registerSitemapRoute } from './routes/sitemap.js';
 
 import { registerNotificationRoutes } from './routes/notifications.js';
 import { registerCalculationResultsRoutes } from './routes/calculation-results.js';
+import { registerResmiGazeteRoutes } from './routes/resmi-gazete.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Wait for storage to be fully initialized before registering routes
@@ -50,6 +51,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerMediaRoutes(app);
   registerNotificationRoutes(app);
   registerCalculationResultsRoutes(app);
+  registerResmiGazeteRoutes(app);
 
   // Global admin auth middleware - protects all /api/admin/* routes
   app.use('/api/admin', requireAuth);

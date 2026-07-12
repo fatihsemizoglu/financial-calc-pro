@@ -42,6 +42,11 @@ const NotFound = React.lazy(() => import('@/pages/not-found'));
 const ComponentTest = React.lazy(() => import('@/pages/ComponentTest'));
 const NotificationSettingsPage = React.lazy(() => import('@/pages/NotificationSettingsPage'));
 const TaxCalendarPage = React.lazy(() => import('@/pages/TaxCalendarPage'));
+const MaliParametrelerPage = React.lazy(() => import('@/pages/MaliParametrelerPage'));
+const YIFEndeksPage = React.lazy(() => import('@/pages/YIFEndeksPage'));
+const TUFEEndeksPage = React.lazy(() => import('@/pages/TUFEEndeksPage'));
+const TCMBKurlarPage = React.lazy(() => import('@/pages/TCMBKurlarPage'));
+const ResmiGazetePage = React.lazy(() => import('@/pages/ResmiGazetePage'));
 
 // Admin pages
 const AdminLogin = React.lazy(() => import('@/pages/admin/Login'));
@@ -163,6 +168,11 @@ function PublicRouter() {
             <Route path="/test-components" component={ComponentTest} />
             <Route path="/bildirim-ayarlari" component={NotificationSettingsPage} />
             <Route path="/vergi-takvimi" component={TaxCalendarPage} />
+            <Route path="/mali-parametreler" component={MaliParametrelerPage} />
+            <Route path="/yif-endeks" component={YIFEndeksPage} />
+            <Route path="/tufe-endeks" component={TUFEEndeksPage} />
+            <Route path="/tcmb-kurlar" component={TCMBKurlarPage} />
+            <Route path="/resmi-gazete" component={ResmiGazetePage} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>

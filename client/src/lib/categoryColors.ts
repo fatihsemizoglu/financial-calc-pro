@@ -3,40 +3,38 @@
  * Reduces code duplication across components
  */
 
-// Category color mappings
+// Category color mappings - user categories
 export const CATEGORY_COLORS: Record<string, string> = {
-  Kredi: 'from-blue-500 to-cyan-500',
-  Faiz: 'from-green-500 to-emerald-500',
-  Yatırım: 'from-amber-500 to-orange-500',
-  Borsa: 'from-violet-500 to-purple-500',
-  Sigorta: 'from-rose-500 to-pink-500',
-  Vergi: 'from-red-500 to-orange-500',
-  Maaş: 'from-indigo-500 to-blue-500',
-  KDV: 'from-purple-500 to-pink-500',
-  default: 'from-violet-500 to-purple-500',
+  Muhasebe: 'from-blue-500 to-cyan-500',
+  Kredi: 'from-emerald-500 to-teal-500',
+  Finans: 'from-amber-500 to-orange-500',
+  Dini: 'from-violet-500 to-purple-500',
+  'Özel Sağlık': 'from-rose-500 to-pink-500',
+  Sağlık: 'from-red-500 to-orange-500',
+  Sigorta: 'from-cyan-500 to-blue-500',
+  Vergi: 'from-yellow-500 to-amber-500',
+  Borsa: 'from-indigo-500 to-blue-500',
+  Yatırım: 'from-green-500 to-emerald-500',
+  default: 'from-slate-500 to-slate-600',
 } as const;
 
 // Ensure default is always available
 const ensureDefaultColor = (): string => {
-  return CATEGORY_COLORS.default || 'from-violet-500 to-purple-500';
+  return CATEGORY_COLORS.default || 'from-slate-500 to-slate-600';
 };
 
 // Get color class for a category
 export function getCategoryColor(category: string | undefined): string {
-  // Handle undefined, null, or empty category
   if (!category) {
     return ensureDefaultColor();
   }
 
-  // Get color for the category, with fallback to default
   const colorClass = CATEGORY_COLORS[category];
 
-  // Return the specific color if found, otherwise return default
   if (colorClass) {
     return colorClass;
   }
 
-  // Extra safety: ensure default exists
   return ensureDefaultColor();
 }
 

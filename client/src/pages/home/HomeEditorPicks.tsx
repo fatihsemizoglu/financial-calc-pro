@@ -2,7 +2,7 @@ import { Link } from 'wouter';
 import { motion } from 'framer-motion';
 import { ArrowRight, Award } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
-import { HorizontalCalculatorCard } from '@/components/calculator/HorizontalCalculatorCard';
+import { QuickAccessCalculatorCard } from '@/components/calculator/QuickAccessCalculatorCard';
 import { SectionHeader } from '@/components/calculator/SectionHeader';
 
 interface HomeEditorPicksProps {
@@ -30,9 +30,9 @@ export function HomeEditorPicks({ editorPicks }: HomeEditorPicksProps) {
             titleGradientClass="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 bg-clip-text text-transparent"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {displayCalculations.map((calc, index) => (
-              <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} variant="home" />
+              <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
             ))}
           </div>
 

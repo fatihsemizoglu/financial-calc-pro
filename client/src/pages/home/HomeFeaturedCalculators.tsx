@@ -2,7 +2,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Flame } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
-import { HorizontalCalculatorCard } from '@/components/calculator/HorizontalCalculatorCard';
+import { QuickAccessCalculatorCard } from '@/components/calculator/QuickAccessCalculatorCard';
 import { SectionHeader } from '@/components/calculator/SectionHeader';
 import { CalculatorCardSkeleton } from '@/components/SkeletonLoaders';
 
@@ -43,16 +43,14 @@ export function HomeFeaturedCalculators({
             titleGradientClass="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {isLoading ? (
-              Array.from({ length: 6 }).map((_, index) => (
-                <CalculatorCardSkeleton key={index} />
-              ))
-            ) : (
-              displayCalculations.slice(0, 6).map((calc, index) => (
-                <HorizontalCalculatorCard key={calc.id} calc={calc} index={index} variant="home" />
-              ))
-            )}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {isLoading
+              ? Array.from({ length: 6 }).map((_, index) => <CalculatorCardSkeleton key={index} />)
+              : displayCalculations
+                  .slice(0, 6)
+                  .map((calc, index) => (
+                    <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
+                  ))}
           </div>
 
           <motion.div

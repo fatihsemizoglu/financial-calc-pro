@@ -5,6 +5,8 @@ import { HomeLatestCalculators } from '@/pages/home/HomeLatestCalculators';
 import { HomeFeaturedCalculators } from '@/pages/home/HomeFeaturedCalculators';
 import { HomeEditorPicks } from '@/pages/home/HomeEditorPicks';
 import { HomeBlog } from '@/pages/home/HomeBlog';
+import { HomeConsultancyBanner } from '@/pages/home/HomeConsultancyBanner';
+import { HomeNewsletterBanner } from '@/pages/home/HomeNewsletterBanner';
 import { LazyMount } from '@/components/LazyMount';
 import { useRecentCalculations, useCalculations, useBlogPosts } from '@/lib/apiQueries';
 
@@ -57,8 +59,8 @@ export default function Home() {
         <HomeHero />
 
         <LazyMount minHeight={500}>
-          <HomeLatestCalculators 
-            latestCalculations={latestCalculations} 
+          <HomeLatestCalculators
+            latestCalculations={latestCalculations}
             isLoading={isLoadingLatest}
           />
         </LazyMount>
@@ -78,6 +80,10 @@ export default function Home() {
         <LazyMount minHeight={400}>
           <HomeBlog blogPosts={blogPosts} />
         </LazyMount>
+
+        <HomeConsultancyBanner />
+
+        <HomeNewsletterBanner />
       </div>
     </>
   );

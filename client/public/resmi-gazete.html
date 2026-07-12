@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Resmi Gazete Günlük Kararlar</title>
+  <style>
+    :root{--b:#0f766e;--bg:#f8fafc;--card:#fff;--t:#0f172a;--m:#64748b;--br:#e2e8f0;--br2:#cbd5e1;--gs:#ecfdf5;--g:#047857;--bs:#f0f9ff;--blue:#0369a1;--sh:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;background:var(--bg);color:var(--t)}
+    .page{padding:24px 0 48px}
+    .wrap{width:min(1200px,calc(100% - 24px));margin:auto}
+    .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+    .head h1{font-size:26px;letter-spacing:-.02em}
+    .head p{color:var(--m);margin-top:4px;font-size:13px}
+    .badge{padding:6px 10px;background:var(--gs);color:var(--g);border:1px solid #a7f3d0;border-radius:999px;font-size:10px;font-weight:700}
+    .alert{padding:10px 12px;background:var(--bs);border:1px solid #bae6fd;border-radius:8px;margin-bottom:14px;font-size:12px;color:var(--blue)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .date-input{height:38px;padding:0 10px;border:1px solid var(--br2);border-radius:7px;font-size:13px}
+    .search-input{height:38px;padding:0 10px 0 34px;border:1px solid var(--br2);border-radius:7px;font-size:13px;flex:1;min-width:200px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center}
+    .refresh-btn{height:38px;padding:0 12px;background:var(--b);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer}
+    .card{background:var(--card);border:1px solid var(--br);border-radius:12px;box-shadow:var(--sh);overflow:hidden}
+    .card-header{padding:14px 16px;border-bottom:1px solid var(--br);display:flex;justify-content:space-between;align-items:center}
+    .card-header h2{font-size:15px}
+    .card-header span{color:var(--m);font-size:11px}
+    .list{padding:0;max-height:500px;overflow-y:auto}
+    .item{padding:12px 16px;border-bottom:1px solid #f1f5f9;display:flex;gap:10px;align-items:flex-start}
+    .item:last-child{border-bottom:none}
+    .item:hover{background:#fafafa}
+    .item-icon{width:32px;height:32px;background:var(--bs);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .item-icon svg{width:16px;height:16px;color:var(--blue)}
+    .item-content{flex:1;min-width:0}
+    .item-title{font-size:13px;font-weight:500;line-height:1.4;word-break:break-word}
+    .item-link{font-size:10px;color:var(--blue);margin-top:4px;display:block}
+    .empty{padding:40px;text-align:center;color:var(--m)}
+    .loading{padding:40px;text-align:center}
+    .spinner{width:24px;height:24px;border:2px solid var(--br);border-top-color:var(--b);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .error-msg{padding:12px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#b91c1c;font-size:12px;margin-bottom:14px}
+    .footer{padding:16px;text-align:center;color:var(--m);font-size:11px}
+    @media(max-width:600px){.head{display:block}.head h1{font-size:22px}.controls{flex-direction:column}.search-input{min-width:100%}}
+    @media print{.page{padding:0}.card{border:0;box-shadow:none}.list{max-height:none}}
+  </style>
+</head>
+<body>
+<main class="page">
+<div class="wrap">
+<header class="head">
+  <div>
+    <h1>Resmi Gazete Günlük Kararlar</h1>
+    <p>Seçtiğiniz tarihte yayımlanan tüm kararları listeler</p>
+  </div>
+  <span class="badge">resmigazete.gov.tr</span>
+</header>
+
+<div class="alert">
+  <strong>Bilgi:</strong> Veriler doğrudan Resmi Gazete web sitesinden çekilir. Hesaplama ve bilgilendirme amaçlıdır.
+</div>
+
+<div class="controls">
+  <input type="date" class="date-input" id="dateInput">
+  <input type="search" class="search-input" id="searchInput" placeholder="Karar ara...">
+  <button class="refresh-btn" id="refreshBtn">🔄 Yenile</button>
+</div>
+
+<div class="error-msg" id="errorMsg" style="display:none"></div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 id="headerTitle">Kararlar</h2>
+    <span id="headerDate"></span>
+  </div>
+  <div class="list" id="list">
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Yükleniyor...</p>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Veriler resmigazete.gov.tr'den alınmaktadır. Resmî işlemler için orijinal kaynağı kontrol edin.
+</div>
+</div>
+</main>
+
+<script>
+const BASE_URL = 'https://resmigazete.gov.tr';
+
+function id(x){return document.getElementById(x)}
+function fmtDate(d){
+  const months=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  return d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+}
+function fmtInputDate(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+const today=new Date();
+id('dateInput').value=fmtInputDate(today);
+id('dateInput').max=fmtInputDate(today);
+
+const PROXY = [
+  (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+];
+
+async function fetchWithProxy(url, retries = PROXY.length) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const proxyUrl = PROXY[i](url);
+      const res = await fetch(proxyUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Accept': 'text/html,application/xhtml+xml',
+        }
+      });
+      if (!res.ok) throw new Error('Proxy error ' + res.status);
+      return await res.text();
+    } catch (e) {
+      if (i === retries - 1) throw e;
+    }
+  }
+}
+
+async function fetchDecisions(dateStr){
+  const d=new Date(dateStr);
+  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+  const dateUrlPart=y+''+m+''+day;
+  const url='https://resmigazete.gov.tr/eskiler/'+y+'/'+m+'/'+dateUrlPart+'.htm';
+
+  id('headerDate').textContent=fmtDate(d);
+  id('list').innerHTML='<div class="loading"><div class="spinner"></div><p>Yükleniyor...</p></div>';
+  id('errorMsg').style.display='none';
+
+  try{
+    const html=await fetchWithProxy(url);
+    const parser=new DOMParser();
+    const doc=parser.parseFromString(html,'text/html');
+
+    const links=doc.querySelectorAll('a[href]');
+    const seen=new Set();
+    const decisions=[];
+
+    links.forEach(a=>{
+      const href=a.getAttribute('href')||'';
+      const text=a.textContent?.trim()||'';
+
+      if((href.includes('.htm')||href.includes('.pdf')) && text.length>15 && !text.toLowerCase().includes('javascript') && !seen.has(href)){
+        seen.add(href);
+        const fullUrl=href.startsWith('http')?href:BASE_URL+href;
+        decisions.push({
+          title:text.replace(/\s+/g,' ').trim(),
+          url:fullUrl,
+          type:href.toLowerCase().includes('.pdf')?'pdf':'html'
+        });
+      }
+    });
+
+    renderDecisions(decisions,dateStr);
+  }catch(err){
+    id('errorMsg').textContent='Hata: '+err.message;
+    id('errorMsg').style.display='block';
+    id('list').innerHTML='<div class="empty">Veriler yüklenemedi. Lütfen daha sonra tekrar deneyin.</div>';
+  }
+}
+
+function renderDecisions(decisions,dateStr){
+  const q=id('searchInput').value.toLowerCase('tr-TR');
+  const filtered=decisions.filter(d=>!q || d.title.toLowerCase('tr-TR').includes(q));
+
+  id('headerTitle').textContent=filtered.length+' Karar';
+
+  if(filtered.length===0){
+    id('list').innerHTML='<div class="empty">Bu tarihte karar bulunamadı veya arama sonucu boş.</div>';
+    return;
+  }
+
+  id('list').innerHTML=filtered.map(d=>`
+    <div class="item">
+      <div class="item-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>
+      </div>
+      <div class="item-content">
+        <div class="item-title">${d.title}</div>
+        <a href="${d.url}" target="_blank" rel="noopener" class="item-link">${d.type==='pdf'?'📄 PDF':'📑 HTML'} - Resmi Gazete'de Aç</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+id('dateInput').addEventListener('change',e=>{
+  if(e.target.value) fetchDecisions(e.target.value);
+});
+id('refreshBtn').addEventListener('click',()=>fetchDecisions(id('dateInput').value));
+id('searchInput').addEventListener('input',()=>{
+  fetchDecisions(id('dateInput').value);
+});
+
+// Load initial data
+fetchDecisions(fmtInputDate(today));
+</script>
+</body>
+</html>

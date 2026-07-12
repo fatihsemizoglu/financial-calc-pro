@@ -1,20 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { Calculator, ArrowRight } from 'lucide-react';
-
-interface Calculation {
-  id: string;
-  title: string;
-  slug: string;
-  category: string;
-  createdAt: string;
-}
+import { useRecentCalculations } from '@/lib/apiQueries';
 
 export function HomeCalculatorTicker() {
-  const { data: latestCalculations } = useQuery<Calculation[]>({
-    queryKey: ['/api/calculations', { limit: 10, sort: 'createdAt', order: 'desc' }],
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: latestCalculations } = useRecentCalculations(10);
 
   if (!latestCalculations || latestCalculations.length === 0) {
     return null;

@@ -45,9 +45,9 @@ export function HomeFeaturedCalculators({
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {isLoading
-              ? Array.from({ length: 6 }).map((_, index) => <CalculatorCardSkeleton key={index} />)
+              ? Array.from({ length: 3 }).map((_, index) => <CalculatorCardSkeleton key={index} />)
               : displayCalculations
-                  .slice(0, 6)
+                  .slice(0, 3)
                   .map((calc, index) => (
                     <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
                   ))}

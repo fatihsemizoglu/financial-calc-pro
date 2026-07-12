@@ -1,0 +1,11 @@
+dist/
+node_modules/
+coverage/
+*.min.js
+*.min.css
+.env
+.env.local
+.env.production
+.git/
+.vscode/
+.husky/

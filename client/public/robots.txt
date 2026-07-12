@@ -1,0 +1,44 @@
+# FinancialCalcPro Robots.txt
+
+User-agent: *
+Allow: /
+
+# Önemli sayfalar
+Allow: /blog/
+Allow: /hesaplama/
+Allow: /kategori/
+Allow: /iletisim/
+
+# Geçici dosyalar ve cache
+Disallow: /tmp/
+Disallow: /cache/
+
+# Proje dosyaları
+Disallow: /*.json$
+Disallow: /*.log$
+
+# Özel bot kuralları
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot  
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+# Kötü botları engelle
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+# Sitemap
+Sitemap: https://financialcalcpro.vercel.app/sitemap.xml

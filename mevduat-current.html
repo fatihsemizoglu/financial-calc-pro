@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mevduat Faiz Hesaplama</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #06d6a0;
+            --danger: #ef476f;
+            --warning: #ffd166;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --gradient-primary: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            --gradient-secondary: linear-gradient(135deg, #7209b7 0%, #560bad 100%);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -30%;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .logo i {
+            font-size: 32px;
+            color: var(--warning);
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            font-weight: 400;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        .card-body {
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .account-type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .type-option {
+            background: var(--light-gray);
+            border: 2px solid transparent;
+            border-radius: var(--radius-sm);
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .type-option:hover {
+            background: #e2e6ea;
+            transform: translateY(-3px);
+        }
+
+        .type-option.active {
+            background: white;
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.15);
+        }
+
+        .type-option i {
+            font-size: 28px;
+            color: var(--primary);
+        }
+
+        .type-option span {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 15px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .formatted-input {
+            width: 100%;
+            padding: 16px 20px;
+            padding-right: 50px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 500;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .formatted-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .input-hint {
+            font-size: 13px;
+            color: var(--gray);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .daily-limit-group {
+            margin-top: 10px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--light-gray);
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-calculate {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-reset {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-reset:hover {
+            background: #dee2e6;
+        }
+
+        .result-box {
+            margin-top: 40px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: var(--radius);
+            padding: 30px;
+            display: none;
+            border-left: 5px solid var(--success);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .result-header h3 {
+            font-size: 22px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-header h3 i {
+            color: var(--success);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .result-item {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .result-value.positive {
+            color: var(--success);
+        }
+
+        .result-value.negative {
+            color: var(--danger);
+        }
+
+        .highlight-box {
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 25px;
+            text-align: center;
+            border-top: 4px solid var(--warning);
+            margin-top: 20px;
+        }
+
+        .highlight-label {
+            font-size: 16px;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .highlight-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 14px;
+            margin-top: 8px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--light-gray);
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Animasyonlar */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>Mevduat Faizi Hesaplama</h1>
+                </div>
+                <p class="subtitle">Mevduat faiz getirinizi hesaplayın, vergi kesintilerini görün, net kazancınızı öğrenin</p>
+            </div>
+            
+            <div class="card-body">
+                <div class="section-title">
+                    <i class="fas fa-wallet"></i>
+                    <span>Hesap Türünü Seçin</span>
+                </div>
+                
+                <div class="account-type-selector">
+                    <div class="type-option active" data-type="daily" onclick="selectAccountType('daily')">
+                        <i class="fas fa-calendar-day"></i>
+                        <span>Günlük Faiz</span>
+                        <small>Esnek bakiye yönetimi</small>
+                    </div>
+                    <div class="type-option" data-type="monthly" onclick="selectAccountType('monthly')">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Aylık Vadeli</span>
+                        <small>Sabit getiri garantisi</small>
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label class="input-label">Ana Para (TL)</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="principal" class="formatted-input" placeholder="1.000.000" inputmode="numeric">
+                            <span class="input-icon">₺</span>
+                        </div>
+                        <div id="principalError" class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Lütfen geçerli bir ana para giriniz.
+                        </div>
+                        <div class="input-hint">
+                            <i class="fas fa-info-circle"></i>
+                            Faiz hesaplaması için ana para miktarı
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Yıllık Faiz Oranı (%)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="interestRate" class="formatted-input" placeholder="20" min="0" step="0.01">
+                            <span class="input-icon">%</span>
+                        </div>
+                        <div id="interestRateError" class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Lütfen geçerli bir faiz oranı giriniz.
+                        </div>
+                        <div class="input-hint">
+                            <i class="fas fa-info-circle"></i>
+                            Bankanın sunduğu yıllık faiz oranı
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Vade (Gün)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="days" class="formatted-input" placeholder="32" min="1">
+                            <span class="input-icon"><i class="far fa-calendar"></i></span>
+                        </div>
+                        <div id="daysError" class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Lütfen geçerli bir vade süresi giriniz (en az 1 gün).
+                        </div>
+                        <div class="input-hint">
+                            <i class="fas fa-info-circle"></i>
+                            Paranızın değerleneceği gün sayısı
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="dailyLimitGroup" class="daily-limit-group hidden">
+                    <div class="input-group">
+                        <label class="input-label">Günlük Hesap Alt Limit (TL)</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="dailyLimit" class="formatted-input" placeholder="150.000" inputmode="numeric">
+                            <span class="input-icon">₺</span>
+                        </div>
+                        <div class="input-hint">
+                            <i class="fas fa-info-circle"></i>
+                            Günlük hesaplarda faiz kazandırmayan zorunlu minimum bakiye
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="button-container">
+                    <button class="btn btn-calculate" onclick="calculate()">
+                        <i class="fas fa-calculator"></i>
+                        HESAPLA
+                    </button>
+                    <button class="btn btn-reset" onclick="resetCalculation()">
+                        <i class="fas fa-redo"></i>
+                        YENİDEN HESAPLA
+                    </button>
+                </div>
+                
+                <div id="result" class="result-box">
+                    <div class="result-header">
+                        <h3>
+                            <i class="fas fa-chart-pie"></i>
+                            Hesaplama Sonuçları
+                        </h3>
+                        <span id="r-accountType" class="result-label"></span>
+                    </div>
+                    
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">
+                                <i class="fas fa-money-bill-wave"></i>
+                                Ana Para
+                            </div>
+                            <div class="result-value" id="r-principal">0 TL</div>
+                        </div>
+                        
+                        <div id="r-dailyLimitContainer" class="result-item">
+                            <div class="result-label">
+                                <i class="fas fa-minus-circle"></i>
+                                Günlük Hesap Alt Limit
+                            </div>
+                            <div class="result-value" id="r-dailyLimit">0 TL</div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-label">
+                                <i class="fas fa-coins"></i>
+                                Faize Esas Ana Para
+                            </div>
+                            <div class="result-value" id="r-effectivePrincipal">0 TL</div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-label">
+                                <i class="fas fa-chart-line"></i>
+                                Brüt Faiz Geliri
+                            </div>
+                            <div class="result-value positive" id="r-gross">0 TL</div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-label">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                Vergi Kesintisi (%17,5)
+                            </div>
+                            <div class="result-value negative" id="r-tax">0 TL</div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-label">
+                                <i class="fas fa-hand-holding-usd"></i>
+                                Net Faiz Geliri
+                            </div>
+                            <div class="result-value positive" id="r-net">0 TL</div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-label">
+                                <i class="fas fa-piggy-bank"></i>
+                                Vade Sonu Toplam
+                            </div>
+                            <div class="result-value positive" id="r-total">0 TL</div>
+                        </div>
+                    </div>
+                    
+                    <div class="highlight-box">
+                        <div class="highlight-label">Net Getiri Oranı</div>
+                        <div class="highlight-value" id="r-netRate">0%</div>
+                        <div class="input-hint" style="margin-top: 10px;">
+                            <i class="fas fa-lightbulb"></i>
+                            Bu oran vergi kesintileri düşüldükten sonraki net getiriyi gösterir
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="footer">
+                    <p>© 2026 Finans Hesaplayıcı | <i class="fas fa-shield-alt"></i> Tüm hesaplamalar gerçek zamanlı olarak tarayıcınızda yapılır, verileriniz kaydedilmez.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let accountType = 'daily';
+        let isCalculated = false;
+        
+        function selectAccountType(type) {
+            // Eğer hesaplama yapılmışsa ve hesap türü değişiyorsa, formu sıfırla
+            if (isCalculated && accountType !== type) {
+                resetForm();
+            }
+            
+            accountType = type;
+            
+            // Aktif butonu güncelle
+            document.querySelectorAll('.type-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            document.querySelectorAll(`[data-type="${type}"]`).forEach(opt => {
+                opt.classList.add('active');
+            });
+            
+            // Günlük limit alanını göster/gizle
+            const dailyLimitGroup = document.getElementById('dailyLimitGroup');
+            if (type === 'daily') {
+                dailyLimitGroup.classList.remove('hidden');
+                document.getElementById('r-dailyLimitContainer').style.display = 'block';
+                // Günlük faiz seçildiğinde vade gününü 1 yap
+                document.getElementById('days').value = 1;
+            } else {
+                dailyLimitGroup.classList.add('hidden');
+                document.getElementById('r-dailyLimitContainer').style.display = 'none';
+                // Aylık vadeli seçildiğinde vade gününü 32 yap
+                document.getElementById('days').value = 32;
+            }
+        }
+        
+        function resetForm() {
+            // Tüm input alanlarını temizle
+            document.getElementById('principal').value = '';
+            document.getElementById('dailyLimit').value = '';
+            document.getElementById('interestRate').value = '';
+            document.getElementById('days').value = accountType === 'daily' ? 1 : 32;
+            
+            // Hata mesajlarını temizle
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            // Sonuç kutusunu gizle
+            document.getElementById('result').style.display = 'none';
+            
+            // Hesaplama durumunu sıfırla
+            isCalculated = false;
+        }
+        
+        function resetCalculation() {
+            resetForm();
+            
+            // Kullanıcıyı ana para alanına odakla
+            document.getElementById('principal').focus();
+            
+            // Butona animasyon ekle
+            const resetBtn = document.querySelector('.btn-reset');
+            resetBtn.classList.add('pulse');
+            setTimeout(() => {
+                resetBtn.classList.remove('pulse');
+            }, 1000);
+        }
+        
+        // Formatlı giriş alanları için - İMLEÇ KAYMASI SORUNU ÇÖZÜLDÜ
+        function formatNumberInput(input) {
+            if (!input) return null;
+            
+            // Kursor pozisyonunu ve seçim yönünü kaydet
+            const startPos = input.selectionStart;
+            const endPos = input.selectionEnd;
+            const isBackward = input.selectionDirection === 'backward';
+            
+            // Mevcut değer
+            const oldValue = input.value;
+            
+            // Sadece rakamları al
+            const rawValue = oldValue.replace(/[^\d]/g, '');
+            
+            if (rawValue === '') {
+                input.value = '';
+                return null;
+            }
+            
+            // Sayıya çevir
+            const numValue = parseInt(rawValue, 10);
+            
+            // Formatlı değer (Türkçe binlik ayracı ile)
+            const formattedValue = numValue.toLocaleString('tr-TR');
+            
+            // Eğer değer değişmediyse işlem yapma
+            if (oldValue === formattedValue) {
+                return numValue;
+            }
+            
+            // Yeni değeri ata
+            input.value = formattedValue;
+            
+            // İmleç pozisyonunu hesapla - GELİŞMİŞ HESAPLAMA
+            let newPosition = startPos;
+            
+            // Eğer imleç sonra ise veya seçim varsa
+            if (startPos < oldValue.length) {
+                // İmlecin önündeki rakam sayısını bul
+                const textBeforeCursor = oldValue.substring(0, startPos);
+                const digitsBeforeCursor = (textBeforeCursor.match(/\d/g) || []).length;
+                
+                // Yeni değerde aynı sayıda rakamdan sonraki pozisyonu bul
+                let digitCount = 0;
+                let pos = 0;
+                
+                while (pos < formattedValue.length && digitCount < digitsBeforeCursor) {
+                    if (formattedValue[pos].match(/\d/)) {
+                        digitCount++;
+                    }
+                    pos++;
+                }
+                
+                newPosition = pos;
+                
+                // Eğer imlecin olduğu karakter rakam değilse ve seçim yoksa bir sonraki rakama git
+                if (startPos === endPos && pos < formattedValue.length && !formattedValue[pos].match(/\d/)) {
+                    while (pos < formattedValue.length && !formattedValue[pos].match(/\d/)) {
+                        pos++;
+                    }
+                    newPosition = pos;
+                }
+            } else {
+                // İmleç sonda ise sona koy
+                newPosition = formattedValue.length;
+            }
+            
+            // Seçim varsa, bitiş pozisyonunu da ayarla
+            if (startPos !== endPos) {
+                const textBetween = oldValue.substring(startPos, endPos);
+                const digitsBetween = (textBetween.match(/\d/g) || []).length;
+                
+                // Bitiş pozisyonunu hesapla
+                let digitCount = 0;
+                let endPos_new = newPosition;
+                
+                while (endPos_new < formattedValue.length && digitCount < digitsBetween) {
+                    if (formattedValue[endPos_new].match(/\d/)) {
+                        digitCount++;
+                    }
+                    endPos_new++;
+                }
+                
+                // İmleç yönüne göre seçimi ayarla
+                if (isBackward) {
+                    input.setSelectionRange(endPos_new, newPosition);
+                } else {
+                    input.setSelectionRange(newPosition, endPos_new);
+                }
+            } else {
+                // Tekli imleç pozisyonunu ayarla
+                input.setSelectionRange(newPosition, newPosition);
+            }
+            
+            return numValue;
+        }
+        
+        // Formatlı string'den sayıya çevirme
+        function parseFormattedNumber(formattedStr) {
+            if (!formattedStr || formattedStr.trim() === '') return null;
+            const cleanStr = formattedStr.replace(/[^\d]/g, '');
+            return parseInt(cleanStr, 10) || null;
+        }
+        
+        function validateInputs() {
+            let isValid = true;
+            
+            // Hata mesajlarını temizle
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            // Ana Para kontrolü
+            const principal = parseFormattedNumber(document.getElementById('principal').value);
+            if (principal === null || principal <= 0) {
+                document.getElementById('principalError').style.display = 'flex';
+                isValid = false;
+            }
+            
+            // Faiz Oranı kontrolü
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            if (isNaN(interestRate) || interestRate < 0) {
+                document.getElementById('interestRateError').style.display = 'flex';
+                isValid = false;
+            }
+            
+            // Vade kontrolü
+            const days = parseInt(document.getElementById('days').value);
+            if (isNaN(days) || days < 1) {
+                document.getElementById('daysError').style.display = 'flex';
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        function calculate() {
+            // Önce input'ları doğrula
+            if (!validateInputs()) {
+                // Hata animasyonu
+                const calculateBtn = document.querySelector('.btn-calculate');
+                calculateBtn.style.animation = 'none';
+                setTimeout(() => {
+                    calculateBtn.style.animation = 'pulse 0.5s';
+                }, 10);
+                return;
+            }
+            
+            // Formatlı alanlardan değerleri oku
+            const principal = parseFormattedNumber(document.getElementById('principal').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const days = parseInt(document.getElementById('days').value);
+            
+            // Günlük limit değerini al (sadece günlük hesap için)
+            let dailyLimit = 0;
+            if (accountType === 'daily') {
+                const dailyLimitInput = parseFormattedNumber(document.getElementById('dailyLimit').value);
+                dailyLimit = dailyLimitInput !== null ? dailyLimitInput : 0;
+                
+                // Günlük limitin ana paradan büyük olmaması için kontrol
+                if (dailyLimit > principal) {
+                    dailyLimit = principal;
+                    document.getElementById('dailyLimit').value = formatMoney(dailyLimit);
+                }
+            }
+            
+            // Hesaplamalar
+            const effectivePrincipal = Math.max(principal - dailyLimit, 0);
+            const grossInterest = (effectivePrincipal * interestRate * days) / (365 * 100);
+            const tax = grossInterest * 0.175;
+            const netInterest = grossInterest - tax;
+            const totalAtMaturity = principal + netInterest;
+            const netRate = principal > 0 ? (netInterest / principal) * (365 / days) * 100 : 0;
+            
+            // Sonuçları formatla ve göster
+            document.getElementById('r-accountType').textContent = accountType === 'daily' ? 'Günlük Faiz Hesabı' : 'Aylık Vadeli Hesap';
+            document.getElementById('r-principal').textContent = formatMoney(principal) + ' ₺';
+            document.getElementById('r-dailyLimit').textContent = formatMoney(dailyLimit) + ' ₺';
+            document.getElementById('r-effectivePrincipal').textContent = formatMoney(effectivePrincipal) + ' ₺';
+            document.getElementById('r-gross').textContent = formatMoney(grossInterest) + ' ₺';
+            document.getElementById('r-tax').textContent = formatMoney(tax) + ' ₺';
+            document.getElementById('r-net').textContent = formatMoney(netInterest) + ' ₺';
+            document.getElementById('r-total').textContent = formatMoney(totalAtMaturity) + ' ₺';
+            document.getElementById('r-netRate').textContent = netRate.toFixed(2) + '%';
+            
+            // Sonuç kutusunu görünür yap
+            document.getElementById('result').style.display = 'block';
+            
+            // Hesaplama yapıldı olarak işaretle
+            isCalculated = true;
+            
+            // Butona animasyon ekle
+            const calculateBtn = document.querySelector('.btn-calculate');
+            calculateBtn.classList.add('pulse');
+            setTimeout(() => {
+                calculateBtn.classList.remove('pulse');
+            }, 1000);
+            
+            // Sonuçlara scroll yap
+            document.getElementById('result').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+        
+        function formatMoney(amount) {
+            return amount.toLocaleString('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+        
+        // Input event listener'ları - İYİLEŞTİRİLMİŞ
+        document.getElementById('principal').addEventListener('input', function(e) {
+            formatNumberInput(this);
+            
+            // Ana para değiştiğinde, günlük limit ana paradan büyükse ayarla
+            if (accountType === 'daily') {
+                const principal = parseFormattedNumber(this.value);
+                if (principal !== null) {
+                    const dailyLimit = parseFormattedNumber(document.getElementById('dailyLimit').value);
+                    
+                    if (dailyLimit !== null && dailyLimit > principal) {
+                        document.getElementById('dailyLimit').value = formatMoney(principal);
+                    }
+                }
+            }
+        });
+        
+        document.getElementById('dailyLimit').addEventListener('input', function(e) {
+            formatNumberInput(this);
+            
+            // Günlük limit ana paradan büyük olmamalı
+            const principal = parseFormattedNumber(document.getElementById('principal').value);
+            if (principal !== null) {
+                const dailyLimit = parseFormattedNumber(this.value);
+                
+                if (dailyLimit !== null && dailyLimit > principal) {
+                    this.value = formatMoney(principal);
+                }
+            }
+        });
+        
+        // Blur event'i için de formatlama (backup)
+        document.getElementById('principal').addEventListener('blur', function() {
+            formatNumberInput(this);
+        });
+        
+        document.getElementById('dailyLimit').addEventListener('blur', function() {
+            formatNumberInput(this);
+        });
+        
+        // Keydown event ile özel tuşları yönet (Backspace, Delete, ok tuşları)
+        document.getElementById('principal').addEventListener('keydown', function(e) {
+            // İmleç tuşları ve kontrol tuşları için normal davranışa izin ver
+            const controlKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Delete', 'Backspace', 'Tab'];
+            if (controlKeys.includes(e.key)) {
+                return true;
+            }
+        });
+        
+        document.getElementById('dailyLimit').addEventListener('keydown', function(e) {
+            // İmleç tuşları ve kontrol tuşları için normal davranışa izin ver
+            const controlKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Delete', 'Backspace', 'Tab'];
+            if (controlKeys.includes(e.key)) {
+                return true;
+            }
+        });
+        
+        // Enter tuşu ile hesaplama
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                calculate();
+            }
+        });
+        
+        // Sayfa yüklendiğinde Günlük Faiz seçili olsun
+        window.onload = function() {
+            selectAccountType('daily');
+            document.getElementById('principal').focus();
+            
+            // Başlangıç animasyonu
+            const card = document.querySelector('.card');
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100);
+        };
+    </script>
+</body>
+</html>

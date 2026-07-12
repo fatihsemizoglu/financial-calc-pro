@@ -1,0 +1,149 @@
+import { type Express } from 'express';
+import { createServer, type Server } from 'http';
+import { storageReady } from './storage';
+import { requireAuth } from './lib/authMiddleware';
+
+// Import real-time components
+import { initializeWebSocketServer } from './lib/websocket-server.js';
+import { initializeSSEHandler } from './lib/sse-handler.js';
+import { initializeRealtimeBroadcaster } from './lib/realtime-broadcaster.js';
+
+// Import update notification system
+import updateRoutes from './routes/updates.js';
+
+// Import search routes
+import { registerSearchRoutes } from './routes/search.js';
+
+// Import modular route registrations
+import { registerCategoryRoutes } from './routes/categories.js';
+import { registerCalculationRoutes } from './routes/calculations.js';
+import { registerBlogRoutes } from './routes/blog.js';
+import { registerCommentRoutes } from './routes/comments.js';
+import { registerAuthRoutes } from './routes/auth.js';
+import { registerFeedbackRoutes } from './routes/feedback.js';
+import { registerNewsletterRoutes } from './routes/newsletter.js';
+import { registerMediaRoutes } from './routes/media.js';
+import { registerAdminRoutes } from './routes/admin.js';
+import { registerHealthRoutes } from './routes/health.js';
+import { registerStoriesRoutes } from './routes/stories.js';
+import { registerSitemapRoute } from './routes/sitemap.js';
+
+import { registerNotificationRoutes } from './routes/notifications.js';
+import { registerCalculationResultsRoutes } from './routes/calculation-results.js';
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Wait for storage to be fully initialized before registering routes
+  await storageReady;
+
+  // Register health check routes first (no auth required)
+  registerHealthRoutes(app);
+  registerSitemapRoute(app);
+
+  // Register all modular routes
+  registerCategoryRoutes(app);
+  registerCalculationRoutes(app);
+  registerBlogRoutes(app);
+  registerCommentRoutes(app);
+  registerAuthRoutes(app);
+  registerFeedbackRoutes(app);
+  registerNewsletterRoutes(app);
+  registerMediaRoutes(app);
+  registerNotificationRoutes(app);
+  registerCalculationResultsRoutes(app);
+
+  // Global admin auth middleware - protects all /api/admin/* routes
+  app.use('/api/admin', requireAuth);
+
+  registerAdminRoutes(app);
+  registerStoriesRoutes(app);
+
+  // API versioning - redirect /api/v1/* to /api/*
+  app.all('/api/v1/*', (req, res, next) => {
+    const newPath = req.originalUrl.replace('/api/v1/', '/api/');
+    req.url = newPath;
+    next();
+  });
+
+  // Create HTTP server and initialize real-time systems
+  const httpServer = createServer(app);
+
+  console.log('Initializing real-time communication systems...');
+
+  // Initialize enhanced WebSocket server
+  initializeWebSocketServer(httpServer);
+
+  // Initialize SSE handler
+  const sseHandler = initializeSSEHandler();
+
+  // Initialize real-time broadcaster
+  initializeRealtimeBroadcaster();
+
+  // Initialize update notification server
+  const { initializeUpdateNotificationServer } = await import('./lib/update-notifications.js');
+  initializeUpdateNotificationServer();
+
+  // Set up SSE route
+  app.get('/sse', (req: any, res: any) => {
+    sseHandler.handleConnection(req, res);
+  });
+
+  // Register update notification routes
+  app.use('/api/updates', updateRoutes);
+
+  // Register search routes
+  registerSearchRoutes(app);
+
+  // Initialize Redis connection for email queue (non-blocking)
+  const { getRedis } = await import('./lib/redis-email-queue.js');
+  getRedis().catch(() => {});
+
+  // Start email queue processor (processes every 30s)
+  const { processEmailQueue } = await import('./lib/email.js');
+  void setInterval(() => {
+    processEmailQueue(10).catch((err: unknown) => {
+      console.error('[EmailQueue] Cron error:', err);
+    });
+  }, 30_000);
+
+  // Start tax reminder processor (checks every hour)
+  const { processTaxReminders } = await import('./lib/tax-reminders.js');
+  void setInterval(
+    () => {
+      processTaxReminders().catch((err: unknown) => {
+        console.error('[TaxReminder] Cron error:', err);
+      });
+    },
+    60 * 60 * 1000,
+  );
+
+  // Start scheduled campaign processor (checks every 5 minutes)
+  const { processScheduledCampaigns } = await import('./lib/campaign-manager.js');
+  void setInterval(
+    () => {
+      processScheduledCampaigns().catch((err: unknown) => {
+        console.error('[Campaign] Cron error:', err);
+      });
+    },
+    5 * 60 * 1000,
+  );
+
+  // Run tax reminders and campaign check immediately on startup
+  processTaxReminders().catch(() => {});
+  processScheduledCampaigns().catch(() => {});
+
+  // Redis queue health check endpoint
+  const { getQueueStatsRedis } = await import('./lib/redis-email-queue.js');
+  app.get('/api/newsletter/queue/health', async (_req: any, res: any) => {
+    const stats = await getQueueStatsRedis();
+    res.json({
+      redisAvailable: stats.available,
+      ...stats,
+      uptime: process.uptime(),
+    });
+  });
+
+  console.log('Real-time communication and update notification systems initialized');
+  console.log('[Cron] Email queue: 30s | Tax reminders: 60min | Campaigns: 5min');
+
+  return httpServer;
+}

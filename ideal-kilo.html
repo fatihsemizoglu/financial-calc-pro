@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>İdeal Kilo Hesaplama 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+        min-height: 100vh;
+        padding: 24px 16px 32px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .page-header {
+        text-align: center;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -16px -32px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 42, 84, 0.08) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          rgba(15, 42, 84, 0.08) 100%
+        );
+        border-radius: 24px;
+        filter: blur(40px);
+        opacity: 0.9;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #1e3a5f;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        margin-bottom: 8px;
+      }
+      .pill .dot {
+        width: 7px;
+        height: 7px;
+        background: #14532d;
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 10px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        font-size: clamp(1.5rem, 3.5vw, 2rem);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.84rem;
+        max-width: 580px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 8px;
+        overflow: hidden;
+      }
+      .card-head {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        padding: 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #14532d;
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.3px;
+      }
+      .card-body {
+        padding: 14px 16px;
+      }
+      .card-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1.5px solid #e2e8f0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      @media (max-width: 600px) {
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .form-field {
+        margin-bottom: 0;
+      }
+      .form-field label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .form-field .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .form-field input {
+        width: 100%;
+        padding: 8px 36px 8px 10px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #000 !important;
+        transition: all 0.2s;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+      .form-field input::-webkit-outer-spin-button,
+      .form-field input::-webkit-inner-spin-button {
+        -webkit-appearance: auto;
+        appearance: auto;
+        margin: 0;
+        cursor: pointer;
+        opacity: 1;
+      }
+      .form-field input:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      .form-field .unit {
+        position: absolute;
+        right: 10px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        pointer-events: none;
+      }
+      .btn-corp {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 5px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .btn-corp.green {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        border-color: #0d3d22;
+        box-shadow:
+          0 4px 0 #072615,
+          0 6px 14px rgba(20, 83, 45, 0.25);
+      }
+      .btn-corp.green:hover {
+        box-shadow:
+          0 5px 0 #072615,
+          0 8px 18px rgba(20, 83, 45, 0.35);
+      }
+      .btn-corp.green:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #072615;
+      }
+      .btn-corp.sm {
+        display: inline-flex;
+        width: auto;
+        padding: 10px 24px;
+        font-size: 0.85rem;
+      }
+      .gender-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .gender-opt {
+        position: relative;
+      }
+      .gender-opt input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+        width: auto;
+      }
+      .gender-opt label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 700;
+        color: #475569;
+        background: #fff;
+        transition: all 0.15s;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        gap: 6px;
+      }
+      .gender-opt input:checked + label {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        border-color: #0a1f3d;
+        box-shadow:
+          0 2px 0 #050d1f,
+          0 4px 10px rgba(15, 42, 84, 0.2);
+      }
+      .gender-opt label:hover:not(:has(input:checked)) {
+        border-color: #94a3b8;
+        color: #0f172a;
+      }
+      .empty-state {
+        max-width: 780px;
+        margin: 8px auto 0;
+        padding: 28px 16px;
+        background: #fef9e7;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        text-align: center;
+      }
+      .empty-state.hidden {
+        display: none;
+      }
+      .empty-state .ic {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 8px;
+        border: 2px solid #f59e0b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        opacity: 0.6;
+      }
+      .empty-state .t {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        color: #78350f;
+        font-size: 0.95rem;
+        margin-bottom: 3px;
+      }
+      .empty-state .s {
+        color: #92400e;
+        font-size: 0.82rem;
+      }
+      .results {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .results.hidden {
+        display: none;
+      }
+      .result-head {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        color: #fff;
+        padding: 10px 16px;
+        text-align: center;
+        border-radius: 6px 6px 0 0;
+        border-bottom: 3px solid #0a1f3d;
+      }
+      .result-head h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      .result-section {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        padding: 0;
+        margin-bottom: 6px;
+      }
+      .bmi-area {
+        padding: 20px 16px 10px;
+        text-align: center;
+      }
+      .bmi-gauge {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+        margin: 0 auto 14px;
+      }
+      .bmi-arc {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2/1.1;
+      }
+      .gauge-bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #3b82f6 0%, #10b981 30%, #f59e0b 60%, #ef4444 100%);
+        border-radius: 200px 200px 0 0;
+        opacity: 0.25;
+      }
+      .gauge-cover {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 50%;
+        background: linear-gradient(180deg, #fff, #f8fafc);
+        border-radius: 0 0 200px 200px;
+      }
+      .gauge-pointer {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 3px;
+        height: 85%;
+        background: linear-gradient(180deg, #0f2a54, transparent);
+        transform-origin: bottom center;
+        transform: rotate(0deg);
+        transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        z-index: 3;
+      }
+      .gauge-needle {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 18px solid #0f2a54;
+        transform: translateX(-50%);
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+      }
+      .gauge-center {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        transform: translate(-50%, 50%);
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.4);
+        z-index: 4;
+      }
+      .gauge-value {
+        position: absolute;
+        left: 50%;
+        top: 38%;
+        transform: translateX(-50%);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 900;
+        font-size: 2.2rem;
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        z-index: 5;
+      }
+      .gauge-label {
+        position: absolute;
+        left: 50%;
+        top: 18%;
+        transform: translateX(-50%);
+        color: #64748b;
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        z-index: 5;
+      }
+      .gauge-cat {
+        position: absolute;
+        left: 50%;
+        bottom: -28px;
+        transform: translateX(-50%);
+        background: white;
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-weight: 700;
+        font-size: 0.78rem;
+        border: 1px solid #e2e8f0;
+        z-index: 5;
+        white-space: nowrap;
+      }
+      .gauge-scales {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 8px;
+        margin-top: 4px;
+        font-size: 0.68rem;
+        color: #94a3b8;
+        font-weight: 600;
+      }
+      .gauge-scales span {
+        flex: 1;
+        text-align: center;
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 0 16px 12px;
+      }
+      @media (max-width: 600px) {
+        .stat-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .stat-tile {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 14px 12px;
+        text-align: center;
+      }
+      .stat-tile .stico {
+        font-size: 1.3rem;
+        margin-bottom: 4px;
+      }
+      .stat-tile .stval {
+        font-family: 'JetBrains Mono', monospace;
+        color: #0f172a;
+        font-size: 1.1rem;
+        font-weight: 800;
+      }
+      .stat-tile .stlabel {
+        color: #64748b;
+        font-size: 0.72rem;
+        margin-top: 2px;
+      }
+      .stat-tile.success .stval {
+        color: #14532d;
+      }
+      .range-area {
+        padding: 12px 16px;
+      }
+      .range-track {
+        position: relative;
+        height: 36px;
+        background: linear-gradient(90deg, #a5b4fc 0%, #86efac 50%, #fde68a 100%);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        padding: 0 4px;
+      }
+      .range-marker {
+        position: absolute;
+        top: 50%;
+        width: 18px;
+        height: 28px;
+        background: #0f2a54;
+        border-radius: 4px;
+        transform: translate(-50%, -50%);
+        transition: left 0.6s;
+        z-index: 3;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+      .range-marker::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        background: #14532d;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+      .range-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        color: #64748b;
+        font-weight: 600;
+        margin-top: 6px;
+      }
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 12px 16px;
+      }
+      @media (max-width: 600px) {
+        .result-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .result-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 14px 12px;
+        text-align: center;
+      }
+      .result-card .rlabel {
+        color: #64748b;
+        font-size: 0.72rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .result-card .rvalue {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #0f172a;
+        font-size: 1.15rem;
+        font-weight: 800;
+      }
+      .result-card.highlight {
+        background: linear-gradient(135deg, rgba(15, 42, 84, 0.06), rgba(20, 83, 45, 0.04));
+        border-color: rgba(15, 42, 84, 0.2);
+      }
+      .result-card.highlight .rvalue {
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .sep {
+        border: none;
+        border-top: 1px dashed #e2e8f0;
+        margin: 10px 0;
+      }
+      .info-box {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 10px 14px;
+        color: #1e3a5f;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        max-width: 780px;
+        margin: 10px auto 0;
+      }
+      .info-box strong {
+        color: #0f2a54;
+      }
+      .print-area {
+        text-align: center;
+        padding: 8px 16px 12px;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        border-radius: 0 0 6px 6px;
+      }
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .card,
+        .result-section,
+        .result-head,
+        .btn-corp,
+        #pdfBtn {
+          break-inside: avoid;
+        }
+        .page-header {
+          display: none;
+        }
+        #emptyState {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+        .print-area,
+        #pdfBtn {
+          display: none !important;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ccc;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-header">
+      <div class="pill"><span class="dot"></span><span class="text">Sağlık · VKİ</span></div>
+      <h1>⚖️ İdeal Kilo <span class="brand">Hesaplama</span></h1>
+      <p class="subtitle">
+        Boy, kilo, yaş ve cinsiyetinize göre VKİ analizi ve ideal kilo aralığı.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="head-title">👤 Cinsiyet</span>
+      </div>
+      <div class="card-body">
+        <div class="gender-grid">
+          <div class="gender-opt">
+            <input type="radio" id="g-male" name="gender" value="male" checked />
+            <label for="g-male">👨 Erkek</label>
+          </div>
+          <div class="gender-opt">
+            <input type="radio" id="g-female" name="gender" value="female" />
+            <label for="g-female">👩 Kadın</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="head-title">📏 Ölçüleriniz</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Boy · Kilo · Yaş</div>
+        <div class="grid-2">
+          <div class="form-field">
+            <label for="boy">📏 Boy</label>
+            <div class="input-wrap">
+              <input type="number" id="boy" step="1" min="50" max="250" /><span class="unit"
+                >cm</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="kilo">⚖️ Kilo</label>
+            <div class="input-wrap">
+              <input type="number" id="kilo" step="0.5" min="20" max="300" /><span class="unit"
+                >kg</span
+              >
+            </div>
+          </div>
+          <div class="form-field" style="grid-column: 1/-1">
+            <label for="yas">🎂 Yaş</label>
+            <div class="input-wrap">
+              <input type="number" id="yas" step="1" min="1" max="150" /><span class="unit"
+                >yaş</span
+              >
+            </div>
+          </div>
+        </div>
+        <button class="btn-corp green" id="calcBtn" type="button">⚖️ VKİ HESAPLA</button>
+      </div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="ic">💡</div>
+      <p class="t">Ölçülerinizi girin, analiz burada görünsün</p>
+      <p class="s">Boy, kilo, yaş ve cinsiyet bilgilerinizi girip hesaplayın.</p>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div class="result-head">
+        <h2>Vücut Kitle İndeksi Analizi</h2>
+      </div>
+      <div class="result-section">
+        <div class="bmi-area">
+          <div class="bmi-gauge">
+            <div class="bmi-arc">
+              <div class="gauge-bg"></div>
+              <div class="gauge-cover"></div>
+              <div class="gauge-pointer" id="gPointer"><div class="gauge-needle"></div></div>
+              <div class="gauge-value" id="gValue">0</div>
+              <div class="gauge-label">VKİ</div>
+              <div class="gauge-center"></div>
+              <div class="gauge-cat" id="gCat">—</div>
+            </div>
+            <div class="gauge-scales">
+              <span>Zayıf<br />&lt;18.5</span>
+              <span>Normal<br />18.5-24.9</span>
+              <span>Fazla<br />25-29.9</span>
+              <span>Obez<br />≥30</span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-tile">
+            <div class="stico">📏</div>
+            <div class="stval" id="sBoy">—</div>
+            <div class="stlabel">Boy</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stico">⚖️</div>
+            <div class="stval" id="sKilo">—</div>
+            <div class="stlabel">Mevcut Kilo</div>
+          </div>
+          <div class="stat-tile success">
+            <div class="stico">🎯</div>
+            <div class="stval" id="sIdeal">—</div>
+            <div class="stlabel">İdeal Aralık</div>
+          </div>
+        </div>
+        <div class="range-area">
+          <div class="card-title">📊 İdeal Kilo Aralığı</div>
+          <div class="range-track">
+            <div class="range-marker" id="rMarker" style="left: 0%"></div>
+          </div>
+          <div class="range-labels">
+            <span id="rMin">—</span>
+            <span id="rCurrent">Sen</span>
+            <span id="rMax">—</span>
+          </div>
+        </div>
+        <div class="result-grid">
+          <div class="result-card highlight">
+            <div class="rlabel">🎯 Durumunuz</div>
+            <div class="rvalue" id="durum" style="font-size: 0.95rem">—</div>
+          </div>
+          <div class="result-card">
+            <div class="rlabel">📈 Fark</div>
+            <div class="rvalue" id="fark">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="print-area">
+        <button class="btn-corp sm" id="pdfBtn" type="button">🖨️ PDF Olarak Kaydet</button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      💡 <strong>Not:</strong> DSÖ standartlarına göre VKİ 18.5-24.9 arası normal kilodur. Sonuçlar
+      bilgilendirme amaçlıdır.
+    </div>
+
+    <script>
+      (function () {
+        function __parseTR(v) {
+          if (!v && v !== 0) return 0;
+          var s = String(v).trim();
+          if (s.indexOf(',') !== -1) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            var ld = s.lastIndexOf('.');
+            if (ld !== -1) {
+              s = s.substring(0, ld).replace(/\./g, '') + '.' + s.substring(ld + 1);
+            }
+          }
+          return parseFloat(s) || 0;
+        }
+
+        var boyEl = document.getElementById('boy');
+        var kiloEl = document.getElementById('kilo');
+        var yasEl = document.getElementById('yas');
+        var emptyState = document.getElementById('emptyState');
+        var results = document.getElementById('results');
+
+        function hesapla() {
+          var boy = __parseTR(boyEl.value);
+          var kilo = __parseTR(kiloEl.value);
+
+          if (!boy || boy < 50 || boy > 250) {
+            emptyState.classList.remove('hidden');
+            results.classList.add('hidden');
+            return;
+          }
+          if (!kilo || kilo < 20 || kilo > 300) {
+            emptyState.classList.remove('hidden');
+            results.classList.add('hidden');
+            return;
+          }
+          emptyState.classList.add('hidden');
+
+          var bmi = kilo / Math.pow(boy / 100, 2);
+          var cat = '';
+          var cls = '';
+
+          if (bmi < 18.5) {
+            cat = 'Zayıf';
+            cls = 'warning';
+          } else if (bmi < 25) {
+            cat = 'Normal Kilolu';
+            cls = 'success';
+          } else if (bmi < 30) {
+            cat = 'Fazla Kilolu';
+            cls = 'warning';
+          } else {
+            cat = 'Obez';
+            cls = 'danger';
+          }
+
+          var pos = Math.max(-45, Math.min(45, ((bmi - 15) / 20) * 90 - 45));
+          document.getElementById('gPointer').style.transform = 'rotate(' + pos + 'deg)';
+          document.getElementById('gValue').textContent = bmi.toFixed(1);
+          document.getElementById('gCat').textContent = cat + ' (VKİ: ' + bmi.toFixed(1) + ')';
+
+          var catBg =
+            cls === 'success'
+              ? 'linear-gradient(135deg,#14532d,#0d3d22)'
+              : cls === 'warning'
+                ? 'linear-gradient(135deg,#f59e0b,#d97706)'
+                : 'linear-gradient(135deg,#ef4444,#dc2626)';
+          document.getElementById('gCat').style.background = catBg;
+          document.getElementById('gCat').style.color = '#fff';
+          document.getElementById('gCat').style.borderColor = 'transparent';
+
+          var hM = boy / 100;
+          var idealMin = 18.5 * hM * hM;
+          var idealMax = 24.9 * hM * hM;
+
+          document.getElementById('sBoy').textContent =
+            boy.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) +
+            ' cm';
+          document.getElementById('sKilo').textContent =
+            kilo.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) +
+            ' kg';
+          document.getElementById('sIdeal').textContent =
+            idealMin.toFixed(0) + '-' + idealMax.toFixed(0) + ' kg';
+
+          document.getElementById('rMin').textContent = idealMin.toFixed(0) + ' kg';
+          document.getElementById('rMax').textContent = idealMax.toFixed(0) + ' kg';
+          document.getElementById('rCurrent').textContent =
+            'Mevcut: ' +
+            kilo.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) +
+            ' kg';
+
+          var minKilo = 30;
+          var maxKilo = 150;
+          var markerPos = Math.max(2, Math.min(98, ((kilo - minKilo) / (maxKilo - minKilo)) * 100));
+          document.getElementById('rMarker').style.left = markerPos + '%';
+
+          var durumEl = document.getElementById('durum');
+          var farkEl = document.getElementById('fark');
+          if (kilo < idealMin) {
+            var d = (idealMin - kilo).toFixed(1);
+            durumEl.textContent = '⚠️ ' + d + ' kg eksik';
+            farkEl.textContent = d + ' kg ↑';
+          } else if (kilo > idealMax) {
+            var d = (kilo - idealMax).toFixed(1);
+            durumEl.textContent = '⚠️ +' + d + ' kg fazla';
+            farkEl.textContent = d + ' kg ↓';
+          } else {
+            durumEl.textContent = '✅ İdeal aralıkta 🎉';
+            farkEl.textContent = '0 kg';
+          }
+
+          results.classList.remove('hidden');
+          setTimeout(function () {
+            results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 100);
+        }
+
+        document.getElementById('calcBtn').addEventListener('click', hesapla);
+
+        document.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter') hesapla();
+        });
+
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          var r = document.getElementById('results');
+          if (!r || r.classList.contains('hidden')) {
+            alert('Lütfen önce hesaplama yapın.');
+            return;
+          }
+          parent.postMessage({ type: 'print' }, '*');
+        });
+
+        document.querySelectorAll('input[type="number"]').forEach(function (el) {
+          el.addEventListener('focus', function () {
+            if (parseFloat(this.value) === 0) this.value = '';
+            this.select();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kredi Hesaplama Aracı - 2026 Güncel</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:transparent!important}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:linear-gradient(180deg,#f8fafc 0%,#ffffff 50%,#f5f3ff 100%)!important;min-height:100vh;padding:20px 16px!important;color:#1e293b;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45}
+.orb-1{width:420px;height:420px;background:#c4b5fd;top:-120px;left:-100px;animation:fl 14s ease-in-out infinite}
+.orb-2{width:380px;height:380px;background:#f0abfc;top:30%;right:-120px;animation:fl 16s ease-in-out infinite reverse;animation-delay:-3s}
+.orb-3{width:460px;height:460px;background:#a5b4fc;bottom:-180px;left:30%;animation:fl 18s ease-in-out infinite;animation-delay:-6s}
+.orb-4{width:280px;height:280px;background:#ddd6fe;top:55%;left:8%;animation:fl 12s ease-in-out infinite reverse;animation-delay:-2s;opacity:.35}
+@keyframes fl{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-30px,40px) scale(.95)}}
+.dot-grid{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4;background-image:radial-gradient(circle,#a78bfa 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse 70% 55% at 50% 40%,#000 25%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 40%,#000 25%,transparent 75%)}
+.container,.main-content,.calculator-wrapper,.calculator-container{position:relative;z-index:1;max-width:980px;margin:0 auto}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:9999px;background:rgba(255,255,255,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(167,139,250,.3);box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:18px}
+.pill .dot{position:relative;width:8px;height:8px;flex-shrink:0}
+.pill .dot::before{content:'';position:absolute;inset:0;border-radius:50%;background:#8b5cf6;animation:ping 1.8s cubic-bezier(0,0,0.2,1) infinite}
+.pill .dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:#8b5cf6}
+@keyframes ping{75%,100%{transform:scale(2);opacity:0}}
+.pill .text{font-size:12px;font-weight:700;color:#6d28d9;text-transform:uppercase;letter-spacing:.6px}
+h1,h2.title{font-family:'Plus Jakarta Sans','Inter',sans-serif;color:#1e293b;font-weight:800;letter-spacing:-.02em}
+header{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(167,139,250,.18)!important;border-radius:20px!important;box-shadow:0 8px 32px rgba(139,92,246,.08)!important;color:#1e293b!important;position:relative;z-index:1;padding:28px 24px!important;margin-bottom:20px!important}
+header h1,header h1 i,header h1 small{color:#1e293b!important;background:none!important;-webkit-text-fill-color:#1e293b!important}
+header h1 .brand,header h1 span.brand,header h1 b{background:linear-gradient(135deg,#8b5cf6 0%,#d946ef 50%,#6366f1 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+header p,header .subtitle{color:#64748b!important}
+header .year-badge,header .current-data-badge,header .min-wage-info{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(217,70,239,.1))!important;color:#6d28d9!important;border:1px solid rgba(139,92,246,.2)}
+.card,.calculator-card,.result-card,.input-section,.results-section,.summary-section,.sub-section,.info-card{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(167,139,250,.18)!important;border-radius:20px!important;box-shadow:0 8px 32px rgba(139,92,246,.08),0 0 0 1px rgba(255,255,255,.5) inset!important;padding:22px!important;margin-bottom:20px!important;color:#1e293b}
+.card-header,.card-header-flex,.sub-card-header{background:transparent!important;border-bottom:1.5px solid rgba(167,139,250,.2)!important;padding:0 0 14px!important;margin-bottom:16px!important}
+.card-header h2,.card-header-flex h2,.sub-card-header h4{color:#1e293b!important;font-family:'Plus Jakarta Sans','Inter',sans-serif!important;font-weight:700!important}
+.card-header h2 i,.card-header-flex h2 i,.sub-card-header i{color:#8b5cf6!important}
+input[type="text"],input[type="number"],input[type="date"],input[type="email"],select,textarea{width:100%;padding:11px 14px!important;background:#fff!important;border:1.5px solid #e2e8f0!important;border-radius:10px!important;color:#0f172a!important;font-size:1rem!important;font-weight:600!important;transition:all .25s!important;font-family:inherit!important;box-shadow:none!important;outline:none!important}
+input[type="number"]{-moz-appearance:textfield}
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{border-color:#8b5cf6!important;box-shadow:0 0 0 3px rgba(139,92,246,.15)!important;background:#fff!important}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;padding-right:36px!important}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.4) sepia(1) saturate(5) hue-rotate(220deg);cursor:pointer}
+label,.form-label{display:block;margin-bottom:8px;font-weight:600;color:#475569!important;font-size:.9rem!important}
+.input-group,.input-wrapper{position:relative;margin-bottom:14px}
+.input-with-icon i,.input-icon,.icon-left{color:#8b5cf6!important;position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:2}
+.input-with-icon input,.input-with-icon select{padding-left:42px!important}
+.input-with-icon .tl-symbol,.input-with-icon .currency-symbol,.input-with-icon .unit{position:absolute;right:14px!important;left:auto!important;color:#8b5cf6!important;font-weight:600;transform:none!important;top:50%!important}
+button,.btn,.calculate-btn,.btn-calculate,.btn-recalculate,.btn-primary,.btn-danger,.reset-btn,.hesapla-button{background:linear-gradient(135deg,#8b5cf6 0%,#d946ef 50%,#6366f1 100%)!important;background-size:200% 200%!important;color:#fff!important;border:none!important;border-radius:14px!important;padding:14px 24px!important;font-size:1rem!important;font-weight:700!important;cursor:pointer!important;transition:all .3s!important;box-shadow:0 8px 22px rgba(139,92,246,.3)!important;font-family:inherit!important;letter-spacing:.2px!important;animation:gs 6s ease infinite}
+button:hover,.btn:hover,.calculate-btn:hover,.btn-calculate:hover{transform:translateY(-2px)!important;box-shadow:0 12px 28px rgba(139,92,246,.45)!important}
+button:active,.btn:active{transform:translateY(0)!important}
+@keyframes gs{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.btn-recalculate,.reset-btn,.btn-danger{background:rgba(255,255,255,.7)!important;color:#475569!important;box-shadow:0 2px 8px rgba(139,92,246,.05)!important;border:1.5px solid rgba(167,139,250,.2)!important;animation:none!important}
+.btn-recalculate:hover,.reset-btn:hover{background:#fff!important;color:#1e293b!important;border-color:rgba(139,92,246,.4)!important}
+.btn-sm{padding:6px 12px!important;font-size:.82rem!important;border-radius:8px!important}
+table{width:100%;border-collapse:collapse;margin-bottom:16px;background:transparent!important}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(167,139,250,.1);font-size:.9rem;color:#1e293b}
+th{background:rgba(139,92,246,.05)!important;font-weight:700;color:#1e293b!important;font-size:.78rem!important;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid rgba(167,139,250,.2)}
+tbody tr:nth-child(even){background:rgba(139,92,246,.02)!important}
+tfoot tr,tfoot td{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(217,70,239,.06))!important;font-weight:700!important;border-top:2px solid #8b5cf6!important}
+.result-item,.result-card,.result-highlight,.profit-item{background:rgba(255,255,255,.7)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid rgba(167,139,250,.15)!important;border-radius:14px!important;padding:14px 18px!important;margin-bottom:10px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px;transition:all .3s!important}
+.result-item:hover,.result-card:hover{transform:translateX(3px)!important;border-color:rgba(139,92,246,.4)!important;box-shadow:0 6px 16px rgba(139,92,246,.1)!important}
+.result-item .label,.result-item span:not(.value),.result-label{color:#64748b!important;font-weight:600!important;font-size:.88rem!important}
+.result-item .value,.result-value,.readonly-display,.card-value{font-family:'Plus Jakarta Sans','Inter',sans-serif!important;color:#1e293b!important;font-weight:800!important;font-size:1.1rem!important;text-align:right!important}
+.result-item .value.positive,.positive{color:#059669!important}
+.result-item .value.negative,.negative{color:#dc2626!important}
+.result-item.total,.result-item.highlight{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(217,70,239,.08))!important;border-color:rgba(139,92,246,.4)!important}
+.result-item.total .value{color:#6d28d9!important}
+.result-item.total{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;border-color:transparent!important}
+.result-item.total .label,.result-item.total .value{color:#fff!important}
+.result-highlight{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;border-color:transparent!important;flex-direction:column!important;text-align:center!important;padding:24px!important}
+.result-highlight h3,.result-highlight .amount{color:#fff!important}
+.result-highlight .amount{font-family:'Plus Jakarta Sans','Inter',sans-serif!important;font-size:clamp(1.8rem,5vw,2.6rem)!important;font-weight:900!important;background:none!important;-webkit-text-fill-color:#fff!important}
+.result-highlight p{color:rgba(255,255,255,.9)!important}
+.headline,.summary-box,.final-summary-box{background:linear-gradient(135deg,rgba(139,92,246,.06),rgba(217,70,239,.04))!important;border:1.5px solid rgba(139,92,246,.25)!important;border-radius:20px!important;padding:24px!important;margin-bottom:20px!important;position:relative;overflow:hidden;text-align:center}
+.headline::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#8b5cf6,#d946ef,#6366f6);background:linear-gradient(90deg,#8b5cf6,#d946ef,#6366f1)}
+.headline-value{font-family:'Plus Jakarta Sans','Inter',sans-serif!important;font-weight:900!important;background:linear-gradient(135deg,#8b5cf6,#d946ef,#6366f1)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;font-size:clamp(1.8rem,5vw,2.6rem)!important}
+.nav-tabs{background:rgba(255,255,255,.7)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(167,139,250,.18)!important;border-radius:16px!important;padding:6px!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin-bottom:20px!important;box-shadow:0 4px 14px rgba(139,92,246,.06)!important}
+.nav-tab{background:transparent!important;color:#475569!important;border:none!important;padding:10px 18px!important;border-radius:10px!important;font-weight:600!important;font-size:.9rem!important;cursor:pointer!important;transition:all .25s!important;box-shadow:none!important;animation:none!important;flex:1}
+.nav-tab:hover{background:rgba(139,92,246,.06)!important;color:#1e293b!important;transform:none!important;box-shadow:none!important}
+.nav-tab.active{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:#fff!important;box-shadow:0 4px 12px rgba(139,92,246,.35)!important}
+.slider{width:100%!important;height:8px!important;-webkit-appearance:none;appearance:none;background:linear-gradient(to right,#8b5cf6 0%,#d946ef 50%,#6366f1 100%)!important;border-radius:4px!important;outline:none!important;padding:0!important;border:none!important}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;background:#fff;border:3px solid #8b5cf6;border-radius:50%;cursor:pointer;box-shadow:0 4px 10px rgba(139,92,246,.3)}
+.slider::-moz-range-thumb{width:24px;height:24px;background:#fff;border:3px solid #8b5cf6;border-radius:50%;cursor:pointer;box-shadow:0 4px 10px rgba(139,92,246,.3)}
+.gender-selector{background:rgba(255,255,255,.7)!important;border:1.5px solid rgba(167,139,250,.2)!important;border-radius:14px!important;padding:4px!important}
+.gender-option{color:#475569!important;padding:12px!important;font-weight:600!important}
+.gender-option.active{color:#fff!important;background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;border-radius:10px!important}
+.gender-bg{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important}
+.checkbox-wrapper{background:rgba(255,255,255,.6)!important;border:1.5px solid rgba(167,139,250,.15)!important;border-radius:12px!important;padding:12px 16px!important;display:flex!important;align-items:center!important;gap:10px!important}
+.checkbox-wrapper input[type="checkbox"]{accent-color:#8b5cf6;width:20px;height:20px}
+.info-box,.disclaimer,.min-wage-info{background:linear-gradient(135deg,rgba(59,130,246,.06),rgba(99,102,241,.04))!important;border:1.5px solid rgba(59,130,246,.2)!important;border-radius:14px!important;padding:14px 18px!important;color:#1e40af!important;font-size:.88rem!important;line-height:1.5!important}
+.disclaimer{background:linear-gradient(135deg,rgba(245,158,11,.06),rgba(251,191,36,.04))!important;border-color:rgba(245,158,11,.2)!important;color:#92400e!important}
+.empty-state{text-align:center;padding:40px 20px;background:rgba(255,255,255,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px dashed rgba(167,139,250,.35);border-radius:20px;margin-top:24px;animation:su .5s cubic-bezier(.16,1,.3,1)}
+.empty-state .ic{font-size:2.4rem;margin-bottom:10px;display:inline-block;animation:bo 2.4s ease-in-out infinite}
+@keyframes bo{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.empty-state .t{font-family:'Plus Jakarta Sans','Inter',sans-serif;color:#1e293b;font-size:1.05rem;font-weight:700;margin-bottom:4px}
+.empty-state .s{color:#64748b;font-size:.88rem;max-width:420px;margin:0 auto}
+.empty-state.hidden{display:none}
+@keyframes su{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:su .5s cubic-bezier(.16,1,.3,1) backwards}
+footer,.footer{background:rgba(255,255,255,.6)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(167,139,250,.15)!important;border-radius:16px!important;padding:16px!important;text-align:center!important;color:#64748b!important;font-size:.85rem!important;margin-top:16px!important}
+.example-buttons,.nav-tabs[role="tablist"]{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important;gap:8px!important;margin-top:14px!important}
+.example-btn{background:rgba(255,255,255,.7)!important;color:#475569!important;border:1.5px solid rgba(167,139,250,.2)!important;border-radius:10px!important;padding:10px 14px!important;font-weight:600!important;font-size:.85rem!important;cursor:pointer!important;transition:all .25s!important;box-shadow:none!important;animation:none!important;text-align:center}
+.example-btn:hover{background:#fff!important;color:#1e293b!important;border-color:rgba(139,92,246,.4)!important;transform:translateY(-1px)!important}
+.salary-section,.form-section,.sub-section{background:rgba(255,255,255,.6)!important;border:1.5px solid rgba(167,139,250,.15)!important;border-radius:14px!important;padding:16px!important;margin-top:12px!important}
+.progress-track{background:#e2e8f0!important;border-radius:10px!important;height:10px!important;overflow:hidden!important}
+.progress-fill{background:linear-gradient(90deg,#8b5cf6,#d946ef)!important;border-radius:10px!important;height:100%!important;transition:width .8s ease!important}
+.loader i{color:#8b5cf6!important}
+.headline-label,.card-title,.section-title,h1{color:#1e293b!important}
+h1 .brand,h1 span.brand,header h1 span.brand,header .brand{background:linear-gradient(135deg,#8b5cf6 0%,#d946ef 50%,#6366f1 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+input[placeholder]{color:#94a3b8!important;font-weight:400!important}
+.value-badge{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(217,70,239,.1))!important;color:#6d28d9!important;padding:4px 10px!important;border-radius:20px!important;font-size:.9rem!important;font-weight:700!important;border:1px solid rgba(139,92,246,.2)!important}
+@media(max-width:600px){.input-grid{grid-template-columns:1fr!important}.result-grid{grid-template-columns:1fr!important}}
+
+
+/* === TITLE GRADIENT KOYU ARKA PLAN === */
+.header,.page-header,.page-title-area{position:relative;z-index:2}
+.header::after,.page-header::after,.page-title-area::after{
+  content:'';position:absolute;inset:-20px -40px;z-index:-1;
+  background:linear-gradient(135deg,rgba(139,92,246,.12) 0%,rgba(217,70,239,.08) 50%,rgba(99,102,241,.10) 100%);
+  border-radius:32px;filter:blur(40px);opacity:.9
+}
+h1,h1.brand-title,h1 .brand{
+  text-shadow:0 2px 20px rgba(139,92,246,.15)!important;
+}
+h1 .brand,h1 span.brand,h1 b.brand{
+  background:linear-gradient(135deg,#7c3aed 0%,#c026d3 35%,#4f46e5 70%,#7c3aed 100%)!important;
+  background-size:200% 200%!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  animation:gradShift 8s ease infinite;
+  filter:drop-shadow(0 4px 12px rgba(139,92,246,.25));
+  font-weight:900!important
+}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* === EMPTY STATE BAŞLANGIÇTA GİZLİ === */
+.empty-state[id^="fcalcEmpty"]{display:none!important}
+
+/* === NUMBER INPUT FOCUS OTOMATİK SEÇ === */
+input[type="number"]{transition:all .25s}
+
+</style>
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div></div><div class="dot-grid" aria-hidden="true"></div>
+
+<div class="container">
+  <h2>🏦 Gelişmiş Kredi Hesaplama (2026)</h2>
+  
+  <form id="loanForm">
+    <label style="display:block; margin-bottom:8px; font-weight:600; color:var(--muted); font-size:14px;">Kredi Türü</label>
+    <div class="radio-group">
+      <label class="radio-card"><input type="radio" name="krediTuru" value="ihtiyac" checked onchange="updateTaxInfo()"> İhtiyaç</label>
+      <label class="radio-card"><input type="radio" name="krediTuru" value="tasit" onchange="updateTaxInfo()"> Taşıt</label>
+      <label class="radio-card"><input type="radio" name="krediTuru" value="konut" onchange="updateTaxInfo()"> Konut</label>
+      <label class="radio-card"><input type="radio" name="krediTuru" value="ticari" onchange="updateTaxInfo()"> Ticari</label>
+    </div>
+    
+    <div id="taxInfo" class="tax-info">
+      <strong>Uygulanacak Vergiler (İhtiyaç):</strong><br>
+      KKDF: %15 | BSMV: %15 (Faiz tutarı üzerinden)
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="amount">Kredi Tutarı (₺)</label>
+        <input type="text" id="amount" placeholder="Örn: 100000" min="1000" step="1000" required inputmode="decimal">
+      </div>
+      <div class="form-group">
+        <label for="rate">Aylık Faiz Oranı (%)</label>
+        <input type="number" id="rate" placeholder="Örn: 3.8" min="0.01" step="0.01" required inputmode="decimal">
+      </div>
+      <div class="form-group">
+        <label for="months">Vade (Ay)</label>
+        <input type="number" id="months" placeholder="Örn: 24" min="1" max="120" step="1" required inputmode="numeric">
+      </div>
+    </div>
+    
+    <!-- Ek Maliyetler - Checkbox'suz, otomatik hesaplama -->
+    <div class="extra-costs">
+      <h4>📋 Ek Maliyetler</h4>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="dosyaUcreti">Dosya Masrafı (₺)</label>
+          <input type="number" id="dosyaUcreti" placeholder="Örn: 575" min="0" step="1" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label for="hayatUcreti">Hayat Sigortası (₺)</label>
+          <input type="number" id="hayatUcreti" placeholder="Örn: 800" min="0" step="1" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label for="daskUcreti">DASK (₺)</label>
+          <input type="number" id="daskUcreti" placeholder="Örn: 350" min="0" step="1" inputmode="decimal">
+        </div>
+      </div>
+      <small style="color:var(--muted); display:block; margin-top:8px;">💡 Rakam girilen maliyetler otomatik olarak toplam tutara eklenir. Boş bırakırsanız eklenmez.</small>
+    </div>
+    
+    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 12px; font-size: 16px;">🔢 Hesapla</button>
+  </form>
+
+  <div class="empty-state" id="fcalcEmpty_1781761492063"><div class="ic">💡</div><p class="t">Değerleri girin, sonuçlar burada görünsün</p><p class="s">Alanları doldurduktan sonra sonuçlar hesaplanır.</p></div>
+<div class="results" id="results">
+    <div class="summary">
+      <div class="summary-item"><h4>Aylık Taksit</h4><p id="monthlyPayment">-</p></div>
+      <div class="summary-item"><h4>Toplam Ödeme</h4><p id="totalPayment">-</p></div>
+      <div class="summary-item"><h4>Toplam Faiz</h4><p id="totalInterest">-</p></div>
+      <div class="summary-item warning"><h4>KKDF</h4><p id="totalKKDF">-</p></div>
+      <div class="summary-item warning"><h4>BSMV</h4><p id="totalBSMV">-</p></div>
+      <div class="summary-item"><h4>Dosya Masrafı</h4><p id="dosyaTotal">-</p></div>
+      <div class="summary-item"><h4>Sigorta+DASK</h4><p id="insurancesTotal">-</p></div>
+      <div class="summary-item danger"><h4>TOPLAM MALİYET</h4><p id="totalCost">-</p></div>
+    </div>
+
+    <div class="early-payment-section">
+      <h4>🎯 Erken Ödeme Simülasyonu</h4>
+      <div class="form-grid">
+        <div class="form-group"><label for="earlyMonth">Kaçıncı Ay?</label><input type="number" id="earlyMonth" placeholder="Örn: 6" min="1" max="120" inputmode="numeric"></div>
+        <div class="form-group"><label for="earlyAmount">Tutar (₺)</label><input type="number" id="earlyAmount" placeholder="Örn: 10000" min="1000" step="1000" inputmode="decimal"></div>
+      </div>
+      <button type="button" class="btn-warning" onclick="calculateEarlyPayment()" style="width:100%; margin-top:10px;">Erken Ödemeyi Hesapla</button>
+      <div id="earlyPaymentResult" style="margin-top: 14px; display: none;">
+        <div class="summary" style="margin-top: 14px;">
+          <div class="summary-item success"><h4>Tasarruf</h4><p id="savedTotal">-</p></div>
+          <div class="summary-item"><h4>Yeni Bitiş</h4><p id="newEndDate">-</p></div>
+          <div class="summary-item"><h4>Kalan Vade</h4><p id="newMonths">-</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button class="btn-success" onclick="exportToPDF()">📄 PDF İndir</button>
+      <button class="btn-success" onclick="exportToExcel()">📊 Excel İndir</button>
+      <button class="btn-secondary" onclick="exportToCSV()">📋 CSV İndir</button>
+    </div>
+
+    <h3>📅 Ödeme Planı</h3>
+    <div class="table-wrapper">
+      <table id="paymentTable">
+        <thead><tr><th>Ay</th><th>Taksit</th><th>Anapara</th><th>Faiz</th><th>KKDF</th><th>BSMV</th><th>Kalan</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="comparison-toggle"><button class="btn-primary" onclick="toggleBankComparison()" style="width:100%;">🏦 Banka Karşılaştırması</button></div>
+
+    <div class="bank-comparison" id="bankComparison" style="display: none;">
+      <h3>📊 Banka Faiz Karşılaştırması</h3>
+      <p style="margin-bottom: 10px; color: var(--muted); font-size:13px;">Banka adı ve <strong>aylık faiz</strong> girerek karşılaştırın.</p>
+      <div id="bankInputs" class="bank-inputs"></div>
+      <button type="button" class="btn-secondary" onclick="addBankRow()" style="width:100%; margin-bottom:8px;">+ Banka Ekle</button>
+      <button type="button" class="btn-primary" onclick="calculateBankComparison()" style="width:100%;">Karşılaştır</button>
+      <div id="bankResultTable" style="margin-top: 16px;"></div>
+    </div>
+
+    <div class="note">
+      ⚠️ Hesaplama <strong>banka yöntemi</strong> ile yapılır. Faiz+vergiler taksitten düşülür, kalan anaparadan kesilir. 
+      2026 vergileri: İhtiyaç/Taşıt: %15 KKDF+%15 BSMV | Konut: Muaf | Ticari: %0 KKDF+%5 BSMV.
+    </div>
+  </div>
+</div>
+
+<script>
+  const formatTRY = (num) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2 }).format(num || 0);
+  const fixTurkish = (str) => str.replace(/İ/g,'I').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/Ş/g,'S').replace(/Ğ/g,'G').replace(/Ü/g,'U').replace(/Ö/g,'O').replace(/Ç/g,'C');
+
+  const taxRules = {
+    'ihtiyac': { kkdf: 15, bsmv: 15, label: 'İhtiyaç' },
+    'tasit':   { kkdf: 15, bsmv: 15, label: 'Taşıt' },
+    'konut':   { kkdf: 0,  bsmv: 0,  label: 'Konut' },
+    'ticari':  { kkdf: 0,  bsmv: 5,  label: 'Ticari' }
+  };
+
+  let currentCalculation = {};
+
+  function getSelectedType() { return document.querySelector('input[name="krediTuru"]:checked').value; }
+
+  function updateTaxInfo() {
+    const type = getSelectedType();
+    const rule = taxRules[type];
+    document.getElementById('taxInfo').innerHTML = `
+      <strong>Uygulanacak Vergiler (${rule.label}):</strong><br>
+      KKDF: %${rule.kkdf} | BSMV: %${rule.bsmv} (Faiz üzerinden)<br>
+      ${type === 'konut' ? '<small>📌 Konut kredileri vergiden muaftır.</small>' : ''}
+    `;
+  }
+
+  // Kredi tutarı formatlama (binlik ayracı)
+  const amountInput = document.getElementById('amount');
+  amountInput.addEventListener('input', function(e) {
+    let v = this.value.replace(/\D/g, '');
+    this.value = v ? Number(v).toLocaleString('tr-TR') : '';
+  });
+
+  document.getElementById('loanForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    calculateLoan();
+  });
+
+  function calculateLoan() {
+    // Sayısal değerleri al (binlik ayracını temizle)
+    const amount = parseFloat(document.getElementById('amount').value.replace(/\./g, '').replace(',', '.'));
+    const monthlyRatePercent = parseFloat(document.getElementById('rate').value);
+    const months = parseInt(document.getElementById('months').value);
+    const krediTuru = getSelectedType();
+    const rule = taxRules[krediTuru];
+    
+    // Ek maliyetler - checkbox yok, doğrudan değer oku (boşsa 0)
+    const dosyaUcreti = parseFloat(document.getElementById('dosyaUcreti').value) || 0;
+    const hayatUcreti = parseFloat(document.getElementById('hayatUcreti').value) || 0;
+    const daskUcreti = parseFloat(document.getElementById('daskUcreti').value) || 0;
+
+    if (isNaN(amount) || isNaN(monthlyRatePercent) || isNaN(months) || amount <= 0 || monthlyRatePercent <= 0 || months <= 0) {
+      alert('Lütfen geçerli değerler giriniz.'); return;
+    }
+
+    const nominalRate = monthlyRatePercent / 100;
+    // Efektif faiz (vergi dahil)
+    let effectiveRate = nominalRate;
+    if (krediTuru !== 'konut') {
+      effectiveRate = nominalRate * (1 + rule.kkdf/100 + rule.bsmv/100);
+    }
+    
+    // Aylık taksit hesabı
+    const baseMonthlyPayment = (amount * effectiveRate * Math.pow(1 + effectiveRate, months)) / (Math.pow(1 + effectiveRate, months) - 1);
+    
+    // Ödeme planı oluşturma
+    let totalInterest = 0, totalKKDF = 0, totalBSMV = 0;
+    let remaining = amount;
+    const schedule = [];
+
+    for (let i = 1; i <= months; i++) {
+      const interestPart = remaining * nominalRate;
+      const kkdfPart = interestPart * (rule.kkdf / 100);
+      const bsmvPart = interestPart * (rule.bsmv / 100);
+      let principalPart = baseMonthlyPayment - interestPart - kkdfPart - bsmvPart;
+      
+      // Son taksitte kalan borcu sıfırla
+      if (i === months) {
+        principalPart = remaining;
+        remaining = 0;
+      } else {
+        remaining -= principalPart;
+      }
+      if (remaining < 0.01) remaining = 0;
+      
+      totalInterest += interestPart;
+      totalKKDF += kkdfPart;
+      totalBSMV += bsmvPart;
+      
+      schedule.push({ 
+        month: i, 
+        payment: baseMonthlyPayment, 
+        principal: principalPart, 
+        interest: interestPart, 
+        kkdf: kkdfPart, 
+        bsmv: bsmvPart, 
+        remaining: remaining 
+      });
+    }
+
+    const totalPayment = baseMonthlyPayment * months;
+    // Toplam maliyet: taksitler + ek maliyetler (sadece girilenler)
+    const totalCost = totalPayment + dosyaUcreti + hayatUcreti + daskUcreti;
+
+    currentCalculation = {
+      krediTuru, rule, amount, monthlyRatePercent, months, 
+      baseMonthlyPayment, totalPayment, totalInterest, 
+      totalKKDF, totalBSMV, 
+      dosyaTotal: dosyaUcreti, 
+      hayatUcreti, daskUcreti, 
+      totalCost, schedule
+    };
+
+    displayResults();
+    document.getElementById('results').classList.add('active');
+    // Mobilde sonuçlara kaydır
+    if (window.innerWidth < 768) {
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  function displayResults() {
+    const c = currentCalculation;
+    document.getElementById('monthlyPayment').textContent = formatTRY(c.baseMonthlyPayment);
+    document.getElementById('totalPayment').textContent = formatTRY(c.totalPayment);
+    document.getElementById('totalInterest').textContent = formatTRY(c.totalInterest);
+    document.getElementById('totalKKDF').textContent = formatTRY(c.totalKKDF);
+    document.getElementById('totalBSMV').textContent = formatTRY(c.totalBSMV);
+    document.getElementById('dosyaTotal').textContent = formatTRY(c.dosyaTotal);
+    document.getElementById('insurancesTotal').textContent = formatTRY(c.hayatUcreti + c.daskUcreti);
+    document.getElementById('totalCost').textContent = formatTRY(c.totalCost);
+
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    c.schedule.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${row.month}</td><td>${formatTRY(row.payment)}</td><td>${formatTRY(row.principal)}</td><td>${formatTRY(row.interest)}</td><td>${formatTRY(row.kkdf)}</td><td>${formatTRY(row.bsmv)}</td><td>${formatTRY(row.remaining)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function calculateEarlyPayment() {
+    const earlyMonth = parseInt(document.getElementById('earlyMonth').value);
+    const earlyAmount = parseFloat(document.getElementById('earlyAmount').value);
+    if (!earlyMonth || !earlyAmount || earlyMonth <= 0 || earlyAmount <= 0) { alert('Geçerli değer giriniz.'); return; }
+    if (earlyMonth >= currentCalculation.months) { alert('Erken ödeme ayı vadedan küçük olmalıdır.'); return; }
+
+    const c = currentCalculation;
+    const nominalRate = c.monthlyRatePercent / 100;
+    let remaining = c.amount, totalInterestOriginal = 0, totalInterestNew = 0, month = 0, earlyApplied = false;
+
+    while (remaining > 0.01 && month < c.months * 2) {
+      month++;
+      const interestPart = remaining * nominalRate;
+      const kkdfPart = interestPart * (c.rule.kkdf / 100);
+      const bsmvPart = interestPart * (c.rule.bsmv / 100);
+      let principalPart = c.baseMonthlyPayment - interestPart - kkdfPart - bsmvPart;
+
+      if (!earlyApplied && month >= earlyMonth) {
+        if (remaining <= earlyAmount) { remaining = 0; earlyApplied = true; break; }
+        else { remaining -= earlyAmount; earlyApplied = true; }
+      }
+      if (month <= c.months) totalInterestOriginal += interestPart;
+      if (earlyApplied || month > c.months) totalInterestNew += interestPart;
+      if (month === c.months && !earlyApplied) { principalPart = remaining; remaining = 0; }
+      else remaining -= principalPart;
+      if (remaining < 0.01) remaining = 0;
+    }
+
+    const savedInterest = totalInterestOriginal - totalInterestNew;
+    const savedTax = savedInterest * (c.rule.kkdf + c.rule.bsmv) / 100;
+    document.getElementById('savedTotal').textContent = formatTRY(savedInterest + savedTax);
+    document.getElementById('newEndDate').textContent = `${month} ay`;
+    document.getElementById('newMonths').textContent = `${Math.max(0, c.months - month)} ay erken`;
+    document.getElementById('earlyPaymentResult').style.display = 'block';
+  }
+
+  function toggleBankComparison() {
+    const div = document.getElementById('bankComparison');
+    if (div.style.display === 'none') { 
+      div.style.display = 'block'; 
+      if(!document.getElementById('bankInputs').children.length) {
+        addBankRow('Banka A', 2.50); 
+        addBankRow('Banka B', 3.00); 
+        addBankRow('Banka C', 3.25);
+      }
+    } else div.style.display = 'none';
+  }
+
+  function addBankRow(name = '', rate = '') {
+    const container = document.getElementById('bankInputs');
+    const row = document.createElement('div');
+    row.className = 'bank-row';
+    row.innerHTML = `
+      <input type="text" placeholder="Banka Adı" class="bank-name" value="0" inputmode="text">
+      <input type="number" placeholder="Faiz %" class="bank-rate" value="0" step="0.01" min="0.01" inputmode="decimal">
+      <button type="button" class="btn-danger" onclick="this.parentElement.remove()">✕</button>
+    `;
+    container.appendChild(row);
+  }
+
+  function calculateBankComparison() {
+    const rows = document.querySelectorAll('#bankInputs .bank-row');
+    const banks = [];
+    rows.forEach(row => {
+      const name = row.querySelector('.bank-name').value.trim();
+      const rate = parseFloat(row.querySelector('.bank-rate').value);
+      if (name && rate > 0) banks.push({ name, rate });
+    });
+    if (banks.length === 0) { alert('Lütfen en az bir banka ekleyin.'); return; }
+
+    const c = currentCalculation;
+    const resDiv = document.getElementById('bankResultTable');
+    resDiv.innerHTML = '';
+    let bestCost = Infinity, bestBank = '';
+    
+    const currentEffective = c.monthlyRatePercent/100 * (c.krediTuru !== 'konut' ? (1 + c.rule.kkdf/100 + c.rule.bsmv/100) : 1);
+    const baseCost = ((c.amount * currentEffective * Math.pow(1+currentEffective, c.months)) / (Math.pow(1+currentEffective, c.months)-1)) * c.months;
+    
+    let table = `<div class="table-wrapper"><table id="bankCompRes"><thead><tr><th>Banka</th><th>Aylık Faiz</th><th>Taksit</th><th>Top. Faiz</th><th>Top. Maliyet</th><th>Fark</th></tr></thead><tbody>`;
+    
+    banks.forEach(bank => {
+      let mr = bank.rate / 100;
+      if (c.krediTuru !== 'konut') mr = mr * (1 + c.rule.kkdf/100 + c.rule.bsmv/100);
+      const mp = (c.amount * mr * Math.pow(1 + mr, c.months)) / (Math.pow(1 + mr, c.months) - 1);
+      const tp = mp * c.months, ti = tp - c.amount;
+      const tc = tp; 
+      
+      if (tc < bestCost) { bestCost = tc; bestBank = bank.name; }
+      const diff = tc - baseCost;
+      const cls = diff < 0 ? 'style="color:var(--success);font-weight:600"' : diff > 0 ? 'style="color:var(--danger)"' : '';
+      const txt = diff < 0 ? `${formatTRY(Math.abs(diff))} ucuz` : diff > 0 ? `${formatTRY(diff)} pahalı` : 'Aynı';
+      
+      table += `<tr${bank.name === bestBank ? ' class="best-rate"' : ''}><td>${bank.name}</td><td>%${bank.rate.toFixed(2)}</td><td>${formatTRY(mp)}</td><td>${formatTRY(ti)}</td><td>${formatTRY(tc)}</td><td ${cls}>${txt}</td></tr>`;
+    });
+    table += `</tbody></table></div>`;
+    resDiv.innerHTML = table;
+  }
+
+  function exportToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const c = currentCalculation;
+    const methodText = 'Banka Yontemi (Vergi Dahil)';
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(16);
+    doc.setTextColor(0, 86, 179);
+    doc.text(fixTurkish(`Kredi Raporu (${fixTurkish(c.rule.label)})`), 14, 20);
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    doc.text(fixTurkish(`Yontem: ${methodText} | Tarih: ${new Date().toLocaleDateString('tr-TR')}`), 14, 28);
+    doc.setTextColor(0, 0, 0);
+
+    doc.autoTable({
+      startY: 35,
+      head: [[fixTurkish('Kalem'), fixTurkish('Tutar / Oran')]],
+      body: [
+        [fixTurkish('Kredi Tutari'), formatTRY(c.amount)],
+        [fixTurkish('Aylik Nominal Faiz'), '%' + c.monthlyRatePercent.toFixed(2)],
+        [fixTurkish('Etkin Aylik Faiz'), '%' + (c.monthlyRatePercent * (1 + c.rule.kkdf/100 + c.rule.bsmv/100)).toFixed(2)],
+        [fixTurkish('Vade'), c.months + ' ay'],
+        [fixTurkish('Aylik Taksit'), formatTRY(c.baseMonthlyPayment)],
+        [fixTurkish('Toplam Odeme'), formatTRY(c.totalPayment)],
+        [fixTurkish('Toplam Faiz'), formatTRY(c.totalInterest)],
+        [fixTurkish('KKDF'), formatTRY(c.totalKKDF)],
+        [fixTurkish('BSMV'), formatTRY(c.totalBSMV)],
+        [fixTurkish('Dosya Masrafı'), formatTRY(c.dosyaTotal)],
+        [fixTurkish('Sigorta + DASK'), formatTRY(c.hayatUcreti + c.daskUcreti)],
+        [fixTurkish('TOPLAM MALIYET'), formatTRY(c.totalCost)]
+      ],
+      theme: 'striped',
+      headStyles: { fillColor: [0, 86, 179], fontSize: 10 },
+      bodyStyles: { fontSize: 9 },
+      margin: { left: 14, right: 14 }
+    });
+
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 10,
+      head: [[fixTurkish('Ay'), fixTurkish('Taksit'), fixTurkish('Ana Para'), fixTurkish('Faiz'), fixTurkish('KKDF'), fixTurkish('BSMV'), fixTurkish('Kalan')]],
+      body: c.schedule.map(r => [r.month, formatTRY(r.payment), formatTRY(r.principal), formatTRY(r.interest), formatTRY(r.kkdf), formatTRY(r.bsmv), formatTRY(r.remaining)]),
+      theme: 'grid',
+      headStyles: { fillColor: [0, 86, 179], fontSize: 9 },
+      bodyStyles: { fontSize: 8 },
+      margin: { left: 14, right: 14 },
+      didDrawPage: (data) => {
+        doc.setFontSize(8);
+        doc.text(fixTurkish(`Kredi Hesaplama Aracı | ${methodText}`), 14, doc.internal.pageSize.height - 10);
+      }
+    });
+    
+    doc.save(`kredi-raporu-${Date.now()}.pdf`);
+  }
+
+  function exportToExcel() {
+    const c = currentCalculation; const wb = XLSX.utils.book_new();
+    const sum = [['Kredi Raporu'],['Yontem', 'Banka Yontemi'],['Tur', fixTurkish(c.rule.label)],['Tutar', formatTRY(c.amount)],['Aylik Faiz', `%${c.monthlyRatePercent}`],['Vade', `${c.months} ay`],['Aylik Taksit', formatTRY(c.baseMonthlyPayment)],['Toplam Odeme', formatTRY(c.totalPayment)],['Toplam Faiz', formatTRY(c.totalInterest)],['KKDF', formatTRY(c.totalKKDF)],['BSMV', formatTRY(c.totalBSMV)],['Dosya Masrafı', formatTRY(c.dosyaTotal)],['Sigorta+DASK', formatTRY(c.hayatUcreti + c.daskUcreti)],['TOPLAM MALIYET', formatTRY(c.totalCost)]];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'Ozet');
+    const tbl = c.schedule.map(r=>({'Ay':r.month,'Taksit':r.payment,'Ana Para':r.principal,'Faiz':r.interest,'KKDF':r.kkdf,'BSMV':r.bsmv,'Kalan':r.remaining}));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tbl), 'Odeme Plani');
+    XLSX.writeFile(wb, 'kredi-hesaplama.xlsx');
+  }
+
+  function exportToCSV() {
+    const c = currentCalculation;
+    let csv = 'Ay,Taksit,Ana Para,Faiz,KKDF,BSMV,Kalan Borc\n';
+    c.schedule.forEach(r=> csv+=`${r.month},${r.payment.toFixed(2)},${r.principal.toFixed(2)},${r.interest.toFixed(2)},${r.kkdf.toFixed(2)},${r.bsmv.toFixed(2)},${r.remaining.toFixed(2)}\n`);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); a.download='kredi-plan.csv'; a.click();
+  }
+
+  // Sayfa yüklendiğinde
+  updateTaxInfo();
+  
+  // Mobilde input focus'ta zoom engelleme
+  document.addEventListener('touchstart', function(){}, true);
+</script>
+
+<script>
+var es = document.getElementById('fcalcEmpty_1781761492063');
+var allInputs = document.querySelectorAll('input[type=text], input[type=number], input[type=date], select');
+function hasAnyValue() {
+  return Array.from(allInputs).some(function(el) {
+    if (!el) return false;
+    var v = (el.value || '').trim();
+    if (!v) return false;
+    var n = parseFloat(v.toString().replace(/\./g, '').replace(',', '.'));
+    return !isNaN(n) && n > 0;
+  });
+}
+function toggleEmpty() { if (es) es.classList.toggle('hidden', hasAnyValue()); }
+allInputs.forEach(function(el) { el.addEventListener('input', toggleEmpty); el.addEventListener('change', toggleEmpty); });
+document.addEventListener('keypress', function(e) {
+  if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
+    var btn = document.querySelector('button[id*=calc], button[id*=hesapla], button.btn-calculate, button.calculate-btn, .btn-calculate');
+    if (btn) btn.click();
+  }
+});
+setTimeout(toggleEmpty, 200);
+</script>
+
+<script>
+(function(){
+  // Number inputlarda "0" değerini focus'ta otomatik seç
+  document.querySelectorAll('input[type="number"]').forEach(function(el){
+    el.addEventListener('focus', function(){
+      if (this.value === '0' || this.value === 0) { this.select(); }
+    });
+    el.addEventListener('blur', function(){
+      if (this.value === '' || this.value === null) { this.value = '0'; }
+    });
+  });
+  // Text inputlar için de (currency formatted): içi boşsa seç
+  document.querySelectorAll('input[type="text"]').forEach(function(el){
+    el.addEventListener('focus', function(){ if (this.value) this.select(); });
+  });
+})();
+</script>
+
+</body>
+</html>

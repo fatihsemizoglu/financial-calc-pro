@@ -1,0 +1,87 @@
+{
+  "name": "FinancialCalcPro - Profesyonel Finansal Hesaplama Platformu",
+  "short_name": "FinancialCalcPro",
+  "description": "Türkiye'nin en kapsamlı finansal hesaplama platformu. Kredi, faiz, KDV, maaş ve yatırım hesaplamalarını kolayca yapın.",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/?source=pwa",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "browser"],
+  "orientation": "portrait-primary",
+  "lang": "tr",
+  "dir": "ltr",
+  "background_color": "#ffffff",
+  "theme_color": "#7c3aed",
+  "categories": ["finance", "business", "productivity"],
+  "iarc_rating_id": "",
+  "edge_side_panel": { "preferred_width": 480 },
+  "launch_handler": { "client_mode": "auto" },
+  "handle_links": "preferred",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kredi Hesaplama",
+      "short_name": "Kredi",
+      "description": "Kredi faiz hesaplama aracı",
+      "url": "/hesaplama/kredi",
+      "icons": [{ "src": "/favicon.png", "sizes": "32x32" }]
+    },
+    {
+      "name": "KDV Hesaplama",
+      "short_name": "KDV",
+      "description": "KDV dahil/hariç hesaplama",
+      "url": "/hesaplama/kdv",
+      "icons": [{ "src": "/favicon.png", "sizes": "32x32" }]
+    },
+    {
+      "name": "Maaş Bordrosu Tara",
+      "short_name": "Bordro Tara",
+      "description": "Fotoğraftan bordro otomatik doldurma",
+      "url": "/?scan=payroll",
+      "icons": [{ "src": "/favicon.png", "sizes": "32x32" }]
+    }
+  ],
+  "share_target": {
+    "action": "/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "protocol_handlers": [],
+  "file_handlers": [
+    {
+      "action": "/?file=open",
+      "accept": {
+        "application/pdf": [".pdf"],
+        "image/*": [".jpg", ".jpeg", ".png", ".webp", ".heic"],
+        "application/xml": [".xml"],
+        "text/xml": [".xml"]
+      }
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

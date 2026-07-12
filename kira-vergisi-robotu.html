@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kira Vergisi Hesaplama 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(160deg, #f0f4f8 0%, #dce5ef 50%, #e8edf5 100%) !important;
+        min-height: 100vh;
+        padding: 28px 16px 40px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 28px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -30px -60px;
+        z-index: -1;
+        background: radial-gradient(
+          ellipse at 50% 0%,
+          rgba(15, 42, 84, 0.1) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          transparent 70%
+        );
+        border-radius: 40px;
+        filter: blur(50px);
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 18px;
+        border-radius: 100px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(15, 42, 84, 0.15);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        margin-bottom: 12px;
+        backdrop-filter: blur(4px);
+      }
+      .pill .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 10px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 2.5px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 6px;
+        font-size: clamp(1.8rem, 3.8vw, 2.4rem);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 60%, #1a6b3c 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.92rem;
+        max-width: 520px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.6;
+      }
+
+      .card {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border: 1px solid rgba(203, 213, 225, 0.6);
+        border-radius: 12px;
+        box-shadow:
+          0 1px 3px rgba(15, 42, 84, 0.04),
+          0 8px 24px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 16px;
+        overflow: hidden;
+        backdrop-filter: blur(2px);
+      }
+      .card-head {
+        background: linear-gradient(135deg, #0f2a54 0%, #1a3a6e 100%);
+        color: #fff;
+        padding: 14px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: 0.3px;
+      }
+      .card-head .head-title .ico {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+      }
+      .card-body {
+        padding: 24px;
+      }
+
+      .info-bar {
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        border: 1px solid #fde68a;
+        border-radius: 8px;
+        padding: 10px 16px;
+        margin-bottom: 20px;
+        font-size: 0.82rem;
+        color: #92400e;
+        line-height: 1.5;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .info-bar .ico {
+        flex-shrink: 0;
+        font-size: 1rem;
+        margin-top: 1px;
+      }
+      .info-bar strong {
+        color: #78350f;
+      }
+
+      .selector-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      @media (max-width: 500px) {
+        .selector-group {
+          grid-template-columns: 1fr;
+        }
+      }
+      .selector-group .sel-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
+        padding-left: 2px;
+      }
+      .account-selector {
+        display: flex;
+        gap: 3px;
+        background: #f1f5f9;
+        padding: 3px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+      }
+      .account-opt {
+        flex: 1;
+        padding: 9px 6px;
+        text-align: center;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.78rem;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        user-select: none;
+      }
+      .account-opt small {
+        display: block;
+        font-size: 0.55rem;
+        font-weight: 500;
+        color: #94a3b8;
+        text-transform: none;
+        letter-spacing: 0;
+        margin-top: 2px;
+      }
+      .account-opt.active {
+        background: #fff;
+        color: #0f2a54;
+        box-shadow: 0 1px 4px rgba(15, 42, 84, 0.12);
+        border: 1px solid rgba(15, 42, 84, 0.1);
+      }
+      .account-opt.active small {
+        color: #64748b;
+      }
+      .account-opt:hover:not(.active) {
+        color: #0f2a54;
+        background: rgba(255, 255, 255, 0.6);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 600px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .form-field {
+        margin-bottom: 0;
+      }
+      .form-field.full {
+        grid-column: 1 / -1;
+      }
+      .form-field label,
+      .form-field .field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .form-field label .ico,
+      .form-field .field .ico {
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 42, 84, 0.07);
+        border-radius: 6px;
+        font-size: 0.7rem;
+        flex-shrink: 0;
+      }
+      .form-field .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .form-field input,
+      .form-field select {
+        width: 100%;
+        padding: 11px 14px;
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 8px;
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #000 !important;
+        transition: all 0.2s ease;
+      }
+      .form-field input:hover,
+      .form-field select:hover {
+        border-color: #cbd5e1;
+      }
+      .form-field input:focus,
+      .form-field select:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.1);
+      }
+      .form-field input::placeholder {
+        color: #94a3b8;
+        font-weight: 500;
+      }
+      .form-field input::-webkit-outer-spin-button,
+      .form-field input::-webkit-inner-spin-button {
+        -webkit-appearance: auto;
+        appearance: auto;
+        margin: 0;
+        cursor: pointer;
+        opacity: 1;
+      }
+
+      #gercekGiderAlan {
+        margin-top: 16px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 18px;
+      }
+      #gercekGiderAlan .form-grid {
+        gap: 12px;
+      }
+      #gercekGiderAlan .gider-note {
+        font-size: 0.72rem;
+        color: #64748b;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #e2e8f0;
+        line-height: 1.4;
+      }
+
+      .btn-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 20px;
+      }
+      @media (max-width: 400px) {
+        .btn-row {
+          grid-template-columns: 1fr;
+        }
+      }
+      .btn-primary {
+        width: 100%;
+        padding: 14px 20px;
+        background: linear-gradient(135deg, #0f2a54 0%, #1a3a6e 100%);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 12px rgba(15, 42, 84, 0.2);
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(15, 42, 84, 0.25);
+      }
+      .btn-primary:active {
+        transform: translateY(1px);
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.15);
+      }
+      .btn-primary.green {
+        background: linear-gradient(135deg, #14532d 0%, #1a6b3c 100%);
+        box-shadow: 0 4px 12px rgba(20, 83, 45, 0.2);
+      }
+      .btn-primary.green:hover {
+        box-shadow: 0 6px 20px rgba(20, 83, 45, 0.25);
+      }
+      .btn-secondary {
+        width: 100%;
+        padding: 14px 20px;
+        background: #fff;
+        color: #64748b;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 8px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.88rem;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-secondary::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(15, 42, 84, 0.06);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.4s ease, height 0.4s ease;
+      }
+      .btn-secondary:hover {
+        border-color: #94a3b8;
+        background: #f8fafc;
+        color: #0f2a54;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(15, 42, 84, 0.1);
+      }
+      .btn-secondary:hover::before {
+        width: 300px;
+        height: 300px;
+      }
+      .btn-secondary:active {
+        transform: translateY(0px);
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.08);
+      }
+      .btn-secondary .btn-icon {
+        font-size: 1.2rem;
+        transition: transform 0.3s ease;
+      }
+      .btn-secondary:hover .btn-icon {
+        transform: rotate(-180deg);
+      }
+
+      @keyframes fadeSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeSlideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .empty-state {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 40px 24px;
+        background: #fffbeb;
+        border: 1px dashed #fde68a;
+        border-radius: 12px;
+        text-align: center;
+        animation: fadeSlideDown 0.35s ease;
+      }
+      .empty-state.hidden {
+        display: none !important;
+      }
+      .empty-state .ic {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 12px;
+        background: #fef3c7;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #d97706;
+      }
+      .empty-state .t {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        color: #78350f;
+        font-size: 1rem;
+        margin-bottom: 4px;
+      }
+      .empty-state .s {
+        color: #92400e;
+        font-size: 0.85rem;
+        max-width: 360px;
+        margin: 0 auto;
+        line-height: 1.5;
+      }
+
+      .results {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin: 0 auto;
+        animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .results.hidden {
+        display: none !important;
+      }
+      .result-head {
+        background: linear-gradient(135deg, #0d3d22 0%, #14532d 50%, #0f2a54 100%);
+        color: #fff;
+        padding: 18px 24px 16px;
+        text-align: center;
+        border-radius: 12px 12px 0 0;
+        position: relative;
+        overflow: hidden;
+      }
+      .result-head::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at 30% 50%,
+          rgba(255, 255, 255, 0.08) 0%,
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+      .result-head .result-icon {
+        display: block;
+        font-size: 1.5rem;
+        margin-bottom: 4px;
+        position: relative;
+      }
+      .result-head h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        position: relative;
+      }
+
+      .headline {
+        background: #fff;
+        border-left: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+        padding: 24px 20px 20px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .headline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #0f2a54, #14532d, #0f2a54);
+      }
+      .headline-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 6px;
+        position: relative;
+      }
+      .headline-value {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        font-weight: 900;
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 60%, #1a6b3c 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.1;
+        position: relative;
+        letter-spacing: -0.5px;
+      }
+      .headline-sub {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-top: 8px;
+        position: relative;
+      }
+      .headline-sub b {
+        color: #0f2a54;
+        font-weight: 800;
+      }
+
+      .section-label {
+        background: #f8fafc;
+        padding: 8px 20px;
+        border-left: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: #f1f5f9;
+        border-left: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+      }
+      .result-grid:last-of-type {
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .result-card {
+        background: #fff;
+        padding: 18px 14px 16px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 88px;
+        position: relative;
+        transition: background 0.2s;
+      }
+      .result-card:hover {
+        background: #fafbfc;
+        z-index: 1;
+      }
+      .result-card .rlabel {
+        font-size: 0.6rem;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .result-card .rlabel .r-icon {
+        font-size: 0.75rem;
+        line-height: 1;
+      }
+      .result-card .rvalue {
+        font-family: 'JetBrains Mono', 'Inter', monospace;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.3;
+      }
+      .result-card.highlight {
+        background: linear-gradient(135deg, rgba(20, 83, 45, 0.03), rgba(20, 83, 45, 0.06));
+        position: relative;
+      }
+      .result-card.highlight::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #4ade80, transparent);
+        opacity: 0.5;
+      }
+      .result-card.highlight:hover {
+        background: linear-gradient(135deg, rgba(20, 83, 45, 0.06), rgba(20, 83, 45, 0.1));
+      }
+      .result-card.highlight .rvalue {
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .result-card.negative .rvalue {
+        color: #dc2626;
+      }
+      .result-card.positive .rvalue {
+        color: #16a34a;
+      }
+
+      .print-area {
+        text-align: center;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-top: none;
+        padding: 14px 20px;
+        border-radius: 0 0 12px 12px;
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .print-area .btn-primary {
+        margin-top: 0;
+        display: inline-flex;
+        padding: 10px 24px;
+        font-size: 0.82rem;
+        letter-spacing: 1px;
+      }
+      .btn-reset-result {
+        background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+        box-shadow: 0 4px 12px rgba(71, 85, 105, 0.2);
+      }
+      .btn-reset-result:hover {
+        box-shadow: 0 6px 20px rgba(71, 85, 105, 0.25);
+      }
+      .no-print {
+        display: block;
+      }
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+      }
+
+      .info-box {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin-top: 12px;
+        margin-left: auto;
+        margin-right: auto;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 14px 18px;
+        color: #475569;
+        font-size: 0.82rem;
+        line-height: 1.5;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .info-box .ico {
+        flex-shrink: 0;
+        font-size: 1rem;
+        margin-top: 1px;
+      }
+      .info-box strong {
+        color: #0f2a54;
+      }
+
+      input {
+        color: #000 !important;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .page-header {
+          display: none !important;
+        }
+        #emptyState {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+        .card,
+        .result-head,
+        .headline,
+        .result-grid,
+        .print-area {
+          break-inside: avoid;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ddd;
+        }
+        .print-area,
+        .no-print {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-header">
+      <div class="pill">
+        <span class="dot"></span><span class="text">Finans · Kira Vergisi</span>
+      </div>
+      <h1><span class="brand">Kira Vergisi</span> Robotu</h1>
+      <p class="subtitle">2026 yılı gelir vergisi tarifesine göre kira gelir vergisi hesaplama</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="head-title"><span class="ico">?</span>Kira Gelir Bilgileri</span>
+      </div>
+      <div class="card-body">
+        <form id="calcForm" autocomplete="off">
+          <div class="selector-group">
+            <div>
+              <div class="sel-label">Emlak Türü</div>
+              <div class="account-selector" id="emlakTuruSelector">
+                <div class="account-opt active" data-value="konut">
+                  <span>Konut (Mesken)</span><small>58.000 TL istisna</small>
+                </div>
+                <div class="account-opt" data-value="isyeri">
+                  <span>İşyeri (Ticari)</span><small>İstisna yok</small>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="sel-label">Gider Yöntemi</div>
+              <div class="account-selector" id="giderYontemSelector">
+                <div class="account-opt active" data-value="goturu">
+                  <span>Götürü (%15)</span><small>Sabit oran</small>
+                </div>
+                <div class="account-opt" data-value="gercek">
+                  <span>Gerçek Gider</span><small>Belgeli giderler</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field full">
+              <label class="field" for="yillikKira"
+                ><span class="ico">₺</span> Yıllık Kira Geliri (Brüt)</label
+              >
+              <div class="input-wrap">
+                <input type="text" id="yillikKira" placeholder="0,00" />
+              </div>
+            </div>
+          </div>
+
+          <div id="gercekGiderAlan" class="hidden">
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field" for="krediFaiz"
+                  ><span class="ico">?</span> Kredi Faizleri (Yıllık)</label
+                >
+                <div class="input-wrap">
+                  <input type="text" id="krediFaiz" placeholder="0,00" />
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="field" for="sigortaVergi"
+                  ><span class="ico">?</span> Sigorta + DASK + Emlak Vergisi</label
+                >
+                <div class="input-wrap">
+                  <input type="text" id="sigortaVergi" placeholder="0,00" />
+                </div>
+              </div>
+              <div class="form-field full">
+                <label class="field" for="tadilat"
+                  ><span class="ico">?</span> Tadilat / Onarım (Belgeli)</label
+                >
+                <div class="input-wrap">
+                  <input type="text" id="tadilat" placeholder="0,00" />
+                </div>
+              </div>
+            </div>
+            <div class="gider-note">
+              İktisap bedelinin %5'i gibi diğer giderler bu hesaplamaya dahil değildir.
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn-primary green" id="calcBtn">
+              <span>🔍</span> Hesapla
+            </button>
+            <button type="button" class="btn-secondary" id="btnReset">
+              <span>↺</span> <span class="btn-text">Sıfırla</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="ic">i</div>
+      <p class="t">Değerleri girin, sonuçlar burada görünsün</p>
+      <p class="s">
+        Yıllık kira geliri ve gider yöntemini seçtikten sonra "Hesapla" butonuna tıklayın.
+      </p>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div class="result-head">
+        <span class="result-icon">?</span>
+        <h2>Kira Gelir Vergisi Hesaplaması</h2>
+      </div>
+      <div class="headline">
+        <div class="headline-label">Ödenecek Kesin Vergi</div>
+        <div class="headline-value" id="resVergiHeadline">-</div>
+        <div class="headline-sub">Vergi Matrahı: <b id="resMatrahHeadline">-</b></div>
+      </div>
+      <div class="section-label">Gelir ve Kesintiler</div>
+      <div class="result-grid">
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">G</span> Yıllık Kira Geliri</div>
+          <div class="rvalue" id="resGelir">-</div>
+        </div>
+        <div class="result-card" id="resIstisnaCard">
+          <div class="rlabel">
+            <span class="r-icon">İ</span> <span id="resIstisnaLabel">Yasal İstisna</span>
+          </div>
+          <div class="rvalue" id="resIstisna">-</div>
+        </div>
+        <div class="result-card" id="resGiderCard">
+          <div class="rlabel">
+            <span class="r-icon">G</span> <span id="resGiderLabel">Gider</span>
+          </div>
+          <div class="rvalue" id="resGider">-</div>
+        </div>
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">M</span> Vergi Matrahı</div>
+          <div class="rvalue" id="resMatrah">-</div>
+        </div>
+      </div>
+      <div class="section-label">Vergi Sonucu</div>
+      <div class="result-grid">
+        <div class="result-card highlight">
+          <div class="rlabel"><span class="r-icon">V</span> Ödenecek Vergi</div>
+          <div class="rvalue" id="resVergi">-</div>
+        </div>
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">%</span> Efektif Vergi Oranı</div>
+          <div class="rvalue" id="resEfektifOran">-</div>
+        </div>
+      </div>
+      <div class="print-area">
+        <button class="btn-primary btn-reset-result no-print" id="btnResetResult" type="button">
+          <span>↺</span> Yeniden Hesapla
+        </button>
+        <button class="btn-primary green no-print" id="pdfBtn" type="button">PDF Olarak Kaydet</button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <span class="ico">?</span>
+      <span>
+        <strong>Uyarı:</strong>
+        <span id="uyariMetni">Bu robot <strong>konut (mesken)</strong> kira geliri içindir.</span>
+        Hesaplama 2026 gelir vergisi tarifesine göre yapılmıştır. Kesin sonuçlar için mali
+        müşavirinize danışın.
+      </span>
+    </div>
+
+    <script>
+      (function () {
+        var yillikKiraInput = document.getElementById('yillikKira');
+        var krediFaizInput = document.getElementById('krediFaiz');
+        var sigortaVergiInput = document.getElementById('sigortaVergi');
+        var tadilatInput = document.getElementById('tadilat');
+        var gercekGiderAlan = document.getElementById('gercekGiderAlan');
+        var emptyState = document.getElementById('emptyState');
+        var results = document.getElementById('results');
+
+        var resGelir = document.getElementById('resGelir');
+        var resIstisna = document.getElementById('resIstisna');
+        var resIstisnaLabel = document.getElementById('resIstisnaLabel');
+        var resIstisnaCard = document.getElementById('resIstisnaCard');
+        var resGider = document.getElementById('resGider');
+        var resGiderLabel = document.getElementById('resGiderLabel');
+        var resGiderCard = document.getElementById('resGiderCard');
+        var resMatrah = document.getElementById('resMatrah');
+        var resVergi = document.getElementById('resVergi');
+        var resVergiHeadline = document.getElementById('resVergiHeadline');
+        var resMatrahHeadline = document.getElementById('resMatrahHeadline');
+        var resEfektifOran = document.getElementById('resEfektifOran');
+        var uyariMetni = document.getElementById('uyariMetni');
+
+        var GOTURU_ORAN = 0.15;
+        var KONUT_ISTISNA = 58000;
+
+        var DILIMLER = [
+          { alt: 0, ust: 190000, oran: 0.15 },
+          { alt: 190000, ust: 400000, oran: 0.2 },
+          { alt: 400000, ust: 1000000, oran: 0.27 },
+          { alt: 1000000, ust: 5300000, oran: 0.35 },
+          { alt: 5300000, ust: Infinity, oran: 0.4 },
+        ];
+
+        var emlakTuru = 'konut';
+        var giderYontem = 'goturu';
+
+        function formatTL(num) {
+          if (!num && num !== 0) return '-';
+          return (
+            num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+            ' TL'
+          );
+        }
+
+        function parseTL(str) {
+          if (!str) return 0;
+          return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+        }
+
+        function setupCurrencyInput(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', function (e) {
+            var val = e.target.value.replace(/[^\d,]/g, '');
+            var parts = val.split(',');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            if (parts[1]) parts[1] = parts[1].substring(0, 2);
+            e.target.value = parts.join(',');
+          });
+          el.addEventListener('blur', function (e) {
+            if (!e.target.value) return;
+            if (!e.target.value.includes(',')) e.target.value += ',00';
+            else {
+              var w = e.target.value.split(',')[0],
+                d = e.target.value.split(',')[1];
+              e.target.value = w + ',' + (d + '00').substring(0, 2);
+            }
+          });
+          el.addEventListener('focus', function () {
+            this.select();
+          });
+        }
+
+        setupCurrencyInput('yillikKira');
+        setupCurrencyInput('krediFaiz');
+        setupCurrencyInput('sigortaVergi');
+        setupCurrencyInput('tadilat');
+
+        function setupSelector(containerId, callback) {
+          var container = document.getElementById(containerId);
+          var opts = container.querySelectorAll('.account-opt');
+          opts.forEach(function (el) {
+            el.addEventListener('click', function () {
+              opts.forEach(function (o) {
+                o.classList.remove('active');
+              });
+              this.classList.add('active');
+              callback(this.getAttribute('data-value'));
+            });
+          });
+        }
+
+        setupSelector('emlakTuruSelector', function (val) {
+          emlakTuru = val;
+        });
+
+        setupSelector('giderYontemSelector', function (val) {
+          giderYontem = val;
+          gercekGiderAlan.classList.toggle('hidden', giderYontem !== 'gercek');
+        });
+
+        function hesaplaVergi(matrah) {
+          if (matrah <= 0) return 0;
+          var kalan = matrah;
+          var toplam = 0;
+          var oncekiUst = 0;
+          for (var i = 0; i < DILIMLER.length; i++) {
+            var dilim = DILIMLER[i];
+            if (kalan <= 0) break;
+            var aralik = Math.min(kalan, dilim.ust - oncekiUst);
+            if (aralik > 0) {
+              toplam += aralik * dilim.oran;
+              kalan -= aralik;
+            }
+            oncekiUst = dilim.ust;
+          }
+          return toplam;
+        }
+
+        function hesapla() {
+          var gelir = parseTL(yillikKiraInput.value) || 0;
+          if (gelir < 0) gelir = 0;
+
+          if (emlakTuru === 'konut') {
+            uyariMetni.innerHTML = 'Bu robot <strong>konut (mesken)</strong> kira geliri içindir.';
+          } else {
+            uyariMetni.innerHTML =
+              'Bu robot <strong>işyeri (ticari)</strong> kira geliri içindir. 58.000 TL istisna <strong>uygulanmaz</strong>.';
+          }
+
+          if (gelir <= 0) {
+            emptyState.classList.remove('hidden');
+            results.classList.add('hidden');
+            return;
+          }
+
+          emptyState.classList.add('hidden');
+          results.classList.remove('hidden');
+          results.style.animation = 'none';
+          void results.offsetHeight;
+          results.style.animation = '';
+
+          var istisna = emlakTuru === 'konut' ? KONUT_ISTISNA : 0;
+
+          var gider = 0;
+          var giderAciklama = '';
+          if (giderYontem === 'goturu') {
+            var istisnaSonrasi = Math.max(0, gelir - istisna);
+            gider = istisnaSonrasi * GOTURU_ORAN;
+            giderAciklama = '%15 Götürü Gider';
+          } else {
+            var kredi = parseTL(krediFaizInput.value) || 0;
+            var sigorta = parseTL(sigortaVergiInput.value) || 0;
+            var tadilat = parseTL(tadilatInput.value) || 0;
+            gider = kredi + sigorta + tadilat;
+            giderAciklama = 'Gerçek Gider';
+          }
+
+          var matrah = gelir - istisna - gider;
+          if (matrah < 0) matrah = 0;
+
+          var vergi = hesaplaVergi(matrah);
+          var efektifOran = matrah > 0 ? (vergi / matrah) * 100 : 0;
+
+          resGelir.textContent = formatTL(gelir);
+
+          if (istisna === 0) {
+            resIstisnaLabel.textContent = 'İstisna (Uygulanmaz)';
+            resIstisna.textContent = '0 TL';
+            resIstisnaCard.classList.remove('negative');
+          } else {
+            resIstisnaLabel.textContent = 'Yasal İstisna';
+            resIstisna.textContent = '-' + formatTL(istisna);
+            resIstisnaCard.classList.add('negative');
+          }
+
+          resGiderLabel.textContent = giderAciklama;
+          resGider.textContent = '-' + formatTL(gider);
+          resGiderCard.classList.add('negative');
+
+          resMatrah.textContent = formatTL(matrah);
+          resMatrahHeadline.textContent = formatTL(matrah);
+          resVergi.textContent = formatTL(vergi);
+          resVergiHeadline.textContent = formatTL(vergi);
+          resEfektifOran.textContent =
+            efektifOran.toLocaleString('tr-TR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }) + '%';
+        }
+
+        var form = document.getElementById('calcForm');
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          hesapla();
+          var res = document.getElementById('results');
+          setTimeout(function () {
+            res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 50);
+        });
+
+        document.getElementById('btnReset').addEventListener('click', function () {
+          yillikKiraInput.value = '';
+          krediFaizInput.value = '';
+          sigortaVergiInput.value = '';
+          tadilatInput.value = '';
+          var emlakOpts = document.querySelectorAll('#emlakTuruSelector .account-opt');
+          emlakOpts.forEach(function (o) {
+            o.classList.remove('active');
+          });
+          emlakOpts[0].classList.add('active');
+          emlakTuru = 'konut';
+          var giderOpts = document.querySelectorAll('#giderYontemSelector .account-opt');
+          giderOpts.forEach(function (o) {
+            o.classList.remove('active');
+          });
+          giderOpts[0].classList.add('active');
+          giderYontem = 'goturu';
+          gercekGiderAlan.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          results.classList.add('hidden');
+          yillikKiraInput.focus();
+        });
+
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          if (results.classList.contains('hidden')) {
+            alert('Lütfen önce hesaplama yapın.');
+            return;
+          }
+          parent.postMessage({ type: 'print' }, '*');
+        });
+
+        document.getElementById('btnResetResult').addEventListener('click', function () {
+          // Formu sıfırla
+          yillikKiraInput.value = '';
+          krediFaizInput.value = '';
+          sigortaVergiInput.value = '';
+          tadilatInput.value = '';
+          var emlakOpts = document.querySelectorAll('#emlakTuruSelector .account-opt');
+          emlakOpts.forEach(function (o) {
+            o.classList.remove('active');
+          });
+          emlakOpts[0].classList.add('active');
+          emlakTuru = 'konut';
+          var giderOpts = document.querySelectorAll('#giderYontemSelector .account-opt');
+          giderOpts.forEach(function (o) {
+            o.classList.remove('active');
+          });
+          giderOpts[0].classList.add('active');
+          giderYontem = 'goturu';
+          gercekGiderAlan.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          results.classList.add('hidden');
+          // Forma scroll yap ve focus ver
+          document.querySelector('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(function() {
+            yillikKiraInput.focus();
+          }, 400);
+        });
+      })();
+    </script>
+  </body>
+</html>

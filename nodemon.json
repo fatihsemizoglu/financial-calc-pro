@@ -1,0 +1,22 @@
+{
+  "watch": ["server/**/*.ts", "server/**/*.js", "server/**/*.json"],
+  "ext": "ts,js,json",
+  "ignore": [
+    "server/**/*.d.ts",
+    "server/**/*.test.ts",
+    "server/**/*.spec.ts",
+    "server/node_modules/**",
+    "server/dist/**",
+    "server/.git/**"
+  ],
+  "execMap": {
+    "ts": "tsx"
+  },
+  "env": {
+    "NODE_ENV": "development"
+  },
+  "delay": "500",
+  "restartable": "rs",
+  "verbose": true,
+  "legacyWatch": false
+}

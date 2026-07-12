@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7194 Sayılı Kanun Akaryakıt Gider Hesaplama Aracı</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:transparent!important}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:linear-gradient(180deg,#f8fafc 0%,#ffffff 50%,#f5f3ff 100%)!important;min-height:100vh;padding:20px 16px!important;color:#1e293b;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45}
+.orb-1{width:420px;height:420px;background:#c4b5fd;top:-120px;left:-100px;animation:fl 14s ease-in-out infinite}
+.orb-2{width:380px;height:380px;background:#f0abfc;top:30%;right:-120px;animation:fl 16s ease-in-out infinite reverse;animation-delay:-3s}
+.orb-3{width:460px;height:460px;background:#a5b4fc;bottom:-180px;left:30%;animation:fl 18s ease-in-out infinite;animation-delay:-6s}
+.orb-4{width:280px;height:280px;background:#ddd6fe;top:55%;left:8%;animation:fl 12s ease-in-out infinite reverse;animation-delay:-2s;opacity:.35}
+@keyframes fl{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-30px,40px) scale(.95)}}
+.dot-grid{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4;background-image:radial-gradient(circle,#a78bfa 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse 70% 55% at 50% 40%,#000 25%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 40%,#000 25%,transparent 75%)}
+.container,.main-content,.calculator-wrapper,.calculator-container{position:relative;z-index:1;max-width:980px;margin:0 auto}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:9999px;background:rgba(255,255,255,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(167,139,250,.3);box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:18px}
+.pill .dot{position:relative;width:8px;height:8px;flex-shrink:0}
+.pill .dot::before{content:'';position:absolute;inset:0;border-radius:50%;background:#8b5cf6;animation:ping 1.8s cubic-bezier(0,0,0.2,1) infinite}
+.pill .dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:#8b5cf6}
+@keyframes ping{75%,100%{transform:scale(2);opacity:0}}
+.pill .text{font-size:12px;font-weight:700;color:#6d28d9;text-transform:uppercase;letter-spacing:.6px}
+h1,h2.title{font-family:'Plus Jakarta Sans','Inter',sans-serif;color:#1e293b;font-weight:800;letter-spacing:-.02em}
+header{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(167,139,250,.18)!important;border-radius:20px!important;box-shadow:0 8px 32px rgba(139,92,246,.08)!important;color:#1e293b!important;position:relative;z-index:1;padding:28px 24px!important;margin-bottom:20px!important}
+header h1,header h1 i,header h1 small{color:#1e293b!important;background:none!important;-webkit-text-fill-color:#1e293b!important}
+header h1 .brand,header h1 span.brand,header h1 b{background:linear-gradient(135deg,#8b5cf6 0%,#d946ef 50%,#6366f1 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+header p,header .subtitle{color:#64748b!important}
+header .year-badge,header .current-data-badge,header .min-wage-info{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(217,70,239,.1))!important;color:#6d28d9!important;border:1px solid rgba(139,92,246,.2)}
+.card,.calculator-card,.result-card,.input-section,.results-section,.summary-section,.sub-section,.info-card{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(167,139,250,.18)!important;border-radius:20px!important;box-shadow:0 8px 32px rgba(139,92,246,.08),0 0 0 1px rgba(255,255,255,.5) inset!important;padding:22px!important;margin-bottom:20px!important;color:#1e293b}
+.card-header,.card-header-flex,.sub-card-header{background:transparent!important;border-bottom:1.5px solid rgba(167,139,250,.2)!important;padding:0 0 14px!important;margin-bottom:16px!important}
+.card-header h2,.card-header-flex h2,.sub-card-header h4{color:#1e293b!important;font-family:'Plus Jakarta Sans','Inter',sans-serif!important;font-weight:700!important}
+.card-header h2 i,.card-header-flex h2 i,.sub-card-header i{color:#8b5cf6!important}
+input[type="text"],input[type="number"],input[type="date"],input[type="email"],select,textarea{width:100%;padding:11px 14px!important;background:#fff!important;border:1.5px solid #e2e8f0!important;border-radius:10px!important;color:#0f172a!important;font-size:1rem!important;font-weight:600!important;transition:all .25s!important;font-family:inherit!important;box-shadow:none!important;outline:none!important}
+input[type="number"]{-moz-appearance:textfield}
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus{border-color:#8b5cf6!important;box-shadow:0 0 0 3px rgba(139,92,246,.15)!important;background:#fff!important}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;padding-right:36px!important}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.4) sepia(1) saturate(5) hue-rotate(220deg);cursor:pointer}
+label,.form-label{display:block;margin-bottom:8px;font-weight:600;color:#475569!important;font-size:.9rem!important}
+.input-group,.input-wrapper{position:relative;margin-bottom:14px}
+.input-with-icon i,.input-icon,.icon-left{color:#8b5cf6!important;position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:2}
+.input-with-icon input,.input-with-icon select{padding-left:42px!important}
+.input-with-icon .tl-symbol,.input-with-icon .currency-symbol,.input-with-icon .unit{position:absolute;right:14px!important;left:auto!important;color:#8b5cf6!important;font-weight:600;transform:none!important;top:50%!important}
+button,.btn,.calculate-btn,.btn-calculate,.btn-recalculate,.btn-primary,.btn-danger,.reset-btn,.hesapla-button{background:linear-gradient(135deg,#8b5cf6 0%,#d946ef 50%,#6366f1 100%)!important;background-size:200% 200%!important;color:#fff!important;border:none!important;border-radius:14px!important;padding:14px 24px!important;font-size:1rem!important;font-weight:700!important;cursor:pointer!important;transition:all .3s!important;box-shadow:0 8px 22px rgba(139,92,246,.3)!important;font-family:inherit!important;letter-spacing:.2px!important;animation:gs 6s ease infinite}
+button:hover,.btn:hover,.calculate-btn:hover,.btn-calculate:hover{transform:translateY(-2px)!important;box-shadow:0 12px 28px rgba(139,92,246,.45)!important}
+button:active,.btn:active{transform:translateY(0)!important}
+@keyframes gs{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.btn-recalculate,.reset-btn,.btn-danger{background:rgba(255,255,255,.7)!important;color:#475569!important;box-shadow:0 2px 8px rgba(139,92,246,.05)!important;border:1.5px solid rgba(167,139,250,.2)!important;animation:none!important}
+.btn-recalculate:hover,.reset-btn:hover{background:#fff!important;color:#1e293b!important;border-color:rgba(139,92,246,.4)!important}
+.btn-sm{padding:6px 12px!important;font-size:.82rem!important;border-radius:8px!important}
+table{width:100%;border-collapse:collapse;margin-bottom:16px;background:transparent!important}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(167,139,250,.1);font-size:.9rem;color:#1e293b}
+th{background:rgba(139,92,246,.05)!important;font-weight:700;color:#1e293b!important;font-size:.78rem!important;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid rgba(167,139,250,.2)}
+tbody tr:nth-child(even){background:rgba(139,92,246,.02)!important}
+tfoot tr,tfoot td{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(217,70,239,.06))!important;font-weight:700!important;border-top:2px solid #8b5cf6!important}
+.result-item,.result-card,.result-highlight,.profit-item{background:rgba(255,255,255,.7)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid rgba(167,139,250,.15)!important;border-radius:14px!important;padding:14px 18px!important;margin-bottom:10px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px;transition:all .3s!important}
+.result-item:hover,.result-card:hover{transform:translateX(3px)!important;border-color:rgba(139,92,246,.4)!important;box-shadow:0 6px 16px rgba(139,92,246,.1)!important}
+.result-item .label,.result-item span:not(.value),.result-label{color:#64748b!important;font-weight:600!important;font-size:.88rem!important}
+.result-item .value,.result-value,.readonly-display,.card-value{font-family:'Plus Jakarta Sans','Inter',sans-serif!important;color:#1e293b!important;font-weight:800!important;font-size:1.1rem!important;text-align:right!important}
+.result-item .value.positive,.positive{color:#059669!important}
+.result-item .value.negative,.negative{color:#dc2626!important}
+.result-item.total,.result-item.highlight{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(217,70,239,.08))!important;border-color:rgba(139,92,246,.4)!important}
+.result-item.total .value{color:#6d28d9!important}
+.result-item.total{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;border-color:transparent!important}
+.result-item.total .label,.result-item.total .value{color:#fff!important}
+.result-highlight{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;border-color:transparent!important;flex-direction:column!important;text-align:center!important;padding:24px!important}
+.result-highlight h3,.result-highlight .amount{color:#fff!important}
+.result-highlight .amount{font-family:'Plus Jakarta Sans','Inter',sans-serif!important;font-size:clamp(1.8rem,5vw,2.6rem)!important;font-weight:900!important;background:none!important;-webkit-text-fill-color:#fff!important}
+.result-highlight p{color:rgba(255,255,255,.9)!important}
+.headline,.summary-box,.final-summary-box{background:linear-gradient(135deg,rgba(139,92,246,.06),rgba(217,70,239,.04))!important;border:1.5px solid rgba(139,92,246,.25)!important;border-radius:20px!important;padding:24px!important;margin-bottom:20px!important;position:relative;overflow:hidden;text-align:center}
+.headline::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#8b5cf6,#d946ef,#6366f6);background:linear-gradient(90deg,#8b5cf6,#d946ef,#6366f1)}
+.headline-value{font-family:'Plus Jakarta Sans','Inter',sans-serif!important;font-weight:900!important;background:linear-gradient(135deg,#8b5cf6,#d946ef,#6366f1)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;font-size:clamp(1.8rem,5vw,2.6rem)!important}
+.nav-tabs{background:rgba(255,255,255,.7)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(167,139,250,.18)!important;border-radius:16px!important;padding:6px!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin-bottom:20px!important;box-shadow:0 4px 14px rgba(139,92,246,.06)!important}
+.nav-tab{background:transparent!important;color:#475569!important;border:none!important;padding:10px 18px!important;border-radius:10px!important;font-weight:600!important;font-size:.9rem!important;cursor:pointer!important;transition:all .25s!important;box-shadow:none!important;animation:none!important;flex:1}
+.nav-tab:hover{background:rgba(139,92,246,.06)!important;color:#1e293b!important;transform:none!important;box-shadow:none!important}
+.nav-tab.active{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:#fff!important;box-shadow:0 4px 12px rgba(139,92,246,.35)!important}
+.slider{width:100%!important;height:8px!important;-webkit-appearance:none;appearance:none;background:linear-gradient(to right,#8b5cf6 0%,#d946ef 50%,#6366f1 100%)!important;border-radius:4px!important;outline:none!important;padding:0!important;border:none!important}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;background:#fff;border:3px solid #8b5cf6;border-radius:50%;cursor:pointer;box-shadow:0 4px 10px rgba(139,92,246,.3)}
+.slider::-moz-range-thumb{width:24px;height:24px;background:#fff;border:3px solid #8b5cf6;border-radius:50%;cursor:pointer;box-shadow:0 4px 10px rgba(139,92,246,.3)}
+.gender-selector{background:rgba(255,255,255,.7)!important;border:1.5px solid rgba(167,139,250,.2)!important;border-radius:14px!important;padding:4px!important}
+.gender-option{color:#475569!important;padding:12px!important;font-weight:600!important}
+.gender-option.active{color:#fff!important;background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;border-radius:10px!important}
+.gender-bg{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important}
+.checkbox-wrapper{background:rgba(255,255,255,.6)!important;border:1.5px solid rgba(167,139,250,.15)!important;border-radius:12px!important;padding:12px 16px!important;display:flex!important;align-items:center!important;gap:10px!important}
+.checkbox-wrapper input[type="checkbox"]{accent-color:#8b5cf6;width:20px;height:20px}
+.info-box,.disclaimer,.min-wage-info{background:linear-gradient(135deg,rgba(59,130,246,.06),rgba(99,102,241,.04))!important;border:1.5px solid rgba(59,130,246,.2)!important;border-radius:14px!important;padding:14px 18px!important;color:#1e40af!important;font-size:.88rem!important;line-height:1.5!important}
+.disclaimer{background:linear-gradient(135deg,rgba(245,158,11,.06),rgba(251,191,36,.04))!important;border-color:rgba(245,158,11,.2)!important;color:#92400e!important}
+.empty-state{text-align:center;padding:40px 20px;background:rgba(255,255,255,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px dashed rgba(167,139,250,.35);border-radius:20px;margin-top:24px;animation:su .5s cubic-bezier(.16,1,.3,1)}
+.empty-state .ic{font-size:2.4rem;margin-bottom:10px;display:inline-block;animation:bo 2.4s ease-in-out infinite}
+@keyframes bo{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.empty-state .t{font-family:'Plus Jakarta Sans','Inter',sans-serif;color:#1e293b;font-size:1.05rem;font-weight:700;margin-bottom:4px}
+.empty-state .s{color:#64748b;font-size:.88rem;max-width:420px;margin:0 auto}
+.empty-state.hidden{display:none}
+@keyframes su{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:su .5s cubic-bezier(.16,1,.3,1) backwards}
+footer,.footer{background:rgba(255,255,255,.6)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(167,139,250,.15)!important;border-radius:16px!important;padding:16px!important;text-align:center!important;color:#64748b!important;font-size:.85rem!important;margin-top:16px!important}
+.example-buttons,.nav-tabs[role="tablist"]{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important;gap:8px!important;margin-top:14px!important}
+.example-btn{background:rgba(255,255,255,.7)!important;color:#475569!important;border:1.5px solid rgba(167,139,250,.2)!important;border-radius:10px!important;padding:10px 14px!important;font-weight:600!important;font-size:.85rem!important;cursor:pointer!important;transition:all .25s!important;box-shadow:none!important;animation:none!important;text-align:center}
+.example-btn:hover{background:#fff!important;color:#1e293b!important;border-color:rgba(139,92,246,.4)!important;transform:translateY(-1px)!important}
+.salary-section,.form-section,.sub-section{background:rgba(255,255,255,.6)!important;border:1.5px solid rgba(167,139,250,.15)!important;border-radius:14px!important;padding:16px!important;margin-top:12px!important}
+.progress-track{background:#e2e8f0!important;border-radius:10px!important;height:10px!important;overflow:hidden!important}
+.progress-fill{background:linear-gradient(90deg,#8b5cf6,#d946ef)!important;border-radius:10px!important;height:100%!important;transition:width .8s ease!important}
+.loader i{color:#8b5cf6!important}
+.headline-label,.card-title,.section-title,h1{color:#1e293b!important}
+h1 .brand,h1 span.brand,header h1 span.brand,header .brand{background:linear-gradient(135deg,#8b5cf6 0%,#d946ef 50%,#6366f1 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+input[placeholder]{color:#94a3b8!important;font-weight:400!important}
+.value-badge{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(217,70,239,.1))!important;color:#6d28d9!important;padding:4px 10px!important;border-radius:20px!important;font-size:.9rem!important;font-weight:700!important;border:1px solid rgba(139,92,246,.2)!important}
+@media(max-width:600px){.input-grid{grid-template-columns:1fr!important}.result-grid{grid-template-columns:1fr!important}}
+
+
+/* === TITLE GRADIENT KOYU ARKA PLAN === */
+.header,.page-header,.page-title-area{position:relative;z-index:2}
+.header::after,.page-header::after,.page-title-area::after{
+  content:'';position:absolute;inset:-20px -40px;z-index:-1;
+  background:linear-gradient(135deg,rgba(139,92,246,.12) 0%,rgba(217,70,239,.08) 50%,rgba(99,102,241,.10) 100%);
+  border-radius:32px;filter:blur(40px);opacity:.9
+}
+h1,h1.brand-title,h1 .brand{
+  text-shadow:0 2px 20px rgba(139,92,246,.15)!important;
+}
+h1 .brand,h1 span.brand,h1 b.brand{
+  background:linear-gradient(135deg,#7c3aed 0%,#c026d3 35%,#4f46e5 70%,#7c3aed 100%)!important;
+  background-size:200% 200%!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  animation:gradShift 8s ease infinite;
+  filter:drop-shadow(0 4px 12px rgba(139,92,246,.25));
+  font-weight:900!important
+}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* === EMPTY STATE BAŞLANGIÇTA GİZLİ === */
+.empty-state[id^="fcalcEmpty"]{display:none!important}
+
+/* === NUMBER INPUT FOCUS OTOMATİK SEÇ === */
+input[type="number"]{transition:all .25s}
+
+input { color: #000 !important; }
+</style>
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div></div><div class="dot-grid" aria-hidden="true"></div>
+<div class="container">
+<div class="header"><h1>Akaryakıt Gider Hesaplama Aracı</h1><p class="subtitle">7194 Sayılı Kanun'a Göre Hesaplama Aracı</p></div>
+<div class="legal-info"><strong>📖 Yasal Bilgi:</strong> 7194 Sayılı Kanun'a göre binek araç akaryakıt giderlerinin %70'i gider yazılabilir, %30'u ise kanunen kabul edilmeyen gider (KKEG) olarak kabul edilmektedir.</div>
+<div class="input-section">
+<div class="input-group"><label for="kdv-dahil-tutar"><span class="icon">⛽</span>KDV Dahil Akaryakıt Gideri:</label><div class="input-wrapper"><input type="text" inputmode="decimal" id="kdv-dahil-tutar" step="0.01" placeholder="KDV dahil tutarı giriniz" min="0"><span class="currency-symbol">₺</span></div></div>
+<div class="button-group"><button type="button" class="calculate-btn" id="hesapla-btn"><span class="icon">🧮</span> Hesapla</button><button type="button" class="reset-btn" id="reset-btn"><span class="icon">🔄</span> Temizle</button></div>
+</div>
+<div class="empty-placeholder" id="empty-placeholder"><span class="icon">📊</span><p>Hesaplama sonuçlarını görmek için lütfen tutarı girin ve "Hesapla" butonuna tıklayın.</p></div>
+<div class="empty-state" id="fcalcEmpty_1781761490088"><div class="ic">💡</div><p class="t">Değerleri girin, sonuçlar burada görünsün</p><p class="s">Alanları doldurduktan sonra sonuçlar hesaplanır.</p></div>
+<div class="results-section" id="results-section">
+<h2 class="results-title">📊 Hesaplama Sonuçları</h2>
+<div class="result-grid">
+<div class="result-card kdv"><div class="result-label"><span class="icon">🧮</span>Net Akaryakıt Gideri (KDV Hariç)</div><div class="result-value"><span id="net-tutar">0,00 ₺</span><span class="percentage">KDV: %20</span></div><div class="breakdown"><div class="breakdown-item"><span>Matrah (KDV Hariç):</span><span id="net-matrah">0,00 ₺</span></div><div class="breakdown-item"><span>KDV (%20):</span><span id="net-kdv">0,00 ₺</span></div><div class="breakdown-item total"><span>KDV Dahil Toplam:</span><span id="net-toplam">0,00 ₺</span></div></div></div>
+<div class="result-card deductible"><div class="result-label"><span class="icon">✅</span>Gider Yazılabilir Tutar (KKE)</div><div class="result-value"><span id="gider-yazilabilir">0,00 ₺</span><span class="percentage">%70</span></div><div class="breakdown"><div class="breakdown-item"><span>Matrah (KDV Hariç):</span><span id="yazilabilir-matrah">0,00 ₺</span></div><div class="breakdown-item"><span>KDV (%20):</span><span id="yazilabilir-kdv">0,00 ₺</span></div><div class="breakdown-item total"><span>KDV Dahil Toplam:</span><span id="yazilabilir-toplam">0,00 ₺</span></div></div></div>
+<div class="result-card non-deductible"><div class="result-label"><span class="icon">❌</span>KKEG (689 Hesabı)</div><div class="result-value"><span id="kkeg-tutar">0,00 ₺</span><span class="percentage">%30</span></div><div class="breakdown"><div class="breakdown-item"><span>Matrah (KDV Hariç):</span><span id="kkeg-matrah">0,00 ₺</span></div><div class="breakdown-item"><span>KDV (%20):</span><span id="kkeg-kdv">0,00 ₺</span></div><div class="breakdown-item total"><span>KDV Dahil Toplam:</span><span id="kkeg-toplam">0,00 ₺</span></div></div></div>
+</div>
+<div class="summary-table">
+<div class="summary-title">📋 Özet Tablo</div>
+<div class="table-container">
+<table>
+<thead><tr><th>Açıklama</th><th>Matrah</th><th>KDV %20</th><th>Toplam</th><th>Oran</th></tr></thead>
+<tbody>
+<tr><td>KDV Dahil Toplam Gider</td><td class="amount" id="tablo-toplam-matrah">0,00 ₺</td><td class="amount" id="tablo-toplam-kdv">0,00 ₺</td><td class="amount" id="tablo-toplam-toplam">0,00 ₺</td><td class="amount">%100</td></tr>
+<tr><td>Gider Yazılabilir (KKE)</td><td class="amount" id="tablo-yazilabilir-matrah">0,00 ₺</td><td class="amount" id="tablo-yazilabilir-kdv">0,00 ₺</td><td class="amount" id="tablo-yazilabilir-toplam">0,00 ₺</td><td class="amount">%70</td></tr>
+<tr><td>KKEG (689 Hesabı)</td><td class="amount" id="tablo-kkeg-matrah">0,00 ₺</td><td class="amount" id="tablo-kkeg-kdv">0,00 ₺</td><td class="amount" id="tablo-kkeg-toplam">0,00 ₺</td><td class="amount">%30</td></tr>
+<tr class="control-row"><td><strong>KONTROL TOPLAMI</strong></td><td class="amount" id="tablo-kontrol-matrah"><strong>0,00 ₺</strong></td><td class="amount" id="tablo-kontrol-kdv"><strong>0,00 ₺</strong></td><td class="amount" id="tablo-kontrol-toplam"><strong>0,00 ₺</strong></td><td class="amount"><strong>%100</strong></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="summary-table yevmiye-table">
+<div class="summary-title">📝 Muhasebe Yevmiye Kaydı</div>
+<div class="table-container">
+<table>
+<thead><tr><th style="text-align: left; min-width: 80px;">Hesap Kodu</th><th style="text-align: left; min-width: 250px;">Hesap Adı</th><th>Borç</th><th>Alacak</th></tr></thead>
+<tbody>
+<tr><td><strong>770</strong></td><td><strong>Genel Yönetim Giderleri</strong></td><td class="amount" id="yevmiye-770-borc">0,00 ₺</td><td class="amount">-</td></tr>
+<tr><td><strong>191</strong></td><td><strong>İndirilecek KDV</strong></td><td class="amount" id="yevmiye-191-borc">0,00 ₺</td><td class="amount">-</td></tr>
+<tr><td><strong>689</strong></td><td><strong>KKEG (Kanunen Kabul Edilmeyen Gider)</strong></td><td class="amount" id="yevmiye-689-borc">0,00 ₺</td><td class="amount">-</td></tr>
+<tr><td><strong>329</strong></td><td><strong>Diğer Ticari Borçlar</strong></td><td class="amount">-</td><td class="amount" id="yevmiye-329-alacak">0,00 ₺</td></tr>
+<tr class="control-row"><td colspan="2"><strong>TOPLAM</strong></td><td class="amount" id="yevmiye-toplam-borc"><strong>0,00 ₺</strong></td><td class="amount" id="yevmiye-toplam-alacak"><strong>0,00 ₺</strong></td></tr>
+</tbody>
+</table>
+</div>
+<div class="legal-info" style="margin: 15px; margin-bottom: 0;"><strong>📖 Yevmiye Kaydı Açıklaması:</strong><br>• <strong>770 Genel Yönetim Giderleri:</strong> Gider yazılabilir KKE matrahı (%70)<br>• <strong>191 İndirilecek KDV:</strong> Gider yazılabilir KKE KDV tutarı (%20)<br>• <strong>689 KKEG:</strong> Kanunen kabul edilmeyen gider (matrah + KDV)<br>• <strong>329 Diğer Ticari Borçlar:</strong> KDV dahil toplam gider tutarı</div>
+</div>
+</div>
+<div class="calculation-info" id="calculation-info">
+<h3>🔍 Hesaplama Adımları ve Muhasebe Mantığı</h3>
+<ul class="calculation-steps">
+<li><strong>1. Adım:</strong> Net Tutar = KDV Dahil Tutar ÷ 1,20 <span class="formula">(KDV %20 düşülür)</span></li>
+<li><strong>2. Adım:</strong> Gider Yazılabilir = Net Tutar × 0,70 <span class="formula">(%70 gider yazılabilir)</span></li>
+<li><strong>3. Adım:</strong> KKEG Tutarı = Net Tutar × 0,30 <span class="formula">(%30 KKEG)</span></li>
+<li><strong>4. Adım:</strong> Her kategori için KDV hesaplanır <span class="formula">(Matrah × %20)</span></li>
+<li><strong>5. Adım:</strong> Yevmiye kaydı: Borç = Alacak dengesi kontrol edilir <span class="formula">(Muhasebe kuralı)</span></li>
+</ul>
+</div>
+<div id="warning" class="warning">⚠️ Lütfen geçerli bir tutar giriniz.</div>
+</div>
+<script>
+function formatCurrency(amount) { return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount).replace('₺', '₺'); }
+function formatNumber(amount) { return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount); }
+function sifirlaSonuclar() {
+const elementsToReset = ['net-tutar', 'gider-yazilabilir', 'kkeg-tutar', 'net-matrah', 'net-kdv', 'net-toplam', 'yazilabilir-matrah', 'yazilabilir-kdv', 'yazilabilir-toplam', 'kkeg-matrah', 'kkeg-kdv', 'kkeg-toplam', 'tablo-toplam-matrah', 'tablo-toplam-kdv', 'tablo-toplam-toplam', 'tablo-yazilabilir-matrah', 'tablo-yazilabilir-kdv', 'tablo-yazilabilir-toplam', 'tablo-kkeg-matrah', 'tablo-kkeg-kdv', 'tablo-kkeg-toplam', 'tablo-kontrol-matrah', 'tablo-kontrol-kdv', 'tablo-kontrol-toplam', 'yevmiye-770-borc', 'yevmiye-191-borc', 'yevmiye-689-borc', 'yevmiye-329-alacak', 'yevmiye-toplam-borc', 'yevmiye-toplam-alacak'];
+elementsToReset.forEach(id => { const element = document.getElementById(id); if (element) { if (id.includes('kontrol') || id.includes('toplam-borc') || id.includes('toplam-alacak')) { element.innerHTML = '<strong>0,00 ₺</strong>'; } else { element.textContent = '0,00 ₺'; } } });
+document.getElementById('results-section').style.display = 'none';
+document.getElementById('calculation-info').style.display = 'none';
+document.getElementById('empty-placeholder').style.display = 'block';
+document.getElementById('warning').style.display = 'none';
+}
+function hesaplaAkaryakitGideri() {
+const kdvDahilTutar = __parseTR(document.getElementById('kdv-dahil-tutar').value);
+const warningElement = document.getElementById('warning');
+if (kdvDahilTutar <= 0) { warningElement.style.display = 'block'; warningElement.textContent = '⚠️ Lütfen sıfırdan büyük bir tutar giriniz.'; document.getElementById('results-section').style.display = 'none'; document.getElementById('calculation-info').style.display = 'none'; document.getElementById('empty-placeholder').style.display = 'block'; return; }
+else { warningElement.style.display = 'none'; }
+const netTutar = kdvDahilTutar / 1.20;
+const giderYazilabilir = netTutar * 0.70;
+const kkegTutar = netTutar * 0.30;
+const netKdv = kdvDahilTutar - netTutar;
+const yazilabilirKdv = giderYazilabilir * 0.20;
+const kkegKdv = kkegTutar * 0.20;
+const yazilabilirKdvDahil = giderYazilabilir + yazilabilirKdv;
+const kkegKdvDahil = kkegTutar + kkegKdv;
+document.getElementById('net-tutar').textContent = formatNumber(netTutar) + ' ₺';
+document.getElementById('gider-yazilabilir').textContent = formatNumber(giderYazilabilir) + ' ₺';
+document.getElementById('kkeg-tutar').textContent = formatNumber(kkegTutar) + ' ₺';
+document.getElementById('net-matrah').textContent = formatNumber(netTutar) + ' ₺';
+document.getElementById('net-kdv').textContent = formatNumber(netKdv) + ' ₺';
+document.getElementById('net-toplam').textContent = formatNumber(kdvDahilTutar) + ' ₺';
+document.getElementById('yazilabilir-matrah').textContent = formatNumber(giderYazilabilir) + ' ₺';
+document.getElementById('yazilabilir-kdv').textContent = formatNumber(yazilabilirKdv) + ' ₺';
+document.getElementById('yazilabilir-toplam').textContent = formatNumber(yazilabilirKdvDahil) + ' ₺';
+document.getElementById('kkeg-matrah').textContent = formatNumber(kkegTutar) + ' ₺';
+document.getElementById('kkeg-kdv').textContent = formatNumber(kkegKdv) + ' ₺';
+document.getElementById('kkeg-toplam').textContent = formatNumber(kkegKdvDahil) + ' ₺';
+document.getElementById('tablo-toplam-matrah').textContent = formatNumber(netTutar) + ' ₺';
+document.getElementById('tablo-toplam-kdv').textContent = formatNumber(netKdv) + ' ₺';
+document.getElementById('tablo-toplam-toplam').textContent = formatNumber(kdvDahilTutar) + ' ₺';
+document.getElementById('tablo-yazilabilir-matrah').textContent = formatNumber(giderYazilabilir) + ' ₺';
+document.getElementById('tablo-yazilabilir-kdv').textContent = formatNumber(yazilabilirKdv) + ' ₺';
+document.getElementById('tablo-yazilabilir-toplam').textContent = formatNumber(yazilabilirKdvDahil) + ' ₺';
+document.getElementById('tablo-kkeg-matrah').textContent = formatNumber(kkegTutar) + ' ₺';
+document.getElementById('tablo-kkeg-kdv').textContent = formatNumber(kkegKdv) + ' ₺';
+document.getElementById('tablo-kkeg-toplam').textContent = formatNumber(kkegKdvDahil) + ' ₺';
+const kontrolMatrah = giderYazilabilir + kkegTutar;
+const kontrolKdv = yazilabilirKdv + kkegKdv;
+const kontrolToplam = yazilabilirKdvDahil + kkegKdvDahil;
+document.getElementById('tablo-kontrol-matrah').innerHTML = '<strong>' + formatNumber(kontrolMatrah) + ' ₺</strong>';
+document.getElementById('tablo-kontrol-kdv').innerHTML = '<strong>' + formatNumber(kontrolKdv) + ' ₺</strong>';
+document.getElementById('tablo-kontrol-toplam').innerHTML = '<strong>' + formatNumber(kontrolToplam) + ' ₺</strong>';
+const yevmiye770 = giderYazilabilir;
+const yevmiye191 = yazilabilirKdv;
+const yevmiye689 = kkegKdvDahil;
+const yevmiye329 = kdvDahilTutar;
+document.getElementById('yevmiye-770-borc').textContent = formatNumber(yevmiye770) + ' ₺';
+document.getElementById('yevmiye-191-borc').textContent = formatNumber(yevmiye191) + ' ₺';
+document.getElementById('yevmiye-689-borc').textContent = formatNumber(yevmiye689) + ' ₺';
+document.getElementById('yevmiye-329-alacak').textContent = formatNumber(yevmiye329) + ' ₺';
+const toplamBorc = yevmiye770 + yevmiye191 + yevmiye689;
+const toplamAlacak = yevmiye329;
+document.getElementById('yevmiye-toplam-borc').innerHTML = '<strong>' + formatNumber(toplamBorc) + ' ₺</strong>';
+document.getElementById('yevmiye-toplam-alacak').innerHTML = '<strong>' + formatNumber(toplamAlacak) + ' ₺</strong>';
+document.getElementById('results-section').style.display = 'block';
+document.getElementById('calculation-info').style.display = 'block';
+document.getElementById('empty-placeholder').style.display = 'none';
+}
+document.getElementById('hesapla-btn').addEventListener('click', hesaplaAkaryakitGideri);
+document.getElementById('reset-btn').addEventListener('click', function() { document.getElementById('kdv-dahil-tutar').value = ''; sifirlaSonuclar(); });
+document.getElementById('kdv-dahil-tutar').addEventListener('keypress', function(e) { if (e.key === 'Enter') hesaplaAkaryakitGideri(); });
+document.addEventListener('DOMContentLoaded', function() { sifirlaSonuclar(); });
+
+  function __parseTR(v) {
+    if (!v && v !== 0) return 0;
+    var s = String(v).replace(/\./g, '').replace(',', '.');
+    var n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+  function __fmtTR(v, dec) {
+    if (v === null || v === undefined || v === '') return '';
+    var n = typeof v === 'number' ? v : parseFloat(String(v).replace(/\./g, '').replace(',', '.'));
+    if (isNaN(n)) return '';
+    dec = dec !== undefined ? dec : 2;
+    return n.toLocaleString('tr-TR', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+  }
+
+  document.querySelectorAll('input[type="text"][inputmode="decimal"]').forEach(function(el) {
+    el.addEventListener('blur', function() {
+      if (this.value.trim() !== '') {
+        var n = __parseTR(this.value);
+        this.value = n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      }
+    });
+    el.addEventListener('focus', function() { this.select(); });
+  });
+
+</script>
+<script>
+var es = document.getElementById('fcalcEmpty_1781761490088');
+var allInputs = document.querySelectorAll('input[type=text], input[type=number], input[type=date], select');
+function hasAnyValue() {
+  return Array.from(allInputs).some(function(el) {
+    if (!el) return false;
+    var v = (el.value || '').trim();
+    if (!v) return false;
+    var n = parseFloat(v.toString().replace(/\./g, '').replace(',', '.'));
+    return !isNaN(n) && n > 0;
+  });
+}
+function toggleEmpty() { if (es) es.classList.toggle('hidden', hasAnyValue()); }
+allInputs.forEach(function(el) { el.addEventListener('input', toggleEmpty); el.addEventListener('change', toggleEmpty); });
+document.addEventListener('keypress', function(e) {
+  if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
+    var btn = document.querySelector('button[id*=calc], button[id*=hesapla], button.btn-calculate, button.calculate-btn, .btn-calculate');
+    if (btn) btn.click();
+  }
+});
+setTimeout(toggleEmpty, 200);
+</script>
+
+<script>
+(function(){
+  // Number inputlarda "0" değerini focus'ta otomatik seç
+  document.querySelectorAll('input[type="number"]').forEach(function(el){
+    el.addEventListener('focus', function(){
+      if (this.value === '0' || this.value === 0) { this.select(); }
+    });
+    el.addEventListener('blur', function(){
+      if (this.value === '' || this.value === null) { this.value = '0'; }
+    });
+  });
+  // Text inputlar için de (currency formatted): içi boşsa seç
+  document.querySelectorAll('input[type="text"]').forEach(function(el){
+    el.addEventListener('focus', function(){ if (this.value) this.select(); });
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sigara Maliyeti Hesaplama</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #fef3f2 0%, #fde8e7 50%, #fce7e6 100%);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    
+    .calculator-container {
+      max-width: 520px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 
+        0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 2px 4px -1px rgba(0, 0, 0, 0.06),
+        0 20px 25px -5px rgba(0, 0, 0, 0.1),
+        0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+    
+    .calculator-header {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #991b1b 100%);
+      color: white;
+      padding: 32px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .calculator-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+      animation: shimmer 3s infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .calculator-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: linear-gradient(to top, rgba(0,0,0,0.1), transparent);
+    }
+    
+    .header-icon {
+      width: 64px;
+      height: 64px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 32px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    
+    .calculator-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .calculator-header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .calculator-body {
+      padding: 28px;
+    }
+    
+    .input-group {
+      margin-bottom: 20px;
+    }
+    
+    .input-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .input-group label .label-icon {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #fef2f2;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+    
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 500;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+      background: #f9fafb;
+    }
+    
+    .input-group input:focus {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1);
+      background: white;
+    }
+    
+    .input-group input::placeholder {
+      color: #9ca3af;
+    }
+    
+    .input-group .input-hint {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .input-group .input-hint::before {
+      content: '💡';
+      font-size: 12px;
+    }
+    
+    .calculate-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    
+    .calculate-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .calculate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(220, 38, 38, 0.3);
+    }
+    
+    .calculate-btn:hover::before {
+      left: 100%;
+    }
+    
+    .calculate-btn:active {
+      transform: translateY(0);
+    }
+    
+    .results {
+      margin-top: 24px;
+      padding: 24px;
+      background: linear-gradient(135deg, #fef2f2 0%, #fce7e6 100%);
+      border-radius: 16px;
+      border: 1px solid #fecaca;
+      display: none;
+    }
+    
+    .results.show {
+      display: block;
+      animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    @keyframes slideUp {
+      from { 
+        opacity: 0; 
+        transform: translateY(20px); 
+      }
+      to { 
+        opacity: 1; 
+        transform: translateY(0); 
+      }
+    }
+    
+    .results h2 {
+      font-size: 1rem;
+      color: #991b1b;
+      margin-bottom: 20px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid #fecaca;
+    }
+    
+    .result-item:last-child {
+      border-bottom: none;
+    }
+    
+    .result-item.highlight-row {
+      background: white;
+      margin: 0 -16px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 2px solid #dc2626;
+    }
+    
+    .result-label {
+      font-size: 0.9rem;
+      color: #4b5563;
+    }
+    
+    .result-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #dc2626;
+    }
+    
+    .result-value.highlight {
+      font-size: 1.25rem;
+      color: #b91c1c;
+    }
+    
+    .result-value.total {
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .warning-box {
+      margin-top: 20px;
+      padding: 16px;
+      background: white;
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      color: #92400e;
+      font-size: 0.9rem;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .warning-box::before {
+      content: '💰';
+    }
+    
+    .optional-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 2px dashed #fecaca;
+    }
+    
+    .optional-section h3 {
+      font-size: 0.95rem;
+      color: #991b1b;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .cost-summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+    
+    .cost-card {
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid #e5e7eb;
+      transition: all 0.3s;
+    }
+    
+    .cost-card:hover {
+      border-color: #dc2626;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.1);
+    }
+    
+    .cost-card .period {
+      font-size: 0.75rem;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    
+    .cost-card .amount {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #dc2626;
+    }
+    
+    .cost-card.highlight {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      border-color: #dc2626;
+    }
+    
+    .cost-card.highlight .period,
+    .cost-card.highlight .amount {
+      color: white;
+    }
+    
+    .annual-savings {
+      margin-top: 20px;
+      padding: 20px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-radius: 12px;
+      color: white;
+      text-align: center;
+    }
+    
+    .annual-savings .title {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+    
+    .annual-savings .amount {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator-container">
+    <div class="calculator-header">
+      <div class="header-icon">🚬</div>
+      <h1>Sigara Maliyeti Hesaplama</h1>
+      <p>Sağlığınız ve bütçeniz için gerçek maliyeti öğrenin</p>
+    </div>
+    
+    <div class="calculator-body">
+      <div class="input-group">
+        <label for="packetPrice">
+          <span class="label-icon">💵</span>
+          Paket Fiyatı (TL)
+        </label>
+        <input type="number" id="packetPrice" placeholder="Örn: 120" min="0" step="0.01">
+        <div class="input-hint">Sigara paketinin satış fiyatını girin</div>
+      </div>
+      
+      <div class="input-group">
+        <label for="cigaretteCount">
+          <span class="label-icon">📦</span>
+          Paket İçindeki Sigara Sayısı
+        </label>
+        <input type="number" id="cigaretteCount" placeholder="Örn: 20" min="1" value="20">
+        <div class="input-hint">Standart paketler genellikle 20 adet içerir</div>
+      </div>
+      
+      <button class="calculate-btn" onclick="calculateCost()">
+        🚀 Hesapla
+      </button>
+      
+      <div class="results" id="results">
+        <h2>📊 Hesaplama Sonuçları</h2>
+        
+        <div class="result-item highlight-row">
+          <span class="result-label">Her bir sigaranın maliyeti:</span>
+          <span class="result-value total" id="costPerCigarette">-</span>
+        </div>
+        
+        <div class="cost-summary">
+          <div class="cost-card">
+            <div class="period">Günlük</div>
+            <div class="amount" id="dailyCost">-</div>
+          </div>
+          <div class="cost-card">
+            <div class="period">Haftalık</div>
+            <div class="amount" id="weeklyCost">-</div>
+          </div>
+          <div class="cost-card">
+            <div class="period">Aylık</div>
+            <div class="amount" id="monthlyCost">-</div>
+          </div>
+          <div class="cost-card highlight">
+            <div class="period">Yıllık</div>
+            <div class="amount" id="yearlyCost">-</div>
+          </div>
+        </div>
+        
+        <div class="warning-box">
+          Sigara sadece sağlığınızı değil, cüzdanınızı da etkiliyor!
+        </div>
+        
+        <div class="annual-savings" id="savingsBox" style="display: none;">
+          <div class="title">10 yılda biriktirebileceğiniz para:</div>
+          <div class="amount" id="tenYearCost">-</div>
+        </div>
+        
+        <div class="optional-section" id="dailySection" style="display: none;">
+          <h3>📅 Günlük Tüketim</h3>
+          <div class="input-group">
+            <label for="dailyCount">
+              <span class="label-icon">🔥</span>
+              Günde kaç sigara içiyorsunuz?
+            </label>
+            <input type="number" id="dailyCount" placeholder="Örn: 10" min="1" oninput="calculateDailyCost()">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('tr-TR', {
+        style: 'currency',
+        currency: 'TRY',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount);
+    }
+    
+    function calculateCost() {
+      const packetPrice = parseFloat(document.getElementById('packetPrice').value);
+      const cigaretteCount = parseInt(document.getElementById('cigaretteCount').value);
+      
+      if (isNaN(packetPrice) || packetPrice <= 0) {
+        alert('Lütfen geçerli bir paket fiyatı girin!');
+        return;
+      }
+      
+      if (isNaN(cigaretteCount) || cigaretteCount <= 0) {
+        alert('Lütfen geçerli bir sigara sayısı girin!');
+        return;
+      }
+      
+      // Her sigaranın maliyeti
+      const costPerCigarette = packetPrice / cigaretteCount;
+      
+      // Sonuçları göster
+      document.getElementById('costPerCigarette').textContent = formatCurrency(costPerCigarette);
+      
+      // Varsayılan günlük tüketim (1 paket)
+      const dailyCount = cigaretteCount;
+      const dailyCost = dailyCount * costPerCigarette;
+      const weeklyCost = dailyCost * 7;
+      const monthlyCost = dailyCost * 30;
+      const yearlyCost = dailyCost * 365;
+      
+      document.getElementById('dailyCost').textContent = formatCurrency(dailyCost);
+      document.getElementById('weeklyCost').textContent = formatCurrency(weeklyCost);
+      document.getElementById('monthlyCost').textContent = formatCurrency(monthlyCost);
+      document.getElementById('yearlyCost').textContent = formatCurrency(yearlyCost);
+      
+      // 10 yıllık tasarruf
+      const tenYearCost = yearlyCost * 10;
+      document.getElementById('tenYearCost').textContent = formatCurrency(tenYearCost);
+      document.getElementById('savingsBox').style.display = 'block';
+      
+      // Sonuçları göster
+      document.getElementById('results').classList.add('show');
+      document.getElementById('dailySection').style.display = 'block';
+      
+      // Günlük hesaplamayı kontrol et
+      calculateDailyCost();
+      
+      // iframe yüksekliğini güncelle
+      setTimeout(() => {
+        window.parent.postMessage({ type: 'resize', height: document.body.scrollHeight + 50 }, '*');
+      }, 100);
+    }
+    
+    function calculateDailyCost() {
+      const packetPrice = parseFloat(document.getElementById('packetPrice').value);
+      const cigaretteCount = parseInt(document.getElementById('cigaretteCount').value);
+      const dailyCount = parseInt(document.getElementById('dailyCount').value);
+      
+      if (isNaN(dailyCount) || dailyCount <= 0) {
+        // iframe yüksekliğini güncelle
+        setTimeout(() => {
+          window.parent.postMessage({ type: 'resize', height: document.body.scrollHeight + 50 }, '*');
+        }, 100);
+        return;
+      }
+      
+      const costPerCigarette = packetPrice / cigaretteCount;
+      const dailyCost = dailyCount * costPerCigarette;
+      const weeklyCost = dailyCost * 7;
+      const monthlyCost = dailyCost * 30;
+      const yearlyCost = dailyCost * 365;
+      
+      document.getElementById('dailyCost').textContent = formatCurrency(dailyCost);
+      document.getElementById('weeklyCost').textContent = formatCurrency(weeklyCost);
+      document.getElementById('monthlyCost').textContent = formatCurrency(monthlyCost);
+      document.getElementById('yearlyCost').textContent = formatCurrency(yearlyCost);
+      
+      // 10 yıllık tasarruf
+      const tenYearCost = yearlyCost * 10;
+      document.getElementById('tenYearCost').textContent = formatCurrency(tenYearCost);
+      
+      // iframe yüksekliğini güncelle
+      setTimeout(() => {
+        window.parent.postMessage({ type: 'resize', height: document.body.scrollHeight + 50 }, '*');
+      }, 100);
+    }
+    
+    // Enter tuşu ile hesaplama
+    document.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        calculateCost();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+import * as React from 'react';
+import { Suspense, useEffect, useMemo } from 'react';
+import { Switch, Route, useLocation } from 'wouter';
+import { queryClient } from './lib/queryClient';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { HelmetProvider } from 'react-helmet-async';
+import { Toaster } from '@/components/ui/toaster';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { SocialProvider } from '@/contexts/SocialContext';
+import { ContactProvider } from '@/contexts/ContactContext';
+import { SEOProvider } from '@/contexts/SEOSettingsContext';
+import { SettingsProvider } from '@/contexts/SettingsContext';
+import { ComparisonBasketProvider } from '@/contexts/ComparisonBasketContext';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { Layout } from '@/components/Layout';
+import { AdminLayout } from '@/components/AdminLayout';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { PwaInstallBanner } from '@/components/PwaInstallBanner';
+
+// Lazy loaded pages
+const Home = React.lazy(() => import('@/pages/Home'));
+const CategoryPage = React.lazy(() => import('@/pages/CategoryPage'));
+const CalculationDetail = React.lazy(() => import('@/pages/CalculationDetail'));
+const Blog = React.lazy(() => import('@/pages/Blog'));
+const BlogDetail = React.lazy(() => import('@/pages/BlogDetail'));
+const Calculations = React.lazy(() => import('@/pages/Calculations'));
+const Compare = React.lazy(() => import('@/pages/Compare'));
+const EditorPicks = React.lazy(() => import('@/pages/EditorPicks'));
+const Contact = React.lazy(() => import('@/pages/Contact'));
+const KVKK = React.lazy(() => import('@/pages/KVKK'));
+const PrivacyPolicy = React.lazy(() => import('@/pages/PrivacyPolicy'));
+const TermsOfUse = React.lazy(() => import('@/pages/TermsOfUse'));
+const CookiePolicy = React.lazy(() => import('@/pages/CookiePolicy'));
+const AboutUs = React.lazy(() => import('@/pages/AboutUs'));
+const UnitConverter = React.lazy(() => import('@/pages/UnitConverter'));
+const EmbedWidget = React.lazy(() => import('@/pages/EmbedWidget'));
+const NotFound = React.lazy(() => import('@/pages/not-found'));
+
+// Test page for new components
+const ComponentTest = React.lazy(() => import('@/pages/ComponentTest'));
+const NotificationSettingsPage = React.lazy(() => import('@/pages/NotificationSettingsPage'));
+const TaxCalendarPage = React.lazy(() => import('@/pages/TaxCalendarPage'));
+const EmployerCostCalculator = React.lazy(() => import('@/pages/EmployerCostCalculator'));
+
+// Admin pages
+const AdminLogin = React.lazy(() => import('@/pages/admin/Login'));
+const AdminDashboard = React.lazy(() => import('@/pages/admin/Dashboard'));
+const AdminCategories = React.lazy(() => import('@/pages/admin/Categories'));
+const AdminCalculations = React.lazy(() => import('@/pages/admin/Calculations'));
+const AdminBlogManagement = React.lazy(() => import('@/pages/admin/BlogManagement'));
+const AdminCommentManagement = React.lazy(() => import('@/pages/admin/CommentManagement'));
+const AdminFeedbackManagement = React.lazy(() => import('@/pages/admin/FeedbackManagement'));
+const AdminSettings = React.lazy(() => import('@/pages/admin/Settings'));
+const AdminAdvancedSettings = React.lazy(() => import('@/pages/admin/AdvancedSettings'));
+const AdminMedia = React.lazy(() => import('@/pages/admin/MediaGallery'));
+const AdminTraffic = React.lazy(() => import('@/pages/admin/TrafficDashboard'));
+const AdminUserManagement = React.lazy(() => import('@/pages/admin/UserManagement'));
+const AdminContentSchedule = React.lazy(() => import('@/pages/admin/ContentSchedule'));
+const AdminStoriesManagement = React.lazy(() => import('@/pages/admin/StoriesManagement'));
+const AdminActivityLog = React.lazy(() => import('@/pages/admin/ActivityLog'));
+const AdminNewsletterManagement = React.lazy(() => import('@/pages/admin/NewsletterManagement'));
+const AdminSystemHealth = React.lazy(() => import('@/pages/admin/SystemHealth'));
+const AdminPushNotifications = React.lazy(() => import('@/pages/admin/PushNotificationManagement'));
+const AdminDeletedItems = React.lazy(() => import('@/pages/admin/DeletedItemsManagement'));
+
+// Simple loading component
+function PageLoader() {
+  return (
+    <div className="flex items-center justify-center min-h-[400px]">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+    </div>
+  );
+}
+
+function AnalyticsTracker() {
+  const [location] = useLocation();
+
+  // Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location]);
+
+  useEffect(() => {
+    // Skip analytics in development to avoid excessive requests
+    if (import.meta.env.DEV) return;
+
+    if (!location.startsWith('/admin')) {
+      const dateStr = new Date().toISOString().split('T')[0];
+      const storageKey = `v_${location}_${dateStr}`;
+      const isUnique = !localStorage.getItem(storageKey);
+
+      if (isUnique) {
+        localStorage.setItem(storageKey, '1');
+      }
+
+      fetch('/api/analytics/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: location, isUnique }),
+      }).catch((err) => {
+        if (import.meta.env.DEV) console.warn('Analytics track failed:', err);
+      });
+    }
+  }, [location]);
+
+  return null;
+}
+
+function AdminRouter() {
+  return (
+    <ProtectedRoute>
+      <AdminLayout>
+        <Suspense fallback={<PageLoader />}>
+          <Switch>
+            <Route path="/admin/dashboard" component={AdminDashboard} />
+            <Route path="/admin/kategoriler" component={AdminCategories} />
+            <Route path="/admin/hesaplamalar" component={AdminCalculations} />
+            <Route path="/admin/blog" component={AdminBlogManagement} />
+            <Route path="/admin/yorumlar" component={AdminCommentManagement} />
+            <Route path="/admin/mesajlar" component={AdminFeedbackManagement} />
+            <Route path="/admin/ayarlar" component={AdminSettings} />
+            <Route path="/admin/tema" component={AdminAdvancedSettings} />
+            <Route path="/admin/medya" component={AdminMedia} />
+            <Route path="/admin/trafik" component={AdminTraffic} />
+            <Route path="/admin/kullanicilar" component={AdminUserManagement} />
+            <Route path="/admin/icerik-planlama" component={AdminContentSchedule} />
+            <Route path="/admin/hikayeler" component={AdminStoriesManagement} />
+            <Route path="/admin/aktivite-logu" component={AdminActivityLog} />
+            <Route path="/admin/bulten" component={AdminNewsletterManagement} />
+            <Route path="/admin/sistem-durumu" component={AdminSystemHealth} />
+            <Route path="/admin/bildirim-gonder" component={AdminPushNotifications} />
+            <Route path="/admin/cop-kutusu" component={AdminDeletedItems} />
+            <Route component={AdminDashboard} />
+          </Switch>
+        </Suspense>
+      </AdminLayout>
+    </ProtectedRoute>
+  );
+}
+
+function PublicRouter() {
+  return (
+    <Layout>
+      <ErrorBoundary>
+        <Suspense fallback={<PageLoader />}>
+          <Switch>
+            <Route path="/" component={Home} />
+            <Route path="/kategori/:slug" component={CategoryPage} />
+            <Route path="/hesaplama/:slug" component={CalculationDetail} />
+            <Route path="/blog" component={Blog} />
+            <Route path="/blog/:slug" component={BlogDetail} />
+            <Route path="/hesaplamalar" component={Calculations} />
+            <Route path="/karsilastir" component={Compare} />
+            <Route path="/editor-picks" component={EditorPicks} />
+            <Route path="/iletisim" component={Contact} />
+            <Route path="/hakkimizda" component={AboutUs} />
+            <Route path="/kvkk" component={KVKK} />
+            <Route path="/gizlilik" component={PrivacyPolicy} />
+            <Route path="/kullanim" component={TermsOfUse} />
+            <Route path="/cerez" component={CookiePolicy} />
+            <Route path="/birim-donusum" component={UnitConverter} />
+            <Route path="/test-components" component={ComponentTest} />
+            <Route path="/bildirim-ayarlari" component={NotificationSettingsPage} />
+            <Route path="/vergi-takvimi" component={TaxCalendarPage} />
+            <Route path="/isveren-maliyeti" component={EmployerCostCalculator} />
+            <Route component={NotFound} />
+          </Switch>
+        </Suspense>
+      </ErrorBoundary>
+    </Layout>
+  );
+}
+
+function Router() {
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<PageLoader />}>
+        <AnalyticsTracker />
+        <Switch>
+          <Route path="/embed/:slug" component={EmbedWidget} />
+          <Route path="/admin/giris" component={AdminLogin} />
+          <Route path="/admin/:rest*" component={AdminRouter} />
+          <Route component={PublicRouter} />
+        </Switch>
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
+function App() {
+  const routerElement = useMemo(() => <Router />, []);
+  const pwaBannerElement = useMemo(() => <PwaInstallBanner />, []);
+
+  return (
+    <React.Fragment>
+      <HelmetProvider>
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <Toaster />
+            <AuthProvider>
+              <ThemeProvider>
+                <SocialProvider>
+                  <ContactProvider>
+                    <SEOProvider>
+                      <SettingsProvider>
+                        <ComparisonBasketProvider>
+                          {routerElement}
+                          {pwaBannerElement}
+                        </ComparisonBasketProvider>
+                      </SettingsProvider>
+                    </SEOProvider>
+                  </ContactProvider>
+                </SocialProvider>
+              </ThemeProvider>
+            </AuthProvider>
+          </TooltipProvider>
+        </QueryClientProvider>
+      </HelmetProvider>
+    </React.Fragment>
+  );
+}
+
+export default React.memo(App);

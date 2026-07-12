@@ -1,0 +1,696 @@
+// MySQL Backend API Client
+// This replaces Supabase with direct API calls to our backend
+
+let API_BASE_URL = import.meta.env.VITE_API_URL;
+
+// In-memory access token store. Token is persisted to localStorage so it
+// survives page reloads without exposing it in a readable cookie.
+let inMemoryAccessToken: string | null = null;
+
+const ACCESS_TOKEN_KEY = 'fc_access_token';
+
+function saveTokenToStorage(token: string | null) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) {
+      localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(ACCESS_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage errors (e.g. private mode)
+  }
+}
+
+function loadTokenFromStorage(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem(ACCESS_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAccessToken(token: string | null) {
+  inMemoryAccessToken = token;
+  saveTokenToStorage(token);
+}
+
+export function getAccessToken(): string | null {
+  if (inMemoryAccessToken) return inMemoryAccessToken;
+  return loadTokenFromStorage();
+}
+
+// Log environment for debugging
+if (typeof window !== 'undefined') {
+  const isDev = !import.meta.env.PROD;
+  if (isDev || import.meta.env.VITE_API_URL?.includes('localhost')) {
+    console.debug('[API Client] Environment:', {
+      VITE_API_URL: import.meta.env.VITE_API_URL,
+      isProd: import.meta.env.PROD,
+      nodeEnv: import.meta.env.NODE_ENV,
+    });
+  }
+}
+
+// Handle development and localhost cases
+if (
+  import.meta.env.VITE_API_URL === 'http://localhost:5555' ||
+  import.meta.env.VITE_API_URL === '/api' ||
+  !import.meta.env.VITE_API_URL
+) {
+  API_BASE_URL = '/api';
+} else {
+  // For production, check if we're on the same origin to avoid CORS issues
+  if (typeof window !== 'undefined') {
+    try {
+      const apiUrl = new URL(import.meta.env.VITE_API_URL);
+      const currentUrl = new URL(window.location.href);
+      // If same origin, use relative path from root
+      if (apiUrl.origin === currentUrl.origin) {
+        API_BASE_URL = apiUrl.pathname;
+        // Ensure it starts with /
+        if (!API_BASE_URL.startsWith('/')) {
+          API_BASE_URL = '/' + API_BASE_URL;
+        }
+      }
+    } catch (e) {
+      // If URL parsing fails, use the absolute URL as fallback
+      console.warn('[API Client] Failed to parse VITE_API_URL:', e);
+    }
+  }
+}
+// Remove any trailing slashes
+API_BASE_URL = API_BASE_URL.replace(/\/+$/, '');
+
+// Helper function to handle API responses
+async function handleResponse<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+    throw new Error(error.error || error.message || 'Request failed');
+  }
+  return response.json();
+}
+
+// Get auth headers
+function getAuthHeaders(): HeadersInit {
+  const headers: HeadersInit = {
+    'Content-Type': 'application/json',
+  };
+
+  const token = getAccessToken();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const csrfToken = getCookie('_csrf');
+  if (csrfToken) {
+    headers['X-CSRF-Token'] = csrfToken;
+  }
+
+  return headers;
+}
+
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
+
+// Types
+export interface UserData {
+  id: string;
+  username: string;
+  email?: string;
+  role: string;
+  is_active: boolean;
+  last_login?: string;
+  created_at: string;
+}
+
+export interface CategoryData {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  icon?: string;
+  color?: string;
+  parent_id?: string;
+  order?: number;
+  sort_order?: number;
+  is_active?: boolean;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  keywords?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  created_at?: string;
+}
+
+export interface CalculationData {
+  id: string;
+  categoryId: string;
+  title: string;
+  slug: string;
+  description?: string | null;
+  calculationType?: string | null;
+  formula?: string;
+  fields?: string;
+  explanation?: string | null;
+  exampleData?: string | null;
+  showJournalEntry?: boolean | null;
+  journalTemplate?: string | null;
+  featured?: boolean | null;
+  order?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  customHtml?: string | null;
+  pythonCode?: string | null;
+  outputTemplate?: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  keywords?: string | null;
+  badge?: string | null;
+  mainImage?: string | null;
+  layoutType?: string | null;
+  viewCount?: number;
+  category?: string;
+}
+
+export interface BlogPostData {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  content?: string;
+  featuredImage?: string | null;
+  category_id?: string;
+  tags?: string[] | null;
+  published: boolean | null;
+  published_at?: string | null;
+  author?: string | null;
+  viewCount: number;
+  created_at?: string;
+  createdAt?: string;
+  updatedAt?: string | null;
+  updated_at?: string | null;
+  category?: string | null;
+  categorySlug?: string | null;
+  badge?: string | null;
+  featured?: boolean | null;
+}
+
+export interface CommentData {
+  id: string;
+  blog_post_id: string;
+  author_name: string;
+  author_email?: string;
+  content: string;
+  is_approved: boolean;
+  parent_id?: string;
+  created_at: string;
+}
+
+export interface FeedbackData {
+  id: string;
+  type: 'bug' | 'suggestion' | 'question' | 'other';
+  name?: string;
+  email?: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface MediaData {
+  id: string;
+  filename: string;
+  url: string;
+  type: string;
+  size: number;
+  uploaded_by?: string;
+  created_at: string;
+}
+
+export interface SiteSettingsData {
+  id: string;
+  site_name: string;
+  site_description?: string;
+  logo_url?: string;
+  favicon_url?: string;
+  contact_email?: string;
+  maintenance_mode: boolean;
+  created_at: string;
+}
+
+// Auth API
+export const auth = {
+  login: async (username: string, password: string) => {
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ username, password }),
+      credentials: 'include',
+    });
+    const data = await handleResponse<{ success: boolean; accessToken?: string; user: UserData }>(
+      response,
+    );
+    if (data.accessToken) {
+      setAccessToken(data.accessToken);
+    }
+    return data;
+  },
+
+  logout: async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse(response);
+    } finally {
+      setAccessToken(null);
+    }
+  },
+
+  getSession: async () => {
+    try {
+      // Avoid an expected 401 request (and noisy browser console message)
+      // when there is clearly no client-side access token to check.
+      if (!getAccessToken()) return null;
+
+      const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      if (!response.ok) return null;
+      return handleResponse<UserData>(response);
+    } catch {
+      return null;
+    }
+  },
+
+  changePassword: async (currentPassword: string, newPassword: string) => {
+    const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ currentPassword, newPassword }),
+      credentials: 'include',
+    });
+    return handleResponse<{ success: boolean }>(response);
+  },
+};
+
+// Database API
+export const db = {
+  // Users
+  users: {
+    get: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/users/${id}`, {
+        headers: getAuthHeaders(),
+      });
+      return handleResponse<UserData>(response);
+    },
+
+    getByUsername: async (username: string) => {
+      const response = await fetch(`${API_BASE_URL}/users/username/${username}`, {
+        headers: getAuthHeaders(),
+      });
+      return handleResponse<UserData>(response);
+    },
+
+    getAll: async () => {
+      const response = await fetch(`${API_BASE_URL}/users`, {
+        headers: getAuthHeaders(),
+      });
+      return handleResponse<UserData[]>(response);
+    },
+
+    create: async (userData: Partial<UserData>) => {
+      const response = await fetch(`${API_BASE_URL}/users`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(userData),
+      });
+      return handleResponse<UserData>(response);
+    },
+
+    update: async (id: string, updates: Partial<UserData>) => {
+      const response = await fetch(`${API_BASE_URL}/users/${id}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(updates),
+      });
+      return handleResponse<UserData>(response);
+    },
+
+    delete: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/users/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+      return handleResponse(response);
+    },
+
+    resetPassword: async (id: string, newPassword: string) => {
+      const response = await fetch(`${API_BASE_URL}/users/${id}/reset-password`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ newPassword }),
+      });
+      return handleResponse<{ success: boolean; user: { id: string; username: string } }>(response);
+    },
+  },
+
+  // Categories
+  categories: {
+    getAll: async () => {
+      const response = await fetch(`${API_BASE_URL}/categories`);
+      return handleResponse<CategoryData[]>(response);
+    },
+
+    getById: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/categories/${id}`);
+      return handleResponse<CategoryData>(response);
+    },
+
+    getBySlug: async (slug: string) => {
+      const response = await fetch(`${API_BASE_URL}/categories/${slug}`);
+      return handleResponse<CategoryData>(response);
+    },
+
+    create: async (categoryData: Partial<CategoryData>) => {
+      const response = await fetch(`${API_BASE_URL}/categories`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(categoryData),
+      });
+      return handleResponse<CategoryData>(response);
+    },
+
+    update: async (id: string, updates: Partial<CategoryData>) => {
+      const response = await fetch(`${API_BASE_URL}/categories/${id}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(updates),
+      });
+      return handleResponse<CategoryData>(response);
+    },
+
+    delete: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/categories/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+      return handleResponse(response);
+    },
+  },
+
+  // Calculations
+  calculations: {
+    getAll: async () => {
+      const response = await fetch(`${API_BASE_URL}/calculations`);
+      const result = await handleResponse<
+        CalculationData[] | { data: CalculationData[]; total: number; page: number; limit: number }
+      >(response);
+      return Array.isArray(result) ? result : result.data;
+    },
+
+    getPaginated: async (
+      page: number = 1,
+      limit: number = 12,
+      options?: { category?: string; search?: string },
+    ) => {
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(limit),
+      });
+      if (options?.category && options.category !== 'all') {
+        params.set('category', options.category);
+      }
+      if (options?.search) {
+        params.set('search', options.search);
+      }
+      const response = await fetch(`${API_BASE_URL}/calculations?${params.toString()}`);
+      return handleResponse<{
+        data: CalculationData[];
+        total: number;
+        page: number;
+        limit: number;
+      }>(response);
+    },
+
+    getById: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/calculations/${id}`);
+      return handleResponse<CalculationData>(response);
+    },
+
+    getBySlug: async (slug: string) => {
+      const response = await fetch(`${API_BASE_URL}/calculations/${slug}`);
+      return handleResponse<CalculationData>(response);
+    },
+
+    getByCategory: async (categoryId: string) => {
+      const response = await fetch(`${API_BASE_URL}/calculations/by-category-id/${categoryId}`);
+      return handleResponse<CalculationData[]>(response);
+    },
+
+    getRecent: async (limit: number = 6) => {
+      const response = await fetch(`${API_BASE_URL}/calculations/recent?limit=${limit}`);
+      return handleResponse<CalculationData[]>(response);
+    },
+
+    create: async (calculationData: Partial<CalculationData>) => {
+      const response = await fetch(`${API_BASE_URL}/calculations`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(calculationData),
+      });
+      return handleResponse<CalculationData>(response);
+    },
+
+    update: async (id: string, updates: Partial<CalculationData>) => {
+      const response = await fetch(`${API_BASE_URL}/calculations/${id}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(updates),
+      });
+      return handleResponse<CalculationData>(response);
+    },
+
+    delete: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/calculations/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+      return handleResponse(response);
+    },
+  },
+
+  // Blog Posts
+  blogPosts: {
+    getAll: async () => {
+      const response = await fetch(`${API_BASE_URL}/blog`);
+      return handleResponse<BlogPostData[]>(response);
+    },
+
+    getById: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/blog/${id}`);
+      return handleResponse<BlogPostData>(response);
+    },
+
+    getBySlug: async (slug: string) => {
+      const response = await fetch(`${API_BASE_URL}/blog/${slug}`);
+      return handleResponse<BlogPostData>(response);
+    },
+
+    getRecent: async (limit: number = 3) => {
+      const response = await fetch(`${API_BASE_URL}/blog/recent?limit=${limit}`);
+      return handleResponse<BlogPostData[]>(response);
+    },
+
+    getRelated: async (slug: string, limit: number = 5) => {
+      const response = await fetch(`${API_BASE_URL}/blog/related/${slug}?limit=${limit}`);
+      return handleResponse<BlogPostData[]>(response);
+    },
+
+    create: async (blogData: Partial<BlogPostData>) => {
+      const response = await fetch(`${API_BASE_URL}/blog`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(blogData),
+      });
+      return handleResponse<BlogPostData>(response);
+    },
+
+    update: async (id: string, updates: Partial<BlogPostData>) => {
+      const response = await fetch(`${API_BASE_URL}/blog/${id}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(updates),
+      });
+      return handleResponse<BlogPostData>(response);
+    },
+
+    delete: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/blog/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+      return handleResponse(response);
+    },
+  },
+
+  // Comments
+  comments: {
+    getAll: async () => {
+      const response = await fetch(`${API_BASE_URL}/comments`, {
+        headers: getAuthHeaders(),
+      });
+      return handleResponse<CommentData[]>(response);
+    },
+
+    getByBlogPost: async (blogPostId: string) => {
+      const response = await fetch(`${API_BASE_URL}/comments/${blogPostId}`);
+      return handleResponse<CommentData[]>(response);
+    },
+
+    create: async (commentData: Partial<CommentData>) => {
+      const response = await fetch(`${API_BASE_URL}/comments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(commentData),
+      });
+      return handleResponse<CommentData>(response);
+    },
+
+    approve: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/comments/${id}/approve`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+      });
+      return handleResponse<CommentData>(response);
+    },
+
+    delete: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/comments/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+      return handleResponse(response);
+    },
+  },
+
+  // Feedback
+  feedback: {
+    getAll: async () => {
+      const response = await fetch(`${API_BASE_URL}/feedback`, {
+        headers: getAuthHeaders(),
+      });
+      return handleResponse<FeedbackData[]>(response);
+    },
+
+    create: async (feedbackData: Partial<FeedbackData>) => {
+      const response = await fetch(`${API_BASE_URL}/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(feedbackData),
+      });
+      return handleResponse<FeedbackData>(response);
+    },
+
+    markAsRead: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/feedback/${id}/read`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+      });
+      return handleResponse<FeedbackData>(response);
+    },
+
+    delete: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/feedback/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+      return handleResponse(response);
+    },
+  },
+
+  // Settings
+  settings: {
+    get: async () => {
+      const response = await fetch(`${API_BASE_URL}/settings`);
+      return handleResponse<SiteSettingsData>(response);
+    },
+
+    update: async (updates: Partial<SiteSettingsData>) => {
+      const response = await fetch(`${API_BASE_URL}/settings`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(updates),
+      });
+      return handleResponse<SiteSettingsData>(response);
+    },
+  },
+
+  // Media
+  media: {
+    getAll: async () => {
+      const response = await fetch(`${API_BASE_URL}/media`, {
+        headers: getAuthHeaders(),
+      });
+      return handleResponse<MediaData[]>(response);
+    },
+
+    create: async (formData: FormData) => {
+      const response = await fetch(`${API_BASE_URL}/media`, {
+        method: 'POST',
+        headers: {
+          ...getAuthHeaders(),
+        },
+        body: formData,
+      });
+      return handleResponse<MediaData>(response);
+    },
+
+    delete: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/media/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+      return handleResponse(response);
+    },
+  },
+
+  // Traffic
+  traffic: {
+    getStats: async (days: number = 30) => {
+      const response = await fetch(`${API_BASE_URL}/traffic?days=${days}`, {
+        headers: getAuthHeaders(),
+      });
+      return handleResponse(response);
+    },
+
+    increment: async (path: string, isUnique: boolean = false) => {
+      const response = await fetch(`${API_BASE_URL}/traffic/increment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path, isUnique }),
+      });
+      return handleResponse(response);
+    },
+  },
+
+  // Search
+  search: {
+    search: async (query: string) => {
+      const response = await fetch(`${API_BASE_URL}/search/${encodeURIComponent(query)}`);
+      return handleResponse<{ calculations: CalculationData[]; blogs: BlogPostData[] }>(response);
+    },
+  },
+};
+
+// Helper to check if API is configured
+export const isApiConfigured = (): boolean => {
+  return true; // API is always available if the server is running
+};

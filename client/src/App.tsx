@@ -42,7 +42,6 @@ const NotFound = React.lazy(() => import('@/pages/not-found'));
 const ComponentTest = React.lazy(() => import('@/pages/ComponentTest'));
 const NotificationSettingsPage = React.lazy(() => import('@/pages/NotificationSettingsPage'));
 const TaxCalendarPage = React.lazy(() => import('@/pages/TaxCalendarPage'));
-const EmployerCostCalculator = React.lazy(() => import('@/pages/EmployerCostCalculator'));
 
 // Admin pages
 const AdminLogin = React.lazy(() => import('@/pages/admin/Login'));
@@ -164,7 +163,6 @@ function PublicRouter() {
             <Route path="/test-components" component={ComponentTest} />
             <Route path="/bildirim-ayarlari" component={NotificationSettingsPage} />
             <Route path="/vergi-takvimi" component={TaxCalendarPage} />
-            <Route path="/isveren-maliyeti" component={EmployerCostCalculator} />
             <Route component={NotFound} />
           </Switch>
         </Suspense>

@@ -121,3 +121,5 @@ coverage/
 docker-compose.override.yml
 Dockerfile.local
 .worktrees/
+
+.vercel

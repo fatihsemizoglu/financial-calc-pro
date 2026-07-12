@@ -8,13 +8,13 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [error] = useState<string | null>(null);
-  const [iframeHeight, setIframeHeight] = useState<number>(100);
+  const [iframeHeight, setIframeHeight] = useState<number>(600);
   const [key, setKey] = useState(0);
   const isInitializedRef = useRef(false);
 
   useEffect(() => {
     setKey((prev) => prev + 1);
-    setIframeHeight(100);
+    setIframeHeight(600);
     isInitializedRef.current = false;
   }, [customHtml]);
 
@@ -26,7 +26,7 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       if (event.data && typeof event.data === 'object') {
         if (event.data.type === 'resize') {
           const newHeight = event.data.height;
-          if (typeof newHeight === 'number' && newHeight > 30 && newHeight < 5000) {
+          if (typeof newHeight === 'number' && newHeight > 30 && newHeight < 15000) {
             setIframeHeight(newHeight);
             isInitializedRef.current = true;
           }
@@ -89,7 +89,7 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
             html.scrollHeight,
             html.offsetHeight,
           );
-          if (height > 30 && height < 5000) {
+          if (height > 30 && height < 15000) {
             setIframeHeight(height);
           }
         }
@@ -201,7 +201,7 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
           html.scrollHeight,
           html.offsetHeight
         );
-        if (height > 30 && height < 5000) {
+        if (height > 30 && height < 15000) {
           parent.postMessage({ type: 'resize', height: height }, '*');
         }
       }
@@ -311,7 +311,7 @@ ${autoResizeScript}
           html.scrollHeight,
           html.offsetHeight,
         );
-        if (height > 30 && height < 5000) {
+        if (height > 30 && height < 15000) {
           setIframeHeight(height);
         }
       }

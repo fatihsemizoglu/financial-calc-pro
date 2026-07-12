@@ -24,6 +24,7 @@ import {
   Clock3,
   BookOpen,
   Home,
+  CalendarDays,
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -741,6 +742,23 @@ export function Header2026({ settings, categories }: HeaderProps) {
                   <div className="mt-4 text-center py-8 text-slate-500">
                     <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">Sonuç bulunamadı</p>
+                  </div>
+                )}
+
+                {!search.query && (
+                  <div className="mt-4">
+                    <p className="text-xs text-slate-400 mb-2">Hızlı Erişim</p>
+                    <div className="flex flex-col gap-1">
+                      <Link href="/vergi-takvimi">
+                        <button
+                          onClick={search.closeSearch}
+                          className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 text-left text-sm text-slate-600"
+                        >
+                          <CalendarDays className="h-3.5 w-3.5 text-amber-500" />
+                          Vergi Takvimi
+                        </button>
+                      </Link>
+                    </div>
                   </div>
                 )}
 

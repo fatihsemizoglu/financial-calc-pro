@@ -15,7 +15,7 @@ export function HomeLatestCalculators({
   latestCalculations,
   isLoading,
 }: HomeLatestCalculatorsProps) {
-  const items = (latestCalculations || []).slice(0, 6);
+  const items = (latestCalculations || []).slice(0, 12);
 
   if (!isLoading && items.length === 0) return null;
 

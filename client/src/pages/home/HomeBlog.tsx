@@ -281,8 +281,7 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                 post.updatedAt ?? post.updated_at ?? post.createdAt ?? post.created_at;
               const createdRaw = post.createdAt ?? post.created_at;
               const displayDate = displayDateRaw ? new Date(displayDateRaw) : null;
-              const isUpdated =
-                !!displayDateRaw && !!createdRaw && displayDateRaw !== createdRaw;
+              const isUpdated = !!displayDateRaw && !!createdRaw && displayDateRaw !== createdRaw;
               const monthLabel = displayDate
                 ? displayDate.toLocaleDateString('tr-TR', { month: 'short' })
                 : 'Oca';
@@ -314,11 +313,7 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                               whileInView={{ scale: 1 }}
                               transition={{ delay: index * 0.1 + 0.3, type: 'spring' }}
                               className="flex flex-col items-center bg-white rounded-xl shadow-lg overflow-hidden"
-                              title={
-                                isUpdated
-                                  ? 'Güncelleme tarihi'
-                                  : 'Eklenme tarihi'
-                              }
+                              title={isUpdated ? 'Güncelleme tarihi' : 'Eklenme tarihi'}
                             >
                               {/* Month */}
                               <div className="px-3 py-1 bg-gradient-to-r from-violet-500 to-purple-500 text-white text-xs font-bold uppercase">
@@ -383,7 +378,7 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
 
                             {/* Title */}
                             <h3
-                              className="text-lg font-bold text-slate-800 mb-2 group-hover:text-violet-600 transition-colors leading-snug line-clamp-2"
+                              className="text-lg font-bold text-slate-800 mb-2 group-hover:text-violet-600 transition-colors leading-snug line-clamp-2 no-underline"
                               style={{ transform: 'translateZ(20px)' }}
                             >
                               {post.title}

@@ -164,7 +164,7 @@ export function BlogGrid({
                     </div>
 
                     <CardHeader className="pb-3">
-                      <CardTitle className="text-lg font-bold text-slate-900 line-clamp-2 group-hover:text-violet-600 transition-colors leading-tight">
+                      <CardTitle className="text-lg font-bold text-slate-900 line-clamp-2 group-hover:text-violet-600 transition-colors leading-tight no-underline">
                         {blog.title}
                       </CardTitle>
                     </CardHeader>

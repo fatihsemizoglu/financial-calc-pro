@@ -150,6 +150,29 @@ export default function ResmiGazetePage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 -mt-6">
+        <div className="bg-gradient-to-br from-teal-500 via-cyan-500 to-blue-600 rounded-2xl shadow-xl p-6 mb-6 text-white">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <p className="text-white/80 text-sm font-medium mb-1">Günün Resmi Gazetesi</p>
+              <h2 className="text-2xl font-bold">
+                {selectedDate ? formatDate(new Date(selectedDate)) : formatDate(new Date())}
+              </h2>
+              <p className="text-white/70 text-sm mt-1">
+                {loading ? 'Yükleniyor...' : `${filteredDecisions.length} adet karar yayımlandı`}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="text-right">
+                <p className="text-white/60 text-xs">Kaynak</p>
+                <p className="text-white font-semibold text-sm">resmigazete.gov.tr</p>
+              </div>
+              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                <FileText className="h-6 w-6 text-white" />
+              </div>
+            </div>
+          </div>
+        </div>
+
         <Card className="shadow-lg border-0">
           <CardContent className="p-6">
             <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 mb-6">

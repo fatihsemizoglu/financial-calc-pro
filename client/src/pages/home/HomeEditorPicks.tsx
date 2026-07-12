@@ -10,7 +10,7 @@ interface HomeEditorPicksProps {
 }
 
 export function HomeEditorPicks({ editorPicks }: HomeEditorPicksProps) {
-  const displayCalculations = (editorPicks || []).slice(0, 6);
+  const displayCalculations = (editorPicks || []).slice(0, 12);
   if (displayCalculations.length === 0) return null;
 
   return (

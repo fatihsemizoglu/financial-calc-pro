@@ -301,31 +301,6 @@ export default function Calculations() {
                   </div>
                 </CardContent>
               </Card>
-
-              {/* Categories Quick Links */}
-              <Card className="bg-white/90 backdrop-blur-xl border-slate-200 shadow-lg">
-                <CardContent className="p-4">
-                  <h3 className="font-bold text-slate-900 mb-3 flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-amber-500" />
-                    Kategoriler
-                  </h3>
-                  <div className="space-y-1">
-                    {categoriesList.slice(1, 7).map((cat) => (
-                      <button
-                        key={cat.id}
-                        onClick={() => handleCategoryChange(cat.id)}
-                        className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-all ${
-                          selectedCategory === cat.id
-                            ? 'bg-blue-50 text-blue-700 font-medium'
-                            : 'text-slate-600 hover:bg-slate-50'
-                        }`}
-                      >
-                        {cat.name}
-                      </button>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
             </div>
           </div>
         </div>

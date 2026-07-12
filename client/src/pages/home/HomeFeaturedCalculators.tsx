@@ -21,7 +21,7 @@ export function HomeFeaturedCalculators({
     popularCalculations && popularCalculations.length > 0
       ? popularCalculations
       : latestCalculations
-        ? latestCalculations.slice(0, 6)
+        ? latestCalculations.slice(0, 12)
         : [];
 
   if (!isLoading && displayCalculations.length === 0) return null;
@@ -47,7 +47,7 @@ export function HomeFeaturedCalculators({
             {isLoading
               ? Array.from({ length: 3 }).map((_, index) => <CalculatorCardSkeleton key={index} />)
               : displayCalculations
-                  .slice(0, 3)
+                  .slice(0, 12)
                   .map((calc, index) => (
                     <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
                   ))}

@@ -434,7 +434,7 @@ export default function YIFEndeksPage() {
                 <select
                   value={startKey}
                   onChange={(e) => setStartKey(e.target.value)}
-                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none"
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white text-slate-800"
                 >
                   <option value="">Dönem seçiniz</option>
                   {periods.map((p) => (
@@ -451,7 +451,7 @@ export default function YIFEndeksPage() {
                 <select
                   value={endKey}
                   onChange={(e) => setEndKey(e.target.value)}
-                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none"
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white text-slate-800"
                 >
                   <option value="">Dönem seçiniz</option>
                   {periods.map((p) => (
@@ -472,7 +472,7 @@ export default function YIFEndeksPage() {
                   placeholder="İsteğe bağlı"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none"
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white text-slate-800"
                 />
               </div>
               <div>

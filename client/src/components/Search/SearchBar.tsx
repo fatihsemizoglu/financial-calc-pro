@@ -9,6 +9,7 @@ import {
   Calculator,
   TrendingUp,
   Command,
+  FileText,
 } from 'lucide-react';
 import { useEnhancedSearch } from '@/hooks/useEnhancedSearch';
 import { useVoiceSearch } from '@/hooks/useVoiceSearch';
@@ -24,6 +25,7 @@ export function SearchBar() {
     query,
     setQuery,
     calcResults,
+    blogResults,
     suggestions,
     history,
     focusedIndex,
@@ -32,9 +34,9 @@ export function SearchBar() {
     clearHistory,
     executeSearch,
     handleKeyDown,
+    navigateToCalc,
+    navigateToBlog,
   } = useEnhancedSearch({ maxResults: 8, debounceMs: 100, enableHistory: true });
-
-  const results = calcResults;
 
   const {
     isListening,
@@ -56,7 +58,6 @@ export function SearchBar() {
     },
   });
 
-  // Dropdown'u aç/kapat - query veya history varsa veya açık ise göster
   const showDropdown = isDropdownOpen || query.length > 0 || history.length > 0;
 
   const popularSearches = [
@@ -84,7 +85,6 @@ export function SearchBar() {
     },
   };
 
-  // Dışarı tıklandığında dropdown'u kapat
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -101,40 +101,33 @@ export function SearchBar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Log results for debugging
-  useEffect(() => {
-    console.log(
-      'SearchBar: Query changed:',
-      query,
-      'Results:',
-      results.length,
-      'isDropdownOpen:',
-      isDropdownOpen,
-    );
-  }, [query, results, isDropdownOpen]);
-
-  // Input'a odaklandığında dropdown'u aç
   const handleInputFocus = () => {
     setIsDropdownOpen(true);
     setFocusedIndex(0);
   };
 
-  // Arama sonucuna tıklandığında
-  const handleResultClick = (result: any) => {
+  const handleCalcResultClick = (result: any) => {
     setQuery(result.item.title);
     setIsDropdownOpen(false);
-    executeSearch(result.item.title);
+    navigateToCalc(result);
   };
 
-  // Popüler aramaya tıklandığında
+  const handleBlogResultClick = (result: any) => {
+    setQuery(result.item.title);
+    setIsDropdownOpen(false);
+    navigateToBlog(result);
+  };
+
   const handlePopularSearchClick = (term: string) => {
     setQuery(term);
     setIsDropdownOpen(false);
     executeSearch(term);
   };
 
+  let currentIndex = 0;
+
   return (
-    <div className="relative w-full max-w-3xl mx-auto" ref={dropdownRef}>
+    <div className="relative w-full max-w-3xl mx-auto" ref={dropdownRef} style={{ zIndex: 9999 }}>
       <motion.div
         className="relative search-glow rounded-3xl overflow-hidden"
         animate={query ? { scale: 1.02 } : { scale: 1 }}
@@ -211,74 +204,114 @@ export function SearchBar() {
           </div>
 
           <AnimatePresence>
-            {
+            {showDropdown && (
               <motion.div
                 variants={dropdownVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
                 className="absolute top-full left-0 right-0 mt-2 mx-1 bg-white rounded-2xl shadow-2xl border border-violet-200/30 overflow-hidden z-[9999] max-h-[500px] overflow-y-auto"
+                style={{ zIndex: 9999 }}
               >
-                {/* Debug Info - Her zaman göster */}
-                <div className="p-2 bg-yellow-50 text-xs text-yellow-700 border-b border-yellow-200">
-                  DEBUG: Query: "{query}" | Results: {results.length} | isDropdownOpen:{' '}
-                  {isDropdownOpen ? 'true' : 'false'} | showDropdown:{' '}
-                  {showDropdown ? 'true' : 'false'}
-                </div>
-
-                {/* Arama Sonuçları - Her zaman göster */}
-                {query.length > 0 && results.length > 0 && (
+                {query.length > 0 && (calcResults.length > 0 || blogResults.length > 0) && (
                   <div className="p-3 border-b border-violet-200/30">
-                    <div className="flex items-center gap-2 mb-2 px-2">
-                      <Sparkles className="h-4 w-4 text-violet-500" />
-                      <span className="text-xs font-semibold text-violet-600">
-                        Sonuçlar ({results.length})
-                      </span>
-                    </div>
-                    <div className="space-y-1">
-                      {results.map((result, idx) => (
-                        <motion.button
-                          key={result.item.id}
-                          className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${
-                            focusedIndex === idx + 1
-                              ? 'bg-violet-100 shadow-sm'
-                              : 'hover:bg-violet-50'
-                          }`}
-                          onClick={() => handleResultClick(result)}
-                          whileHover={{ x: 2 }}
-                        >
-                          <div
-                            className={`p-2 rounded-lg ${
-                              focusedIndex === idx + 1
-                                ? 'bg-violet-500 text-white'
-                                : 'bg-violet-100 text-violet-600'
-                            }`}
-                          >
-                            <Calculator className="h-4 w-4" />
-                          </div>
-                          <div className="flex-1 text-left">
-                            <p
-                              className={`font-medium text-sm ${
-                                focusedIndex === idx + 1 ? 'text-violet-700' : 'text-slate-700'
-                              }`}
-                            >
-                              {result.item.title}
-                            </p>
-                            <p className="text-xs text-slate-500">{result.item.category}</p>
-                          </div>
-                          {result.score > 0.8 && (
-                            <span className="text-xs text-green-500 font-medium bg-green-50 px-2 py-1 rounded-full">
-                              %{(result.score * 100).toFixed(0)} eşleşme
-                            </span>
-                          )}
-                        </motion.button>
-                      ))}
-                    </div>
+                    {calcResults.length > 0 && (
+                      <div className="mb-4">
+                        <div className="flex items-center gap-2 mb-2 px-2">
+                          <Calculator className="h-4 w-4 text-blue-500" />
+                          <span className="text-xs font-semibold text-blue-600">
+                            Hesaplamalar ({calcResults.length})
+                          </span>
+                        </div>
+                        <div className="space-y-1">
+                          {calcResults.map((result) => {
+                            const idx = currentIndex++;
+                            return (
+                              <motion.button
+                                key={result.item.id}
+                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
+                                  focusedIndex === idx ? 'bg-blue-50 shadow-sm' : 'hover:bg-blue-50'
+                                }`}
+                                onClick={() => handleCalcResultClick(result)}
+                                whileHover={{ x: 2 }}
+                              >
+                                <div
+                                  className={`p-2 rounded-lg ${
+                                    focusedIndex === idx
+                                      ? 'bg-blue-500 text-white'
+                                      : 'bg-blue-100 text-blue-600'
+                                  }`}
+                                >
+                                  <Calculator className="h-4 w-4" />
+                                </div>
+                                <div className="flex-1 text-left">
+                                  <p
+                                    className={`font-medium text-sm no-underline ${
+                                      focusedIndex === idx ? 'text-blue-700' : 'text-slate-700'
+                                    }`}
+                                  >
+                                    {result.item.title}
+                                  </p>
+                                  <p className="text-xs text-slate-500">{result.item.category}</p>
+                                </div>
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {blogResults.length > 0 && (
+                      <div>
+                        <div className="flex items-center gap-2 mb-2 px-2">
+                          <FileText className="h-4 w-4 text-violet-500" />
+                          <span className="text-xs font-semibold text-violet-600">
+                            Blog Yazıları ({blogResults.length})
+                          </span>
+                        </div>
+                        <div className="space-y-1">
+                          {blogResults.map((result) => {
+                            const idx = currentIndex++;
+                            return (
+                              <motion.button
+                                key={result.item.id}
+                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
+                                  focusedIndex === idx
+                                    ? 'bg-violet-50 shadow-sm'
+                                    : 'hover:bg-violet-50'
+                                }`}
+                                onClick={() => handleBlogResultClick(result)}
+                                whileHover={{ x: 2 }}
+                              >
+                                <div
+                                  className={`p-2 rounded-lg ${
+                                    focusedIndex === idx
+                                      ? 'bg-violet-500 text-white'
+                                      : 'bg-violet-100 text-violet-600'
+                                  }`}
+                                >
+                                  <FileText className="h-4 w-4" />
+                                </div>
+                                <div className="flex-1 text-left">
+                                  <p
+                                    className={`font-medium text-sm no-underline ${
+                                      focusedIndex === idx ? 'text-violet-700' : 'text-slate-700'
+                                    }`}
+                                  >
+                                    {result.item.title}
+                                  </p>
+                                  <p className="text-xs text-slate-500">{result.item.category}</p>
+                                </div>
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
-                {/* Sonuç bulunamadı */}
-                {query.length > 0 && results.length === 0 && (
+                {query.length > 0 && calcResults.length === 0 && blogResults.length === 0 && (
                   <div className="p-6 text-center text-slate-500">
                     <div className="w-16 h-16 mx-auto mb-3 bg-slate-100 rounded-full flex items-center justify-center">
                       <Search className="h-8 w-8 text-slate-400" />
@@ -288,7 +321,6 @@ export function SearchBar() {
                   </div>
                 )}
 
-                {/* Öneriler */}
                 {query.length > 0 && suggestions.length > 0 && (
                   <div className="p-3 border-b border-violet-200/30">
                     <div className="flex items-center gap-2 mb-2 px-2">
@@ -314,7 +346,6 @@ export function SearchBar() {
                   </div>
                 )}
 
-                {/* Son Aramalar */}
                 {!query && history.length > 0 && (
                   <div className="p-3 border-b border-violet-200/30">
                     <div className="flex items-center justify-between mb-2 px-2">
@@ -330,29 +361,31 @@ export function SearchBar() {
                       </button>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {history.map((item, idx) => (
-                        <motion.button
-                          key={item.query}
-                          className={`px-3 py-1.5 text-sm rounded-full border transition-all ${
-                            focusedIndex === results.length + 1 + idx
-                              ? 'bg-violet-100 border-violet-300 text-violet-700'
-                              : 'bg-slate-50 border-slate-200 hover:bg-violet-50 hover:border-violet-200'
-                          }`}
-                          onClick={() => {
-                            setQuery(item.query);
-                            executeSearch(item.query);
-                          }}
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
-                        >
-                          {item.query}
-                        </motion.button>
-                      ))}
+                      {history.map((item) => {
+                        const idx = currentIndex++;
+                        return (
+                          <motion.button
+                            key={item.query}
+                            className={`px-3 py-1.5 text-sm rounded-full border transition-all ${
+                              focusedIndex === idx
+                                ? 'bg-violet-100 border-violet-300 text-violet-700'
+                                : 'bg-slate-50 border-slate-200 hover:bg-violet-50 hover:border-violet-200'
+                            }`}
+                            onClick={() => {
+                              setQuery(item.query);
+                              executeSearch(item.query);
+                            }}
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                          >
+                            {item.query}
+                          </motion.button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
 
-                {/* Popüler Aramalar */}
                 {!query && (
                   <div className="p-3">
                     <div className="flex items-center gap-2 mb-3 px-2">
@@ -381,7 +414,6 @@ export function SearchBar() {
                   </div>
                 )}
 
-                {/* Footer */}
                 <div className="flex items-center justify-between px-4 py-2 bg-slate-50 border-t border-violet-200/30">
                   <div className="flex gap-2 text-xs text-slate-500">
                     <span className="flex items-center gap-1">
@@ -403,7 +435,7 @@ export function SearchBar() {
                       <span className="hidden sm:inline">Kapat</span>
                     </span>
                   </div>
-                  {query && results.length > 0 && (
+                  {query && (calcResults.length > 0 || blogResults.length > 0) && (
                     <button
                       onClick={() => {
                         setIsDropdownOpen(false);
@@ -416,10 +448,9 @@ export function SearchBar() {
                   )}
                 </div>
               </motion.div>
-            }
+            )}
           </AnimatePresence>
 
-          {/* Sesli Arama Göstergesi */}
           <AnimatePresence>
             {isListening && (
               <motion.div

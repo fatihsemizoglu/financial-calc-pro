@@ -818,9 +818,6 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200">
                       <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
-                        Kategori
-                      </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
                         Parametre
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
@@ -832,15 +829,23 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filtered.map((param) => (
-                      <tr key={`${param.category}|${param.name}`} className="hover:bg-slate-50">
-                        <td className="px-4 py-3 text-sm text-slate-600">{param.category}</td>
-                        <td className="px-4 py-3 text-sm text-slate-800">{param.name}</td>
-                        <td className="px-4 py-3 text-sm text-slate-500">{param.date}</td>
-                        <td className="px-4 py-3 text-sm font-bold text-teal-600 text-right">
-                          {param.display}
-                        </td>
-                      </tr>
+                    {Object.entries(grouped).map(([category, items]) => (
+                      <>
+                        <tr key={`cat-${category}`} className="bg-teal-50">
+                          <td colSpan={4} className="px-4 py-2">
+                            <span className="font-bold text-teal-700 text-sm">{category}</span>
+                          </td>
+                        </tr>
+                        {items.map((param) => (
+                          <tr key={`${param.category}|${param.name}`} className="hover:bg-slate-50">
+                            <td className="px-4 py-3 text-sm text-slate-800">{param.name}</td>
+                            <td className="px-4 py-3 text-sm text-slate-500">{param.date}</td>
+                            <td className="px-4 py-3 text-sm font-bold text-teal-600 text-right">
+                              {param.display}
+                            </td>
+                          </tr>
+                        ))}
+                      </>
                     ))}
                   </tbody>
                 </table>

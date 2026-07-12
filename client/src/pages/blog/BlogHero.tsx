@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { BookOpen } from 'lucide-react';
-import { HeroSearch } from '@/components/Search/HeroSearch';
 
 interface Category {
   id: string;
@@ -27,67 +26,33 @@ export function BlogHero({
   return (
     <>
       {/* Hero Section */}
-      <section className="relative py-24 lg:py-32 overflow-hidden">
-        {/* Modern Gradient Background with Mesh */}
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-white to-slate-100" />
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, gray 1px, transparent 0)',
-            backgroundSize: '40px 40px',
-          }}
-        />
-
-        {/* Animated Gradient Orbs */}
-        <div className="absolute inset-0 overflow-hidden">
+      <section className="relative py-20 lg:py-28 overflow-hidden">
+        {/* Animated Background */}
+        <div className="absolute inset-0">
           <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.5, ease: 'easeOut' }}
-            className="absolute -top-40 -right-40 w-[600px] h-[600px] bg-gradient-to-br from-violet-400/10 via-purple-400/10 to-blue-400/10 rounded-full blur-3xl"
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.5, delay: 0.2, ease: 'easeOut' }}
-            className="absolute -bottom-40 -left-40 w-[500px] h-[500px] bg-gradient-to-tr from-pink-400/10 via-rose-400/10 to-orange-400/10 rounded-full blur-3xl"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1 }}
+            className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-gradient-to-br from-violet-400/20 via-purple-400/15 to-pink-400/10 rounded-full blur-3xl"
           />
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 2, delay: 0.5 }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-blue-500/5 rounded-full blur-3xl"
+            transition={{ duration: 1, delay: 0.3 }}
+            className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-gradient-to-tl from-pink-400/20 via-rose-400/15 to-orange-400/10 rounded-full blur-3xl"
           />
-        </div>
-
-        {/* Floating Elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {[...Array(6)].map((_, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0 }}
-              animate={{
-                opacity: [0.3, 0.6, 0.3],
-                y: [0, -20, 0],
-                x: [0, 10, 0],
-              }}
-              transition={{
-                duration: 4 + i,
-                repeat: Infinity,
-                delay: i * 0.5,
-              }}
-              className="absolute w-2 h-2 bg-gradient-to-r from-violet-500 to-purple-500 rounded-full"
-              style={{
-                top: `${20 + Math.random() * 60}%`,
-                left: `${10 + Math.random() * 80}%`,
-              }}
-            />
-          ))}
+          <div
+            className="absolute inset-0 opacity-[0.03]"
+            style={{
+              backgroundImage: 'radial-gradient(circle at 1px 1px, gray 1px, transparent 0)',
+              backgroundSize: '40px 40px',
+            }}
+          />
         </div>
 
         <div className="relative container mx-auto px-4">
           <motion.div
-            initial={{ opacity: 0, y: -30 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
             className="text-center max-w-4xl mx-auto"
@@ -95,7 +60,7 @@ export function BlogHero({
             <motion.div whileHover={{ scale: 1.05 }} className="inline-block mb-6">
               <Badge className="px-6 py-2 bg-gradient-to-r from-violet-100 to-purple-100 border-2 border-violet-300 text-violet-900 text-sm font-semibold rounded-full">
                 <BookOpen className="h-4 w-4 mr-2" />
-                Bilgi Merkezi
+                Finansal Rehberler
               </Badge>
             </motion.div>
 
@@ -105,39 +70,21 @@ export function BlogHero({
               transition={{ duration: 0.8, delay: 0.2 }}
               className="text-5xl md:text-7xl font-black mb-6"
             >
-              <span className="bg-gradient-to-r from-slate-900 via-violet-600 to-slate-900 bg-clip-text text-transparent">
-                Finansal Rehber Blog
+              <span className="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent drop-shadow-lg">
+                Blog Yazıları
               </span>
             </motion.h1>
 
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="text-lg md:text-xl text-slate-600 leading-relaxed mb-8 max-w-2xl mx-auto"
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="text-xl md:text-2xl text-slate-600 leading-relaxed max-w-2xl mx-auto"
             >
               Muhasebe, finans, kredi ve yatırım konularında
               <span className="font-semibold text-violet-600"> uzman görüşleri</span> ve
               <span className="font-semibold text-violet-600"> pratik ipuçları</span>
             </motion.p>
-
-            {/* HeroSearch - Blog Only */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="max-w-2xl mx-auto mb-8"
-            >
-              <HeroSearch
-                category="blog"
-                placeholder="Blog yazılarında ara..."
-                onResultSelect={(result) => {
-                  if (result.type === 'blog') {
-                    window.open(`/blog/${result.slug}`, '_blank');
-                  }
-                }}
-              />
-            </motion.div>
           </motion.div>
         </div>
       </section>

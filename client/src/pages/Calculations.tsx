@@ -1,21 +1,20 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Calculator, Search, Grid3X3, LayoutList, ArrowRight, Sparkles, Clock } from 'lucide-react';
+import { Calculator, Grid3X3, LayoutList, ArrowRight, Sparkles, Clock } from 'lucide-react';
 import { SEO, Breadcrumb } from '@/components/EnhancedSEO';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Link } from 'wouter';
 import { useCalculations, useCategories, useRecentCalculations } from '@/lib/apiQueries';
 import { QuickAccessCalculatorCard } from '@/components/calculator/QuickAccessCalculatorCard';
+import { AdvancedSearch } from '@/components/Search';
 import type { CalculationData } from '@/lib/api';
 
-const ITEMS_PER_PAGE = 12;
+const ITEMS_PER_PAGE = 40;
 
 export default function Calculations() {
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
   const { data: allCalculations, isLoading } = useCalculations();
@@ -32,18 +31,8 @@ export default function Calculations() {
       );
     }
 
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      result = result.filter(
-        (calc) =>
-          calc.title.toLowerCase().includes(query) ||
-          (calc.description || '').toLowerCase().includes(query) ||
-          (calc.category || '').toLowerCase().includes(query),
-      );
-    }
-
     return result;
-  }, [allCalculations, selectedCategory, searchQuery]);
+  }, [allCalculations, selectedCategory]);
 
   const totalPages = Math.ceil(filteredCalculations.length / ITEMS_PER_PAGE);
   const paginatedCalculations = filteredCalculations.slice(
@@ -65,11 +54,6 @@ export default function Calculations() {
 
   const handleCategoryChange = (categoryId: string) => {
     setSelectedCategory(categoryId);
-    setCurrentPage(1);
-  };
-
-  const handleSearchChange = (value: string) => {
-    setSearchQuery(value);
     setCurrentPage(1);
   };
 
@@ -127,15 +111,14 @@ export default function Calculations() {
 
             <p className="text-blue-200/80 text-lg mb-6">Tüm hesaplama araçlarınızı keşfedin</p>
 
-            {/* Search */}
-            <div className="relative max-w-xl mx-auto">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-              <Input
-                type="text"
-                placeholder="Hesaplama ara..."
-                value={searchQuery}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                className="pl-12 pr-4 py-3.5 text-base bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl text-white placeholder:text-slate-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+            {/* Same Search as Homepage */}
+            <div className="w-full max-w-3xl relative mx-auto">
+              <div className="absolute -inset-6 -z-10 bg-gradient-to-r from-violet-500/25 via-fuchsia-500/25 to-indigo-500/25 rounded-[2rem] blur-2xl animate-pulse-glow" />
+              <div className="absolute -inset-2 -z-10 bg-gradient-to-r from-violet-400/20 via-fuchsia-400/20 to-indigo-400/20 rounded-3xl blur-xl" />
+              <AdvancedSearch
+                placeholder="Hangi hesaplamayı yapmak istersiniz?"
+                showVoiceSearch={true}
+                hidePopularCalculations
               />
             </div>
           </motion.div>
@@ -246,16 +229,12 @@ export default function Calculations() {
                 <Card className="bg-white/80 backdrop-blur-xl border-slate-200">
                   <CardContent className="py-16 text-center">
                     <div className="w-20 h-20 mx-auto mb-4 bg-slate-100 rounded-full flex items-center justify-center">
-                      <Search className="h-10 w-10 text-slate-400" />
+                      <Calculator className="h-10 w-10 text-slate-400" />
                     </div>
                     <h3 className="text-xl font-semibold text-slate-900 mb-2">
                       Hesaplama Bulunamadı
                     </h3>
-                    <p className="text-slate-500">
-                      {searchQuery
-                        ? `"${searchQuery}" için sonuç bulunamadı`
-                        : 'Bu kategoride henüz hesaplama yok'}
-                    </p>
+                    <p className="text-slate-500">Bu kategoride henüz hesaplama yok</p>
                   </CardContent>
                 </Card>
               )}

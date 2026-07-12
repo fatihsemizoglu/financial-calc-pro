@@ -245,7 +245,7 @@ export interface SiteSettingsData {
 // Auth API
 export const auth = {
   login: async (username: string, password: string) => {
-    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+    const response = await fetch(`${API_BASE_URL}/admin/login`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify({ username, password }),

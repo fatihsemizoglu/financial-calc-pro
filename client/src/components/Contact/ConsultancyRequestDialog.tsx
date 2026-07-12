@@ -2,14 +2,7 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Building2, Send, CheckCircle2, Phone, ShieldCheck } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -173,26 +166,27 @@ export function ConsultancyRequestDialog({ trigger }: ConsultancyRequestDialogPr
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[640px] max-h-[90vh] p-0 gap-0 bg-white">
-        <div className="h-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
+      <DialogContent className="sm:max-w-[560px] max-h-[90vh] p-0 gap-0 bg-white rounded-2xl overflow-hidden">
+        <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
 
-        <div className="flex flex-col h-full max-h-[calc(90vh-8px)]">
-          <DialogHeader className="sticky top-0 z-10 bg-white px-6 py-4 border-b border-slate-100 shrink-0">
-            <div className="flex items-center gap-3 mb-1">
-              <div className="p-2 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-lg">
-                <Building2 className="h-5 w-5 text-white" />
+        <div className="flex flex-col h-full max-h-[calc(90vh-4px)]">
+          {/* Sticky Header */}
+          <div className="sticky top-0 z-10 bg-white px-6 py-4 border-b border-slate-100 shrink-0">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-lg">
+                  <Building2 className="h-5 w-5 text-white" />
+                </div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  Kurumsal Danışmanlık ve Hizmet Talep Formu
+                </h2>
               </div>
-              <DialogTitle className="text-xl text-slate-900">
-                Kurumsal Danışmanlık ve Hizmet Talep Formu
-              </DialogTitle>
+              <p className="text-xs text-slate-400 shrink-0 ml-4">* Zorunlu alanlar</p>
             </div>
-            <DialogDescription className="text-slate-600 leading-relaxed">
-              Size nasıl yardımcı olabiliriz? İhtiyacınız olan hizmeti seçin, uzman ekibimiz en kısa
-              sürede sizinle iletişime geçsin.
-            </DialogDescription>
-          </DialogHeader>
+          </div>
 
-          <div className="flex-1 overflow-y-auto px-6 py-4">
+          {/* Scrollable Form Area */}
+          <div className="flex-1 overflow-y-auto px-6 py-5">
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
                 <Label htmlFor="c-name" className="text-slate-700 font-medium">

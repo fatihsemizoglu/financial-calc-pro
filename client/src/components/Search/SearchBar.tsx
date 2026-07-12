@@ -127,7 +127,7 @@ export function SearchBar() {
   let currentIndex = 0;
 
   return (
-    <div className="relative w-full max-w-3xl mx-auto" ref={dropdownRef} style={{ zIndex: 9999 }}>
+    <div className="relative w-full max-w-3xl mx-auto" ref={dropdownRef} style={{ zIndex: 99999 }}>
       <motion.div
         className="relative search-glow rounded-3xl overflow-hidden"
         animate={query ? { scale: 1.02 } : { scale: 1 }}
@@ -210,8 +210,7 @@ export function SearchBar() {
                 initial="hidden"
                 animate="visible"
                 exit="exit"
-                className="absolute top-full left-0 right-0 mt-2 mx-1 bg-white rounded-2xl shadow-2xl border border-violet-200/30 overflow-hidden z-[9999] max-h-[500px] overflow-y-auto"
-                style={{ zIndex: 9999 }}
+                className="absolute top-full left-0 right-0 mt-2 mx-1 bg-white rounded-2xl shadow-2xl border border-violet-200/30 overflow-hidden z-[99999] max-h-[500px] overflow-y-auto"
               >
                 {query.length > 0 && (calcResults.length > 0 || blogResults.length > 0) && (
                   <div className="p-3 border-b border-violet-200/30">

@@ -434,7 +434,7 @@ export default function YIFEndeksPage() {
                 <select
                   value={startKey}
                   onChange={(e) => setStartKey(e.target.value)}
-                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white text-slate-800"
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
                 >
                   <option value="">Dönem seçiniz</option>
                   {periods.map((p) => (
@@ -451,7 +451,7 @@ export default function YIFEndeksPage() {
                 <select
                   value={endKey}
                   onChange={(e) => setEndKey(e.target.value)}
-                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white text-slate-800"
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
                 >
                   <option value="">Dönem seçiniz</option>
                   {periods.map((p) => (
@@ -472,7 +472,7 @@ export default function YIFEndeksPage() {
                   placeholder="İsteğe bağlı"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white text-slate-800"
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100 dark:placeholder-slate-400"
                 />
               </div>
               <div>
@@ -524,7 +524,7 @@ export default function YIFEndeksPage() {
                 <select
                   value={minYear}
                   onChange={(e) => setMinYear(Number(e.target.value))}
-                  className="w-full h-10 px-3 border border-slate-300 rounded-lg outline-none"
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
                 >
                   {Object.keys(DATA)
                     .map(Number)
@@ -541,7 +541,7 @@ export default function YIFEndeksPage() {
                 <select
                   value={maxYear}
                   onChange={(e) => setMaxYear(Number(e.target.value))}
-                  className="w-full h-10 px-3 border border-slate-300 rounded-lg outline-none"
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
                 >
                   {Object.keys(DATA)
                     .map(Number)
@@ -558,7 +558,7 @@ export default function YIFEndeksPage() {
                 <select
                   value={yearSort}
                   onChange={(e) => setYearSort(e.target.value as 'asc' | 'desc')}
-                  className="w-full h-10 px-3 border border-slate-300 rounded-lg outline-none"
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
                 >
                   <option value="desc">Yeniden eskiye</option>
                   <option value="asc">Eskiden yeniye</option>
@@ -575,8 +575,8 @@ export default function YIFEndeksPage() {
             <div className="overflow-x-auto border border-slate-200 rounded-lg">
               <table className="w-full text-xs min-w-[1120px]">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-500">
-                    <th className="p-2 text-left font-semibold sticky left-0 bg-slate-50 z-10">
+                  <tr className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <th className="p-2 text-left font-semibold sticky left-0 bg-slate-100 dark:bg-slate-800 z-10">
                       Yıl
                     </th>
                     {MONTHS.map((m) => (
@@ -589,7 +589,9 @@ export default function YIFEndeksPage() {
                 <tbody>
                   {filteredYears.map((y) => (
                     <tr key={y} className="border-t border-slate-100 hover:bg-slate-50/50">
-                      <td className="p-2 text-left font-bold sticky left-0 bg-white z-10">{y}</td>
+                      <td className="p-2 text-left font-bold sticky left-0 bg-white dark:bg-slate-900 z-10 text-slate-700 dark:text-slate-200">
+                        {y}
+                      </td>
                       {MONTHS.map((_, m) => {
                         const v = getValue(y, m);
                         const k = periodKey(y, m);

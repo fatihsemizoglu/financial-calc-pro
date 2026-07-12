@@ -6,7 +6,7 @@ import {
   type SearchResult as FuzzySearchResult,
 } from '@/lib/search/fuzzySearch';
 import logger from '@/lib/logger';
-import type { Calculation, Category } from '@shared/schema';
+import type { Calculation, BlogPost, Category } from '@shared/schema';
 
 interface UseEnhancedSearchOptions {
   maxResults?: number;
@@ -22,8 +22,15 @@ interface SearchHistoryItem {
   resultCount?: number;
 }
 
-interface SearchResult {
+export interface SearchResult {
   item: Calculation;
+  score: number;
+  matchType: 'exact' | 'prefix' | 'root' | 'fuzzy' | 'partial' | 'none';
+  matchedTerms: string[];
+}
+
+export interface BlogSearchResult {
+  item: BlogPost;
   score: number;
   matchType: 'exact' | 'prefix' | 'root' | 'fuzzy' | 'partial' | 'none';
   matchedTerms: string[];
@@ -46,12 +53,17 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
 
   const { data: calculations } = useQuery<Calculation[]>({
     queryKey: ['/api/calculations'],
-    staleTime: 5 * 60 * 1000, // 5 dakika boyunca fresh tut
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: blogPosts } = useQuery<BlogPost[]>({
+    queryKey: ['/api/blog'],
+    staleTime: 5 * 60 * 1000,
   });
 
   const { data: categories } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
-    staleTime: 10 * 60 * 1000, // 10 dakika
+    staleTime: 10 * 60 * 1000,
   });
 
   useEffect(() => {
@@ -74,20 +86,16 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
     }
   }, [enableHistory]);
 
-  const results = useMemo((): SearchResult[] => {
+  const calcResults = useMemo((): SearchResult[] => {
     if (!debouncedQuery.trim() || !calculations || calculations.length === 0) {
       return [];
     }
-
-    // Search debug logging removed in production
-    // console.log('Search: Searching for:', debouncedQuery, 'in', calculations.length, 'calculations');
 
     if (enableFuzzy) {
       const searchResults = fuzzySearch(debouncedQuery, calculations, {
         maxResults,
         threshold: 0.1,
       });
-      console.log('Search: Fuzzy results:', searchResults.length);
       return searchResults.map((r: FuzzySearchResult) => ({
         item: r.item as Calculation,
         score: r.score,
@@ -112,9 +120,45 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
         matchedTerms: [] as string[],
       }));
 
-    console.log('Search: Filtered results:', filteredResults.length);
     return filteredResults;
   }, [debouncedQuery, calculations, maxResults, enableFuzzy]);
+
+  const blogResults = useMemo((): BlogSearchResult[] => {
+    if (!debouncedQuery.trim() || !blogPosts || blogPosts.length === 0) {
+      return [];
+    }
+
+    if (enableFuzzy) {
+      const searchResults = fuzzySearch(debouncedQuery, blogPosts, {
+        maxResults,
+        threshold: 0.1,
+      });
+      return searchResults.map((r: FuzzySearchResult) => ({
+        item: r.item as BlogPost,
+        score: r.score,
+        matchType: r.matchType,
+        matchedTerms: r.matchedTerms || [],
+      }));
+    }
+
+    const filteredResults = blogPosts
+      .filter((post) => {
+        const queryLower = debouncedQuery.toLowerCase();
+        const titleMatch = post.title.toLowerCase().includes(queryLower);
+        const excerptMatch = post.excerpt?.toLowerCase().includes(queryLower);
+        const catMatch = post.category?.toLowerCase().includes(queryLower);
+        return titleMatch || excerptMatch || catMatch;
+      })
+      .slice(0, maxResults)
+      .map((item) => ({
+        item,
+        score: 1,
+        matchType: 'exact' as const,
+        matchedTerms: [] as string[],
+      }));
+
+    return filteredResults;
+  }, [debouncedQuery, blogPosts, maxResults, enableFuzzy]);
 
   const suggestions = useMemo((): string[] => {
     if (
@@ -127,6 +171,8 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
     }
     return getSuggestions(debouncedQuery, calculations, 5);
   }, [debouncedQuery, calculations, enableSuggestions]);
+
+  const hasAnyResults = calcResults.length > 0 || blogResults.length > 0;
 
   const saveToHistory = useCallback(
     (searchQuery: string, resultCount: number = 0) => {
@@ -152,13 +198,13 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
     (searchQuery?: string) => {
       const q = searchQuery || query;
       if (!q.trim()) return;
-      saveToHistory(q, results.length);
+      saveToHistory(q, calcResults.length);
       window.location.href = `/arama?q=${encodeURIComponent(q)}`;
     },
-    [query, results.length, saveToHistory],
+    [query, calcResults.length, saveToHistory],
   );
 
-  const navigateToResult = useCallback(
+  const navigateToCalc = useCallback(
     (result: SearchResult) => {
       saveToHistory(query, 1);
       window.location.href = `/hesaplama/${result.item.slug}`;
@@ -166,10 +212,18 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
     [query, saveToHistory],
   );
 
+  const navigateToBlog = useCallback(
+    (result: BlogSearchResult) => {
+      saveToHistory(query, 1);
+      window.location.href = `/blog/${result.item.slug}`;
+    },
+    [query, saveToHistory],
+  );
+
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       const totalItems =
-        results.length + suggestions.length + (enableHistory ? history.length : 0) + 1;
+        calcResults.length + blogResults.length + (enableHistory ? history.length : 0) + 1;
 
       switch (e.key) {
         case 'ArrowDown':
@@ -184,17 +238,15 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
           e.preventDefault();
           if (focusedIndex === 0) {
             executeSearch();
-          } else if (focusedIndex <= results.length) {
-            const result = results[focusedIndex - 1];
-            if (result) navigateToResult(result);
-          } else if (focusedIndex <= results.length + suggestions.length) {
-            const suggestionIndex = focusedIndex - results.length - 1;
-            const suggestion = suggestions[suggestionIndex];
-            if (suggestion) {
-              executeSearch(suggestion);
-            }
+          } else if (focusedIndex <= calcResults.length) {
+            const result = calcResults[focusedIndex - 1];
+            if (result) navigateToCalc(result);
+          } else if (focusedIndex <= calcResults.length + blogResults.length) {
+            const blogIndex = focusedIndex - calcResults.length - 1;
+            const result = blogResults[blogIndex];
+            if (result) navigateToBlog(result);
           } else if (enableHistory) {
-            const historyIndex = focusedIndex - results.length - suggestions.length - 1;
+            const historyIndex = focusedIndex - calcResults.length - blogResults.length - 1;
             if (historyIndex < history.length) {
               const histItem = history[historyIndex];
               if (histItem) {
@@ -211,13 +263,14 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
       }
     },
     [
-      results,
-      suggestions,
+      calcResults,
+      blogResults,
       history,
       focusedIndex,
       enableHistory,
       executeSearch,
-      navigateToResult,
+      navigateToCalc,
+      navigateToBlog,
       saveToHistory,
     ],
   );
@@ -235,7 +288,8 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
   return {
     query,
     setQuery,
-    results,
+    calcResults,
+    blogResults,
     suggestions,
     history,
     focusedIndex,
@@ -246,9 +300,10 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
     saveToHistory,
     clearHistory,
     executeSearch,
-    navigateToResult,
+    navigateToCalc,
+    navigateToBlog,
     handleKeyDown,
-    hasResults: results.length > 0,
+    hasResults: hasAnyResults,
     hasSuggestions: suggestions.length > 0,
     isEmpty: !query && (!enableHistory || history.length === 0),
     categories,

@@ -23,7 +23,7 @@ export function SearchBar() {
   const {
     query,
     setQuery,
-    results,
+    calcResults,
     suggestions,
     history,
     focusedIndex,
@@ -33,6 +33,8 @@ export function SearchBar() {
     executeSearch,
     handleKeyDown,
   } = useEnhancedSearch({ maxResults: 8, debounceMs: 100, enableHistory: true });
+
+  const results = calcResults;
 
   const {
     isListening,

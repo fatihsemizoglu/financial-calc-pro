@@ -681,7 +681,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[9999] bg-black/50 backdrop-blur-sm"
+              className="fixed inset-0 z-[9999] bg-black/50 backdrop-blur-sm overflow-y-auto"
               onClick={search.closeSearch}
               role="dialog"
               aria-modal="true"
@@ -702,7 +702,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                   <input
                     ref={inputRef}
                     type="search"
-                    placeholder="Hesaplayıcı ara... (Ctrl+K)"
+                    placeholder="Ara... (Ctrl+K)"
                     value={search.query}
                     onChange={(e) => search.setQuery(e.target.value)}
                     onKeyDown={search.handleKeyDown as any}
@@ -711,34 +711,75 @@ export function Header2026({ settings, categories }: HeaderProps) {
                   />
                 </div>
 
-                {search.query && search.results.length > 0 && (
-                  <div className="mt-4 max-h-80 overflow-y-auto">
-                    {search.results.map((result) => (
-                      <button
-                        key={result.item.id}
-                        onClick={() => search.navigateToResult(result)}
-                        className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors text-left"
-                      >
-                        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center flex-shrink-0">
-                          <Calculator className="h-5 w-5 text-blue-500" />
+                {search.query && search.hasResults && (
+                  <div className="mt-4 max-h-96 overflow-y-auto space-y-4">
+                    {search.calcResults.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-1">
+                          Hesaplamalar
+                        </p>
+                        <div className="space-y-1">
+                          {search.calcResults.map((result) => (
+                            <button
+                              key={result.item.id}
+                              onClick={() => search.navigateToCalc(result)}
+                              className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors text-left"
+                            >
+                              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center flex-shrink-0">
+                                <Calculator className="h-4 w-4 text-blue-500" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <span className="text-sm font-medium text-slate-900">
+                                  {result.item.title}
+                                </span>
+                                {result.item.description && (
+                                  <p className="text-xs text-slate-500 truncate">
+                                    {result.item.description}
+                                  </p>
+                                )}
+                              </div>
+                              <ArrowRight className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                            </button>
+                          ))}
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <span className="text-sm font-medium text-slate-900">
-                            {result.item.title}
-                          </span>
-                          {result.item.description && (
-                            <p className="text-xs text-slate-500 truncate">
-                              {result.item.description}
-                            </p>
-                          )}
+                      </div>
+                    )}
+
+                    {search.blogResults.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-1">
+                          Blog
+                        </p>
+                        <div className="space-y-1">
+                          {search.blogResults.map((result) => (
+                            <button
+                              key={result.item.id}
+                              onClick={() => search.navigateToBlog(result)}
+                              className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors text-left"
+                            >
+                              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-100 to-purple-100 flex items-center justify-center flex-shrink-0">
+                                <FileText className="h-4 w-4 text-violet-500" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <span className="text-sm font-medium text-slate-900">
+                                  {result.item.title}
+                                </span>
+                                {result.item.excerpt && (
+                                  <p className="text-xs text-slate-500 truncate">
+                                    {result.item.excerpt}
+                                  </p>
+                                )}
+                              </div>
+                              <ArrowRight className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                            </button>
+                          ))}
                         </div>
-                        <ArrowRight className="h-4 w-4 text-slate-400 flex-shrink-0" />
-                      </button>
-                    ))}
+                      </div>
+                    )}
                   </div>
                 )}
 
-                {search.query && search.results.length === 0 && (
+                {search.query && !search.hasResults && (
                   <div className="mt-4 text-center py-8 text-slate-500">
                     <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">Sonuç bulunamadı</p>
@@ -779,12 +820,12 @@ export function Header2026({ settings, categories }: HeaderProps) {
                 )}
 
                 <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-                  <span>Ctrl+K ile aç</span>
+                  <span>Enter ile ara</span>
                   <button
                     onClick={search.closeSearch}
                     className="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 transition-colors"
                   >
-                    Kapat
+                    Kapat (ESC)
                   </button>
                 </div>
               </motion.div>

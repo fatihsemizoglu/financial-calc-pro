@@ -2969,22 +2969,574 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         occurrences: getOccurrencesInYear(b, year).map((d) => d.toISOString()),
       }));
 
-      return res.json({
-        calendar: BEYANNAMELER.map((b) => ({
+      const periodLabels: Record<string, string> = {
+        monthly: 'Aylık',
+        quarterly: '3 Aylık',
+        semi_annual: '6 Aylık',
+        yearly: 'Yıllık',
+        semi_monthly_first: '15 Günlük (İlk)',
+        semi_monthly_second: '15 Günlük (Son)',
+      };
+
+      const now = new Date();
+      const calendarData = BEYANNAMELER.map((b) => {
+        let nextDue = '';
+        const deadlines = b.deadline_dates || [];
+        const firstDeadline = deadlines[0];
+        if (firstDeadline) {
+          const parts = firstDeadline.split('-').map(Number);
+          const month = parts[0];
+          const day = parts[1];
+          if (month && day) {
+            const thisYear = new Date(now.getFullYear(), month - 1, day);
+            if (thisYear >= now) {
+              nextDue = thisYear.toISOString();
+            } else {
+              const nextYearDate = new Date(now.getFullYear() + 1, month - 1, day);
+              nextDue = nextYearDate.toISOString();
+            }
+          }
+        }
+        return {
+          period: periodLabels[b.period_type] || b.period_type,
+          name: b.display_name,
+          dueDate: nextDue,
           tax_type: b.tax_type,
-          display_name: b.display_name,
-          description: b.description,
           deadline_dates: b.deadline_dates,
-          period_type: b.period_type,
-          reminder_days_before: b.reminder_days_before,
-          icon: b.icon,
-          color: b.color,
-          link: b.link,
-        })),
+        };
+      });
+
+      return res.json({
+        calendar: calendarData,
         beyannameler,
         upcoming: [],
         year,
       });
+    }
+
+    // GET /api/newsletter/tax-reminders
+    if (url === '/api/newsletter/tax-reminders' && req.method === 'GET') {
+      const now = new Date();
+      const reminders: any[] = [];
+
+      for (const tax of BEYANNAMELER) {
+        const deadlines = tax.deadline_dates || [];
+        if (!deadlines.length) continue;
+
+        for (const d of deadlines) {
+          const parts = d.split('-').map(Number);
+          const month = parts[0];
+          const day = parts[1];
+          if (!month || !day) continue;
+
+          let deadlineDate = new Date(now.getFullYear(), month - 1, day);
+
+          if (deadlineDate < now) {
+            deadlineDate = new Date(now.getFullYear() + 1, month - 1, day);
+          }
+
+          const diffMs = deadlineDate.getTime() - now.getTime();
+          const daysUntil = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+          if (daysUntil <= 60) {
+            reminders.push({
+              id: `${tax.tax_type}-${d}`,
+              name: tax.display_name,
+              dueDate: deadlineDate.toISOString(),
+              description: tax.description,
+              daysUntilDue: daysUntil,
+              category: tax.category || 'vergi',
+            });
+          }
+        }
+      }
+
+      reminders.sort((a, b) => a.daysUntilDue - b.daysUntilDue);
+
+      return res.json(reminders);
+    }
+
+    // POST /api/newsletter/tax-reminders/process (admin only - no-op in Vercel)
+    if (url === '/api/newsletter/tax-reminders/process' && req.method === 'POST') {
+      return res.json({
+        success: true,
+        message: 'Hatırlatmalar işlendi',
+        processed: 0,
+      });
+    }
+
+    // GET /api/newsletter/campaigns (auth required) - paginated
+    if (url === '/api/newsletter/campaigns' && req.method === 'GET') {
+      const cookies = parseCookies(req.headers.cookie);
+      const token = cookies.accessToken;
+
+      if (!token) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const decoded = verifyAccessToken(token);
+      if (!decoded) {
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+
+      const urlStr = req.url || '/';
+      const urlObj = new URL(urlStr, `https://${req.headers.host || 'localhost'}`);
+      const page = Math.max(1, parseInt(urlObj.searchParams.get('page') || '1', 10));
+      const limit = Math.min(
+        100,
+        Math.max(1, parseInt(urlObj.searchParams.get('limit') || '15', 10)),
+      );
+      const offset = (page - 1) * limit;
+      const status = urlObj.searchParams.get('status');
+      const search = (urlObj.searchParams.get('search') || '').toLowerCase();
+
+      const sb = getSupabaseAdmin();
+
+      let query = sb
+        .from('newsletter_campaigns')
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit - 1);
+
+      if (status && status !== 'all') {
+        query = query.eq('status', status);
+      }
+
+      const { data, error, count } = await query;
+
+      if (error) {
+        return res.status(500).json({ error: 'Failed to fetch campaigns' });
+      }
+
+      let filteredData = (data || []).map((row: Record<string, any>) => ({
+        id: row.id,
+        title: row.title,
+        subject: row.subject,
+        html_template: row.html_template,
+        plain_text: row.plain_text,
+        category: row.category,
+        tags: row.tags,
+        status: row.status,
+        scheduled_at: row.scheduled_at,
+        sent_at: row.sent_at,
+        createdAt: row.created_at,
+      }));
+
+      if (search) {
+        filteredData = filteredData.filter(
+          (c) => c.title.toLowerCase().includes(search) || c.subject.toLowerCase().includes(search),
+        );
+      }
+
+      return res.json({
+        data: filteredData,
+        pagination: {
+          page,
+          limit,
+          total: count ?? 0,
+          totalPages: Math.ceil((count ?? 0) / limit),
+        },
+      });
+    }
+
+    // POST /api/newsletter/campaigns (auth required)
+    if (url === '/api/newsletter/campaigns' && req.method === 'POST') {
+      const cookies = parseCookies(req.headers.cookie);
+      const token = cookies.accessToken;
+
+      if (!token) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const decoded = verifyAccessToken(token);
+      if (!decoded) {
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+
+      const { title, subject, html_template, plain_text, category, tags, scheduled_at } =
+        req.body || {};
+
+      if (!title || !subject || !html_template) {
+        return res.status(400).json({ error: 'Title, subject and html_template are required' });
+      }
+
+      const sb = getSupabaseAdmin();
+      const id = crypto.randomUUID();
+
+      const { data, error } = await sb
+        .from('newsletter_campaigns')
+        .insert({
+          id,
+          title,
+          subject,
+          html_template,
+          plain_text: plain_text || null,
+          category: category || null,
+          tags: tags || null,
+          status: 'draft',
+          scheduled_at: scheduled_at || null,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        return res.status(500).json({ error: 'Failed to create campaign' });
+      }
+
+      return res.status(201).json({
+        id: data.id,
+        title: data.title,
+        subject: data.subject,
+        html_template: data.html_template,
+        plain_text: data.plain_text,
+        category: data.category,
+        tags: data.tags,
+        status: data.status,
+        scheduled_at: data.scheduled_at,
+        sent_at: data.sent_at,
+        createdAt: data.created_at,
+      });
+    }
+
+    // GET /api/newsletter/campaigns/stats (auth required)
+    if (url === '/api/newsletter/campaigns/stats' && req.method === 'GET') {
+      const cookies = parseCookies(req.headers.cookie);
+      const token = cookies.accessToken;
+
+      if (!token) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const decoded = verifyAccessToken(token);
+      if (!decoded) {
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+
+      const sb = getSupabaseAdmin();
+
+      const { count: totalCampaigns } = await sb
+        .from('newsletter_campaigns')
+        .select('id', { count: 'exact', head: true });
+
+      const { count: sentCampaigns } = await sb
+        .from('newsletter_campaigns')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'sent');
+
+      const { count: activeSubscribers } = await sb
+        .from('newsletter')
+        .select('id', { count: 'exact', head: true })
+        .eq('active', true)
+        .is('unsubscribed_at', null);
+
+      return res.json({
+        totalCampaigns: totalCampaigns ?? 0,
+        sentCampaigns: sentCampaigns ?? 0,
+        activeSubscribers: activeSubscribers ?? 0,
+      });
+    }
+
+    // POST /api/newsletter/campaigns/:id/send (auth required)
+    const campaignSendMatch = url.match(/^\/api\/newsletter\/campaigns\/([^/]+)\/send$/);
+    if (campaignSendMatch && req.method === 'POST') {
+      const cookies = parseCookies(req.headers.cookie);
+      const token = cookies.accessToken;
+
+      if (!token) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const decoded = verifyAccessToken(token);
+      if (!decoded) {
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+
+      const campaignId = campaignSendMatch[1];
+      const sb = getSupabaseAdmin();
+
+      // Update campaign status to sending
+      await sb.from('newsletter_campaigns').update({ status: 'sending' }).eq('id', campaignId);
+
+      // In a real implementation, this would queue emails to be sent
+      // For now, just mark as sent
+      await sb
+        .from('newsletter_campaigns')
+        .update({
+          status: 'sent',
+          sent_at: new Date().toISOString(),
+        })
+        .eq('id', campaignId);
+
+      return res.json({ success: true, message: 'Kampanya gönderiliyor' });
+    }
+
+    // PATCH /api/newsletter/campaigns/:id/status (auth required)
+    const campaignStatusMatch = url.match(/^\/api\/newsletter\/campaigns\/([^/]+)\/status$/);
+    if (campaignStatusMatch && req.method === 'PATCH') {
+      const cookies = parseCookies(req.headers.cookie);
+      const token = cookies.accessToken;
+
+      if (!token) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const decoded = verifyAccessToken(token);
+      if (!decoded) {
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+
+      const campaignId = campaignStatusMatch[1];
+      const { status } = req.body || {};
+
+      if (!status) {
+        return res.status(400).json({ error: 'Status is required' });
+      }
+
+      const sb = getSupabaseAdmin();
+      await sb.from('newsletter_campaigns').update({ status }).eq('id', campaignId);
+
+      return res.json({ success: true });
+    }
+
+    // GET /api/newsletter/queue/stats (auth required)
+    if (url === '/api/newsletter/queue/stats' && req.method === 'GET') {
+      const cookies = parseCookies(req.headers.cookie);
+      const token = cookies.accessToken;
+
+      if (!token) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const decoded = verifyAccessToken(token);
+      if (!decoded) {
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+
+      return res.json({
+        pending: 0,
+        processed: 0,
+        failed: 0,
+      });
+    }
+
+    // GET /api/newsletter/queue/redis-stats (auth required)
+    if (url === '/api/newsletter/queue/redis-stats' && req.method === 'GET') {
+      const cookies = parseCookies(req.headers.cookie);
+      const token = cookies.accessToken;
+
+      if (!token) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const decoded = verifyAccessToken(token);
+      if (!decoded) {
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+
+      return res.json({
+        available: false,
+        message: 'Redis not configured in Vercel environment',
+      });
+    }
+
+    // POST /api/newsletter - Subscribe to newsletter
+    if (url === '/api/newsletter' && req.method === 'POST') {
+      const { email, source, tags } = req.body || {};
+
+      if (!email || typeof email !== 'string' || !email.includes('@')) {
+        return res.status(400).json({ error: 'Geçerli bir e-posta adresi giriniz' });
+      }
+
+      const sb = getSupabaseAdmin();
+
+      const { data: existing } = await sb
+        .from('newsletter')
+        .select('id, active, unsubscribed_at')
+        .eq('email', email)
+        .maybeSingle();
+
+      if (existing) {
+        if (existing.active && !existing.unsubscribed_at) {
+          return res.status(200).json({ message: 'Zaten abone oldunuz!', alreadySubscribed: true });
+        }
+        await sb
+          .from('newsletter')
+          .update({
+            active: true,
+            unsubscribed_at: null,
+            source: source ?? null,
+            tags: tags ?? null,
+          })
+          .eq('id', existing.id);
+        return res.status(200).json({ message: 'Aboneliğiniz yenilendi!' });
+      }
+
+      const id = crypto.randomUUID();
+      const unsubscribeToken = crypto.randomUUID();
+
+      await sb.from('newsletter').insert({
+        id,
+        email,
+        active: true,
+        source: source ?? null,
+        tags: tags ?? null,
+        unsubscribe_token: unsubscribeToken,
+      });
+
+      return res.status(201).json({
+        message: 'Bültene başarıyla abone oldunuz!',
+        unsubscribe_token: unsubscribeToken,
+      });
+    }
+
+    // POST /api/newsletter/unsubscribe
+    if (url === '/api/newsletter/unsubscribe' && req.method === 'POST') {
+      const { email, token } = req.body || {};
+
+      if (!email || !token) {
+        return res.status(400).json({ error: 'E-posta ve token gerekli' });
+      }
+
+      const sb = getSupabaseAdmin();
+
+      const { data: sub } = await sb
+        .from('newsletter')
+        .select('id, unsubscribe_token')
+        .eq('email', email)
+        .maybeSingle();
+
+      if (!sub) {
+        return res.status(404).json({ error: 'Abone bulunamadı' });
+      }
+
+      if (sub.unsubscribe_token !== token) {
+        return res.status(403).json({ error: 'Geçersiz token' });
+      }
+
+      await sb
+        .from('newsletter')
+        .update({
+          active: false,
+          unsubscribed_at: new Date().toISOString(),
+        })
+        .eq('id', sub.id);
+
+      return res.json({ message: 'Aboneliğiniz iptal edildi.' });
+    }
+
+    // GET /api/newsletter/subscribers (auth required) - paginated
+    if (url === '/api/newsletter/subscribers' && req.method === 'GET') {
+      const cookies = parseCookies(req.headers.cookie);
+      const token = cookies.accessToken;
+
+      if (!token) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const decoded = verifyAccessToken(token);
+      if (!decoded) {
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+
+      const urlStr = req.url || '/';
+      const urlObj = new URL(urlStr, `https://${req.headers.host || 'localhost'}`);
+      const page = Math.max(1, parseInt(urlObj.searchParams.get('page') || '1', 10));
+      const limit = Math.min(
+        100,
+        Math.max(1, parseInt(urlObj.searchParams.get('limit') || '15', 10)),
+      );
+      const offset = (page - 1) * limit;
+      const search = (urlObj.searchParams.get('search') || '').toLowerCase();
+
+      const sb = getSupabaseAdmin();
+
+      let query = sb
+        .from('newsletter')
+        .select('id, email, active, source, tags, unsubscribe_token, created_at, unsubscribed_at', {
+          count: 'exact',
+        })
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit - 1);
+
+      if (search) {
+        query = query.ilike('email', `%${search}%`);
+      }
+
+      const { data, error, count } = await query;
+
+      if (error) {
+        return res.status(500).json({ error: 'Failed to fetch subscribers' });
+      }
+
+      return res.json({
+        data: (data || []).map((row: Record<string, any>) => ({
+          id: row.id,
+          email: row.email,
+          active: row.active,
+          source: row.source,
+          tags: row.tags,
+          unsubscribe_token: row.unsubscribe_token,
+          createdAt: row.created_at,
+          unsubscribed_at: row.unsubscribed_at,
+        })),
+        pagination: {
+          page,
+          limit,
+          total: count ?? 0,
+          totalPages: Math.ceil((count ?? 0) / limit),
+        },
+      });
+    }
+
+    // GET /api/newsletter/subscribers/count (public)
+    if (url === '/api/newsletter/subscribers/count' && req.method === 'GET') {
+      const sb = getSupabaseAdmin();
+      const { count, error } = await sb
+        .from('newsletter')
+        .select('id', { count: 'exact', head: true })
+        .eq('active', true)
+        .is('unsubscribed_at', null);
+
+      if (error) {
+        return res.status(500).json({ error: 'Failed to get count' });
+      }
+
+      return res.json({ count: count ?? 0 });
+    }
+
+    // PATCH /api/newsletter/subscribers/:id/tags (auth required)
+    const subscriberTagsMatch = url.match(/^\/api\/newsletter\/subscribers\/([^/]+)\/tags$/);
+    if (subscriberTagsMatch && req.method === 'PATCH') {
+      const cookies = parseCookies(req.headers.cookie);
+      const token = cookies.accessToken;
+
+      if (!token) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const decoded = verifyAccessToken(token);
+      if (!decoded) {
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+
+      const subscriberId = subscriberTagsMatch[1];
+      const { tags } = req.body || {};
+
+      if (!Array.isArray(tags)) {
+        return res.status(400).json({ error: 'Tags must be an array' });
+      }
+
+      const sb = getSupabaseAdmin();
+      const { error: updateError } = await sb
+        .from('newsletter')
+        .update({ tags })
+        .eq('id', subscriberId);
+
+      if (updateError) {
+        return res.status(500).json({ error: 'Failed to update tags' });
+      }
+
+      return res.json({ success: true });
     }
 
     // GET /api/tcmb-rates?date=YYYY-MM-DD

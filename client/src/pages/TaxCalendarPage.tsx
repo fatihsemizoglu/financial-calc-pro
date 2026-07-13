@@ -232,6 +232,16 @@ export default function TaxCalendarPage() {
     staleTime: 60 * 60 * 1000,
   });
 
+  const { data: reminders } = useQuery<any[]>({
+    queryKey: ['/api/newsletter/tax-reminders'],
+    queryFn: async () => {
+      const res = await fetch('/api/newsletter/tax-reminders');
+      if (!res.ok) throw new Error('Hatırlatmalar yüklenemedi');
+      return res.json();
+    },
+    staleTime: 60 * 60 * 1000,
+  });
+
   const beyannameler = useMemo(() => data?.beyannameler ?? [], [data]);
 
   const allRows = useMemo(
@@ -429,6 +439,79 @@ export default function TaxCalendarPage() {
             />
           </div>
         </section>
+
+        {reminders && reminders.length > 0 && (
+          <section className="mb-5">
+            <div className="bg-white rounded-2xl border border-amber-100/50 overflow-hidden shadow-lg shadow-amber-500/5">
+              <div className="bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-4 border-b border-amber-100/50">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shadow-md">
+                    <Bell className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-amber-900">
+                      Yaklaşan Vergi Hatırlatmaları
+                    </h3>
+                    <p className="text-[11px] text-amber-700/70">
+                      Son 60 gün içindeki vergi son tarihleri
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="divide-y divide-amber-50">
+                {reminders.slice(0, 8).map((reminder: any) => {
+                  const urgencyClass =
+                    reminder.daysUntilDue <= 5
+                      ? 'bg-rose-50 border-rose-200 text-rose-700'
+                      : reminder.daysUntilDue <= 14
+                        ? 'bg-amber-50 border-amber-200 text-amber-700'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-700';
+                  return (
+                    <div
+                      key={reminder.id}
+                      className="flex items-center justify-between px-5 py-3 hover:bg-amber-50/30 transition"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-slate-900 truncate">
+                            {reminder.name}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${urgencyClass}`}
+                          >
+                            <CalendarDays className="w-3 h-3" />
+                            {reminder.daysUntilDue <= 0
+                              ? 'Gecikmiş!'
+                              : `${reminder.daysUntilDue} gün`}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-500 mt-0.5">
+                          {new Date(reminder.dueDate).toLocaleDateString('tr-TR', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                          })}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="ml-3 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold transition shadow-sm flex items-center gap-1"
+                        onClick={() => {
+                          alert(
+                            'Hatırlatma özelliği yakında aktif olacak. E-posta bültenimize abone olun!',
+                          );
+                        }}
+                      >
+                        <Bell className="w-3 h-3" />
+                        Hatırlat
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className="mb-5">
           <div className="text-[12px] font-semibold text-slate-500 mb-2">

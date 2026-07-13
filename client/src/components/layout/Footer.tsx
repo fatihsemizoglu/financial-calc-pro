@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { SiteSettings, Category } from '@shared/schema';
+import { useToast } from '@/hooks/use-toast';
 import {
   Calculator,
   Mail,
@@ -124,6 +125,27 @@ export function Footer({ settings, categories }: FooterProps) {
     'idle',
   );
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (subscribeStatus === 'success') {
+      toast({
+        title: 'Başarılı!',
+        description: 'Bültene başarıyla abone oldunuz.',
+        variant: 'default',
+        duration: 3000,
+      });
+      setTimeout(() => setSubscribeStatus('idle'), 3000);
+    } else if (subscribeStatus === 'error') {
+      toast({
+        title: 'Hata',
+        description: 'Bir hata oluştu. Lütfen tekrar deneyin.',
+        variant: 'destructive',
+        duration: 3000,
+      });
+      setTimeout(() => setSubscribeStatus('idle'), 3000);
+    }
+  }, [subscribeStatus, toast]);
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,19 +161,35 @@ export function Footer({ settings, categories }: FooterProps) {
         body: JSON.stringify({ email }),
       });
 
+      const data = await response.json();
+
       if (response.ok) {
+        if (data.alreadySubscribed) {
+          toast({
+            title: 'Zaten Abonesiniz!',
+            description: data.message || 'Bu e-posta adresi zaten bültene abone.',
+            duration: 4000,
+          });
+        } else {
+          toast({
+            title: 'Başarılı!',
+            description: data.message || 'Bültene başarıyla abone oldunuz.',
+          });
+        }
         setSubscribeStatus('success');
         setEmail('');
       } else {
-        const data = await response.json();
-        alert(data.error || 'Bir hata oluştu');
+        toast({
+          title: 'Hata',
+          description: data.error || data.message || 'Bir hata oluştu',
+          variant: 'destructive',
+        });
         setSubscribeStatus('error');
       }
     } catch (error) {
       console.error('Newsletter error:', error);
       setSubscribeStatus('error');
     }
-    setTimeout(() => setSubscribeStatus('idle'), 3000);
   };
 
   const toggleSection = (section: string) => {

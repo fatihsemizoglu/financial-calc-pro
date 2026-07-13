@@ -29,7 +29,15 @@ interface Subscriber {
   unsubscribe_token: string;
 }
 
-const ITEMS_PER_PAGE = 15;
+interface SubscribersResponse {
+  data: Subscriber[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
 
 export function NewsletterSubscribers() {
   const { toast } = useToast();
@@ -39,9 +47,22 @@ export function NewsletterSubscribers() {
   const [selectedSub, setSelectedSub] = useState<Subscriber | null>(null);
   const [tagInput, setTagInput] = useState('');
 
-  const { data: subscribers, isLoading } = useQuery<Subscriber[]>({
-    queryKey: queryKeys.newsletter.subscribers,
+  const { data: result, isLoading } = useQuery<SubscribersResponse>({
+    queryKey: [...queryKeys.newsletter.subscribers, currentPage, searchTerm],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: '15',
+      });
+      if (searchTerm) params.set('search', searchTerm);
+      const res = await apiRequest('GET', `/api/newsletter/subscribers?${params}`);
+      return res.json();
+    },
   });
+
+  const subscribers = result?.data || [];
+  const pagination = result?.pagination;
+  const totalPages = pagination?.totalPages || 1;
 
   const updateTagsMutation = useMutation({
     mutationFn: async ({ id, tags }: { id: string; tags: string[] }) =>
@@ -59,16 +80,6 @@ export function NewsletterSubscribers() {
       });
     },
   });
-
-  const filtered = (subscribers || []).filter((s) =>
-    s.email.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
-
-  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE) || 1;
-  const paginated = filtered.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE,
-  );
 
   const openTagDialog = (sub: Subscriber) => {
     setSelectedSub(sub);
@@ -96,6 +107,11 @@ export function NewsletterSubscribers() {
     updateTagsMutation.mutate({ id: selectedSub.id, tags: selectedSub.tags || [] });
   };
 
+  const handleSearch = (value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  };
+
   const activeCount = subscribers?.filter((s) => s.active && !s.unsubscribed_at).length || 0;
 
   return (
@@ -113,9 +129,7 @@ export function NewsletterSubscribers() {
               </div>
               <div>
                 <CardTitle className="text-xl">Aboneler</CardTitle>
-                <CardDescription>
-                  {activeCount} aktif abone — {subscribers?.length || 0} toplam
-                </CardDescription>
+                <CardDescription>{pagination?.total || 0} toplam abone</CardDescription>
               </div>
             </div>
             <div className="relative">
@@ -124,10 +138,7 @@ export function NewsletterSubscribers() {
                 placeholder="E-posta ara..."
                 className="pl-9 w-64 rounded-lg"
                 value={searchTerm}
-                onChange={(e) => {
-                  setCurrentPage(1);
-                  setSearchTerm(e.target.value);
-                }}
+                onChange={(e) => handleSearch(e.target.value)}
               />
             </div>
           </div>
@@ -139,7 +150,7 @@ export function NewsletterSubscribers() {
                 <div key={i} className="h-12 bg-slate-100 rounded-lg animate-pulse" />
               ))}
             </div>
-          ) : paginated.length > 0 ? (
+          ) : subscribers.length > 0 ? (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full">
@@ -154,14 +165,8 @@ export function NewsletterSubscribers() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {paginated.map((sub, idx) => (
-                      <motion.tr
-                        key={sub.id}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.3, delay: idx * 0.03 }}
-                        className="hover:bg-slate-50 transition-colors"
-                      >
+                    {subscribers.map((sub) => (
+                      <tr key={sub.id} className="hover:bg-slate-50 transition-colors">
                         <td className="py-3">
                           <div className="flex items-center gap-2">
                             <Mail className="h-4 w-4 text-slate-400" />
@@ -214,16 +219,18 @@ export function NewsletterSubscribers() {
                             Etiketler
                           </Button>
                         </td>
-                      </motion.tr>
+                      </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <PaginationControls
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-              />
+              {totalPages > 1 && (
+                <PaginationControls
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+                />
+              )}
             </>
           ) : (
             <div className="text-center py-12">

@@ -47,43 +47,45 @@ export function BlogDetailRelated({
             </CardTitle>
             <CardDescription>Benzer konularda diğer blog yazıları</CardDescription>
           </CardHeader>
-          <CardContent className="p-4 space-y-3">
-            {relatedBlogs.map((relatedBlog) => (
-              <Link key={relatedBlog.id} href={`/blog/${relatedBlog.slug}`}>
-                <motion.div
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.99 }}
-                  className="group cursor-pointer block h-full"
-                >
-                  <div className="flex items-center gap-4 p-3 rounded-xl border border-slate-100 hover:border-violet-200 hover:bg-violet-50/50 transition-all duration-300">
-                    <div className="relative flex-shrink-0 w-20 h-16 sm:w-24 sm:h-18 rounded-lg overflow-hidden shadow-md">
-                      {relatedBlog.featuredImage ? (
-                        <img
-                          src={relatedBlog.featuredImage}
-                          alt={relatedBlog.title}
-                          className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center">
-                          <FileText className="h-6 w-6 text-white/80" />
+          <CardContent className="p-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {relatedBlogs.map((relatedBlog) => (
+                <Link key={relatedBlog.id} href={`/blog/${relatedBlog.slug}`}>
+                  <motion.div
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.99 }}
+                    className="group cursor-pointer h-full"
+                  >
+                    <div className="flex items-center gap-4 p-3 rounded-xl border border-slate-100 hover:border-violet-200 hover:bg-violet-50/50 transition-all duration-300 h-full">
+                      <div className="relative flex-shrink-0 w-20 h-16 sm:w-24 sm:h-18 rounded-lg overflow-hidden shadow-md">
+                        {relatedBlog.featuredImage ? (
+                          <img
+                            src={relatedBlog.featuredImage}
+                            alt={relatedBlog.title}
+                            className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center">
+                            <FileText className="h-6 w-6 text-white/80" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-sm sm:text-base text-slate-900 line-clamp-2 group-hover:text-violet-600 transition-colors leading-snug">
+                          {relatedBlog.title}
+                        </h4>
+                        <div className="flex items-center gap-2 mt-1 text-slate-500">
+                          <Clock className="h-3 w-3" />
+                          <span className="text-xs">
+                            {calculateReadingTime(relatedBlog.content)} dk okuma
+                          </span>
                         </div>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-sm sm:text-base text-slate-900 line-clamp-2 group-hover:text-violet-600 transition-colors leading-snug no-underline">
-                        {relatedBlog.title}
-                      </h4>
-                      <div className="flex items-center gap-2 mt-1 text-slate-500">
-                        <Clock className="h-3 w-3" />
-                        <span className="text-xs">
-                          {calculateReadingTime(relatedBlog.content)} dk okuma
-                        </span>
                       </div>
                     </div>
-                  </div>
-                </motion.div>
-              </Link>
-            ))}
+                  </motion.div>
+                </Link>
+              ))}
+            </div>
           </CardContent>
         </Card>
       )}

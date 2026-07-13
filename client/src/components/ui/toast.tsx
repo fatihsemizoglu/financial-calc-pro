@@ -14,7 +14,7 @@ const ToastViewport = React.forwardRef<
   <ToastPrimitives.Viewport
     ref={ref}
     className={cn(
-      'fixed top-0 left-1/2 -translate-x-1/2 z-[100] flex w-full max-w-2xl flex-col p-0 gap-2',
+      'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] flex w-full max-w-md flex-col p-0 gap-2',
       className,
     )}
     {...props}
@@ -23,7 +23,7 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
 const toastVariants = cva(
-  'group pointer-events-auto relative flex w-full items-start overflow-hidden rounded-lg shadow-2xl border-t-4 transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top',
+  'group pointer-events-auto relative flex w-full items-start overflow-hidden rounded-lg shadow-2xl border-t-4 transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-100 data-[state=open]:fade-in-100 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
   {
     variants: {
       variant: {

@@ -71,25 +71,19 @@ describe('LazyImage component', () => {
   });
 
   it('should apply aspect-ratio style', () => {
-    const { container } = render(
-      <LazyImage src="/test.jpg" alt="Test" aspectRatio="16/9" />,
-    );
+    const { container } = render(<LazyImage src="/test.jpg" alt="Test" aspectRatio="16/9" />);
     const wrapper = container.querySelector('div');
     expect(wrapper?.style.aspectRatio).toBe('16/9');
   });
 
   it('should accept numeric aspect ratio', () => {
-    const { container } = render(
-      <LazyImage src="/test.jpg" alt="Test" aspectRatio={1.5} />,
-    );
+    const { container } = render(<LazyImage src="/test.jpg" alt="Test" aspectRatio={1.5} />);
     const wrapper = container.querySelector('div');
     expect(wrapper?.style.aspectRatio).toBe('1.5');
   });
 
   it('should merge className', () => {
-    const { container } = render(
-      <LazyImage src="/test.jpg" alt="Test" className="custom-class" />,
-    );
+    const { container } = render(<LazyImage src="/test.jpg" alt="Test" className="custom-class" />);
     expect(container.querySelector('div')?.className).toContain('custom-class');
   });
 });

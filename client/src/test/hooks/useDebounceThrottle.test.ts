@@ -172,10 +172,9 @@ describe('useThrottle', () => {
 
   it('should return a stable function reference across renders', () => {
     const callback = vi.fn();
-    const { result, rerender } = renderHook(
-      ({ cb }) => useThrottle(cb, 1000),
-      { initialProps: { cb: callback } },
-    );
+    const { result, rerender } = renderHook(({ cb }) => useThrottle(cb, 1000), {
+      initialProps: { cb: callback },
+    });
 
     const firstRef = result.current;
     rerender({ cb: callback });

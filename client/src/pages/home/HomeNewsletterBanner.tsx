@@ -1,31 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { Mail, Send, CheckCircle2, Loader2 } from 'lucide-react';
+import { Mail, Send, CheckCircle2, Loader2, Info } from 'lucide-react';
 
 export function HomeNewsletterBanner() {
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error' | 'exists'>('idle');
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (status === 'success') {
-      toast({
-        title: 'Başarılı!',
-        description: 'Bültene başarıyla abone oldunuz.',
-        variant: 'default',
-        duration: 3000,
-      });
-      setTimeout(() => setStatus('idle'), 3000);
-    } else if (status === 'error') {
-      toast({
-        title: 'Hata',
-        description: 'Bir hata oluştu. Lütfen tekrar deneyin.',
-        variant: 'destructive',
-        duration: 3000,
-      });
-      setTimeout(() => setStatus('idle'), 3000);
-    }
-  }, [status, toast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,8 +27,10 @@ export function HomeNewsletterBanner() {
             title: 'Zaten Abonesiniz!',
             description: data.message || 'Bu e-posta adresi zaten bültene abone.',
             variant: 'default',
-            duration: 4000,
+            duration: 5000,
           });
+          setStatus('exists');
+          setEmail('');
         } else {
           toast({
             title: 'Başarılı!',
@@ -56,9 +38,9 @@ export function HomeNewsletterBanner() {
             variant: 'default',
             duration: 3000,
           });
+          setStatus('success');
+          setEmail('');
         }
-        setStatus('success');
-        setEmail('');
       } else {
         toast({
           title: 'Hata',
@@ -103,14 +85,19 @@ export function HomeNewsletterBanner() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="E-posta adresinizi yazın..."
                   required
-                  disabled={status === 'loading' || status === 'success'}
+                  disabled={status === 'loading' || status === 'success' || status === 'exists'}
                   className="w-full pl-12 pr-4 py-4 rounded-xl bg-gray-50 border-2 border-gray-100 text-gray-800 text-base placeholder:text-gray-400 focus:outline-none focus:border-blue-400 focus:bg-white transition-all duration-200 disabled:bg-gray-100 disabled:text-gray-500"
                 />
               </div>
               <button
                 type="submit"
-                disabled={status === 'loading' || status === 'success'}
-                className="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:from-emerald-500 disabled:to-emerald-400 text-white font-semibold text-base whitespace-nowrap transition-all duration-200 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/40 disabled:shadow-emerald-500/30 flex items-center justify-center gap-2"
+                disabled={status === 'loading' || status === 'success' || status === 'exists'}
+                className="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:from-amber-500 disabled:to-amber-400 text-white font-semibold text-base whitespace-nowrap transition-all duration-200 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/40 disabled:shadow-amber-500/30 flex items-center justify-center gap-2"
+                style={
+                  status === 'exists'
+                    ? { background: 'linear-gradient(to right, #f59e0b, #d97706)' }
+                    : undefined
+                }
               >
                 {status === 'loading' ? (
                   <>
@@ -121,6 +108,11 @@ export function HomeNewsletterBanner() {
                   <>
                     <CheckCircle2 className="w-5 h-5" />
                     Abone Oldunuz!
+                  </>
+                ) : status === 'exists' ? (
+                  <>
+                    <Info className="w-5 h-5" />
+                    Zaten Abonesiniz
                   </>
                 ) : (
                   <>

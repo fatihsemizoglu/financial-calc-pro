@@ -28,13 +28,17 @@ function createXmlFile(name: string, content: string, type = 'application/xml'):
   return file;
 }
 
-import { detectDocumentType, processFile } from '../../../../client/src/lib/scanner/documentDispatcher';
+import {
+  detectDocumentType,
+  processFile,
+} from '../../../../client/src/lib/scanner/documentDispatcher';
 
 describe('documentDispatcher', () => {
   describe('detectDocumentType', () => {
     it('should detect bank statement from keywords and 3+ date rows', () => {
       // Dates at the start of each line (^ with m flag requires this)
-      const text = 'Banka Hesap Hareketi\n01.05.2026 -100.00\n02.05.2026 -200.00\n03.05.2026 -300.00\n04.05.2026 -400.00';
+      const text =
+        'Banka Hesap Hareketi\n01.05.2026 -100.00\n02.05.2026 -200.00\n03.05.2026 -300.00\n04.05.2026 -400.00';
       expect(detectDocumentType(text)).toBe('bank_statement');
     });
 
@@ -146,9 +150,7 @@ describe('documentDispatcher', () => {
 
     it('should process image and route to payroll parser', async () => {
       const { recognizeImage } = await import('../../../../client/src/lib/scanner/ocrEngine');
-      vi.mocked(recognizeImage).mockResolvedValueOnce(
-        'Mayıs 2026 Bordrosu Brüt: 30000 Net: 22500',
-      );
+      vi.mocked(recognizeImage).mockResolvedValueOnce('Mayıs 2026 Bordrosu Brüt: 30000 Net: 22500');
 
       const file = new Blob([new ArrayBuffer(8)], { type: 'image/jpeg' });
       const result = await processFile(file as File, 'payroll.jpg');

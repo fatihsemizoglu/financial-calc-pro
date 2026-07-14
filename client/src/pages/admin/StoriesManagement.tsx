@@ -31,15 +31,18 @@ export default function StoriesManagement() {
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: Partial<Story>) =>
-      apiRequest('POST', '/api/stories', data),
+    mutationFn: async (data: Partial<Story>) => apiRequest('POST', '/api/stories', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
       toast({ title: 'Hikaye oluşturuldu' });
       resetForm();
     },
     onError: (err: any) => {
-      toast({ title: 'Hata', description: err?.message || 'Hikaye oluşturulamadı', variant: 'destructive' });
+      toast({
+        title: 'Hata',
+        description: err?.message || 'Hikaye oluşturulamadı',
+        variant: 'destructive',
+      });
     },
   });
 
@@ -52,7 +55,11 @@ export default function StoriesManagement() {
       resetForm();
     },
     onError: (err: any) => {
-      toast({ title: 'Hata', description: err?.message || 'Hikaye güncellenemedi', variant: 'destructive' });
+      toast({
+        title: 'Hata',
+        description: err?.message || 'Hikaye güncellenemedi',
+        variant: 'destructive',
+      });
     },
   });
 
@@ -63,7 +70,11 @@ export default function StoriesManagement() {
       toast({ title: 'Hikaye silindi' });
     },
     onError: (err: any) => {
-      toast({ title: 'Hata', description: err?.message || 'Hikaye silinemedi', variant: 'destructive' });
+      toast({
+        title: 'Hata',
+        description: err?.message || 'Hikaye silinemedi',
+        variant: 'destructive',
+      });
     },
   });
 
@@ -98,9 +109,7 @@ export default function StoriesManagement() {
       link: formData.link.trim() || undefined,
       storyType: formData.storyType,
       calculatorId: formData.calculatorId || undefined,
-      orderIndex: editingStory
-        ? editingStory.orderIndex
-        : stories?.length || 0,
+      orderIndex: editingStory ? editingStory.orderIndex : stories?.length || 0,
     };
 
     if (editingStory) {

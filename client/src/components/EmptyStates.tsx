@@ -35,15 +35,11 @@ export function EmptyState({
       </div>
 
       {/* Title */}
-      <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">
-        {title}
-      </h3>
+      <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2">{title}</h3>
 
       {/* Description */}
       {description && (
-        <p className="text-slate-600 dark:text-slate-400 max-w-md mb-6">
-          {description}
-        </p>
+        <p className="text-slate-600 dark:text-slate-400 max-w-md mb-6">{description}</p>
       )}
 
       {/* Action */}
@@ -65,7 +61,13 @@ export function EmptyState({
 
 // Preset empty states
 
-export function NoSearchResults({ searchTerm, onReset }: { searchTerm: string; onReset: () => void }) {
+export function NoSearchResults({
+  searchTerm,
+  onReset,
+}: {
+  searchTerm: string;
+  onReset: () => void;
+}) {
   return (
     <EmptyState
       icon={SearchX}
@@ -80,7 +82,11 @@ export function NoSearchResults({ searchTerm, onReset }: { searchTerm: string; o
   );
 }
 
-export function NoData({ title = 'Veri bulunamadı', description, onAction }: {
+export function NoData({
+  title = 'Veri bulunamadı',
+  description,
+  onAction,
+}: {
   title?: string;
   description?: string;
   onAction?: () => void;
@@ -90,15 +96,23 @@ export function NoData({ title = 'Veri bulunamadı', description, onAction }: {
       icon={FileX}
       title={title}
       description={description || 'Henüz kayıt bulunmuyor.'}
-      action={onAction ? {
-        label: 'Yeni Ekle',
-        onClick: onAction,
-      } : undefined}
+      action={
+        onAction
+          ? {
+              label: 'Yeni Ekle',
+              onClick: onAction,
+            }
+          : undefined
+      }
     />
   );
 }
 
-export function ErrorState({ title = 'Bir hata oluştu', description, onRetry }: {
+export function ErrorState({
+  title = 'Bir hata oluştu',
+  description,
+  onRetry,
+}: {
   title?: string;
   description?: string;
   onRetry?: () => void;
@@ -108,10 +122,14 @@ export function ErrorState({ title = 'Bir hata oluştu', description, onRetry }:
       icon={AlertCircle}
       title={title}
       description={description || 'Bir şeyler ters gitti. Lütfen tekrar deneyin.'}
-      action={onRetry ? {
-        label: 'Tekrar Dene',
-        onClick: onRetry,
-      } : undefined}
+      action={
+        onRetry
+          ? {
+              label: 'Tekrar Dene',
+              onClick: onRetry,
+            }
+          : undefined
+      }
       className="text-red-600 dark:text-red-400"
     />
   );
@@ -123,11 +141,15 @@ export function OfflineState({ onRetry }: { onRetry?: () => void }) {
       icon={WifiOff}
       title="İnternet bağlantısı yok"
       description="İnternet bağlantınızı kontrol edin ve tekrar deneyin."
-      action={onRetry ? {
-        label: 'Tekrar Dene',
-        onClick: onRetry,
-        variant: 'outline',
-      } : undefined}
+      action={
+        onRetry
+          ? {
+              label: 'Tekrar Dene',
+              onClick: onRetry,
+              variant: 'outline',
+            }
+          : undefined
+      }
     />
   );
 }

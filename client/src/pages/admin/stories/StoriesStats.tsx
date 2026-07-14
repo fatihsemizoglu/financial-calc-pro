@@ -73,7 +73,9 @@ export function StoriesStats({ totalCount, activeCount, inactiveCount }: Stories
                   <Icon className="h-6 w-6 text-white" />
                 </div>
                 <div className="flex items-center gap-1">
-                  <TrendingUp className={`h-4 w-4 ${stat.trendUp ? 'text-green-500' : 'text-slate-400'}`} />
+                  <TrendingUp
+                    className={`h-4 w-4 ${stat.trendUp ? 'text-green-500' : 'text-slate-400'}`}
+                  />
                   <span
                     className={`text-sm font-semibold ${stat.trendUp ? 'text-green-600' : 'text-slate-500'}`}
                   >

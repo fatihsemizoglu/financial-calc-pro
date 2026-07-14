@@ -21,17 +21,17 @@
 
 E-ticaret, Türkiye'de kayıt dışı ekonominin en çok denetlendiği alanlardan biri haline geldi. Gelir İdaresi Başkanlığı (GİB), banka entegrasyonları, sanal POS kayıtları, kargo hareketleri ve pazaryeri raporlarını yapay zeka destekli sistemlerle (GİB Bot, e-Beyanname çapraz kontrolleri) gerçek zamanlı izliyor. Kaynağı belirsiz her ticari kazanç, geriye dönük **vergi zıyaı cezası**, **usulsüzlük cezası** ve **gecikme faizi** ile sonuçlanabilir.
 
-Yaygın yanılgı: *"Önce satış yapayım, para kazanırsam şirket kurarım."* Gerçek: Vergi levhasız, şirketsiz yapılan her satış kaçakçılık kapsamına girer.
+Yaygın yanılgı: _"Önce satış yapayım, para kazanırsam şirket kurarım."_ Gerçek: Vergi levhasız, şirketsiz yapılan her satış kaçakçılık kapsamına girer.
 
 ### 1.1. Muafiyet Ayrımı: Ev Üretimi mi, Al-Sat mı?
 
-| Faaliyet | Şirket Gerekli mi? | Vergi Muafiyeti |
-|---|---|---|
-| Evde kendi el emeğiyle üretim (örgü, takı, ev yemekleri vb.) ve Instagram üzerinden sınırlı satış | Genelde hayır | Esnaf Muafiyet Belgesi (yıllık ciro limiti var) |
-| Pazaryerlerinde (Trendyol, Hepsiburada, N11) mağaza açma | **Evet, kesinlikle** | Muafiyet yok |
-| Dropshipping (stoksuz al-sat) | **Evet** | Muafiyet yok |
-| Fason üretim yaptırıp marka ile satış | **Evet** | Muafiyet yok |
-| Kendi sitesi (Shopify, Ticimax, İyzico) üzerinden satış | **Evet** | Muafiyet yok (stopaj yok ama şirket şart) |
+| Faaliyet                                                                                          | Şirket Gerekli mi?   | Vergi Muafiyeti                                 |
+| ------------------------------------------------------------------------------------------------- | -------------------- | ----------------------------------------------- |
+| Evde kendi el emeğiyle üretim (örgü, takı, ev yemekleri vb.) ve Instagram üzerinden sınırlı satış | Genelde hayır        | Esnaf Muafiyet Belgesi (yıllık ciro limiti var) |
+| Pazaryerlerinde (Trendyol, Hepsiburada, N11) mağaza açma                                          | **Evet, kesinlikle** | Muafiyet yok                                    |
+| Dropshipping (stoksuz al-sat)                                                                     | **Evet**             | Muafiyet yok                                    |
+| Fason üretim yaptırıp marka ile satış                                                             | **Evet**             | Muafiyet yok                                    |
+| Kendi sitesi (Shopify, Ticimax, İyzico) üzerinden satış                                           | **Evet**             | Muafiyet yok (stopaj yok ama şirket şart)       |
 
 > **Önemli:** Esnaf muaflığı kapsamında bile olsanız, pazaryerleri "kurumsal mağaza" şartı koyduğu için muafiyet belgesi genelde **Instagram satışlarında** işe yarar, Trendyol/Hepsiburada'da işlemez.
 
@@ -139,13 +139,13 @@ Gelir Vergisi Kanunu'nun geçici 91. maddesi kapsamında, **elektronik ticaret a
 
 KDV hariç **1.000.000 TL** (KDV dahil **1.200.000 TL**) brüt satış yapan, %15 pazaryeri komisyonu ödeyen bir Limited Şirket:
 
-| Hakediş Kalemi | Tutar (TL) |
-|---|---:|
-| Brüt satış (KDV dahil, müşteriden tahsil edilen) | 1.200.000,00 |
-| − Pazaryeri komisyonu (%15) | −180.000,00 |
-| **Stopaj matrahı** (komisyon düşülmüş) | **1.020.000,00** |
-| − Stopaj (%1) | −10.200,00 |
-| **Satıcıya yatan net hakediş** | **1.009.800,00** |
+| Hakediş Kalemi                                   |       Tutar (TL) |
+| ------------------------------------------------ | ---------------: |
+| Brüt satış (KDV dahil, müşteriden tahsil edilen) |     1.200.000,00 |
+| − Pazaryeri komisyonu (%15)                      |      −180.000,00 |
+| **Stopaj matrahı** (komisyon düşülmüş)           | **1.020.000,00** |
+| − Stopaj (%1)                                    |       −10.200,00 |
+| **Satıcıya yatan net hakediş**                   | **1.009.800,00** |
 
 Yıl sonunda bu **10.200 TL**, şirketinizin yıllık kurumlar vergisinden (geçici vergi + yıllık beyanname) mahsup edilir.
 
@@ -170,6 +170,7 @@ Pazaryerinin kestiği stopajın vergiden düşülebilmesi için Tek Düzen Hesap
 ### 5.2. Kurumlar Vergisi Beyannamesi
 
 Yıllık beyanname verilirken:
+
 - Matrah hesaplanır
 - Önceki dönemlerde ve geçici vergi dönemlerinde ödenen tutarlar toplanır
 - **193 Peşin Ödenen Vergiler** hesabında biriken stopajlar mahsup edilir
@@ -183,12 +184,12 @@ Yıllık beyanname verilirken:
 
 E-ticaret satıcıları genel KDV mükellefidir. Sattığınız ürün/hizmet için uygulanacak KDV oranları:
 
-| Ürün Grubu | KDV Oranı |
-|---|---:|
-| Temel gıda, giyim, kitap | %10 |
-| Elektronik, kozmetik, aksesuar | %20 |
-| Yurt dışına e-ihracat | %0 |
-| Sanal/dijital ürün (yazılım, e-kitap, oyun) | %20 |
+| Ürün Grubu                                  | KDV Oranı |
+| ------------------------------------------- | --------: |
+| Temel gıda, giyim, kitap                    |       %10 |
+| Elektronik, kozmetik, aksesuar              |       %20 |
+| Yurt dışına e-ihracat                       |        %0 |
+| Sanal/dijital ürün (yazılım, e-kitap, oyun) |       %20 |
 
 KDV beyannamesi **aylık** veya **3 aylık** (geçici vergi mükellefi olup olmamanıza göre) verilir. Beyanname verme süresi takip eden ayın 28'i.
 
@@ -211,6 +212,7 @@ KDV beyannamesi **aylık** veya **3 aylık** (geçici vergi mükellefi olup olma
 ### 7.2. Senaryo B: Dropshipping (Stoksuz Satış)
 
 Dropshipping'de kâr marjı genelde düşüktür (%10–20). Ancak:
+
 - Stopaj matrahı brüt satış − komisyon olduğu için düşük marjda bile stopaj kesilir
 - İade oranı yüksek olduğunda (sektörel %10–20) hem KDV hem stopaj düzeltmesi gerekir
 - Tedarikçiden alınan fatura olmadan "gider" yazılamaz, kârlılık düşer
@@ -218,6 +220,7 @@ Dropshipping'de kâr marjı genelde düşüktür (%10–20). Ancak:
 ### 7.3. Senaryo C: Yurt Dışı (E-İhracat)
 
 Amazon Global, Etsy, eBay gibi platformlar Türkiye'den **ETGB (Elektronik Ticaret Gümrük Beyannamesi)** ile ihracat kapsamındadır. Bu satışlarda:
+
 - KDV **%0**
 - Stopaj uygulanmaz
 - **%50 gelir vergisi istisnası** (ihracat gelirlerinden) uygulanabilir
@@ -287,4 +290,4 @@ Bu konuda daha hızlı karar vermek için FinancialCalcPro'daki şu araçları k
 
 ---
 
-*Bu makale genel bilgi amaçlıdır, kişisel vergi/mali danışmanlık yerine geçmez. Güncel mevzuat için Gelir İdaresi Başkanlığı, TÜRMOB ve bir mali müşavirinizle görüşmeniz önerilir.*
+_Bu makale genel bilgi amaçlıdır, kişisel vergi/mali danışmanlık yerine geçmez. Güncel mevzuat için Gelir İdaresi Başkanlığı, TÜRMOB ve bir mali müşavirinizle görüşmeniz önerilir._

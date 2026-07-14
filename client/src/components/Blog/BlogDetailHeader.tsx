@@ -41,19 +41,26 @@ export function BlogDetailHeader({
     if (formatDate) return formatDate(blog.createdAt);
     if (!blog.createdAt) return '-';
     const dateObj = blog.createdAt instanceof Date ? blog.createdAt : new Date(blog.createdAt);
-    return dateObj.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return dateObj.toLocaleDateString('tr-TR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
   };
 
   const getFormattedUpdatedDate = () => {
     if (formatDate) return formatDate(blog.updatedAt);
     if (!blog.updatedAt) return null;
     const dateObj = blog.updatedAt instanceof Date ? blog.updatedAt : new Date(blog.updatedAt);
-    return dateObj.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return dateObj.toLocaleDateString('tr-TR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
   };
 
   const updatedDate = getFormattedUpdatedDate();
-  const isUpdatedDifferent =
-    updatedDate && getFormattedDate() !== updatedDate ? updatedDate : null;
+  const isUpdatedDifferent = updatedDate && getFormattedDate() !== updatedDate ? updatedDate : null;
 
   const views = blog.viewCount || 0;
   const tagsArray: string[] = Array.isArray(blog.tags)

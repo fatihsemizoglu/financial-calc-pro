@@ -2,6 +2,9 @@ import { type Express } from 'express';
 import { createServer, type Server } from 'http';
 import { storageReady } from './storage';
 import { requireAuth } from './lib/authMiddleware';
+import { stopAllCleanupIntervals } from './lib/cache-manager.js';
+
+const _cronIntervals: NodeJS.Timeout[] = [];
 
 // Import real-time components
 import { initializeWebSocketServer } from './lib/websocket-server.js';
@@ -101,32 +104,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Start email queue processor (processes every 30s)
   const { processEmailQueue } = await import('./lib/email.js');
-  void setInterval(() => {
-    processEmailQueue(10).catch((err: unknown) => {
-      console.error('[EmailQueue] Cron error:', err);
-    });
-  }, 30_000);
+  _cronIntervals.push(
+    setInterval(() => {
+      processEmailQueue(10).catch((err: unknown) => {
+        console.error('[EmailQueue] Cron error:', err);
+      });
+    }, 30_000),
+  );
 
   // Start tax reminder processor (checks every hour)
   const { processTaxReminders } = await import('./lib/tax-reminders.js');
-  void setInterval(
-    () => {
-      processTaxReminders().catch((err: unknown) => {
-        console.error('[TaxReminder] Cron error:', err);
-      });
-    },
-    60 * 60 * 1000,
+  _cronIntervals.push(
+    setInterval(
+      () => {
+        processTaxReminders().catch((err: unknown) => {
+          console.error('[TaxReminder] Cron error:', err);
+        });
+      },
+      60 * 60 * 1000,
+    ),
   );
 
   // Start scheduled campaign processor (checks every 5 minutes)
   const { processScheduledCampaigns } = await import('./lib/campaign-manager.js');
-  void setInterval(
-    () => {
-      processScheduledCampaigns().catch((err: unknown) => {
-        console.error('[Campaign] Cron error:', err);
-      });
-    },
-    5 * 60 * 1000,
+  _cronIntervals.push(
+    setInterval(
+      () => {
+        processScheduledCampaigns().catch((err: unknown) => {
+          console.error('[Campaign] Cron error:', err);
+        });
+      },
+      5 * 60 * 1000,
+    ),
   );
 
   // Run tax reminders and campaign check immediately on startup
@@ -146,6 +155,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   console.log('Real-time communication and update notification systems initialized');
   console.log('[Cron] Email queue: 30s | Tax reminders: 60min | Campaigns: 5min');
+
+  // Shutdown cleanup: clear all cron intervals on server close
+  httpServer.on('close', () => {
+    for (const id of _cronIntervals) {
+      clearInterval(id);
+    }
+    _cronIntervals.length = 0;
+    stopAllCleanupIntervals();
+  });
 
   return httpServer;
 }

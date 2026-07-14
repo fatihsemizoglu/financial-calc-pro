@@ -17,7 +17,9 @@ export function useMemoryMonitoring() {
   useEffect(() => {
     const checkMemory = () => {
       // performance.memory exists in Chrome but is not in TypeScript types
-      const perf = performance as Performance & { memory?: { usedJSHeapSize: number; totalJSHeapSize: number } };
+      const perf = performance as Performance & {
+        memory?: { usedJSHeapSize: number; totalJSHeapSize: number };
+      };
       if (perf.memory) {
         const memory = (performance as any).memory;
         const used = memory.usedJSHeapSize;

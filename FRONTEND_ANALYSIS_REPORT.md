@@ -11,6 +11,7 @@
 ### ✅ Güçlü Yönler
 
 #### 1. **Modern Tasarım Sistemi**
+
 - **Glassmorphism 2.0** - Header ve card'larda cam efekti
 - **Gradient Mesh Background** - Canlı, dinamik arka plan
 - **Custom Color Palette** - Deep space + Electric coral teması
@@ -18,6 +19,7 @@
 - **Motion Design** - Framer Motion ile zengin animasyonlar
 
 #### 2. **Teknik Altyapı**
+
 ```typescript
 // Tailwind Config
 - Custom color system (void, nebula, cosmic, coral)
@@ -28,12 +30,14 @@
 ```
 
 #### 3. **UI Component Library**
+
 - **shadcn/ui** - 40+ önceden hazır component
 - **Radix UI** - Accessibility odaklı primitives
 - **Lucide Icons** - 1000+ modern icon
 - **Tailwind CSS** - Utility-first styling
 
 #### 4. **Performance Optimizasyonları**
+
 - `LazyMount` - Lazy loading sections
 - `LazyImage` - Görsel optimizasyonu
 - `VirtualScroll` - Büyük listeler için
@@ -41,6 +45,7 @@
 - Service Worker (PWA)
 
 #### 5. **UX Özellikleri**
+
 - Cookie consent banner
 - Bottom navigation (mobil)
 - Calculator widget (floating)
@@ -55,6 +60,7 @@
 ### 🎨 **Tasarım İyileştirmeleri**
 
 #### 1. **Dark Mode Eksik**
+
 ```typescript
 // Tailwind'de hazır ama kullanılmıyor
 darkMode: ['class'],
@@ -67,12 +73,14 @@ html.dark body {
 ```
 
 **Öneri:**
+
 - Dark mode toggle ekle (Header'a)
 - Sistem tercihini detect et
 - LocalStorage'da kaydet
 - Tüm component'lerde dark variants ekle
 
 #### 2. **Renk Kontrastı**
+
 ```css
 /* ⚠️ Bazı alanlarda kontrast yetersiz */
 .text-muted-foreground /* Arka plan üzerinde okunmuyor */
@@ -80,11 +88,13 @@ html.dark body {
 ```
 
 **Öneri:**
+
 - WCAG 2.1 AA kontrastını sağla (4.5:1 normal text, 3:1 large text)
 - Renk körlüğü simülasyonu yap
 - Tüm interactive element'lerde focus ring ekle
 
 #### 3. **Responsive Tasarım Eksikleri**
+
 ```typescript
 // ✅ İyi: Mobil için BottomNav var
 // ⚠️ Sorun: Tabletlerde layout bozuk (768px-1024px)
@@ -92,6 +102,7 @@ html.dark body {
 ```
 
 **Öneri:**
+
 ```css
 .container {
   max-width: 1600px; /* 4K limit */
@@ -106,15 +117,17 @@ html.dark body {
 ```
 
 #### 4. **Animasyon Performansı**
+
 ```typescript
 // ⚠️ Bazı animasyonlar 60fps altına düşüyor
 animate={{ y: -8, boxShadow: '...' }} // box-shadow GPU kullanmıyor
 ```
 
 **Öneri:**
+
 ```typescript
 // GPU-accelerated properties kullan
-animate={{ 
+animate={{
   y: -8,
   scale: 1.02,
   filter: 'drop-shadow(0 25px 50px rgba(255, 107, 107, 0.25))'
@@ -129,12 +142,14 @@ className="will-change-transform hover:scale-105"
 ### 🚀 **Performans İyileştirmeleri**
 
 #### 1. **Bundle Size**
+
 ```
 Current: tiptap-vendor: 450KB (143KB gzip)
 Goal: <100KB gzip per chunk
 ```
 
 **Öneri:**
+
 - Code splitting daha agresif kullan
 - Tree shaking'i optimize et
 - Unused dependencies temizle
@@ -147,12 +162,13 @@ const BlogEditor = lazy(() => import('./components/TiptapEditor'));
 ```
 
 #### 2. **Image Optimization**
+
 ```typescript
 // ❌ Mevcut: Manual lazy loading
 <LazyImage src={url} alt={alt} />
 
 // ✅ Öneri: Modern web standards
-<img 
+<img
   src={url}
   alt={alt}
   loading="lazy"
@@ -163,6 +179,7 @@ const BlogEditor = lazy(() => import('./components/TiptapEditor'));
 ```
 
 #### 3. **Font Loading Strategy**
+
 ```css
 /* ⚠️ FOUT (Flash of Unstyled Text) riski */
 @font-face {
@@ -173,6 +190,7 @@ const BlogEditor = lazy(() => import('./components/TiptapEditor'));
 ```
 
 **Öneri:**
+
 ```css
 @font-face {
   font-family: 'Manrope';
@@ -188,6 +206,7 @@ const BlogEditor = lazy(() => import('./components/TiptapEditor'));
 ### ♿ **Accessibility (a11y) İyileştirmeleri**
 
 #### 1. **Keyboard Navigation**
+
 ```typescript
 // ❌ Modal'larda focus trap yok
 <Dialog open={isOpen}>
@@ -198,6 +217,7 @@ const BlogEditor = lazy(() => import('./components/TiptapEditor'));
 ```
 
 **Öneri:**
+
 ```typescript
 // Focus trap ekle
 import { useFocusTrap } from '@/hooks/useFocusTrap';
@@ -209,6 +229,7 @@ import { useFocusTrap } from '@/hooks/useFocusTrap';
 ```
 
 #### 2. **ARIA Labels**
+
 ```typescript
 // ⚠️ Icon-only butonlarda aria-label eksik
 <Button>
@@ -217,6 +238,7 @@ import { useFocusTrap } from '@/hooks/useFocusTrap';
 ```
 
 **Öneri:**
+
 ```typescript
 <Button aria-label="Yeni hesaplama ekle">
   <Plus className="h-4 w-4" aria-hidden="true" />
@@ -224,6 +246,7 @@ import { useFocusTrap } from '@/hooks/useFocusTrap';
 ```
 
 #### 3. **Color Dependence**
+
 ```typescript
 // ⚠️ Sadece renkle bilgi iletimi
 <Badge className="bg-red-500">Kritik</Badge>
@@ -231,6 +254,7 @@ import { useFocusTrap } from '@/hooks/useFocusTrap';
 ```
 
 **Öneri:**
+
 ```typescript
 <Badge className="bg-red-500">
   <AlertCircle className="h-3 w-3 mr-1" aria-hidden="true" />
@@ -251,7 +275,7 @@ import { useTheme } from '@/hooks/useTheme';
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  
+
   return (
     <button
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
@@ -301,7 +325,7 @@ toast({
 // components/ProgressBar.tsx
 export function ProgressBar({ value, max }: { value: number; max: number }) {
   const percentage = (value / max) * 100;
-  
+
   return (
     <div className="relative w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
       <motion.div
@@ -333,20 +357,20 @@ export function FilterPanel() {
   return (
     <div className="glass-medium rounded-2xl p-6">
       <h3 className="font-semibold mb-4">Filtrele</h3>
-      
+
       {/* Kategori */}
       <Select>
         <SelectTrigger>Kategori</SelectTrigger>
         <SelectContent>...</SelectContent>
       </Select>
-      
+
       {/* Zorluk seviyesi */}
       <RadioGroup>
         <Radio value="beginner">Başlangıç</Radio>
         <Radio value="intermediate">Orta</Radio>
         <Radio value="advanced">İleri</Radio>
       </RadioGroup>
-      
+
       {/* Popülerlik */}
       <Slider min={0} max={100} />
     </div>
@@ -377,7 +401,7 @@ export function FilterPanel() {
 
 ```typescript
 // Butona tıklandığında ripple effect
-<Button 
+<Button
   onClick={handleClick}
   className="relative overflow-hidden"
 >
@@ -485,6 +509,7 @@ usePullToRefresh(() => {
 ## 📊 **Performance Metrics**
 
 ### Mevcut Durum (Tahmini):
+
 ```
 Lighthouse Score:
 - Performance: ~75 (iyileştirilmeli)
@@ -498,6 +523,7 @@ Bundle Size:
 ```
 
 ### Hedef:
+
 ```
 Lighthouse Score:
 - Performance: >90
@@ -515,6 +541,7 @@ Bundle Size:
 ## 🎯 **Öncelikli Aksiyonlar**
 
 ### Kısa Vadeli (1-2 hafta):
+
 1. ✅ Dark mode toggle ekle
 2. ✅ Skeleton loading states
 3. ✅ Toast notifications optimize et
@@ -522,6 +549,7 @@ Bundle Size:
 5. ✅ Focus management iyileştir
 
 ### Orta Vadeli (1 ay):
+
 1. ⏳ Responsive tasarım iyileştir (tablet)
 2. ⏳ Performance audit + optimization
 3. ⏳ A/B testing altyapısı
@@ -529,6 +557,7 @@ Bundle Size:
 5. ⏳ PWA özelliklerini genişlet
 
 ### Uzun Vadeli (3 ay):
+
 1. 🔮 AI-powered hesaplama önerileri
 2. 🔮 Collaborative features (paylaşım, yorumlar)
 3. 🔮 Multi-language support
@@ -542,12 +571,14 @@ Bundle Size:
 ### Genel Not: **8.5/10**
 
 **Güçlü Yönler:**
+
 - Modern, profesyonel tasarım
 - Zengin component library
 - İyi performance optimizasyonları
 - Mobil-first yaklaşım
 
 **İyileştirme Alanları:**
+
 - Dark mode eksik
 - Accessibility artırılmalı
 - Performance daha da iyileştirilmeli

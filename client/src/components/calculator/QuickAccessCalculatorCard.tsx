@@ -111,7 +111,7 @@ const CATEGORY_STYLES: Record<
 
 export function QuickAccessCalculatorCard({ calc, index = 0 }: QuickAccessCalculatorCardProps) {
   const category = calc.category || '';
-  const styles = CATEGORY_STYLES[category] || CATEGORY_STYLES.default;
+  const styles = (CATEGORY_STYLES[category] || CATEGORY_STYLES.default)!;
   const description = (calc as any).shortDescription || (calc as any).description || '';
   const href = `/hesaplama/${calc.slug}`;
 

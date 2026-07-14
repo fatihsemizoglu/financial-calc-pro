@@ -259,13 +259,9 @@ function StoryViewer({
         {/* Progress bars */}
         <div className="absolute top-0 inset-x-0 z-20 p-2 flex gap-1">
           {stories.map((_, i) => {
-            const fill =
-              i < index ? 1 : i === index ? progress : 0;
+            const fill = i < index ? 1 : i === index ? progress : 0;
             return (
-              <div
-                key={i}
-                className="flex-1 h-0.5 bg-white/30 rounded-full overflow-hidden"
-              >
+              <div key={i} className="flex-1 h-0.5 bg-white/30 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-white transition-[width] duration-100"
                   style={{ width: `${fill * 100}%` }}
@@ -291,11 +287,7 @@ function StoryViewer({
         {/* Top bar: user info + close + pause */}
         <div className="absolute top-0 inset-x-0 z-20 mt-4 px-3 flex items-center gap-2">
           <div className="h-8 w-8 rounded-full overflow-hidden border-2 border-white flex-shrink-0">
-            <img
-              src={story.imageUrl}
-              alt=""
-              className="h-full w-full object-cover"
-            />
+            <img src={story.imageUrl} alt="" className="h-full w-full object-cover" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-white text-sm font-semibold truncate flex items-center gap-1">

@@ -105,7 +105,10 @@ const formatDate = (date: Date): string => {
 };
 
 const formatDisplayDate = (dateStr: string): string => {
-  const [year, month, day] = dateStr.split('-');
+  const parts = dateStr.split('-');
+  const year = parts[0] ?? '';
+  const month = parts[1] ?? '1';
+  const day = parts[2] ?? '1';
   const months = [
     'Ocak',
     'Şubat',

@@ -1,16 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useSEO } from '@/hooks/useSEO';
-import {
-  Search,
-  Copy,
-  FileText,
-  Printer,
-  Download,
-  Filter,
-  Grid3X3,
-  Table2,
-  CheckCircle,
-} from 'lucide-react';
+import { Search, Printer, Download, Filter, CheckCircle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -439,8 +429,9 @@ export default function MaliParametrelerPage() {
   const grouped = useMemo(() => {
     const g: Record<string, MaliParametre[]> = {};
     filtered.forEach((p) => {
-      if (!g[p.category]) g[p.category] = [];
-      g[p.category].push(p);
+      const cat = p.category;
+      if (!g[cat]) g[cat] = [];
+      g[cat]!.push(p);
     });
     return g;
   }, [filtered]);
@@ -496,17 +487,15 @@ ${categoriesList
 <tr><th>Parametre</th><th>Geçerlilik</th><th>Değer</th></tr>
 </thead>
 <tbody>
-${groupedData[cat]
-  .map(
-    (p) => `
+ ${groupedData[cat]!.map(
+   (p) => `
 <tr>
 <td>${p.name}</td>
 <td>${p.date}</td>
 <td>${p.display}</td>
 </tr>
 `,
-  )
-  .join('')}
+ ).join('')}
 </tbody>
 </table>
 </div>
@@ -539,7 +528,7 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
       });
       return;
     }
-    const p = DATA[parseInt(checkParam)];
+    const p = DATA[parseInt(checkParam)]!;
     const amount = parseFloat(checkAmount) || 0;
 
     if (p.type === 'percent') {

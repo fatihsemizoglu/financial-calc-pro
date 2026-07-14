@@ -4,9 +4,7 @@ import { useEffect, useRef } from 'react';
  * Focus Trap Hook
  * Traps focus within a container (for modals, dialogs, etc.)
  */
-export function useFocusTrap<T extends HTMLElement = HTMLElement>(
-  isActive: boolean = true
-) {
+export function useFocusTrap<T extends HTMLElement = HTMLElement>(isActive: boolean = true) {
   const ref = useRef<T>(null);
 
   useEffect(() => {
@@ -14,7 +12,7 @@ export function useFocusTrap<T extends HTMLElement = HTMLElement>(
 
     const element = ref.current;
     const focusableElements = element.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
     );
 
     const firstElement = focusableElements[0];
@@ -61,7 +59,7 @@ export function useFocusTrap<T extends HTMLElement = HTMLElement>(
  * Handles arrow key navigation in lists
  */
 export function useKeyboardNav<T extends HTMLElement = HTMLElement>(
-  onNavigate?: (direction: 'up' | 'down' | 'left' | 'right') => void
+  onNavigate?: (direction: 'up' | 'down' | 'left' | 'right') => void,
 ) {
   const ref = useRef<T>(null);
 
@@ -72,10 +70,10 @@ export function useKeyboardNav<T extends HTMLElement = HTMLElement>(
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const key = e.key;
-      
+
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) {
         e.preventDefault();
-        
+
         const direction = {
           ArrowUp: 'up',
           ArrowDown: 'down',

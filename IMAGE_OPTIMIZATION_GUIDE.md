@@ -93,13 +93,13 @@ Default widths: `[640, 750, 828, 1080, 1200, 1920, 2048, 3840]`
 
 ```typescript
 // Mobile-first
-sizes="(min-width: 1024px) 1024px, 100vw"
+sizes = '(min-width: 1024px) 1024px, 100vw';
 
 // Specific breakpoints
-sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw';
 
 // Fixed size
-sizes="300px"
+sizes = '300px';
 ```
 
 ---
@@ -176,7 +176,7 @@ Prevents Cumulative Layout Shift (CLS):
 
 ```typescript
 // For above-the-fold images
-<OptimizedImage 
+<OptimizedImage
   src="/hero.jpg"
   alt="Hero"
   priority={true}
@@ -204,30 +204,30 @@ Prevents Cumulative Layout Shift (CLS):
 ```typescript
 interface OptimizedImageProps {
   // Required
-  src: string;              // Image URL
-  alt: string;              // Alt text (a11y)
-  
+  src: string; // Image URL
+  alt: string; // Alt text (a11y)
+
   // Responsive
-  widths?: number[];        // [640, 750, 828, ...]
-  sizes?: string;           // Media query sizes
-  
+  widths?: number[]; // [640, 750, 828, ...]
+  sizes?: string; // Media query sizes
+
   // Format
-  webp?: boolean;           // Enable WebP (default: true)
-  quality?: number;         // 1-100 (default: 75)
-  
+  webp?: boolean; // Enable WebP (default: true)
+  quality?: number; // 1-100 (default: 75)
+
   // Layout
-  aspectRatio?: string;     // "16/9", "4/3", etc.
-  objectFit?: string;       // cover, contain, etc.
-  
+  aspectRatio?: string; // "16/9", "4/3", etc.
+  objectFit?: string; // cover, contain, etc.
+
   // Loading
-  placeholder?: string;     // blur, empty, custom
-  priority?: boolean;       // Disable lazy loading
-  fallback?: string;        // Error fallback image
-  
+  placeholder?: string; // blur, empty, custom
+  priority?: boolean; // Disable lazy loading
+  fallback?: string; // Error fallback image
+
   // Callbacks
   onLoad?: () => void;
   onError?: () => void;
-  
+
   // Standard img props
   className?: string;
   style?: CSSProperties;
@@ -242,10 +242,7 @@ interface OptimizedImageProps {
 ### Before (Old LazyImage):
 
 ```html
-<img 
-  src="/large-image.jpg" 
-  loading="lazy"
-/>
+<img src="/large-image.jpg" loading="lazy" />
 
 <!-- Problems: -->
 <!-- - Single resolution -->
@@ -255,6 +252,7 @@ interface OptimizedImageProps {
 ```
 
 **Metrics:**
+
 - LCP: ~3.5s
 - CLS: 0.15
 - Bundle: 2MB image
@@ -278,6 +276,7 @@ interface OptimizedImageProps {
 ```
 
 **Metrics:**
+
 - LCP: ~1.8s (48% improvement)
 - CLS: 0.01 (93% improvement)
 - Bundle: 200KB (90% reduction)
@@ -417,7 +416,7 @@ rg 'from.*\.(jpg|png|webp|svg)' --type tsx
 
 ```typescript
 // ✅ GOOD - Matches actual display size
-<ThumbnailImage 
+<ThumbnailImage
   src="/thumb.jpg"
   widths={[150, 300, 450]}
   sizes="(min-width: 1024px) 300px, 200px"
@@ -511,8 +510,8 @@ console.log('IntersectionObserver' in window); // Should be true
 
 ```typescript
 // Debug
-<OptimizedImage 
-  webp={true} 
+<OptimizedImage
+  webp={true}
   onLoad={() => console.log('Image loaded')}
 />
 ```
@@ -522,16 +521,19 @@ console.log('IntersectionObserver' in window); // Should be true
 ## 📊 Migration Plan
 
 ### Phase 1: Critical Images (Week 1)
+
 - [ ] Hero images → `HeroImage`
 - [ ] Blog featured images → `ThumbnailImage`
 - [ ] Calculator icons → `OptimizedImage`
 
 ### Phase 2: Content Images (Week 2)
+
 - [ ] Blog post content images
 - [ ] Calculation detail images
 - [ ] About page images
 
 ### Phase 3: User Content (Week 3)
+
 - [ ] User avatars → `AvatarImage`
 - [ ] Comment images
 - [ ] Upload previews
@@ -541,6 +543,7 @@ console.log('IntersectionObserver' in window); // Should be true
 ## ✅ Checklist
 
 Before deployment:
+
 - [ ] All hero images have `priority={true}`
 - [ ] All images have descriptive `alt` text
 - [ ] Aspect ratios set for layout stability

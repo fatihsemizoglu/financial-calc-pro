@@ -119,9 +119,7 @@ describe('type-guards - entities', () => {
     expect(isUser('string')).toBe(false);
     expect(isUser({ id: 'u' })).toBe(false); // missing username, password
     expect(isUser({ id: 123, username: 'a', password: 'p' })).toBe(false); // id not string
-    expect(
-      isUser({ id: 'u', username: 'a', password: 'p', email: 'not-email' }),
-    ).toBe(false);
+    expect(isUser({ id: 'u', username: 'a', password: 'p', email: 'not-email' })).toBe(false);
   });
 
   it('isCategory: should validate category with required fields', () => {

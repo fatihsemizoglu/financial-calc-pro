@@ -93,7 +93,13 @@ app.use(
       ? {
           directives: {
             defaultSrc: ["'self'"],
+            scriptSrc: ["'self'", 'https://www.google.com', 'https://www.gstatic.com'],
+            connectSrc: ["'self'", 'https://*.supabase.co', 'https://www.gstatic.com'],
             frameAncestors: ["'self'"],
+            frameSrc: ["'self'", 'https://www.google.com'],
+            imgSrc: ["'self'", 'data:', 'https:'],
+            fontSrc: ["'self'", 'data:', 'https:'],
+            styleSrc: ["'self'", "'unsafe-inline'"],
           },
         }
       : {

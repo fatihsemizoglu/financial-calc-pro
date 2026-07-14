@@ -309,8 +309,16 @@ export const sessionCache = new CacheManager({
 });
 
 // Start periodic cleanup for all caches
-apiCache.startCleanupInterval(5 * 60 * 1000); // Every 5 minutes
-queryCache.startCleanupInterval(10 * 60 * 1000); // Every 10 minutes
-sessionCache.startCleanupInterval(60 * 60 * 1000); // Every 1 hour
+const _cleanupIntervals: NodeJS.Timeout[] = [];
+_cleanupIntervals.push(apiCache.startCleanupInterval(5 * 60 * 1000)); // Every 5 minutes
+_cleanupIntervals.push(queryCache.startCleanupInterval(10 * 60 * 1000)); // Every 10 minutes
+_cleanupIntervals.push(sessionCache.startCleanupInterval(60 * 60 * 1000)); // Every 1 hour
+
+export function stopAllCleanupIntervals(): void {
+  for (const id of _cleanupIntervals) {
+    clearInterval(id);
+  }
+  _cleanupIntervals.length = 0;
+}
 
 export default CacheManager;

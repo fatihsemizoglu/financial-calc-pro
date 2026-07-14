@@ -75,8 +75,16 @@ export function registerBlogRoutes(app: Express) {
   app.get(
     '/api/blog/featured',
     asyncHandler(async (_req, res) => {
-      const blogs = await storage.getAllBlogPosts();
-      const featured = blogs?.find((blog: any) => blog.featured && blog.published);
+      const sb = getSupabase();
+      const { data: featured } = await sb
+        .from('blog_posts')
+        .select('*')
+        .eq('featured', true)
+        .eq('published', true)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+
       if (!featured) {
         throw new NotFoundError('Featured blog post');
       }

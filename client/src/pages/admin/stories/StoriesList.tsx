@@ -60,9 +60,10 @@ export function StoriesList({
   const [currentPage, setCurrentPage] = useState(1);
 
   const filtered = (stories || [])
-    .filter((s) =>
-      s.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (s.description?.toLowerCase() || '').includes(searchTerm.toLowerCase()),
+    .filter(
+      (s) =>
+        s.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (s.description?.toLowerCase() || '').includes(searchTerm.toLowerCase()),
     )
     .sort((a, b) => a.orderIndex - b.orderIndex);
 

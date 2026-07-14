@@ -135,7 +135,28 @@ const MenuBar = ({ editor }: { editor: any }) => {
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
-  const emojis = ['😀', '😂', '❤️', '👍', '🎉', '🔥', '✨', '💡', '📊', '💰', '📈', '🎯', '✅', '⚠️', '❌', '💼', '🏦', '💳', '📱', '⏰'];
+  const emojis = [
+    '😀',
+    '😂',
+    '❤️',
+    '👍',
+    '🎉',
+    '🔥',
+    '✨',
+    '💡',
+    '📊',
+    '💰',
+    '📈',
+    '🎯',
+    '✅',
+    '⚠️',
+    '❌',
+    '💼',
+    '🏦',
+    '💳',
+    '📱',
+    '⏰',
+  ];
 
   const addImage = () => {
     const url = window.prompt('Görsel URL:');
@@ -362,7 +383,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         >
           <ImageIcon className="h-4 w-4" />
         </Button>
-        
+
         {/* NEW: Highlight Button */}
         <Button
           type="button"
@@ -378,7 +399,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         >
           <Highlighter className="h-4 w-4" />
         </Button>
-        
+
         {/* NEW: Code Block Button */}
         <Button
           type="button"
@@ -394,7 +415,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         >
           <Code className="h-4 w-4" />
         </Button>
-        
+
         {/* NEW: YouTube Video Button */}
         <Button
           type="button"
@@ -406,7 +427,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
         >
           <YoutubeIcon className="h-4 w-4" />
         </Button>
-        
+
         {/* NEW: Emoji Picker Button */}
         <div className="relative">
           <Button
@@ -771,8 +792,8 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ 
-        underline: false, 
+      StarterKit.configure({
+        underline: false,
         link: false,
         codeBlock: false,
       }),
@@ -831,9 +852,7 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
               <strong>{editor.storage.characterCount.characters()}</strong> karakter
             </span>
           </div>
-          <div className="text-slate-400">
-            Tiptap Editör v3.15
-          </div>
+          <div className="text-slate-400">Tiptap Editör v3.15</div>
         </div>
       )}
     </div>

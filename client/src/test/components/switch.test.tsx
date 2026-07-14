@@ -32,9 +32,7 @@ describe('Switch component', () => {
 
   it('should toggle when clicked', () => {
     const onCheckedChange = vi.fn();
-    render(
-      <Switch aria-label="Toggle" onCheckedChange={onCheckedChange} />,
-    );
+    render(<Switch aria-label="Toggle" onCheckedChange={onCheckedChange} />);
 
     fireEvent.click(screen.getByRole('switch'));
     expect(onCheckedChange).toHaveBeenCalledWith(true);
@@ -42,9 +40,7 @@ describe('Switch component', () => {
 
   it('should toggle from checked to unchecked', () => {
     const onCheckedChange = vi.fn();
-    render(
-      <Switch aria-label="Toggle" defaultChecked onCheckedChange={onCheckedChange} />,
-    );
+    render(<Switch aria-label="Toggle" defaultChecked onCheckedChange={onCheckedChange} />);
 
     fireEvent.click(screen.getByRole('switch'));
     expect(onCheckedChange).toHaveBeenCalledWith(false);

@@ -4,29 +4,30 @@ Son build çıktısı (22 Haziran 2026, Faz 11 sonu).
 
 ## 📊 Top 15 Chunk (gzip boyutuna göre sıralı)
 
-| Chunk | Raw | Gzipped | Kategori | Yüklenme Zamanı* |
-|-------|----:|--------:|-----------|-------------------|
-| `tiptap-vendor` | 421 KB | 133 KB | Admin (BlogForm) | Lazy |
-| `jspdf.es.min` | 390 KB | 129 KB | PDF export | **Öncelik: Lazy** |
-| `charts-vendor` | 411 KB | 111 KB | Admin dashboard | Lazy |
-| `index` (main) | 261 KB | 83 KB | Core | Initial |
-| `html2canvas.esm` | 201 KB | 48 KB | PDF export | **Öncelik: Lazy** |
-| `TrafficDashboard` | 187 KB | 53 KB | Admin | Lazy |
-| `index.es` (zod) | 151 KB | 52 KB | Validation | Critical path |
-| `react-vendor` | 142 KB | 46 KB | React | Initial |
-| `animation-vendor` | 114 KB | 38 KB | Framer Motion | Critical |
-| `CalculationDetail` | 108 KB | 33 KB | Public page | Lazy |
-| `Login` | 94 KB | 26 KB | Public page | Lazy |
-| `ui-icons` | 68 KB | 12 KB | Lucide | Initial |
-| `AdvancedSettings` | 67 KB | 15 KB | Admin | Lazy |
-| `BlogForm` | 63 KB | 19 KB | Admin | Lazy |
-| `Home` | 45 KB | 12 KB | Public page | Lazy |
+| Chunk               |    Raw | Gzipped | Kategori         | Yüklenme Zamanı\* |
+| ------------------- | -----: | ------: | ---------------- | ----------------- |
+| `tiptap-vendor`     | 421 KB |  133 KB | Admin (BlogForm) | Lazy              |
+| `jspdf.es.min`      | 390 KB |  129 KB | PDF export       | **Öncelik: Lazy** |
+| `charts-vendor`     | 411 KB |  111 KB | Admin dashboard  | Lazy              |
+| `index` (main)      | 261 KB |   83 KB | Core             | Initial           |
+| `html2canvas.esm`   | 201 KB |   48 KB | PDF export       | **Öncelik: Lazy** |
+| `TrafficDashboard`  | 187 KB |   53 KB | Admin            | Lazy              |
+| `index.es` (zod)    | 151 KB |   52 KB | Validation       | Critical path     |
+| `react-vendor`      | 142 KB |   46 KB | React            | Initial           |
+| `animation-vendor`  | 114 KB |   38 KB | Framer Motion    | Critical          |
+| `CalculationDetail` | 108 KB |   33 KB | Public page      | Lazy              |
+| `Login`             |  94 KB |   26 KB | Public page      | Lazy              |
+| `ui-icons`          |  68 KB |   12 KB | Lucide           | Initial           |
+| `AdvancedSettings`  |  67 KB |   15 KB | Admin            | Lazy              |
+| `BlogForm`          |  63 KB |   19 KB | Admin            | Lazy              |
+| `Home`              |  45 KB |   12 KB | Public page      | Lazy              |
 
-*Initial = ilk sayfa yüklenirken gelir, Lazy = route bazlı dinamik yüklenir.
+\*Initial = ilk sayfa yüklenirken gelir, Lazy = route bazlı dinamik yüklenir.
 
 ## 🎯 Initial Bundle (Ana Sayfa Yükleme)
 
 Ana sayfada yüklenen vendor'lar:
+
 - `react-vendor`: 142 KB (46 KB gz)
 - `react-query-vendor`: 33 KB (10 KB gz)
 - `router-vendor`: ~5 KB gz
@@ -39,16 +40,19 @@ Ana sayfada yüklenen vendor'lar:
 ## 🔴 Büyük Bundle Sorunları
 
 ### 1. PDF Export (591 KB)
+
 - `jspdf.es.min`: 390 KB (129 KB gz)
 - `html2canvas.esm`: 201 KB (48 KB gz)
 
 **Çözüm:** Dynamic import — sadece PDF indirme butonuna tıklandığında yüklensin.
 
 ### 2. Tiptap Editor (422 KB)
+
 - BlogForm tarafından kullanılıyor
 - Zaten lazy chunk — iyileştirme gerekmez
 
 ### 3. Recharts (411 KB)
+
 - Admin dashboard'da kullanılıyor
 - Zaten lazy chunk — iyileştirme gerekmez
 

@@ -4,30 +4,14 @@ import { apiRequest, queryClient } from '@/lib/queryClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
-import {
-  Send,
-  Plus,
-  Search,
-  SearchX,
-  Mail,
-  Eye,
-  Clock,
-  CheckCircle,
-  XCircle,
-  Play,
-} from 'lucide-react';
+import { Send, Plus, Search, SearchX, Clock, Play, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
@@ -68,6 +52,10 @@ export function NewsletterCampaigns() {
 
   const { data: campaigns, isLoading } = useQuery<Campaign[]>({
     queryKey: queryKeys.newsletter.campaigns,
+    queryFn: async () => {
+      const res = await apiRequest('GET', '/api/newsletter/campaigns');
+      return (res.data || []) as Campaign[];
+    },
   });
 
   const displayed = (campaigns || [])
@@ -146,6 +134,11 @@ export function NewsletterCampaigns() {
         {labels[status] || status}
       </Badge>
     );
+  };
+
+  const resetForm = () => {
+    setFormData(EMPTY_FORM);
+    setDialogOpen(false);
   };
 
   return (
@@ -274,78 +267,182 @@ export function NewsletterCampaigns() {
         </CardContent>
       </Card>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Yeni Kampanya</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Başlık</label>
-              <Input
-                placeholder="Kampanya başlığı"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              />
+      {/* Campaign Create Dialog — CalcForm design */}
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(open) => {
+          if (!open) resetForm();
+        }}
+      >
+        <DialogContent
+          className="max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden rounded-lg border-0 shadow-2xl bg-white [&>button]:hidden"
+          aria-labelledby="campaign-dialog-title"
+        >
+          <DialogTitle id="campaign-dialog-title" className="sr-only">
+            Yeni Kampanya
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Yeni bir e-posta kampanyası oluşturun
+          </DialogDescription>
+
+          {/* Fixed Gradient Header */}
+          <div className="relative flex-shrink-0 bg-gradient-to-br from-violet-900 via-purple-900 to-indigo-900 p-6 text-white">
+            <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIvPjwvc3ZnPg==')] opacity-50"></div>
+            <div className="absolute top-0 right-0 w-[200px] h-[200px] bg-gradient-to-br from-violet-500/30 to-purple-500/30 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-[150px] h-[150px] bg-gradient-to-tr from-indigo-500/20 to-purple-500/20 rounded-full blur-3xl"></div>
+
+            <div className="relative flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <motion.div
+                  initial={{ rotate: 0 }}
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 0.5 }}
+                  className="p-3 bg-white/10 backdrop-blur-xl rounded-xl border border-white/20"
+                >
+                  <Send className="h-7 w-7 text-white" />
+                </motion.div>
+                <div>
+                  <h2 className="text-2xl font-bold bg-gradient-to-r from-white via-purple-200 to-indigo-200 bg-clip-text text-transparent">
+                    Yeni Kampanya
+                  </h2>
+                  <p className="text-violet-200/80 text-sm">E-posta kampanyası bilgilerini girin</p>
+                </div>
+              </div>
+              <button
+                onClick={resetForm}
+                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200 group"
+                aria-label="Kapat"
+              >
+                <X className="h-5 w-5 text-white/80 group-hover:text-white transition-colors" />
+              </button>
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">E-posta Konusu</label>
-              <Input
-                placeholder="E-posta konu satırı"
-                value={formData.subject}
-                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">HTML Şablon</label>
-              <Textarea
-                placeholder="<h1>Merhaba!</h1>"
-                className="min-h-[200px] font-mono text-sm"
-                value={formData.html_template}
-                onChange={(e) => setFormData({ ...formData, html_template: e.target.value })}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
+          </div>
+
+          {/* Scrollable Form Content */}
+          <div className="flex-1 overflow-y-auto p-6">
+            <form
+              id="campaign-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSubmit();
+              }}
+              className="space-y-4"
+            >
               <div className="space-y-2">
-                <label className="text-sm font-medium">Düz Metin (opsiyonel)</label>
-                <Textarea
-                  placeholder="Düz metin versiyonu..."
-                  value={formData.plain_text}
-                  onChange={(e) => setFormData({ ...formData, plain_text: e.target.value })}
+                <Label htmlFor="title">Kampanya Başlığı *</Label>
+                <Input
+                  id="title"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  required
+                  placeholder="Kampanyanız için bir başlık"
+                  className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
                 />
               </div>
+
               <div className="space-y-2">
-                <label className="text-sm font-medium">Kategori (opsiyonel)</label>
+                <Label htmlFor="subject">E-posta Konusu *</Label>
                 <Input
-                  placeholder="Kategori"
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  id="subject"
+                  value={formData.subject}
+                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                  required
+                  placeholder="Abonelere gönderilecek e-posta konu satırı"
+                  className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
                 />
-                <label className="text-sm font-medium mt-4 block">
-                  Planlanan Tarih (opsiyonel)
-                </label>
-                <Input
-                  type="datetime-local"
-                  value={formData.scheduled_at}
-                  onChange={(e) => setFormData({ ...formData, scheduled_at: e.target.value })}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="html_template">HTML Şablon *</Label>
+                <Textarea
+                  id="html_template"
+                  placeholder="<h1>Merhaba!</h1><p>İçerik buraya...</p>"
+                  className="min-h-[250px] font-mono text-sm bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
+                  value={formData.html_template}
+                  onChange={(e) => setFormData({ ...formData, html_template: e.target.value })}
+                  required
                 />
+                <p className="text-xs text-slate-500">
+                  E-posta içeriği için HTML formatında şablon hazırlayın
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="plain_text">Düz Metin</Label>
+                  <Textarea
+                    id="plain_text"
+                    placeholder="HTML görüntülenemeyen istemciler için düz metin..."
+                    className="min-h-[120px] bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
+                    value={formData.plain_text}
+                    onChange={(e) => setFormData({ ...formData, plain_text: e.target.value })}
+                  />
+                  <p className="text-xs text-slate-500">Opsiyonel</p>
+                </div>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="category">Kategori</Label>
+                    <Input
+                      id="category"
+                      placeholder="general, tax, update..."
+                      value={formData.category}
+                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
+                    />
+                    <p className="text-xs text-slate-500">Opsiyonel</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="scheduled_at">Planlanan Tarih</Label>
+                    <Input
+                      id="scheduled_at"
+                      type="datetime-local"
+                      value={formData.scheduled_at}
+                      onChange={(e) => setFormData({ ...formData, scheduled_at: e.target.value })}
+                      className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
+                    />
+                    <p className="text-xs text-slate-500">Boş bırakılırsa hemen gönderilir</p>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          {/* Fixed Footer Buttons */}
+          <div className="flex-shrink-0 border-t border-slate-200 bg-white px-6 py-4">
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-slate-400">Yeni e-posta kampanyası</p>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={resetForm}
+                  disabled={createMutation.isPending}
+                  className="rounded-lg text-slate-600 hover:bg-slate-100"
+                >
+                  <X className="h-4 w-4 mr-1.5" />
+                  İptal
+                </Button>
+                <Button
+                  type="submit"
+                  form="campaign-form"
+                  disabled={createMutation.isPending}
+                  className="rounded-lg text-white bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:from-violet-700 hover:via-purple-700 hover:to-indigo-700 shadow-lg shadow-violet-500/20 transition-all"
+                >
+                  {createMutation.isPending ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                      Oluşturuluyor...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4 mr-1.5" />
+                      Kampanya Oluştur
+                    </>
+                  )}
+                </Button>
               </div>
             </div>
           </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setDialogOpen(false);
-                setFormData(EMPTY_FORM);
-              }}
-            >
-              İptal
-            </Button>
-            <Button onClick={handleSubmit} disabled={createMutation.isPending}>
-              {createMutation.isPending ? 'Oluşturuluyor...' : 'Kampanya Oluştur'}
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
     </motion.div>

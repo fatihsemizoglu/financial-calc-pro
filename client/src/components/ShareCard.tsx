@@ -16,13 +16,7 @@ import {
   Heart,
   Bookmark,
 } from 'lucide-react';
-import {
-  FaWhatsapp,
-  FaXTwitter,
-  FaTelegram,
-  FaReddit,
-  FaPinterest,
-} from 'react-icons/fa6';
+import { FaWhatsapp, FaXTwitter, FaTelegram, FaReddit, FaPinterest } from 'react-icons/fa6';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -296,13 +290,13 @@ export function ShareCard({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-        <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="sm"
-                onClick={handleLike}
-                className={`
+          <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="sm"
+                  onClick={handleLike}
+                  className={`
                   ${
                     liked
                       ? 'bg-gradient-to-br from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600'
@@ -312,30 +306,30 @@ export function ShareCard({
                   h-10 flex items-center gap-2 px-3 rounded-lg shadow-sm
                   transition-all duration-300
                 `}
-              >
-                <Heart
-                  className={`h-4 w-4 relative z-10 ${liked ? 'fill-white text-white' : 'text-rose-500'}`}
-                />
-                <span
-                  className={`text-xs font-medium whitespace-nowrap ${liked ? 'text-white' : 'text-slate-700'}`}
                 >
-                  Beğen{likeCount > 0 ? ` (${likeCount})` : ''}
-                </span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p className="text-xs">{liked ? 'Beğeniyi kaldır' : 'Beğen'}</p>
-            </TooltipContent>
-          </Tooltip>
-        </motion.div>
+                  <Heart
+                    className={`h-4 w-4 relative z-10 ${liked ? 'fill-white text-white' : 'text-rose-500'}`}
+                  />
+                  <span
+                    className={`text-xs font-medium whitespace-nowrap ${liked ? 'text-white' : 'text-slate-700'}`}
+                  >
+                    Beğen{likeCount > 0 ? ` (${likeCount})` : ''}
+                  </span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p className="text-xs">{liked ? 'Beğeniyi kaldır' : 'Beğen'}</p>
+              </TooltipContent>
+            </Tooltip>
+          </motion.div>
 
-        <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="sm"
-                onClick={handleSave}
-                className={`
+          <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="sm"
+                  onClick={handleSave}
+                  className={`
                   ${
                     saved
                       ? 'bg-gradient-to-br from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600'
@@ -345,30 +339,32 @@ export function ShareCard({
                   h-10 flex items-center gap-2 px-3 rounded-lg shadow-sm
                   transition-all duration-300
                 `}
-              >
-                <Bookmark
-                  className={`h-4 w-4 relative z-10 ${saved ? 'fill-white text-white' : 'text-amber-500'}`}
-                />
-                <span
-                  className={`text-xs font-medium whitespace-nowrap ${saved ? 'text-white' : 'text-slate-700'}`}
                 >
-                  {saved ? 'Kaydedildi' : 'Kaydet'}
-                </span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p className="text-xs">{saved ? 'Kayıttan çıkar' : 'Daha sonra erişmek için kaydet'}</p>
-            </TooltipContent>
-          </Tooltip>
-        </motion.div>
+                  <Bookmark
+                    className={`h-4 w-4 relative z-10 ${saved ? 'fill-white text-white' : 'text-amber-500'}`}
+                  />
+                  <span
+                    className={`text-xs font-medium whitespace-nowrap ${saved ? 'text-white' : 'text-slate-700'}`}
+                  >
+                    {saved ? 'Kaydedildi' : 'Kaydet'}
+                  </span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p className="text-xs">
+                  {saved ? 'Kayıttan çıkar' : 'Daha sonra erişmek için kaydet'}
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </motion.div>
 
-        <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="sm"
-                onClick={nativeShare}
-                className="
+          <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="sm"
+                  onClick={nativeShare}
+                  className="
                   bg-gradient-to-br from-violet-500 to-fuchsia-500
                   hover:from-violet-600 hover:to-fuchsia-600
                   hover:shadow-[0_6px_20px_rgba(139,92,246,0.4)]
@@ -376,22 +372,20 @@ export function ShareCard({
                   rounded-lg shadow-sm
                   transition-all duration-300
                 "
-              >
-                <Share2 className="h-4 w-4 relative z-10" />
-                <span className="text-xs font-medium whitespace-nowrap">Paylaş</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p className="text-xs">Cihazınızdan paylaş</p>
-            </TooltipContent>
-          </Tooltip>
-        </motion.div>
+                >
+                  <Share2 className="h-4 w-4 relative z-10" />
+                  <span className="text-xs font-medium whitespace-nowrap">Paylaş</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p className="text-xs">Cihazınızdan paylaş</p>
+              </TooltipContent>
+            </Tooltip>
+          </motion.div>
         </div>
       </div>
 
-      <Card
-        className="bg-white/95 backdrop-blur-xl shadow-2xl border-0 overflow-hidden relative"
-      >
+      <Card className="bg-white/95 backdrop-blur-xl shadow-2xl border-0 overflow-hidden relative">
         {/* Animated Background Gradient */}
         <div className="absolute inset-0 bg-gradient-to-br from-violet-50 via-purple-50 to-pink-50" />
 
@@ -480,7 +474,6 @@ export function ShareCard({
 
             {/* Action Tools Row */}
             <div className="flex items-center justify-center gap-2 flex-wrap">
-
               {/* Kopyala Button */}
               <motion.div whileHover={{ scale: 1.1, y: -2 }} whileTap={{ scale: 0.95 }}>
                 <Tooltip>

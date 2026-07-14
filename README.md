@@ -9,6 +9,7 @@ FinancialCalcPro, muhasebe ve finans alanında çalışan Türkçe konuşan kull
 ## Teknoloji Stack'i
 
 ### Frontend
+
 - **React 18** + **TypeScript** (strict mode)
 - **Vite 5** (build & dev server, port 5555)
 - **Wouter** (lightweight client routing)
@@ -20,6 +21,7 @@ FinancialCalcPro, muhasebe ve finans alanında çalışan Türkçe konuşan kull
 - **Lucide React** + **Tabler Icons** (ikonlar)
 
 ### Backend
+
 - **Node.js 20** + **Express 4**
 - **TypeScript** (`tsx` dev, `esbuild` build)
 - **Supabase** (PostgreSQL + Auth + Storage)
@@ -31,6 +33,7 @@ FinancialCalcPro, muhasebe ve finans alanında çalışan Türkçe konuşan kull
 - **Drizzle ORM** (migrations altyapısı hazır)
 
 ### Test & Kalite
+
 - **Vitest** (unit & integration)
 - **Playwright** (e2e)
 - **ESLint** + **Prettier** + **Husky** + **lint-staged**
@@ -70,6 +73,7 @@ FinancialCalcPro/
 ## Kurulum
 
 ### Önkoşullar
+
 - Node.js 20+
 - npm 10+
 - Supabase projesi (veya lokal Supabase instance)
@@ -91,22 +95,23 @@ npm run dev
 
 ### Diğer Komutlar
 
-| Komut                 | Açıklama                                      |
-| --------------------- | --------------------------------------------- |
-| `npm run dev`         | Geliştirme sunucusu (tsx)                     |
-| `npm run dev:hot`     | Hot-reload dev sunucusu                       |
-| `npm run build`       | Production build (client + server)            |
-| `npm start`           | Production sunucusunu başlat                  |
-| `npm run check`       | TypeScript strict typecheck                   |
-| `npm run lint`        | ESLint çalıştır                               |
-| `npm run lint:fix`    | ESLint otomatik düzelt                        |
-| `npm run format`      | Prettier formatla                             |
-| `npm test` / `npx vitest run` | Vitest testlerini çalıştır            |
-| `npm run test:e2e`    | Playwright e2e testleri                       |
+| Komut                         | Açıklama                           |
+| ----------------------------- | ---------------------------------- |
+| `npm run dev`                 | Geliştirme sunucusu (tsx)          |
+| `npm run dev:hot`             | Hot-reload dev sunucusu            |
+| `npm run build`               | Production build (client + server) |
+| `npm start`                   | Production sunucusunu başlat       |
+| `npm run check`               | TypeScript strict typecheck        |
+| `npm run lint`                | ESLint çalıştır                    |
+| `npm run lint:fix`            | ESLint otomatik düzelt             |
+| `npm run format`              | Prettier formatla                  |
+| `npm test` / `npx vitest run` | Vitest testlerini çalıştır         |
+| `npm run test:e2e`            | Playwright e2e testleri            |
 
 ## Sayfa Yapısı
 
 ### Public
+
 - `/` — Ana sayfa
 - `/hesaplamalar` — Tüm hesaplayıcılar
 - `/kategori/:slug` — Kategori sayfası
@@ -120,6 +125,7 @@ npm run dev
 - `/embed/:slug` — Gömülebilir hesaplayıcı widget
 
 ### Admin (korumalı)
+
 - `/admin/giris` — Admin girişi
 - `/admin/dashboard` — Kontrol paneli
 - `/admin/kategoriler`, `/admin/hesaplamalar` — Kategori & hesaplama yönetimi

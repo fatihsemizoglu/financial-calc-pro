@@ -74,7 +74,7 @@ export function Hero2026() {
             repeat: Infinity,
             ease: 'easeInOut',
           }}
-          className="absolute top-20 right-10 w-96 h-96 bg-gradient-to-br from-coral-400/20 to-orange-300/20 rounded-full blur-3xl"
+          className="absolute top-20 right-10 w-96 h-96 bg-gradient-to-br from-coral/20 to-orange-300/20 rounded-full blur-3xl"
         />
         <motion.div
           animate={{
@@ -154,10 +154,10 @@ export function Hero2026() {
         >
           {/* Badge with animation */}
           <motion.div variants={itemVariants} className="mb-8">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-coral-500/10 to-orange-500/10 text-coral-600 border border-coral-200 text-sm font-medium">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-coral/10 to-orange-500/10 text-coral border border-coral/30 text-sm font-medium">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-coral-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-coral-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-coral opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-coral"></span>
               </span>
               {heroBadgeText}
             </span>
@@ -170,7 +170,7 @@ export function Hero2026() {
           >
             <span className="text-slate-900">{heroTitle1}</span>
             <br />
-            <span className="bg-gradient-to-r from-coral-500 via-orange-500 to-amber-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-coral via-orange-500 to-amber-500 bg-clip-text text-transparent">
               {heroTitle2}
             </span>
           </motion.h1>
@@ -178,7 +178,7 @@ export function Hero2026() {
           {/* Hero Search with enhanced design */}
           <motion.div variants={itemVariants} className="mb-10">
             <div className="relative max-w-2xl mx-auto">
-              <div className="absolute -inset-1 bg-gradient-to-r from-coral-500 to-orange-500 rounded-2xl blur opacity-20" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-coral to-orange-500 rounded-2xl blur opacity-20" />
               <HeroSearch
                 placeholder="Hangi hesaplamayi aramak istiyorsunuz?"
                 className="relative"
@@ -202,7 +202,7 @@ export function Hero2026() {
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="group px-8 py-4 bg-gradient-to-r from-coral-500 to-orange-500 text-white rounded-xl font-semibold shadow-lg shadow-coral-500/25 hover:shadow-xl hover:shadow-coral-500/30 transition-all duration-300 flex items-center gap-2"
+              className="group px-8 py-4 bg-gradient-to-r from-coral to-orange-500 text-white rounded-xl font-semibold shadow-lg shadow-coral/25 hover:shadow-xl hover:shadow-coral/30 transition-all duration-300 flex items-center gap-2"
             >
               Hesaplamaya Basla
               <motion.span
@@ -257,7 +257,7 @@ export function Hero2026() {
                 <div
                   className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${
                     feature.color === 'coral'
-                      ? 'from-coral-500 to-orange-500'
+                      ? 'from-coral to-orange-500'
                       : feature.color === 'emerald'
                         ? 'from-emerald-500 to-teal-500'
                         : 'from-blue-500 to-cyan-500'
@@ -268,7 +268,7 @@ export function Hero2026() {
                 <div
                   className={`inline-flex p-3 rounded-xl mb-4 ${
                     feature.color === 'coral'
-                      ? 'bg-gradient-to-br from-coral-500/10 to-orange-500/10'
+                      ? 'bg-gradient-to-br from-coral/10 to-orange-500/10'
                       : feature.color === 'emerald'
                         ? 'bg-gradient-to-br from-emerald-500/10 to-teal-500/10'
                         : 'bg-gradient-to-br from-blue-500/10 to-cyan-500/10'
@@ -277,7 +277,7 @@ export function Hero2026() {
                   <feature.icon
                     className={`w-6 h-6 ${
                       feature.color === 'coral'
-                        ? 'text-coral-500'
+                        ? 'text-coral'
                         : feature.color === 'emerald'
                           ? 'text-emerald-500'
                           : 'text-blue-500'
@@ -294,7 +294,7 @@ export function Hero2026() {
                   initial={{ x: -10 }}
                   whileHover={{ x: 0 }}
                 >
-                  <ArrowRight className="w-5 h-5 text-coral-500" />
+                  <ArrowRight className="w-5 h-5 text-coral" />
                 </motion.div>
               </motion.div>
             ))}

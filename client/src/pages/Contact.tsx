@@ -156,8 +156,8 @@ export default function Contact() {
                       Kurumsal Danışmanlık ve Hizmet Talep Formu
                     </h3>
                     <p className="text-white/90 text-sm md:text-base leading-relaxed max-w-2xl">
-                      İhtiyacınız olan hizmeti seçin, uzman ekibimiz en kısa sürede
-                      kurumsal yol haritanızla birlikte size dönüş yapsın.
+                      İhtiyacınız olan hizmeti seçin, uzman ekibimiz en kısa sürede kurumsal yol
+                      haritanızla birlikte size dönüş yapsın.
                     </p>
 
                     <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-white/85">

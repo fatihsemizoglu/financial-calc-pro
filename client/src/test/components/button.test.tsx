@@ -68,7 +68,11 @@ describe('Button component', () => {
   });
 
   it('should render children correctly', () => {
-    render(<Button>Save <span>Draft</span></Button>);
+    render(
+      <Button>
+        Save <span>Draft</span>
+      </Button>,
+    );
     expect(screen.getByText('Save')).toBeInTheDocument();
     expect(screen.getByText('Draft')).toBeInTheDocument();
   });

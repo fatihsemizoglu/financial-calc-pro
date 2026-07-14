@@ -12,6 +12,7 @@ import { logger } from '../lib/logger.js';
 import { apiCache } from '../lib/cache-manager.js';
 import { asyncHandler, NotFoundError, ValidationError } from '../lib/error-handler';
 import { validate } from '../lib/validation';
+import { parseUserAgent, extractSearchTerm } from '../lib/useragent-parser';
 import { z } from 'zod';
 
 function stripSensitiveUserFields(user: unknown) {
@@ -347,11 +348,12 @@ export function registerAdminRoutes(app: Express) {
         .order('created_at', { ascending: false })
         .limit(50);
 
-      // Get top pages
+      // Get top pages - aggregate in memory with safety limit
       const { data: topPagesData } = await sb
         .from('page_views')
         .select('path')
-        .gte('created_at', dateThreshold);
+        .gte('created_at', dateThreshold)
+        .limit(10000);
 
       const topPagesMap = new Map<string, number>();
       (topPagesData || []).forEach((v: any) => {
@@ -366,7 +368,8 @@ export function registerAdminRoutes(app: Express) {
       const { data: locationData } = await sb
         .from('page_views')
         .select('country, city')
-        .gte('created_at', dateThreshold);
+        .gte('created_at', dateThreshold)
+        .limit(10000);
 
       const locationMap = new Map<
         string,
@@ -388,7 +391,8 @@ export function registerAdminRoutes(app: Express) {
         .from('page_views')
         .select('device_type')
         .gte('created_at', dateThreshold)
-        .not('device_type', 'is', null);
+        .not('device_type', 'is', null)
+        .limit(10000);
 
       const deviceMap = new Map<string, number>();
       (deviceData || []).forEach((v: any) => {
@@ -403,7 +407,8 @@ export function registerAdminRoutes(app: Express) {
         .from('page_views')
         .select('browser')
         .gte('created_at', dateThreshold)
-        .not('browser', 'is', null);
+        .not('browser', 'is', null)
+        .limit(10000);
 
       const browserMap = new Map<string, number>();
       (browserData || []).forEach((v: any) => {
@@ -418,7 +423,8 @@ export function registerAdminRoutes(app: Express) {
         .from('page_views')
         .select('search_term')
         .gte('created_at', dateThreshold)
-        .not('search_term', 'is', null);
+        .not('search_term', 'is', null)
+        .limit(10000);
 
       const searchMap = new Map<string, number>();
       (searchData || []).forEach((v: any) => {
@@ -462,11 +468,9 @@ export function registerAdminRoutes(app: Express) {
         (req.headers['referer'] as string) || (req.headers['referrer'] as string) || '';
 
       // Parse user agent for device/browser/OS
-      const { parseUserAgent } = await import('../lib/useragent-parser');
       const { device, browser, os } = parseUserAgent(userAgent);
 
       // Extract search term from referrer
-      const { extractSearchTerm } = await import('../lib/useragent-parser');
       const searchTerm = extractSearchTerm(referrer);
 
       // Get geo info from MaxMind GeoIP
@@ -738,6 +742,12 @@ export function registerAdminRoutes(app: Express) {
     '/api/admin/dashboard-stats',
     requireAuth,
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
+      const cacheKey = 'admin:dashboard-stats';
+      const cached = apiCache.get(cacheKey);
+      if (cached) {
+        return res.json(cached);
+      }
+
       const sb = getSupabase();
 
       const now = new Date();
@@ -834,7 +844,7 @@ export function registerAdminRoutes(app: Express) {
           ? Math.round(((last30PageViews - prev30PageViews) / prev30PageViews) * 100)
           : 0;
 
-      return res.json({
+      const stats = {
         counts: {
           categories: totalCategories.count || 0,
           calculations: totalCalculations.count || 0,
@@ -859,7 +869,10 @@ export function registerAdminRoutes(app: Express) {
           growth: trafficGrowth,
         },
         recentActivity: recentActivityLogs,
-      });
+      };
+
+      apiCache.set(cacheKey, stats);
+      return res.json(stats);
     }),
   );
 }

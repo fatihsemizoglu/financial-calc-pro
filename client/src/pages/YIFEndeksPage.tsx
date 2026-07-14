@@ -111,7 +111,7 @@ function allPeriods(): Period[] {
     .map(Number)
     .sort((a, b) => a - b)
     .forEach((y) => {
-      DATA[y].forEach((v, m) => {
+      (DATA[y] ?? []).forEach((v, m) => {
         if (v != null)
           out.push({
             year: y,
@@ -247,13 +247,13 @@ export default function YIFEndeksPage() {
     }
     const [sy, sm] = startKey.split('-').map(Number);
     const [ey, em] = endKey.split('-').map(Number);
-    const sv = getValue(sy, sm - 1);
-    const ev = getValue(ey, em - 1);
+    const sv = getValue(sy!, sm! - 1);
+    const ev = getValue(ey!, em! - 1);
     if (sv == null || ev == null) {
       setError('Seçilen dönemlerden biri veya her ikisi için endeks bulunamadı.');
       return;
     }
-    if (sy * 12 + sm - 1 >= ey * 12 + em - 1) {
+    if (sy! * 12 + sm! - 1 >= ey! * 12 + em! - 1) {
       setError('Bitiş dönemi başlangıçtan sonra olmalıdır.');
       return;
     }
@@ -270,7 +270,7 @@ export default function YIFEndeksPage() {
       change,
       updated,
       diff,
-      subtitle: `${MONTHS[sm - 1]} ${sy} → ${MONTHS[em - 1]} ${ey}`,
+      subtitle: `${MONTHS[sm! - 1]} ${sy} → ${MONTHS[em! - 1]} ${ey}`,
       approximate,
     });
     setShowResult(true);
@@ -299,7 +299,7 @@ export default function YIFEndeksPage() {
   const handleCsvDownload = useCallback(() => {
     const rows = [['Yıl', ...MONTHS]];
     filteredYears.forEach((y) => {
-      rows.push([y.toString(), ...DATA[y].map((v) => (v == null ? '' : v.toString()))]);
+      rows.push([y.toString(), ...(DATA[y] ?? []).map((v) => (v == null ? '' : v.toString()))]);
     });
     const csv = rows
       .map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(';'))
@@ -327,7 +327,8 @@ export default function YIFEndeksPage() {
       .replace(/\r/g, '')
       .split('\n')
       .filter((x) => x.trim());
-    const delim = lines[0].split(';').length >= lines[0].split(',').length ? ';' : ',';
+    const firstLine = lines[0] ?? '';
+    const delim = firstLine.split(';').length >= firstLine.split(',').length ? ';' : ',';
     const rows = lines.map((l) => l.split(delim).map((x) => x.trim().replace(/^"|"$/g, '')));
     rows.shift();
     let count = 0;

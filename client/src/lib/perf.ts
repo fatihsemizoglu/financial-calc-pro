@@ -36,7 +36,10 @@ export function measureBetween(startMark: string, endMark: string, measureName?:
 /**
  * Time how long a function takes to run (returns the result + ms)
  */
-export async function perfMeasure<T>(label: string, fn: () => T | Promise<T>): Promise<{ result: T; ms: number }> {
+export async function perfMeasure<T>(
+  label: string,
+  fn: () => T | Promise<T>,
+): Promise<{ result: T; ms: number }> {
   const start = nowMs();
   const result = await fn();
   const ms = nowMs() - start;

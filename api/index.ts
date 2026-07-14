@@ -3105,7 +3105,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { data, error, count } = await query;
 
       if (error) {
-        return res.status(500).json({ error: 'Failed to fetch campaigns' });
+        console.error('Campaigns fetch error:', error);
+        return res.status(500).json({ error: 'Kampanyalar alınamadı', details: error.message });
       }
 
       let filteredData = (data || []).map((row: Record<string, any>) => ({
@@ -3128,15 +3129,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         );
       }
 
-      return res.json({
-        data: filteredData,
-        pagination: {
-          page,
-          limit,
-          total: count ?? 0,
-          totalPages: Math.ceil((count ?? 0) / limit),
-        },
-      });
+      // Frontend expects just an array (not {data, pagination})
+      return res.json(filteredData);
     }
 
     // POST /api/newsletter/campaigns (auth required)
@@ -3180,7 +3174,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .single();
 
       if (error) {
-        return res.status(500).json({ error: 'Failed to create campaign' });
+        console.error('Campaign create error:', error);
+        return res.status(500).json({ error: 'Kampanya oluşturulamadı', details: error.message });
       }
 
       return res.status(201).json({
@@ -3254,20 +3249,130 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const campaignId = campaignSendMatch[1];
       const sb = getSupabaseAdmin();
 
+      // Get campaign details
+      const { data: campaign, error: fetchError } = await sb
+        .from('newsletter_campaigns')
+        .select('*')
+        .eq('id', campaignId)
+        .single();
+
+      if (fetchError || !campaign) {
+        return res.status(404).json({ error: 'Kampanya bulunamadı' });
+      }
+
       // Update campaign status to sending
       await sb.from('newsletter_campaigns').update({ status: 'sending' }).eq('id', campaignId);
 
-      // In a real implementation, this would queue emails to be sent
-      // For now, just mark as sent
+      // Get active subscribers
+      const { data: subscribers } = await sb
+        .from('newsletter')
+        .select('id, email')
+        .eq('active', true)
+        .is('unsubscribed_at', null);
+
+      if (!subscribers?.length) {
+        await sb
+          .from('newsletter_campaigns')
+          .update({ status: 'sent', sent_at: new Date().toISOString(), total_recipients: 0 })
+          .eq('id', campaignId);
+        return res.json({ success: true, sent: 0, message: 'Aktif abone bulunamadı' });
+      }
+
+      // Try to send emails via Resend
+      let sent = 0;
+      let failed = 0;
+      let resendAvailable = false;
+
+      try {
+        // @ts-expect-error - resend is an optional dependency, loaded at runtime
+        const { Resend } = await import('resend');
+        const resendClient = new Resend(process.env.RESEND_API_KEY || '');
+        const SITE_NAME = process.env.SITE_NAME || 'FinancialCalcPro';
+        const SITE_EMAIL = process.env.SITE_EMAIL || 'onboarding@resend.dev';
+        const FRONTEND_URL = process.env.FRONTEND_URL || 'https://financialcalcpro.vercel.app';
+
+        for (const sub of subscribers) {
+          try {
+            const personalizedHtml = campaign.html_template
+              .replace(/\{\{email\}\}/g, sub.email)
+              .replace(/\{\{subscriber_id\}\}/g, sub.id);
+
+            const fullHtml = `<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+  <table role="presentation" style="width:100%;max-width:600px;margin:0 auto;padding:20px">
+    <tr><td style="background:white;border-radius:12px;padding:32px;box-shadow:0 1px 3px rgba(0,0,0,0.08)">
+      ${personalizedHtml}
+    </td></tr>
+    <tr><td style="text-align:center;padding:20px;color:#94a3b8;font-size:12px">
+      <p>© ${new Date().getFullYear()} ${SITE_NAME}. Tüm hakları saklıdır.</p>
+      <p style="margin-top:4px"><a href="${FRONTEND_URL}" style="color:#6366f1;text-decoration:none">${FRONTEND_URL}</a></p>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+            await resendClient.emails.send({
+              from: `${SITE_NAME} <${SITE_EMAIL}>`,
+              to: sub.email,
+              subject: campaign.subject,
+              html: fullHtml,
+            });
+
+            // Log successful send
+            await sb.from('campaign_sends').insert({
+              campaign_id: campaignId,
+              subscriber_id: sub.id,
+              status: 'sent',
+            });
+            sent++;
+          } catch (subErr: any) {
+            console.error(`[Campaign] Send error for ${sub.email}:`, subErr?.message);
+            await sb.from('campaign_sends').insert({
+              campaign_id: campaignId,
+              subscriber_id: sub.id,
+              status: 'failed',
+              error: subErr?.message || 'unknown',
+            });
+            failed++;
+          }
+        }
+        resendAvailable = true;
+      } catch (err: any) {
+        console.error(
+          '[Campaign] Resend not available, marking as sent without email delivery:',
+          err?.message,
+        );
+      }
+
       await sb
         .from('newsletter_campaigns')
         .update({
           status: 'sent',
           sent_at: new Date().toISOString(),
+          total_recipients: subscribers.length,
+          success_count: sent,
+          fail_count: failed,
         })
         .eq('id', campaignId);
 
-      return res.json({ success: true, message: 'Kampanya gönderiliyor' });
+      if (!resendAvailable) {
+        return res.json({
+          success: true,
+          sent,
+          failed,
+          message:
+            'Kampanya işaretlendi fakat e-posta servisi (Resend API) yapılandırılmamış. E-postalar gönderilemedi.',
+        });
+      }
+
+      return res.json({
+        success: true,
+        sent,
+        failed,
+        message: `Kampanya gönderildi: ${sent} başarılı, ${failed} başarısız`,
+      });
     }
 
     // PATCH /api/newsletter/campaigns/:id/status (auth required)

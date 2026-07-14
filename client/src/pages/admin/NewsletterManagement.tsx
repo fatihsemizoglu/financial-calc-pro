@@ -1,9 +1,30 @@
-import { useState } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { NewsletterSubscribers } from './newsletter/NewsletterSubscribers';
-import { NewsletterCampaigns } from './newsletter/NewsletterCampaigns';
-import { NewsletterQueue } from './newsletter/NewsletterQueue';
-import { NewsletterTaxReminders } from './newsletter/NewsletterTaxReminders';
+import { useState, lazy, Suspense } from 'react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+const NewsletterSubscribers = lazy(() =>
+  import('./newsletter/NewsletterSubscribers').then((m) => ({ default: m.NewsletterSubscribers })),
+);
+const NewsletterCampaigns = lazy(() =>
+  import('./newsletter/NewsletterCampaigns').then((m) => ({ default: m.NewsletterCampaigns })),
+);
+const NewsletterQueue = lazy(() =>
+  import('./newsletter/NewsletterQueue').then((m) => ({ default: m.NewsletterQueue })),
+);
+const NewsletterTaxReminders = lazy(() =>
+  import('./newsletter/NewsletterTaxReminders').then((m) => ({
+    default: m.NewsletterTaxReminders,
+  })),
+);
+
+function TabFallback() {
+  return (
+    <div className="space-y-3 mt-6">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="h-16 bg-slate-100 rounded-lg animate-pulse" />
+      ))}
+    </div>
+  );
+}
 
 export default function NewsletterManagement() {
   const [activeTab, setActiveTab] = useState('subscribers');
@@ -18,18 +39,12 @@ export default function NewsletterManagement() {
           <TabsTrigger value="tax-reminders">Vergi Hatırlatmaları</TabsTrigger>
         </TabsList>
         <div className="mt-6">
-          <TabsContent value="subscribers">
-            <NewsletterSubscribers />
-          </TabsContent>
-          <TabsContent value="campaigns">
-            <NewsletterCampaigns />
-          </TabsContent>
-          <TabsContent value="queue">
-            <NewsletterQueue />
-          </TabsContent>
-          <TabsContent value="tax-reminders">
-            <NewsletterTaxReminders />
-          </TabsContent>
+          <Suspense fallback={<TabFallback />}>
+            {activeTab === 'subscribers' && <NewsletterSubscribers />}
+            {activeTab === 'campaigns' && <NewsletterCampaigns />}
+            {activeTab === 'queue' && <NewsletterQueue />}
+            {activeTab === 'tax-reminders' && <NewsletterTaxReminders />}
+          </Suspense>
         </div>
       </Tabs>
     </div>

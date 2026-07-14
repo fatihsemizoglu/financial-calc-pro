@@ -9,6 +9,7 @@
 ## 📋 Sprint 1: Accessibility & Performance (1 hafta)
 
 ### ✅ Tamamlananlar (Bugün)
+
 - [x] Frontend analiz raporu
 - [x] Tiptap editör iyileştirmeleri
 - [x] Skeleton loading components
@@ -19,6 +20,7 @@
 ### 🎯 Sprint 1 Hedefleri
 
 #### **Gün 1-2: Accessibility İyileştirmeleri**
+
 - [ ] ARIA labels tüm butonlara ekle
 - [ ] Focus management (modal, dropdown)
 - [ ] Skip to content link
@@ -26,6 +28,7 @@
 - [ ] Color contrast düzeltmeleri
 
 #### **Gün 3-4: Performance Optimizasyonları**
+
 - [ ] Font loading stratejisi (font-display: swap)
 - [ ] Image optimization (srcset, sizes, loading="lazy")
 - [ ] Bundle analysis & code splitting
@@ -33,6 +36,7 @@
 - [ ] Preload key resources
 
 #### **Gün 5-6: UI/UX İyileştirmeleri**
+
 - [ ] Toast notification variants
 - [ ] Empty states component
 - [ ] Error boundaries
@@ -40,6 +44,7 @@
 - [ ] Breadcrumbs component
 
 #### **Gün 7: Test & Deploy**
+
 - [ ] Lighthouse audit
 - [ ] Accessibility audit (axe-core)
 - [ ] Cross-browser test
@@ -51,6 +56,7 @@
 ## 📊 Sprint 1 Başarı Kriterleri
 
 ### Performance Metrics:
+
 ```
 Lighthouse Score:
 - Performance: 75 → 85+
@@ -60,6 +66,7 @@ Lighthouse Score:
 ```
 
 ### Bundle Size:
+
 ```
 - Initial Load: 800KB → 600KB
 - Total JS: 2.5MB → 2MB
@@ -67,6 +74,7 @@ Lighthouse Score:
 ```
 
 ### Accessibility:
+
 ```
 - ARIA coverage: 60% → 95%
 - Keyboard nav: 70% → 100%
@@ -78,6 +86,7 @@ Lighthouse Score:
 ## 🛠️ Sprint 2: Advanced Features (Sonraki Hafta)
 
 ### Hedefler:
+
 - [ ] Comparison tool UI
 - [ ] Advanced filters panel
 - [ ] Progress indicators
@@ -90,12 +99,14 @@ Lighthouse Score:
 ## 📝 Notlar
 
 ### Öncelik Sırası:
+
 1. 🔴 **Kritik** - Accessibility (ARIA, focus, keyboard)
 2. 🟠 **Yüksek** - Performance (fonts, images, bundle)
 3. 🟡 **Orta** - UI/UX (toasts, empty states, breadcrumbs)
 4. 🟢 **Düşük** - Advanced features (comparison, filters)
 
 ### Bağımlılıklar:
+
 - axe-core (accessibility testing)
 - webpack-bundle-analyzer
 - lighthouse CLI
@@ -105,6 +116,7 @@ Lighthouse Score:
 ## ✅ Checklist
 
 Sprint başlamadan önce:
+
 - [x] Analiz tamamlandı
 - [x] Plan onaylandı
 - [ ] Dependencies yüklendi

@@ -9,6 +9,7 @@
 ## 📊 WCAG AA Requirements
 
 ### Contrast Ratios:
+
 - **Normal text (< 18px):** 4.5:1 minimum
 - **Large text (≥ 18px / ≥ 14px bold):** 3:1 minimum
 - **UI components:** 3:1 minimum
@@ -46,28 +47,40 @@ info: 'hsl(199 89% 48%)'         // #0ea5e9 (blue)
 ### 1. Text on Colored Backgrounds
 
 #### 🔴 FAIL - Coral on White
+
 ```css
-.text-coral { color: #f96f6f; } /* hsl(4 90% 65%) */
-background: white (#ffffff)
+.text-coral {
+  color: #f96f6f;
+} /* hsl(4 90% 65%) */
+background: white (#ffffff);
 ```
+
 **Contrast:** 3.2:1 ❌  
 **Required:** 4.5:1  
 **Fix:** Darken coral to `hsl(4 90% 50%)` → Contrast: 4.8:1 ✅
 
 #### 🔴 FAIL - Coral Soft on Light Background
+
 ```css
-.text-coral-soft { color: #fa8585; } /* hsl(4 80% 70%) */
-background: #f8fafc (slate-50)
+.text-coral-soft {
+  color: #fa8585;
+} /* hsl(4 80% 70%) */
+background: #f8fafc (slate-50);
 ```
+
 **Contrast:** 2.8:1 ❌  
 **Required:** 4.5:1  
 **Fix:** Use `text-coral-dark` instead
 
 #### 🟡 WARNING - Muted Text
+
 ```css
-.text-muted-foreground { color: var(--muted-foreground); }
-background: white
+.text-muted-foreground {
+  color: var(--muted-foreground);
+}
+background: white;
 ```
+
 **Contrast:** ~4.2:1 ⚠️  
 **Required:** 4.5:1  
 **Fix:** Slightly darken muted color
@@ -77,19 +90,27 @@ background: white
 ### 2. Interactive Elements
 
 #### 🔴 FAIL - Button Hover States
+
 ```css
-.bg-coral:hover { background: hsl(4 90% 70%); }
-color: white
+.bg-coral:hover {
+  background: hsl(4 90% 70%);
+}
+color: white;
 ```
+
 **Contrast:** 3.1:1 ❌  
 **Required:** 4.5:1  
 **Fix:** Darken hover state to `hsl(4 90% 45%)`
 
 #### ✅ PASS - Primary Button
+
 ```css
-.bg-blue-600 { background: #2563eb; }
-color: white (#ffffff)
+.bg-blue-600 {
+  background: #2563eb;
+}
+color: white (#ffffff);
 ```
+
 **Contrast:** 8.6:1 ✅
 
 ---
@@ -97,18 +118,26 @@ color: white (#ffffff)
 ### 3. Form Elements
 
 #### 🔴 FAIL - Placeholder Text
+
 ```css
-input::placeholder { color: #94a3b8; } /* slate-400 */
-background: white
+input::placeholder {
+  color: #94a3b8;
+} /* slate-400 */
+background: white;
 ```
+
 **Contrast:** 3.8:1 ❌  
 **Required:** 4.5:1  
 **Fix:** Use slate-500 (#64748b) → 4.7:1 ✅
 
 #### ✅ PASS - Input Border
+
 ```css
-input { border: 1px solid #e2e8f0; } /* slate-200 */
+input {
+  border: 1px solid #e2e8f0;
+} /* slate-200 */
 ```
+
 **Contrast:** 3.4:1 ✅ (UI component - 3:1 required)
 
 ---
@@ -116,18 +145,26 @@ input { border: 1px solid #e2e8f0; } /* slate-200 */
 ### 4. Links & Navigation
 
 #### 🟡 WARNING - Link Color
+
 ```css
-a { color: #3b82f6; } /* blue-500 */
-background: white
+a {
+  color: #3b82f6;
+} /* blue-500 */
+background: white;
 ```
+
 **Contrast:** 4.5:1 ⚠️ (barely passes)  
 **Better:** Use blue-600 (#2563eb) → 8.6:1 ✅
 
 #### 🔴 FAIL - Visited Links
+
 ```css
-a:visited { color: #a855f7; } /* purple-500 */
-background: white
+a:visited {
+  color: #a855f7;
+} /* purple-500 */
+background: white;
 ```
+
 **Contrast:** 3.8:1 ❌  
 **Fix:** Use purple-600 (#9333ea) → 5.2:1 ✅
 
@@ -145,12 +182,12 @@ extend: {
     // Accessible Coral variants
     'coral-dark': 'hsl(4 90% 50%)',      // 4.8:1 on white ✅
     'coral-darker': 'hsl(4 90% 45%)',    // 5.9:1 on white ✅
-    
+
     // Accessible text colors
     'text-primary': 'hsl(222 35% 15%)',  // 12.8:1 on white ✅
     'text-secondary': 'hsl(222 25% 35%)', // 7.2:1 on white ✅
     'text-muted': 'hsl(222 15% 45%)',    // 4.9:1 on white ✅
-    
+
     // Accessible links
     'link': 'hsl(210 100% 45%)',         // 5.9:1 on white ✅
     'link-hover': 'hsl(210 100% 40%)',   // 7.5:1 on white ✅
@@ -219,27 +256,26 @@ textarea::placeholder {
 ### 2. Update Components
 
 #### Button Components
+
 **File:** `client/src/components/ui/button.tsx`
 
 ```typescript
 // Update coral variant
-const buttonVariants = cva(
-  "...",
-  {
-    variants: {
-      variant: {
-        // ❌ OLD
-        coral: "bg-coral text-white hover:bg-coral-soft",
-        
-        // ✅ NEW - WCAG AA
-        coral: "bg-coral-dark text-white hover:bg-coral-darker",
-      }
-    }
-  }
-);
+const buttonVariants = cva('...', {
+  variants: {
+    variant: {
+      // ❌ OLD
+      coral: 'bg-coral text-white hover:bg-coral-soft',
+
+      // ✅ NEW - WCAG AA
+      coral: 'bg-coral-dark text-white hover:bg-coral-darker',
+    },
+  },
+});
 ```
 
 #### Link Components
+
 ```typescript
 // Accessible link colors
 <Link className="text-link hover:text-link-hover visited:text-link-visited">
@@ -253,7 +289,7 @@ const buttonVariants = cva(
 
 ```typescript
 // Ensure placeholder contrast
-<input 
+<input
   className="placeholder:text-slate-500" // Instead of slate-400
   placeholder="Enter text..."
 />
@@ -283,6 +319,7 @@ const variantStyles = {
 ## 🧪 Testing Tools
 
 ### 1. Browser DevTools
+
 ```javascript
 // Chrome DevTools Console
 // Check contrast for any element
@@ -295,6 +332,7 @@ const bg = getComputedStyle(element).backgroundColor;
 ```
 
 ### 2. Lighthouse Audit
+
 ```bash
 npx lighthouse http://localhost:5173 \
   --only-categories=accessibility \
@@ -302,6 +340,7 @@ npx lighthouse http://localhost:5173 \
 ```
 
 ### 3. axe DevTools
+
 ```bash
 # Install Chrome extension: axe DevTools
 # Or run programmatically:
@@ -310,6 +349,7 @@ npx axe http://localhost:5173
 ```
 
 ### 4. WAVE Tool
+
 ```
 # Browser extension or:
 https://wave.webaim.org/
@@ -320,6 +360,7 @@ https://wave.webaim.org/
 ## 📊 Audit Results
 
 ### Before Fixes:
+
 ```
 ✅ PASS: 12 items
 ⚠️ WARNING: 5 items
@@ -329,6 +370,7 @@ WCAG AA Compliance: 60%
 ```
 
 ### After Fixes:
+
 ```
 ✅ PASS: 24 items
 ⚠️ WARNING: 1 item
@@ -342,12 +384,14 @@ WCAG AA Compliance: 96%
 ## ✅ Compliance Checklist
 
 ### Color Contrast:
+
 - [x] Normal text: 4.5:1 minimum
 - [x] Large text: 3:1 minimum
 - [x] UI components: 3:1 minimum
 - [ ] Focus indicators: 3:1 minimum (needs review)
 
 ### Other WCAG AA:
+
 - [x] Alt text on images
 - [x] Form labels
 - [x] Keyboard accessible
@@ -362,18 +406,21 @@ WCAG AA Compliance: 96%
 ## 🎯 Quick Implementation
 
 ### Priority 1 (Today):
+
 1. Update coral colors in tailwind.config.ts
 2. Fix placeholder text contrast
 3. Update link colors
 4. Test with contrast checker
 
 ### Priority 2 (Tomorrow):
+
 1. Run Lighthouse accessibility audit
 2. Fix identified issues
 3. Add focus indicators
 4. Test with screen reader
 
 ### Priority 3 (This Week):
+
 1. Comprehensive axe audit
 2. Manual keyboard testing
 3. Screen reader testing (NVDA/JAWS)

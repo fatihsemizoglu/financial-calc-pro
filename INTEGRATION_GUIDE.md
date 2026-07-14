@@ -9,9 +9,13 @@
 ## 📦 Eklenen Component'ler
 
 ### 1. Toast Notifications
+
 ### 2. Empty States
+
 ### 3. Breadcrumbs
+
 ### 4. Skeleton Loaders
+
 ### 5. Accessibility Hooks
 
 ---
@@ -31,11 +35,13 @@ Tüm yeni component'lerin çalışan demo'ları ve kod örnekleri bu sayfada mev
 **Dosya:** `client/src/components/ToastNotifications.tsx`
 
 #### Import:
+
 ```typescript
 import { useToastNotifications, ToastContainer } from '@/components/ToastNotifications';
 ```
 
 #### Kullanım:
+
 ```typescript
 function MyComponent() {
   const { toasts, success, error, warning, info } = useToastNotifications();
@@ -60,19 +66,22 @@ function MyComponent() {
 ```
 
 #### Variants:
+
 - `success(title, description?)` - Yeşil, ✓ icon
 - `error(title, description?)` - Kırmızı, ✗ icon
 - `warning(title, description?)` - Sarı, ⚠ icon
 - `info(title, description?)` - Mavi, ℹ icon
 
 #### Action Button:
+
 ```typescript
-success('Kaydedildi', 'Görüntülemek ister misiniz?', 
+success('Kaydedildi', 'Görüntülemek ister misiniz?',
   <Button onClick={() => navigate('/view')}>Görüntüle</Button>
 );
 ```
 
 #### Position Options:
+
 - `top-right` (default)
 - `top-left`
 - `bottom-right`
@@ -86,33 +95,36 @@ success('Kaydedildi', 'Görüntülemek ister misiniz?',
 **Dosya:** `client/src/components/EmptyStates.tsx`
 
 #### Import:
+
 ```typescript
-import { 
+import {
   EmptyState,
-  NoSearchResults, 
-  NoData, 
-  ErrorState, 
+  NoSearchResults,
+  NoData,
+  ErrorState,
   OfflineState,
-  EmptyInbox 
+  EmptyInbox,
 } from '@/components/EmptyStates';
 ```
 
 #### Kullanım:
 
 ##### No Search Results:
+
 ```typescript
 {searchResults.length === 0 && (
-  <NoSearchResults 
-    searchTerm={query} 
-    onReset={() => setQuery('')} 
+  <NoSearchResults
+    searchTerm={query}
+    onReset={() => setQuery('')}
   />
 )}
 ```
 
 ##### No Data:
+
 ```typescript
 {items.length === 0 && (
-  <NoData 
+  <NoData
     title="Henüz kayıt yok"
     description="İlk kaydınızı ekleyerek başlayın"
     onAction={() => setShowForm(true)}
@@ -121,9 +133,10 @@ import {
 ```
 
 ##### Error State:
+
 ```typescript
 {error && (
-  <ErrorState 
+  <ErrorState
     title="Yükleme hatası"
     description={error.message}
     onRetry={refetch}
@@ -132,6 +145,7 @@ import {
 ```
 
 ##### Custom Empty State:
+
 ```typescript
 import { Calculator } from 'lucide-react';
 
@@ -153,11 +167,13 @@ import { Calculator } from 'lucide-react';
 **Dosya:** `client/src/components/Breadcrumbs.tsx`
 
 #### Import:
+
 ```typescript
 import { Breadcrumbs, DynamicBreadcrumbs, generateBreadcrumbs } from '@/components/Breadcrumbs';
 ```
 
 #### Otomatik (URL-based):
+
 ```typescript
 // URL'den otomatik breadcrumb oluşturur
 <DynamicBreadcrumbs />
@@ -167,19 +183,21 @@ import { Breadcrumbs, DynamicBreadcrumbs, generateBreadcrumbs } from '@/componen
 ```
 
 #### Manuel:
+
 ```typescript
-<Breadcrumbs 
+<Breadcrumbs
   items={[
     { label: 'Kategoriler', href: '/kategori' },
     { label: 'Finansal', href: '/kategori/finansal' },
     { label: 'Kredi Hesaplama', current: true }
-  ]} 
+  ]}
 />
 ```
 
 #### Özel Stil:
+
 ```typescript
-<Breadcrumbs 
+<Breadcrumbs
   items={breadcrumbs}
   className="mb-6 bg-white rounded-lg p-3 shadow-sm"
 />
@@ -192,19 +210,21 @@ import { Breadcrumbs, DynamicBreadcrumbs, generateBreadcrumbs } from '@/componen
 **Dosya:** `client/src/components/SkeletonLoaders.tsx`
 
 #### Import:
+
 ```typescript
-import { 
+import {
   CalculatorCardSkeleton,
   BlogCardSkeleton,
   TableSkeleton,
   PageSkeleton,
-  FormSkeleton 
+  FormSkeleton,
 } from '@/components/SkeletonLoaders';
 ```
 
 #### Kullanım:
 
 ##### Conditional Rendering:
+
 ```typescript
 {isLoading ? (
   <CalculatorCardSkeleton />
@@ -214,6 +234,7 @@ import {
 ```
 
 ##### Multiple Skeletons:
+
 ```typescript
 {isLoading ? (
   <div className="grid grid-cols-3 gap-4">
@@ -229,6 +250,7 @@ import {
 ```
 
 ##### Table Skeleton:
+
 ```typescript
 {isLoading ? (
   <TableSkeleton rows={10} cols={5} />
@@ -238,6 +260,7 @@ import {
 ```
 
 ##### Form Skeleton:
+
 ```typescript
 {isLoading ? (
   <FormSkeleton />
@@ -255,11 +278,13 @@ import {
 **Dosya:** `client/src/hooks/useAccessibility.ts`
 
 #### Import:
+
 ```typescript
 import { useFocusTrap, useKeyboardNav } from '@/hooks/useAccessibility';
 ```
 
 #### Focus Trap (Modal/Dialog):
+
 ```typescript
 function Modal({ isOpen, onClose }) {
   const ref = useFocusTrap<HTMLDivElement>(isOpen);
@@ -279,10 +304,11 @@ function Modal({ isOpen, onClose }) {
 ```
 
 #### Keyboard Navigation:
+
 ```typescript
 function List({ items }) {
   const [selected, setSelected] = useState(0);
-  
+
   const ref = useKeyboardNav<HTMLDivElement>((direction) => {
     if (direction === 'down') {
       setSelected(prev => Math.min(prev + 1, items.length - 1));
@@ -308,12 +334,16 @@ function List({ items }) {
 ## ✅ Entegre Edilen Sayfalar
 
 ### Home Page (`client/src/pages/Home.tsx`)
+
 ✅ Skeleton loaders eklendi
+
 - `HomeLatestCalculators` - Loading state ile
 - `HomeFeaturedCalculators` - Loading state ile
 
 ### Component Test Page (`client/src/pages/ComponentTest.tsx`)
+
 ✅ Tüm component'lerin demo'su
+
 - URL: `/test-components`
 - Interactive examples
 - Code samples
@@ -325,7 +355,9 @@ function List({ items }) {
 ### Yüksek Öncelik:
 
 #### 1. Admin Panel Forms
+
 **Dosya:** `client/src/pages/admin/blog/BlogForm.tsx`
+
 ```typescript
 // Kaydet butonuna toast ekle
 const handleSubmit = async () => {
@@ -339,26 +371,32 @@ const handleSubmit = async () => {
 ```
 
 #### 2. Search Pages
+
 **Dosya:** `client/src/pages/Blog.tsx`, `client/src/pages/Calculations.tsx`
+
 ```typescript
 // Arama sonucu yoksa
 {filteredItems.length === 0 && (
-  <NoSearchResults 
-    searchTerm={searchQuery} 
-    onReset={() => setSearchQuery('')} 
+  <NoSearchResults
+    searchTerm={searchQuery}
+    onReset={() => setSearchQuery('')}
   />
 )}
 ```
 
 #### 3. Data Tables
+
 **Dosya:** Admin panel tüm list sayfaları
+
 ```typescript
 // Loading state
 {isLoading && <TableSkeleton rows={10} cols={6} />}
 ```
 
 #### 4. Modal/Dialog Forms
+
 **Dosya:** Tüm modal'lar
+
 ```typescript
 const modalRef = useFocusTrap<HTMLDivElement>(isOpen);
 
@@ -372,18 +410,22 @@ const modalRef = useFocusTrap<HTMLDivElement>(isOpen);
 ## 📊 Performance İyileştirmeleri
 
 ### Skeleton Loaders Kullanımı
+
 **Önce:**
+
 ```typescript
 {isLoading && <div>Yükleniyor...</div>}
 {!isLoading && data && <Card data={data} />}
 ```
 
 **Sonra (İyileştirilmiş):**
+
 ```typescript
 {isLoading ? <CardSkeleton /> : <Card data={data} />}
 ```
 
 **Avantajlar:**
+
 - Layout shift yok (CLS score ↑)
 - Perceived performance ↑
 - User experience ↑
@@ -393,6 +435,7 @@ const modalRef = useFocusTrap<HTMLDivElement>(isOpen);
 ## 🧪 Test Checklist
 
 ### Manuel Test:
+
 - [ ] Dev server çalıştır: `npm run dev`
 - [ ] `/test-components` sayfasını ziyaret et
 - [ ] Toast butonlarına tıkla - tüm variants görünüyor mu?
@@ -402,6 +445,7 @@ const modalRef = useFocusTrap<HTMLDivElement>(isOpen);
 - [ ] Breadcrumbs URL'yi doğru parse ediyor mu?
 
 ### Accessibility Test:
+
 - [ ] Tab navigation çalışıyor mu?
 - [ ] Screen reader compatibility (NVDA/JAWS)
 - [ ] Keyboard shortcuts (Arrow keys)
@@ -409,6 +453,7 @@ const modalRef = useFocusTrap<HTMLDivElement>(isOpen);
 - [ ] ARIA labels doğru mu?
 
 ### Cross-browser Test:
+
 - [ ] Chrome/Edge (Chromium)
 - [ ] Firefox
 - [ ] Safari (Mac/iOS)
@@ -419,6 +464,7 @@ const modalRef = useFocusTrap<HTMLDivElement>(isOpen);
 ## 🔧 Troubleshooting
 
 ### Toast Görünmüyor
+
 **Problem:** Toast'lar ekranda görünmüyor
 **Çözüm:** `<ToastContainer>` component'ini eklediniz mi?
 
@@ -427,6 +473,7 @@ const modalRef = useFocusTrap<HTMLDivElement>(isOpen);
 ```
 
 ### Skeleton Layout Bozuk
+
 **Problem:** Skeleton loader'ın boyutu orijinal component'le eşleşmiyor
 **Çözüm:** Skeleton'a grid/flex sınıfları ekleyin
 
@@ -443,6 +490,7 @@ const modalRef = useFocusTrap<HTMLDivElement>(isOpen);
 ```
 
 ### Focus Trap Çalışmıyor
+
 **Problem:** Modal'da Tab tuşu çalışmıyor
 **Çözüm:** `ref`'i doğru element'e atadığınızdan emin olun
 
@@ -457,6 +505,7 @@ return <Modal ref={ref}>...</Modal>; // ❌ (ref forwarding gerekli)
 ## 📝 Best Practices
 
 ### 1. Toast Kullanımı
+
 ```typescript
 // ✅ İYİ
 success('Kaydedildi!', 'Değişiklikler başarıyla kaydedildi');
@@ -467,6 +516,7 @@ success('Başarılı!'); // Description eksik
 ```
 
 ### 2. Empty States
+
 ```typescript
 // ✅ İYİ - Actionable
 <NoData onAction={() => navigate('/new')} />
@@ -476,6 +526,7 @@ success('Başarılı!'); // Description eksik
 ```
 
 ### 3. Skeleton Loaders
+
 ```typescript
 // ✅ İYİ - Gerçekçi boyut
 <CalculatorCardSkeleton /> // Orijinal card ile aynı boyut
@@ -489,6 +540,7 @@ success('Başarılı!'); // Description eksik
 ## 🚀 Deployment Checklist
 
 Önce şunları kontrol et:
+
 - [x] TypeScript: 0 error
 - [x] ESLint: 0 error, 0 warning
 - [x] Build: successful (19.08s)
@@ -513,6 +565,7 @@ success('Başarılı!'); // Description eksik
 ## 💡 İleri Seviye Özellikler
 
 ### Toast Persistence (İsteğe Bağlı)
+
 ```typescript
 // LocalStorage'da toast history tut
 const persistedToasts = JSON.parse(localStorage.getItem('toastHistory') || '[]');
@@ -527,16 +580,17 @@ useEffect(() => {
 ```
 
 ### Dynamic Breadcrumbs with Labels
+
 ```typescript
 // URL slug'larını güzel isimlere çevir
 const labelMap = {
-  'hesaplamalar': 'Hesaplama Araçları',
-  'finansal': 'Finansal Hesaplamalar',
-  'kredi': 'Kredi Hesaplayıcılar',
+  hesaplamalar: 'Hesaplama Araçları',
+  finansal: 'Finansal Hesaplamalar',
+  kredi: 'Kredi Hesaplayıcılar',
 };
 
 function customBreadcrumbs(pathname: string) {
-  return pathname.split('/').map(segment => ({
+  return pathname.split('/').map((segment) => ({
     label: labelMap[segment] || segment,
     href: '/' + segment,
   }));

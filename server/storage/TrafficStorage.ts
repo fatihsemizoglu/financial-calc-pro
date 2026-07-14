@@ -237,16 +237,19 @@ export class TrafficStorage implements ITrafficStorage {
 
     const { data: existing } = await sb
       .from('traffic_stats')
-      .select('*')
+      .select('page_views, unique_visitors')
       .eq('date', today)
       .single();
 
     if (!existing) {
-      await sb.from('traffic_stats').insert({
-        date: today,
-        page_views: 1,
-        unique_visitors: isUnique ? 1 : 0,
-      });
+      await sb.from('traffic_stats').upsert(
+        {
+          date: today,
+          page_views: 1,
+          unique_visitors: isUnique ? 1 : 0,
+        },
+        { onConflict: 'date' },
+      );
     } else {
       await sb
         .from('traffic_stats')

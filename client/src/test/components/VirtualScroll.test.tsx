@@ -84,13 +84,7 @@ describe('VirtualScroll component', () => {
 
   describe('loading state', () => {
     it('should show loading state when isLoading=true', () => {
-      render(
-        <VirtualScroll
-          items={[]}
-          isLoading
-          renderItem={() => <div>x</div>}
-        />,
-      );
+      render(<VirtualScroll items={[]} isLoading renderItem={() => <div>x</div>} />);
       expect(screen.getByText('Veriler yükleniyor...')).toBeInTheDocument();
     });
 
@@ -110,12 +104,7 @@ describe('VirtualScroll component', () => {
   describe('performance indicator', () => {
     it('should show rendered/total count', () => {
       const items = makeItems(100);
-      render(
-        <VirtualScroll
-          items={items}
-          renderItem={(item) => <div>{item.id}</div>}
-        />,
-      );
+      render(<VirtualScroll items={items} renderItem={(item) => <div>{item.id}</div>} />);
       // Should show rendered/total (rendered = end - start + 1, with overscan)
       // 100 items total, indicator should reflect that
       const text = screen.getByText(/\d+\/100/);
@@ -230,9 +219,7 @@ describe('VirtualCalculationList', () => {
   });
 
   it('should apply className', () => {
-    const { container } = render(
-      <VirtualCalculationList calculations={[]} className="my-list" />,
-    );
+    const { container } = render(<VirtualCalculationList calculations={[]} className="my-list" />);
     expect(container.querySelector('.my-list')).toBeInTheDocument();
   });
 });

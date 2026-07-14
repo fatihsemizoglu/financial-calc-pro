@@ -52,10 +52,7 @@ export default function ComponentTestPage() {
                 <CheckCircle className="mr-2 h-4 w-4" />
                 Success Toast
               </Button>
-              <Button
-                onClick={() => error('Hata!', 'Bir şeyler ters gitti')}
-                variant="destructive"
-              >
+              <Button onClick={() => error('Hata!', 'Bir şeyler ters gitti')} variant="destructive">
                 <XCircle className="mr-2 h-4 w-4" />
                 Error Toast
               </Button>
@@ -74,7 +71,7 @@ export default function ComponentTestPage() {
                 Info Toast
               </Button>
             </div>
-            
+
             <div className="mt-6 p-4 bg-slate-100 dark:bg-slate-800 rounded-lg">
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 <strong>Active Toasts:</strong> {toasts.length}
@@ -96,12 +93,12 @@ export default function ComponentTestPage() {
               <h4 className="font-semibold mb-4">No Search Results</h4>
               <NoSearchResults searchTerm="test arama" onReset={() => alert('Reset!')} />
             </div>
-            
+
             <div className="border rounded-lg p-6">
               <h4 className="font-semibold mb-4">Error State</h4>
-              <ErrorState 
-                description="Veriler yüklenirken bir hata oluştu" 
-                onRetry={() => alert('Retry!')} 
+              <ErrorState
+                description="Veriler yüklenirken bir hata oluştu"
+                onRetry={() => alert('Retry!')}
               />
             </div>
           </CardContent>
@@ -144,7 +141,7 @@ export default function ComponentTestPage() {
           <CardContent className="space-y-4">
             <div className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto">
               <pre className="text-xs">
-{`// Toast Notifications
+                {`// Toast Notifications
 import { useToastNotifications } from '@/components/ToastNotifications';
 
 const { success, error } = useToastNotifications();

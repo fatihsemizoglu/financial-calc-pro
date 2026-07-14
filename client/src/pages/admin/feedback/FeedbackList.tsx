@@ -54,10 +54,10 @@ const serviceCategoryDisplay: Record<string, string> = {
   'sirket-kurulusu': 'Şirket Kuruluşu (Şahıs, Limited, A.Ş.)',
   'aylik-mali': 'Aylık Mali Müşavirlik ve Muhasebe Hizmeti',
   'kurumsal-vergi': 'Kurumsal Vergi ve Finansal Danışmanlık',
-  'birlesme': 'Şirket Birleşmesi, Bölünme ve Satın Alma',
-  'eticaret': 'E-Ticaret, Teknokent ve Bilişim Hukuku',
-  'sgk': 'SGK, Bordro ve Teşvik Danışmanlığı',
-  'diger': 'Diğer / Sadece Bilgi Almak İstiyorum',
+  birlesme: 'Şirket Birleşmesi, Bölünme ve Satın Alma',
+  eticaret: 'E-Ticaret, Teknokent ve Bilişim Hukuku',
+  sgk: 'SGK, Bordro ve Teşvik Danışmanlığı',
+  diger: 'Diğer / Sadece Bilgi Almak İstiyorum',
 };
 
 // Source display map

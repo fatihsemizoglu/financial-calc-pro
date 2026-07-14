@@ -281,8 +281,8 @@ export function CalculationResultEditor({
     extensions: [
       ImageCardNode,
       NoteNode,
-      StarterKit.configure({ 
-        underline: false, 
+      StarterKit.configure({
+        underline: false,
         link: false,
         codeBlock: false,
       }),
@@ -646,7 +646,7 @@ export function CalculationResultEditor({
           <Button type="button" variant="ghost" size="sm" onClick={addImage} title="Resim Ekle">
             <ImageIconLucide className="h-4 w-4" />
           </Button>
-          
+
           {/* NEW: Highlight */}
           <Button
             type="button"
@@ -657,7 +657,7 @@ export function CalculationResultEditor({
           >
             <Highlighter className="h-4 w-4" />
           </Button>
-          
+
           {/* NEW: Code Block */}
           <Button
             type="button"
@@ -668,7 +668,7 @@ export function CalculationResultEditor({
           >
             <Code className="h-4 w-4" />
           </Button>
-          
+
           <Button type="button" variant="ghost" size="sm" onClick={insertTable} title="Tablo Ekle">
             <TableIcon className="h-4 w-4" />
           </Button>
@@ -704,7 +704,7 @@ export function CalculationResultEditor({
         editor={editor}
         className={`bg-white ${mode === 'preview' ? 'pointer-events-none' : ''}`}
       />
-      
+
       {/* Word Count Footer */}
       {mode === 'edit' && editor && (
         <div className="border-t bg-slate-50 px-4 py-2 text-xs text-slate-600 flex items-center justify-between">
@@ -717,9 +717,7 @@ export function CalculationResultEditor({
               <strong>{editor.storage.characterCount.characters()}</strong> karakter
             </span>
           </div>
-          <div className="text-slate-400">
-            Gelişmiş Editör
-          </div>
+          <div className="text-slate-400">Gelişmiş Editör</div>
         </div>
       )}
 

@@ -224,13 +224,11 @@ export function mapAuthError(err: unknown): AppError {
 }
 
 /**
- * Async route handler wrapper to catch errors
+ * Async route handler wrapper for Express.
+ * Catches errors from async handlers and passes them to next() for the global error handler.
  */
 export function asyncHandler(fn: (req: any, res: any, next: any) => Promise<any>) {
   return (req: any, res: any, next: any) => {
-    Promise.resolve(fn(req, res, next)).catch((err) => {
-      const { statusCode, body } = handleError(err);
-      res.status(statusCode).json(body);
-    });
+    Promise.resolve(fn(req, res, next)).catch(next);
   };
 }

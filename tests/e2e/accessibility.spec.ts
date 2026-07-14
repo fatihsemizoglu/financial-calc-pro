@@ -40,7 +40,7 @@ test.describe('Erişilebilirlik (a11y)', () => {
     await expect(skip).toHaveCount(1);
   });
 
-  test('görsellerin alt attribute\'ü olmalı (decorative olmayan)', async ({ page }) => {
+  test("görsellerin alt attribute'ü olmalı (decorative olmayan)", async ({ page }) => {
     await page.goto('/');
     const images = page.locator('img');
     const count = await images.count();
@@ -55,17 +55,13 @@ test.describe('Erişilebilirlik (a11y)', () => {
       const role = await img.getAttribute('role');
       const ariaHidden = await img.getAttribute('aria-hidden');
       // decorative: role="presentation"/"none" veya aria-hidden="true"
-      const isDecorative =
-        role === 'presentation' || role === 'none' || ariaHidden === 'true';
+      const isDecorative = role === 'presentation' || role === 'none' || ariaHidden === 'true';
       if (!isDecorative && alt === null) {
         const src = await img.getAttribute('src');
         offenders.push(src ?? `img[${i}]`);
       }
     }
-    expect(
-      offenders,
-      `Alt attribute eksik olan görseller: ${offenders.join(', ')}`,
-    ).toEqual([]);
+    expect(offenders, `Alt attribute eksik olan görseller: ${offenders.join(', ')}`).toEqual([]);
   });
 
   test('form inputlarının erişilebilir adı olmalı', async ({ page }) => {
@@ -99,10 +95,7 @@ test.describe('Erişilebilirlik (a11y)', () => {
         );
       }
     }
-    expect(
-      offenders,
-      `Erişilebilir adı olmayan inputlar: ${offenders.join('; ')}`,
-    ).toEqual([]);
+    expect(offenders, `Erişilebilir adı olmayan inputlar: ${offenders.join('; ')}`).toEqual([]);
   });
 
   test('butonların erişilebilir adı olmalı', async ({ page }) => {
@@ -125,10 +118,7 @@ test.describe('Erişilebilirlik (a11y)', () => {
         offenders.push(`button[${i}]`);
       }
     }
-    expect(
-      offenders,
-      `Erişilebilir adı olmayan butonlar: ${offenders.join(', ')}`,
-    ).toEqual([]);
+    expect(offenders, `Erişilebilir adı olmayan butonlar: ${offenders.join(', ')}`).toEqual([]);
   });
 });
 

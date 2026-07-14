@@ -2,8 +2,8 @@ import * as React from 'react';
 
 import type { ToastActionElement, ToastProps } from '@/components/ui/toast';
 
-const TOAST_LIMIT = 1;
-const TOAST_REMOVE_DELAY = 5000;
+const TOAST_LIMIT = 5;
+const TOAST_REMOVE_DELAY = 3000;
 
 type ToasterToast = ToastProps & {
   id: string;
@@ -63,7 +63,7 @@ const addToRemoveQueue = (toastId: string) => {
       type: 'REMOVE_TOAST',
       toastId: toastId,
     });
-  }, TOAST_REMOVE_DELAY);
+  }, 400);
 
   toastTimeouts.set(toastId, timeout);
 };
@@ -154,9 +154,21 @@ function toast({ ...props }: Toast) {
     },
   });
 
+  const timeout = setTimeout(() => {
+    toastTimeouts.delete(id);
+    dismiss();
+  }, TOAST_REMOVE_DELAY);
+
+  toastTimeouts.set(id, timeout);
+
   return {
     id: id,
-    dismiss,
+    dismiss: () => {
+      const existing = toastTimeouts.get(id);
+      if (existing) clearTimeout(existing);
+      toastTimeouts.delete(id);
+      dismiss();
+    },
     update,
   };
 }

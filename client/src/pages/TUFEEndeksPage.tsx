@@ -3,12 +3,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Download, Upload, Calculator, Trash2 } from 'lucide-react';
-
-interface EndeksRow {
-  yil: number;
-  aylar: number[];
-}
+import { Download, Upload, Calculator, Trash2 } from 'lucide-react';
 
 const DATA: Record<number, number[]> = {
   2026: [115.73, 119.16, 121.47, 126.55, 128.72, 129.99, 0, 0, 0, 0, 0, 0],
@@ -90,7 +85,7 @@ function allPeriods() {
     .map(Number)
     .sort((a, b) => a - b)
     .forEach((y) => {
-      DATA[y].forEach((v, m) => {
+      (DATA[y] ?? []).forEach((v, m) => {
         if (v != null && v !== 0)
           out.push({ year: y, month: m, value: Number(v), key: periodKey(y, m) });
       });
@@ -174,8 +169,8 @@ export default function TUFEEndeksPage() {
     const [sy, sm] = startPeriod.split('-').map(Number);
     const [ey, em] = endPeriod.split('-').map(Number);
 
-    const sv = getValue(sy, sm - 1);
-    const ev = getValue(ey, em - 1);
+    const sv = getValue(sy!, sm! - 1);
+    const ev = getValue(ey!, em! - 1);
 
     if (!sv || !ev) return;
 
@@ -185,8 +180,8 @@ export default function TUFEEndeksPage() {
     const updated = amt ? amt * coef : 0;
     const diff = amt ? updated - amt : 0;
 
-    const startMonthName = AYLAR[sm - 1];
-    const endMonthName = AYLAR[em - 1];
+    const startMonthName = AYLAR[sm! - 1];
+    const endMonthName = AYLAR[em! - 1];
 
     setResult({
       startVal: sv,
@@ -209,7 +204,7 @@ export default function TUFEEndeksPage() {
   const handleCsvDownload = useCallback(() => {
     const rows = [['Yıl', ...AYLAR]];
     filteredYears.forEach((y) => {
-      rows.push([y.toString(), ...DATA[y].map((v) => (v === 0 ? '' : v.toString()))]);
+      rows.push([y.toString(), ...(DATA[y] ?? []).map((v) => (v === 0 ? '' : v.toString()))]);
     });
     const csv = rows
       .map((r) => r.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(';'))
@@ -549,7 +544,7 @@ export default function TUFEEndeksPage() {
                         <td className="px-3 py-2.5 font-bold text-slate-800 sticky left-0 bg-white z-10">
                           {y}
                         </td>
-                        {DATA[y].map((v, m) => {
+                        {(DATA[y] ?? []).map((v, m) => {
                           const isEmpty = v === 0;
                           const isSelected =
                             periodKey(y, m) === startPeriod || periodKey(y, m) === endPeriod;

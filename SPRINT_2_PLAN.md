@@ -9,6 +9,7 @@
 ## 📋 Sprint 2 Hedefleri
 
 ### Gün 1-2: Image Optimization ⏳
+
 - [ ] Responsive images (srcset, sizes)
 - [ ] WebP format support
 - [ ] Lazy loading iyileştirme
@@ -16,6 +17,7 @@
 - [ ] Placeholder blur effect
 
 ### Gün 3-4: Bundle Size Optimization ⏳
+
 - [ ] Webpack bundle analyzer
 - [ ] Unused dependencies temizleme
 - [ ] Dynamic imports artırma
@@ -23,6 +25,7 @@
 - [ ] Code splitting stratejisi
 
 ### Gün 5-6: Color Contrast & Accessibility ⏳
+
 - [ ] WCAG 2.1 AA compliance
 - [ ] Color contrast audit
 - [ ] Focus indicators güçlendirme
@@ -30,6 +33,7 @@
 - [ ] Keyboard navigation testi
 
 ### Gün 7: Lighthouse Audit & Fixes ⏳
+
 - [ ] Lighthouse CI setup
 - [ ] Performance score >90
 - [ ] Accessibility score >95
@@ -41,6 +45,7 @@
 ## 🎯 Sprint 2 Başarı Kriterleri
 
 ### Performance:
+
 ```
 Lighthouse Performance: 75 → 90+
 Bundle Size (gzip): 800KB → 600KB
@@ -51,6 +56,7 @@ CLS: <0.1
 ```
 
 ### Accessibility:
+
 ```
 Lighthouse A11y: 85 → 95+
 WCAG Compliance: AA level

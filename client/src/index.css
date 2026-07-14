@@ -249,6 +249,36 @@
     hsl(355 50% 16%) 100%
   );
 
+  /* Legacy Space Theme variables mapped to Editorial palette */
+  --color-void: 222 35% 8%;
+  --color-nebula: 158 30% 45%;
+  --color-deep-indigo: 222 25% 20%;
+  --color-cosmic: 240 30% 15%;
+
+  /* Coral mapped to Oxblood */
+  --color-coral: 355 65% 32%;
+  --color-coral-soft: 355 55% 48%;
+  --color-coral-glow: 355 70% 45%;
+  --color-coral-dark: 355 70% 22%;
+  --color-coral-darker: 355 70% 18%;
+
+  /* A11Y Text & Link Colors */
+  --color-text-primary: 222 35% 11%;
+  --color-text-secondary: 222 20% 28%;
+  --color-text-muted: 222 12% 45%;
+  --color-link: 210 60% 38%;
+  --color-link-hover: 210 65% 30%;
+  --color-link-visited: 280 25% 35%;
+
+  /* Legacy Gradients */
+  --gradient-cosmic: linear-gradient(135deg, hsl(222 35% 8%) 0%, hsl(240 30% 15%) 100%);
+  --gradient-coral-fire: linear-gradient(135deg, hsl(355 65% 32%) 0%, hsl(38 80% 52%) 100%);
+  --gradient-glass: linear-gradient(
+    135deg,
+    hsla(38 40% 99% / 0.1) 0%,
+    hsla(38 40% 99% / 0.05) 100%
+  );
+
   /* Spacing Scale (8pt grid) */
   --space-0: 0;
   --space-px: 1px;
@@ -284,6 +314,8 @@
 
   /* Radius */
   --radius: 0.75rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
   --radius-2xl: 2rem;
@@ -1101,4 +1133,41 @@ textarea:focus-visible,
 /* iOS Safe Area for Bottom Navigation */
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Toast Progress Bar Animation */
+@keyframes shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.animate-shrink {
+  animation: shrink linear forwards;
+}
+
+/* Toast Slide Animations */
+@keyframes slideInFromRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutToRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
 }

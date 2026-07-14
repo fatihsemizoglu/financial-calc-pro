@@ -55,8 +55,7 @@ export function NewsletterSubscribers() {
         limit: '15',
       });
       if (searchTerm) params.set('search', searchTerm);
-      const res = await apiRequest('GET', `/api/newsletter/subscribers?${params}`);
-      return res.json();
+      return apiRequest('GET', `/api/newsletter/subscribers?${params}`);
     },
   });
 

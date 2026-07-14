@@ -138,11 +138,7 @@ describe('useVirtualInfiniteScroll', () => {
   });
 
   it('should reset state when reset is called', async () => {
-    const mockData = [
-      { id: '1' },
-      { id: '2' },
-      { id: '3' },
-    ];
+    const mockData = [{ id: '1' }, { id: '2' }, { id: '3' }];
 
     let page = 1;
     global.fetch = vi.fn().mockImplementation((url) => {

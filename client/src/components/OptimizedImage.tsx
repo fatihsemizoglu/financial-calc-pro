@@ -6,66 +6,66 @@ interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 
    * Image source URL
    */
   src: string;
-  
+
   /**
    * Alt text (required for accessibility)
    */
   alt: string;
-  
+
   /**
    * Image widths for responsive srcset
    * Default: [640, 750, 828, 1080, 1200, 1920, 2048, 3840]
    */
   widths?: number[];
-  
+
   /**
    * Sizes attribute for responsive images
    * Default: "(min-width: 1024px) 1024px, 100vw"
    */
   sizes?: string;
-  
+
   /**
    * Enable WebP format
    * Default: true
    */
   webp?: boolean;
-  
+
   /**
    * Quality (1-100)
    * Default: 75
    */
   quality?: number;
-  
+
   /**
    * Blur placeholder data URI or color
    */
   placeholder?: string | 'blur' | 'empty';
-  
+
   /**
    * Aspect ratio (e.g., "16/9", "4/3", "1/1")
    */
   aspectRatio?: string;
-  
+
   /**
    * Object fit
    */
   objectFit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down';
-  
+
   /**
    * Priority loading (disable lazy loading)
    */
   priority?: boolean;
-  
+
   /**
    * Error fallback image
    */
   fallback?: string;
-  
+
   /**
    * Callback when image loads
    */
   onLoad?: () => void;
-  
+
   /**
    * Callback when image errors
    */
@@ -77,7 +77,7 @@ const DEFAULT_QUALITY = 75;
 
 /**
  * Optimized Image Component
- * 
+ *
  * Features:
  * - Responsive images with srcset
  * - WebP format support
@@ -123,12 +123,10 @@ export function OptimizedImage({
           q: quality.toString(),
           ...(format && { fm: format }),
         });
-        
+
         // For Supabase Storage or custom image service
-        const url = source.includes('?') 
-          ? `${source}&${params}` 
-          : `${source}?${params}`;
-          
+        const url = source.includes('?') ? `${source}&${params}` : `${source}?${params}`;
+
         return `${url} ${width}w`;
       })
       .join(', ');
@@ -175,7 +173,7 @@ export function OptimizedImage({
           }
         });
       },
-      { rootMargin: '50px' }
+      { rootMargin: '50px' },
     );
 
     if (imgRef.current) {
@@ -185,9 +183,7 @@ export function OptimizedImage({
     return () => observer.disconnect();
   }, [priority]);
 
-  const containerStyle = aspectRatio
-    ? { aspectRatio, position: 'relative' as const }
-    : undefined;
+  const containerStyle = aspectRatio ? { aspectRatio, position: 'relative' as const } : undefined;
 
   const imageClasses = cn(
     'transition-opacity duration-300',
@@ -195,22 +191,15 @@ export function OptimizedImage({
     !isLoaded && 'opacity-0',
     isLoaded && 'opacity-100',
     aspectRatio && 'absolute inset-0 w-full h-full',
-    className
+    className,
   );
 
   return (
     <div style={containerStyle} className={aspectRatio ? 'relative overflow-hidden' : undefined}>
       {webp && !hasError ? (
         <picture>
-          <source
-            type="image/webp"
-            srcSet={generateSrcSet(currentSrc, 'webp')}
-            sizes={sizes}
-          />
-          <source
-            srcSet={generateSrcSet(currentSrc)}
-            sizes={sizes}
-          />
+          <source type="image/webp" srcSet={generateSrcSet(currentSrc, 'webp')} sizes={sizes} />
+          <source srcSet={generateSrcSet(currentSrc)} sizes={sizes} />
           <img
             ref={imgRef}
             src={priority ? currentSrc : getPlaceholder()}
@@ -240,7 +229,7 @@ export function OptimizedImage({
           {...props}
         />
       )}
-      
+
       {/* Loading skeleton */}
       {!isLoaded && !hasError && placeholder === 'blur' && (
         <div className="absolute inset-0 bg-slate-200 dark:bg-slate-700 animate-pulse" />

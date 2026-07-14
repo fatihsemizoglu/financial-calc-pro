@@ -45,13 +45,7 @@ const variantStyles = {
   },
 };
 
-export function Toast({
-  title,
-  description,
-  variant = 'info',
-  action,
-  onClose,
-}: ToastProps) {
+export function Toast({ title, description, variant = 'info', action, onClose }: ToastProps) {
   const styles = variantStyles[variant];
   const Icon = styles.icon;
 
@@ -70,21 +64,13 @@ export function Toast({
     >
       <div className="flex items-start gap-3">
         <Icon className={`${styles.iconColor} h-5 w-5 flex-shrink-0 mt-0.5`} aria-hidden="true" />
-        
+
         <div className="flex-1 min-w-0">
-          <p className={`${styles.titleColor} font-semibold text-sm`}>
-            {title}
-          </p>
+          <p className={`${styles.titleColor} font-semibold text-sm`}>{title}</p>
           {description && (
-            <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">
-              {description}
-            </p>
+            <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">{description}</p>
           )}
-          {action && (
-            <div className="mt-3">
-              {action}
-            </div>
-          )}
+          {action && <div className="mt-3">{action}</div>}
         </div>
 
         {onClose && (
@@ -163,35 +149,35 @@ export function useToastNotifications() {
 
       return id;
     },
-    [removeToast]
+    [removeToast],
   );
 
   const success = useCallback(
     (title: string, description?: string, action?: ReactNode) => {
       return addToast({ title, description, variant: 'success', action });
     },
-    [addToast]
+    [addToast],
   );
 
   const error = useCallback(
     (title: string, description?: string, action?: ReactNode) => {
       return addToast({ title, description, variant: 'error', action });
     },
-    [addToast]
+    [addToast],
   );
 
   const warning = useCallback(
     (title: string, description?: string, action?: ReactNode) => {
       return addToast({ title, description, variant: 'warning', action });
     },
-    [addToast]
+    [addToast],
   );
 
   const info = useCallback(
     (title: string, description?: string, action?: ReactNode) => {
       return addToast({ title, description, variant: 'info', action });
     },
-    [addToast]
+    [addToast],
   );
 
   return {

@@ -974,7 +974,11 @@ export default function CalculationDetail() {
                         .filter((calc) => calc.slug !== calculation?.slug)
                         .slice(0, 12)
                         .map((calc, index) => (
-                          <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
+                          <QuickAccessCalculatorCard
+                            key={calc.id}
+                            calc={calc as any}
+                            index={index}
+                          />
                         ))}
                     </div>
                   ) : (

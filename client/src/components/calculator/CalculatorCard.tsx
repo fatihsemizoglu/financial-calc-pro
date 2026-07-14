@@ -43,8 +43,7 @@ export function CalculatorCard({ calc, index, badge }: CalculatorCardProps) {
   const categoryColor = getCategoryColor(calc.category || '');
   const displayNumber = (index + 1).toString().padStart(2, '0');
   const views = (calc as any).viewCount ?? (calc as any).views ?? 0;
-  const description =
-    (calc as any).shortDescription || (calc as any).description || '';
+  const description = (calc as any).shortDescription || (calc as any).description || '';
 
   const badgeConfig = badge ? BADGE_CONFIG[badge] : null;
 

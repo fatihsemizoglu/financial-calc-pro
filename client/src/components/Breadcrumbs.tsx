@@ -15,10 +15,7 @@ interface BreadcrumbsProps {
 
 export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
   return (
-    <nav
-      aria-label="Breadcrumb"
-      className={`flex items-center space-x-2 text-sm ${className}`}
-    >
+    <nav aria-label="Breadcrumb" className={`flex items-center space-x-2 text-sm ${className}`}>
       <ol className="flex items-center space-x-2" role="list">
         {/* Home icon */}
         <li>
@@ -47,9 +44,7 @@ export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
               <li>
                 {item.href && !isCurrent ? (
                   <Link href={item.href}>
-                    <a
-                      className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors hover:underline"
-                    >
+                    <a className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors hover:underline">
                       {item.label}
                     </a>
                   </Link>
@@ -77,13 +72,11 @@ export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
 // Utility function to generate breadcrumbs from URL
 export function generateBreadcrumbs(pathname: string): BreadcrumbItem[] {
   const segments = pathname.split('/').filter(Boolean);
-  
+
   return segments.map((segment, index) => {
     const href = '/' + segments.slice(0, index + 1).join('/');
-    const label = segment
-      .replace(/-/g, ' ')
-      .replace(/\b\w/g, (char) => char.toUpperCase());
-    
+    const label = segment.replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+
     return {
       label,
       href,
@@ -96,10 +89,10 @@ export function generateBreadcrumbs(pathname: string): BreadcrumbItem[] {
 export function DynamicBreadcrumbs({ className }: { className?: string }) {
   const [location] = useLocation();
   const breadcrumbs = generateBreadcrumbs(location);
-  
+
   if (breadcrumbs.length === 0) {
     return null;
   }
-  
+
   return <Breadcrumbs items={breadcrumbs} className={className} />;
 }

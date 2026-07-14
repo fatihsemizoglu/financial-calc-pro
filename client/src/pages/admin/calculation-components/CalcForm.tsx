@@ -808,9 +808,7 @@ result = {
                 <Input
                   id="mainImage"
                   value={formData.mainImage || ''}
-                  onChange={(e) =>
-                    onFormDataChange({ ...formData, mainImage: e.target.value })
-                  }
+                  onChange={(e) => onFormDataChange({ ...formData, mainImage: e.target.value })}
                   placeholder="URL girin veya dosya yükleyin"
                   data-testid="input-image"
                   className="flex-1 bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"

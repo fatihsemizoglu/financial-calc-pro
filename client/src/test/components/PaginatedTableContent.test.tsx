@@ -104,7 +104,9 @@ describe('PaginatedTableContent', () => {
     const fewItems = sampleItems.slice(10, 20); // page 2 items
     const onPageChange = vi.fn();
     const renderItem = vi.fn((item: TestItem, index: number) => (
-      <div data-testid={`row-${item.id}`}>{item.name}@{index}</div>
+      <div data-testid={`row-${item.id}`}>
+        {item.name}@{index}
+      </div>
     ));
 
     render(

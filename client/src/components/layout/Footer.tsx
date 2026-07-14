@@ -13,6 +13,7 @@ import {
   Shield,
   Clock,
   Zap,
+  Info,
 } from 'lucide-react';
 import {
   FaFacebook,
@@ -121,28 +122,22 @@ const HIDDEN_CATEGORIES = [
 
 export function Footer({ settings, categories }: FooterProps) {
   const [email, setEmail] = useState('');
-  const [subscribeStatus, setSubscribeStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(
-    'idle',
-  );
+  const [subscribeStatus, setSubscribeStatus] = useState<
+    'idle' | 'loading' | 'success' | 'error' | 'exists'
+  >('idle');
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
   const { toast } = useToast();
 
   useEffect(() => {
-    if (subscribeStatus === 'success') {
-      toast({
-        title: 'Başarılı!',
-        description: 'Bültene başarıyla abone oldunuz.',
-        variant: 'default',
-        duration: 3000,
-      });
-      setTimeout(() => setSubscribeStatus('idle'), 3000);
-    } else if (subscribeStatus === 'error') {
+    if (subscribeStatus === 'error') {
       toast({
         title: 'Hata',
         description: 'Bir hata oluştu. Lütfen tekrar deneyin.',
         variant: 'destructive',
         duration: 3000,
       });
+      setTimeout(() => setSubscribeStatus('idle'), 3000);
+    } else if (subscribeStatus === 'exists') {
       setTimeout(() => setSubscribeStatus('idle'), 3000);
     }
   }, [subscribeStatus, toast]);
@@ -168,15 +163,16 @@ export function Footer({ settings, categories }: FooterProps) {
           toast({
             title: 'Zaten Abonesiniz!',
             description: data.message || 'Bu e-posta adresi zaten bültene abone.',
-            duration: 4000,
+            duration: 5000,
           });
+          setSubscribeStatus('exists');
         } else {
           toast({
             title: 'Başarılı!',
             description: data.message || 'Bültene başarıyla abone oldunuz.',
           });
+          setSubscribeStatus('success');
         }
-        setSubscribeStatus('success');
         setEmail('');
       } else {
         toast({
@@ -483,7 +479,7 @@ function FooterNewsletter({
 }: {
   email: string;
   setEmail: (email: string) => void;
-  status: 'idle' | 'loading' | 'success' | 'error';
+  status: 'idle' | 'loading' | 'success' | 'error' | 'exists';
   onSubmit: (e: React.FormEvent) => void;
 }) {
   return (
@@ -510,19 +506,21 @@ function FooterNewsletter({
               onChange={(e) => setEmail(e.target.value)}
               placeholder="E-posta adresiniz"
               className="w-full bg-white/5 border border-white/10 rounded-lg px-10 py-2.5 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-coral/50 focus:bg-white/10 transition-all"
-              disabled={status === 'loading' || status === 'success'}
+              disabled={status === 'loading' || status === 'success' || status === 'exists'}
             />
           </div>
 
           <motion.button
             type="submit"
-            disabled={status === 'loading' || status === 'success'}
+            disabled={status === 'loading' || status === 'success' || status === 'exists'}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             className={`w-full py-2.5 rounded-lg font-medium text-sm transition-all ${
               status === 'success'
                 ? 'bg-green-500/20 text-green-400'
-                : 'bg-gradient-to-r from-coral to-coral-soft text-white hover:shadow-lg hover:shadow-coral/25'
+                : status === 'exists'
+                  ? 'bg-amber-500/20 text-amber-400'
+                  : 'bg-gradient-to-r from-coral to-coral-soft text-white hover:shadow-lg hover:shadow-coral/25'
             }`}
           >
             {status === 'loading' ? (
@@ -539,6 +537,11 @@ function FooterNewsletter({
               <span className="flex items-center justify-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
                 Abone Oldunuz!
+              </span>
+            ) : status === 'exists' ? (
+              <span className="flex items-center justify-center gap-2">
+                <Info className="w-4 h-4" />
+                Zaten Abonesiniz
               </span>
             ) : (
               'Abone Ol'

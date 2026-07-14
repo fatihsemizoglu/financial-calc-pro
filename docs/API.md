@@ -76,20 +76,20 @@ const success = await storage.deleteCalculation('id');
 
 ### Storage Classes
 
-| Class | Purpose | Coverage |
-|-------|---------|----------|
-| `UserStorage` | Users, password hashing, roles | ✅ Tested |
-| `CategoryStorage` | Calculation categories | ✅ Tested |
-| `CalculationStorage` | Calculations CRUD + soft delete | ✅ Tested |
-| `BlogStorage` | Blog posts, related posts, view counts | ✅ Tested |
-| `SettingsStorage` | Site settings (theme, SEO, social) | ✅ Tested |
-| `CommentStorage` | Blog comments + approval | ✅ Tested |
-| `FeedbackStorage` | Contact form + admin management | ✅ Tested |
-| `MediaStorage` | Media library | ✅ Tested |
-| `TrafficStorage` | Page view stats | ✅ Tested |
-| `SearchStorage` | Combined search (calcs + blog) | ✅ Tested |
-| `RelatedArticlesStorage` | Cross-entity relationships | (not tested) |
-| `ActivityLogStorage` | Admin activity audit | (not tested) |
+| Class                    | Purpose                                | Coverage     |
+| ------------------------ | -------------------------------------- | ------------ |
+| `UserStorage`            | Users, password hashing, roles         | ✅ Tested    |
+| `CategoryStorage`        | Calculation categories                 | ✅ Tested    |
+| `CalculationStorage`     | Calculations CRUD + soft delete        | ✅ Tested    |
+| `BlogStorage`            | Blog posts, related posts, view counts | ✅ Tested    |
+| `SettingsStorage`        | Site settings (theme, SEO, social)     | ✅ Tested    |
+| `CommentStorage`         | Blog comments + approval               | ✅ Tested    |
+| `FeedbackStorage`        | Contact form + admin management        | ✅ Tested    |
+| `MediaStorage`           | Media library                          | ✅ Tested    |
+| `TrafficStorage`         | Page view stats                        | ✅ Tested    |
+| `SearchStorage`          | Combined search (calcs + blog)         | ✅ Tested    |
+| `RelatedArticlesStorage` | Cross-entity relationships             | (not tested) |
+| `ActivityLogStorage`     | Admin activity audit                   | (not tested) |
 
 ## API Routes
 
@@ -97,61 +97,61 @@ All routes are under `/api/` and use `registerXxxRoutes(app)` pattern.
 
 ### Calculations
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/calculations` | List with pagination, filters: `page`, `limit`, `editor_picks`, `popular`, `category`, `search` |
-| GET | `/api/calculations/recent` | Recent 6 calculations |
-| GET | `/api/calculations/category/:slug` | By category slug |
-| GET | `/api/calculations/by-category-id/:categoryId` | By category ID |
-| GET | `/api/calculations/:slug` | Single by slug |
-| GET | `/api/calculations/editor-picks` | Editor picks |
-| POST | `/api/calculations` | Create (requires auth) |
-| PATCH | `/api/calculations/:id` | Update (requires auth) |
-| DELETE | `/api/calculations/:id` | Soft delete (requires auth) |
-| POST | `/api/calculations/:slug/view` | Increment view count |
+| Method | Path                                           | Description                                                                                     |
+| ------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| GET    | `/api/calculations`                            | List with pagination, filters: `page`, `limit`, `editor_picks`, `popular`, `category`, `search` |
+| GET    | `/api/calculations/recent`                     | Recent 6 calculations                                                                           |
+| GET    | `/api/calculations/category/:slug`             | By category slug                                                                                |
+| GET    | `/api/calculations/by-category-id/:categoryId` | By category ID                                                                                  |
+| GET    | `/api/calculations/:slug`                      | Single by slug                                                                                  |
+| GET    | `/api/calculations/editor-picks`               | Editor picks                                                                                    |
+| POST   | `/api/calculations`                            | Create (requires auth)                                                                          |
+| PATCH  | `/api/calculations/:id`                        | Update (requires auth)                                                                          |
+| DELETE | `/api/calculations/:id`                        | Soft delete (requires auth)                                                                     |
+| POST   | `/api/calculations/:slug/view`                 | Increment view count                                                                            |
 
 ### Blog
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/blog` | List with pagination |
-| GET | `/api/blog/recent` | Recent posts |
-| GET | `/api/blog/featured` | Featured posts |
-| GET | `/api/blog/related/:slug` | Related posts |
-| GET | `/api/blog/:slug/related-calculators` | Related calculators |
-| GET | `/api/blog/:slug` | Single by slug |
-| POST | `/api/blog` | Create (requires auth) |
-| PATCH | `/api/blog/:id` | Update (requires auth) |
-| DELETE | `/api/blog/:id` | Delete (requires auth) |
-| POST | `/api/blog/:id/restore` | Restore soft-deleted |
-| POST | `/api/blog/:id/schedule` | Schedule publication |
+| Method | Path                                  | Description            |
+| ------ | ------------------------------------- | ---------------------- |
+| GET    | `/api/blog`                           | List with pagination   |
+| GET    | `/api/blog/recent`                    | Recent posts           |
+| GET    | `/api/blog/featured`                  | Featured posts         |
+| GET    | `/api/blog/related/:slug`             | Related posts          |
+| GET    | `/api/blog/:slug/related-calculators` | Related calculators    |
+| GET    | `/api/blog/:slug`                     | Single by slug         |
+| POST   | `/api/blog`                           | Create (requires auth) |
+| PATCH  | `/api/blog/:id`                       | Update (requires auth) |
+| DELETE | `/api/blog/:id`                       | Delete (requires auth) |
+| POST   | `/api/blog/:id/restore`               | Restore soft-deleted   |
+| POST   | `/api/blog/:id/schedule`              | Schedule publication   |
 
 ### Categories
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/categories` | All categories |
-| GET | `/api/categories/:slug` | By slug |
-| POST | `/api/categories` | Create (requires auth) |
-| PATCH | `/api/categories/:id` | Update (requires auth) |
-| DELETE | `/api/categories/:id` | Soft delete (requires auth) |
-| POST | `/api/categories/:id/restore` | Restore |
+| Method | Path                          | Description                 |
+| ------ | ----------------------------- | --------------------------- |
+| GET    | `/api/categories`             | All categories              |
+| GET    | `/api/categories/:slug`       | By slug                     |
+| POST   | `/api/categories`             | Create (requires auth)      |
+| PATCH  | `/api/categories/:id`         | Update (requires auth)      |
+| DELETE | `/api/categories/:id`         | Soft delete (requires auth) |
+| POST   | `/api/categories/:id/restore` | Restore                     |
 
 ### Feedback
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/feedback` | All (requires auth) |
-| POST | `/api/feedback` | Create (public, with rate limit) |
-| PATCH | `/api/feedback/:id/read` | Mark as read (requires auth) |
-| DELETE | `/api/feedback/:id` | Delete (requires auth) |
+| Method | Path                     | Description                      |
+| ------ | ------------------------ | -------------------------------- |
+| GET    | `/api/feedback`          | All (requires auth)              |
+| POST   | `/api/feedback`          | Create (public, with rate limit) |
+| PATCH  | `/api/feedback/:id/read` | Mark as read (requires auth)     |
+| DELETE | `/api/feedback/:id`      | Delete (requires auth)           |
 
 ### Health
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/health` | Liveness probe |
-| GET | `/ready` | Readiness probe (DB + env check) |
+| Method | Path      | Description                      |
+| ------ | --------- | -------------------------------- |
+| GET    | `/health` | Liveness probe                   |
+| GET    | `/ready`  | Readiness probe (DB + env check) |
 
 ## Middleware Order
 
@@ -171,14 +171,15 @@ Applied in order in `server/app.ts`:
 
 JWT-based with role permissions:
 
-| Role | Permissions |
-|------|-------------|
-| `admin` | `*` (all) |
-| `editor` | read/write calculations, blog, comments, feedback, media |
-| `moderator` | read calculations, blog; write blog/comments |
-| `viewer` | read-only on calculations, blog, comments, feedback |
+| Role        | Permissions                                              |
+| ----------- | -------------------------------------------------------- |
+| `admin`     | `*` (all)                                                |
+| `editor`    | read/write calculations, blog, comments, feedback, media |
+| `moderator` | read calculations, blog; write blog/comments             |
+| `viewer`    | read-only on calculations, blog, comments, feedback      |
 
 Tokens:
+
 - **Access Token** — 15min, httpOnly cookie `accessToken` or `Authorization: Bearer`
 - **Refresh Token** — 7d, httpOnly cookie (stored in DB for revocation)
 
@@ -192,24 +193,24 @@ Tokens:
 }
 ```
 
-| Status | Codes |
-|--------|-------|
-| 400 | `VALIDATION_ERROR`, `CSRF_MISSING`, `CSRF_INVALID` |
-| 401 | `NO_TOKEN`, `INVALID_TOKEN`, `AUTH_FAILED`, `NO_USER` |
-| 403 | `FORBIDDEN`, `INSUFFICIENT_ROLE`, `INSUFFICIENT_PERMISSION` |
-| 404 | `NOT_FOUND` |
-| 409 | `CONFLICT` |
-| 429 | `RATE_LIMIT` |
-| 500 | `INTERNAL_ERROR`, `AUTH_ERROR` |
+| Status | Codes                                                       |
+| ------ | ----------------------------------------------------------- |
+| 400    | `VALIDATION_ERROR`, `CSRF_MISSING`, `CSRF_INVALID`          |
+| 401    | `NO_TOKEN`, `INVALID_TOKEN`, `AUTH_FAILED`, `NO_USER`       |
+| 403    | `FORBIDDEN`, `INSUFFICIENT_ROLE`, `INSUFFICIENT_PERMISSION` |
+| 404    | `NOT_FOUND`                                                 |
+| 409    | `CONFLICT`                                                  |
+| 429    | `RATE_LIMIT`                                                |
+| 500    | `INTERNAL_ERROR`, `AUTH_ERROR`                              |
 
 ## Cache TTLs
 
-| Resource | TTL |
-|----------|-----|
-| Categories | 10 min |
-| Calculations | 5 min |
-| Blog posts | 15 min |
+| Resource      | TTL    |
+| ------------- | ------ |
+| Categories    | 10 min |
+| Calculations  | 5 min  |
+| Blog posts    | 15 min |
 | Site metadata | 30 min |
-| Default | 5 min |
+| Default       | 5 min  |
 
 Cache invalidated on writes via `apiCache.clear()`.

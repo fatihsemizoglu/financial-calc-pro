@@ -1,210 +1,348 @@
-import { getSupabase, runWithServiceRole } from '../database';
-import { logger } from './logger';
+import { getSupabase } from '../database';
+import { getActiveSubscribers } from './campaign-manager';
 import { sendTaxReminderEmail } from './email';
-import { broadcastNotification } from './push-notifications';
-import { getRedis } from './redis-email-queue';
+import { BEYANNAMELER, getOccurrencesInYear } from '../../shared/tax-calendar-data';
+import { logger } from './logger';
 
-const FALLBACK_SENT_LOG_KEY = 'tax_reminder_sent_log_fallback';
+// ── Tax Calendar Data ──────────────────────────────────────────────────────────
+export const TAX_CALENDAR = [
+  {
+    month: 'Ocak',
+    events: [
+      {
+        date: '31 Ocak',
+        title: 'Kira Stopaj Beyanı ve Ödemesi',
+        description: 'Konut ve işyeri kira ödemelerinde stopaj beyanı',
+        type: 'monthly' as const,
+        color: '#3b82f6',
+      },
+      {
+        date: '26 Ocak',
+        title: 'KDV Beyanı',
+        description: 'Aralık ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Şubat',
+    events: [
+      {
+        date: '26 Şubat',
+        title: 'KDV Beyanı',
+        description: 'Ocak ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Mart',
+    events: [
+      {
+        date: '26 Mart',
+        title: 'KDV Beyanı',
+        description: 'Şubat ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Nisan',
+    events: [
+      {
+        date: '1-30 Nisan',
+        title: 'Gelir Vergisi Beyanı (1. Taksit Ödemesi)',
+        description: 'Yıllık gelir vergisi beyan dönemi, 1. taksit ödemesi Nisan sonuna kadar',
+        type: 'annual' as const,
+        color: '#ef4444',
+      },
+      {
+        date: '26 Nisan',
+        title: 'KDV Beyanı',
+        description: 'Mart ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Mayıs',
+    events: [
+      {
+        date: '1-31 Mayıs',
+        title: 'Kurumlar Vergisi Beyanı',
+        description: 'Kurumlar vergisi beyannamesi verme ve 1. taksit ödemesi',
+        type: 'annual' as const,
+        color: '#8b5cf6',
+      },
+      {
+        date: '26 Mayıs',
+        title: 'KDV Beyanı',
+        description: 'Nisan ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Haziran',
+    events: [
+      {
+        date: '26 Haziran',
+        title: 'KDV Beyanı',
+        description: 'Mayıs ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Temmuz',
+    events: [
+      {
+        date: '1-31 Temmuz',
+        title: 'Gelir Vergisi 2. Taksit',
+        description: 'Yıllık gelir vergisi 2. taksit ödemesi',
+        type: 'annual' as const,
+        color: '#ef4444',
+      },
+      {
+        date: '26 Temmuz',
+        title: 'KDV Beyanı',
+        description: 'Haziran ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Ağustos',
+    events: [
+      {
+        date: '26 Ağustos',
+        title: 'KDV Beyanı',
+        description: 'Temmuz ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Eylül',
+    events: [
+      {
+        date: '26 Eylül',
+        title: 'KDV Beyanı',
+        description: 'Ağustos ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Ekim',
+    events: [
+      {
+        date: '26 Ekim',
+        title: 'KDV Beyanı',
+        description: 'Eylül ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Kasım',
+    events: [
+      {
+        date: '26 Kasım',
+        title: 'KDV Beyanı',
+        description: 'Ekim ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+  {
+    month: 'Aralık',
+    events: [
+      {
+        date: '26 Aralık',
+        title: 'KDV Beyanı',
+        description: 'Kasım ayı KDV beyannamesi',
+        type: 'monthly' as const,
+        color: '#10b981',
+      },
+    ],
+  },
+];
 
-import { TAX_CALENDAR, getDeadlineDate } from '../../shared/tax-calendar-data';
-function getNextDeadline(
-  deadlineDates: string[],
-): { date: Date; label: string; isDue: boolean } | null {
-  if (!deadlineDates?.length) return null;
+// ── Reminder Types ─────────────────────────────────────────────────────────────
+interface TaxReminder {
+  id: string;
+  email: string;
+  tax_type: string;
+  display_name: string;
+  days_until_deadline: number;
+  deadline_label: string;
+  link?: string | null;
+  sent_at?: string | null;
+  status?: 'pending' | 'sent' | 'failed';
+  created_at?: string;
+}
+
+interface ReminderResult {
+  sent: number;
+  skipped: number;
+  failed: number;
+}
+
+// ── Get upcoming reminders ──────────────────────────────────────────────────
+export async function getUpcomingReminders(daysAhead = 60) {
+  const reminders: Array<{
+    tax_type: string;
+    display_name: string;
+    days_until_deadline: number;
+    deadline_label: string;
+    link?: string | null;
+    deadline: Date;
+  }> = [];
 
   const now = new Date();
-  const year = now.getFullYear();
+  const currentYear = now.getFullYear();
 
-  const candidates: { date: Date; label: string }[] = [];
+  // Check all beyannameler for upcoming dates
+  for (const beyanname of BEYANNAMELER) {
+    const occurrences = getOccurrencesInYear(beyanname, currentYear);
 
-  for (const d of deadlineDates) {
-    const thisYear = getDeadlineDate(d, year);
-    const nextYear = getDeadlineDate(d, year + 1);
+    for (const date of occurrences) {
+      const diffDays = Math.ceil((date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
 
-    if (thisYear >= now) {
-      candidates.push({ date: thisYear, label: `${d}-${year}` });
+      if (diffDays >= 0 && diffDays <= daysAhead) {
+        reminders.push({
+          tax_type: beyanname.slug,
+          display_name: beyanname.display_name,
+          days_until_deadline: diffDays,
+          deadline_label: date.toLocaleDateString('tr-TR', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          }),
+          link: beyanname.link,
+          deadline: date,
+        });
+      }
     }
-    candidates.push({ date: nextYear, label: `${d}-${year + 1}` });
   }
 
-  candidates.sort((a, b) => a.date.getTime() - b.date.getTime());
+  // Sort by deadline
+  reminders.sort((a, b) => a.deadline.getTime() - b.deadline.getTime());
 
-  const next = candidates[0];
-  if (!next) return null;
-
-  const isDue = next.date < now;
-  return { ...next, isDue };
+  return reminders;
 }
 
-function formatDateLabel(date: Date): string {
-  return date.toLocaleDateString('tr-TR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-}
-
-export async function getUpcomingReminders(daysAhead = 30) {
+// ── Get saved reminders from DB ─────────────────────────────────────────────
+export async function getSavedReminders() {
   const sb = getSupabase();
-  const { data: taxes } = await sb
+  const { data } = await sb
     .from('tax_reminders')
     .select('*')
-    .eq('auto_reminder_enabled', true);
+    .order('created_at', { ascending: false })
+    .limit(100);
 
-  const taxMap = new Map<string, any>();
-  if (taxes) {
-    for (const t of taxes) taxMap.set(t.tax_type, t);
-  }
+  return data || [];
+}
 
-  for (const staticTax of TAX_CALENDAR) {
-    if (!taxMap.has(staticTax.tax_type)) {
-      taxMap.set(staticTax.tax_type, {
-        ...staticTax,
-        auto_reminder_enabled: true,
-        id: staticTax.tax_type,
-      });
+// ── Process and send tax reminders ──────────────────────────────────────────
+export async function processTaxReminders(): Promise<ReminderResult> {
+  const result: ReminderResult = { sent: 0, skipped: 0, failed: 0 };
+
+  try {
+    // Get all active subscribers
+    const subscribers = await getActiveSubscribers();
+    if (!subscribers.length) {
+      logger.info('[TaxReminders] No active subscribers found');
+      return result;
     }
-  }
 
-  const now = new Date();
-  const results: any[] = [];
-
-  for (const [, tax] of taxMap) {
-    const deadlines = tax.deadline_dates || [];
-    const next = getNextDeadline(deadlines);
-    if (!next) continue;
-
-    const diffMs = next.date.getTime() - now.getTime();
-    const daysUntil = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-
-    if (daysUntil > daysAhead) continue;
-
-    results.push({
-      tax,
-      nextDeadline: next.date.toISOString(),
-      deadlineLabel: formatDateLabel(next.date),
-      daysUntilDeadline: daysUntil,
-      isOverdue: daysUntil < 0,
-      isUpcoming: daysUntil >= 0 && daysUntil <= daysAhead,
-    });
-  }
-
-  results.sort((a, b) => a.daysUntilDeadline - b.daysUntilDeadline);
-  return results;
-}
-
-async function wasSentRedis(reminderId: string, subscriberId: string): Promise<boolean> {
-  const client = await getRedis();
-  if (!client) {
-    const fallback = getFallbackSentLog();
-    return fallback.has(`${reminderId}:${subscriberId}`);
-  }
-  const key = `tax_reminder:sent:${reminderId}:${subscriberId}`;
-  const exists = await client.exists(key);
-  return exists === 1;
-}
-
-async function markSentRedis(reminderId: string, subscriberId: string): Promise<void> {
-  const client = await getRedis();
-  if (!client) {
-    markFallbackSent(reminderId, subscriberId);
-    return;
-  }
-  const key = `tax_reminder:sent:${reminderId}:${subscriberId}`;
-  await client.set(key, '1', 'EX', 90 * 24 * 60 * 60);
-}
-
-function getFallbackSentLog(): Set<string> {
-  try {
-    const raw = (globalThis as any)[FALLBACK_SENT_LOG_KEY];
-    return raw instanceof Set ? raw : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-function markFallbackSent(reminderId: string, subscriberId: string) {
-  try {
-    const set = getFallbackSentLog();
-    set.add(`${reminderId}:${subscriberId}`);
-    (globalThis as any)[FALLBACK_SENT_LOG_KEY] = set;
-  } catch {
-    // non-critical
-  }
-}
-
-export async function processTaxReminders(): Promise<{ sent: number; skipped: number }> {
-  return runWithServiceRole(async () => {
-    const sb = getSupabase();
-    const upcoming = await getUpcomingReminders(14);
-
+    // Get upcoming reminders
+    const upcoming = await getUpcomingReminders(30);
     if (!upcoming.length) {
-      logger.info('[TaxReminder] No upcoming reminders');
-      return { sent: 0, skipped: 0 };
+      logger.info('[TaxReminders] No upcoming reminders found');
+      return result;
     }
 
-    const { data: subscribers } = await sb
-      .from('newsletter')
-      .select('id, email, tags')
-      .eq('active', true)
-      .is('unsubscribed_at', null);
+    // Get already sent reminders to avoid duplicates
+    const sb = getSupabase();
+    const { data: sentReminders } = await sb
+      .from('tax_reminders')
+      .select('email, tax_type, sent_at')
+      .gte('sent_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()); // Last 24h
 
-    if (!subscribers?.length) {
-      logger.info('[TaxReminder] No active subscribers');
-      return { sent: 0, skipped: 0 };
-    }
+    const sentKeys = new Set((sentReminders || []).map((r) => `${r.email}:${r.tax_type}`));
 
-    let sent = 0;
-    let skipped = 0;
-
-    for (const reminder of upcoming) {
-      const reminderId = reminder.tax.id || reminder.tax.tax_type;
-
-      for (const sub of subscribers) {
-        const alreadySent = await wasSentRedis(reminderId, sub.id);
-        if (alreadySent) {
-          skipped++;
+    for (const subscriber of subscribers) {
+      for (const reminder of upcoming) {
+        const key = `${subscriber.email}:${reminder.tax_type}`;
+        if (sentKeys.has(key)) {
+          result.skipped++;
           continue;
         }
 
         try {
           await sendTaxReminderEmail(
-            sub.email,
-            reminder.tax.tax_type,
-            reminder.tax.display_name,
-            reminder.daysUntilDeadline,
-            reminder.deadlineLabel,
-            reminder.tax.link,
+            subscriber.email,
+            reminder.tax_type,
+            reminder.display_name,
+            reminder.days_until_deadline,
+            reminder.deadline_label,
+            reminder.link,
           );
-          await markSentRedis(reminderId, sub.id);
-          sent++;
-        } catch (err) {
-          logger.error('[TaxReminder] Failed to queue email:', err);
+
+          // Log the sent reminder
+          await sb.from('tax_reminders').insert({
+            email: subscriber.email,
+            subscriber_id: subscriber.id,
+            tax_type: reminder.tax_type,
+            display_name: reminder.display_name,
+            days_until_deadline: reminder.days_until_deadline,
+            deadline_label: reminder.deadline_label,
+            sent_at: new Date().toISOString(),
+            status: 'sent',
+          });
+
+          result.sent++;
+          sentKeys.add(key);
+        } catch (error) {
+          logger.error('[TaxReminders] Send error:', {
+            email: subscriber.email,
+            taxType: reminder.tax_type,
+            error,
+          });
+
+          await sb.from('tax_reminders').insert({
+            email: subscriber.email,
+            subscriber_id: subscriber.id,
+            tax_type: reminder.tax_type,
+            display_name: reminder.display_name,
+            days_until_deadline: reminder.days_until_deadline,
+            deadline_label: reminder.deadline_label,
+            sent_at: new Date().toISOString(),
+            status: 'failed',
+          });
+
+          result.failed++;
         }
       }
     }
 
-    logger.info(`[TaxReminder] Processed: ${sent} sent, ${skipped} skipped`);
+    logger.info('[TaxReminders] Process completed:', result);
+  } catch (error) {
+    logger.error('[TaxReminders] Process error:', error);
+  }
 
-    // Send push notifications for urgent reminders (≤3 days)
-    const urgent = upcoming.filter((r) => r.daysUntilDeadline <= 3 && !r.isOverdue);
-    for (const reminder of urgent) {
-      try {
-        await broadcastNotification(
-          {
-            title: `⏰ ${reminder.tax.display_name}`,
-            body: `Son ${reminder.daysUntilDeadline} gün! Son başvuru: ${reminder.deadlineLabel}`,
-            url: reminder.tax.link || '/vergi-takvimi',
-            category: 'tax_reminders',
-            tag: `tax_${reminder.tax.tax_type}`,
-          },
-          undefined, // all users
-        );
-      } catch {}
-    }
-
-    return { sent, skipped };
-  });
+  return result;
 }
-
-export { getNextDeadline, formatDateLabel, TAX_CALENDAR };

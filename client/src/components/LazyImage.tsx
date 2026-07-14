@@ -1,8 +1,16 @@
 import { forwardRef, type ImgHTMLAttributes } from 'react';
-import { useLazyImage, buildSrcSet, chooseResponsiveWidth, type AspectRatio } from '../hooks/useLazyImage';
+import {
+  useLazyImage,
+  buildSrcSet,
+  chooseResponsiveWidth,
+  type AspectRatio,
+} from '../hooks/useLazyImage';
 import { cn } from '../lib/utils';
 
-export interface LazyImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'srcSet'> {
+export interface LazyImageProps extends Omit<
+  ImgHTMLAttributes<HTMLImageElement>,
+  'src' | 'srcSet'
+> {
   src: string;
   alt: string;
   /** Optional responsive width descriptors (e.g., [400, 800, 1200]) */
@@ -31,18 +39,25 @@ export const LazyImage = forwardRef<HTMLDivElement, LazyImageProps>(function Laz
     src,
     alt,
     widths,
-  aspectRatio = '16/9',
-  eager = false,
-  className,
-  fallback,
-  width,
-  height,
-  ...imgProps
-}: LazyImageProps, ref: React.Ref<HTMLDivElement>) {
+    aspectRatio = '16/9',
+    eager = false,
+    className,
+    fallback,
+    width,
+    height,
+    ...imgProps
+  }: LazyImageProps,
+  ref: React.Ref<HTMLDivElement>,
+) {
   const srcSet = widths?.length ? buildSrcSet(src, widths) : undefined;
   const fallbackWidth = chooseResponsiveWidth();
 
-  const { ref: internalRef, loaded, inView, imageProps } = useLazyImage({
+  const {
+    ref: internalRef,
+    loaded,
+    inView,
+    imageProps,
+  } = useLazyImage({
     src,
     srcSet,
     rootMargin: '200px',

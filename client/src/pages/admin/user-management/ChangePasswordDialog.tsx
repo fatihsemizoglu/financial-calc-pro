@@ -106,8 +106,7 @@ export function ChangePasswordDialog({
     },
   });
 
-  const isPending =
-    changePasswordMutation.isPending || resetUserPasswordMutation.isPending;
+  const isPending = changePasswordMutation.isPending || resetUserPasswordMutation.isPending;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -195,9 +194,7 @@ export function ChangePasswordDialog({
                   id="currentPassword"
                   type={showCurrent ? 'text' : 'password'}
                   value={form.currentPassword}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, currentPassword: e.target.value }))
-                  }
+                  onChange={(e) => setForm((f) => ({ ...f, currentPassword: e.target.value }))}
                   autoComplete="current-password"
                   required
                 />
@@ -207,11 +204,7 @@ export function ChangePasswordDialog({
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
                   aria-label={showCurrent ? 'Şifreyi gizle' : 'Şifreyi göster'}
                 >
-                  {showCurrent ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
+                  {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -248,9 +241,7 @@ export function ChangePasswordDialog({
                 id="confirmPassword"
                 type={showConfirm ? 'text' : 'password'}
                 value={form.confirmPassword}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, confirmPassword: e.target.value }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, confirmPassword: e.target.value }))}
                 autoComplete="new-password"
                 minLength={6}
                 required
@@ -261,11 +252,7 @@ export function ChangePasswordDialog({
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
                 aria-label={showConfirm ? 'Şifreyi gizle' : 'Şifreyi göster'}
               >
-                {showConfirm ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
+                {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
           </div>
@@ -274,8 +261,8 @@ export function ChangePasswordDialog({
             <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               <ShieldCheck className="h-4 w-4 mt-0.5 flex-shrink-0" />
               <div>
-                <strong>{targetUser.username}</strong> kullanıcısının şifresi
-                sıfırlanacak. Bu işlem geri alınamaz.
+                <strong>{targetUser.username}</strong> kullanıcısının şifresi sıfırlanacak. Bu işlem
+                geri alınamaz.
               </div>
             </div>
           )}

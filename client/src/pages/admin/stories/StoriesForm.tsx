@@ -1,14 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import {
-  Plus,
-  Pencil,
-  Upload,
-  Link as LinkIcon,
-  X,
-  Loader2,
-  Sparkles,
-} from 'lucide-react';
+import { Plus, Pencil, Upload, Link as LinkIcon, X, Loader2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,12 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import type { StoryListItem } from './StoriesList';
 
 interface StoriesFormProps {
@@ -168,9 +155,7 @@ export function StoriesForm({
               <Textarea
                 id="story-description"
                 value={formData.description}
-                onChange={(e) =>
-                  onFormDataChange({ ...formData, description: e.target.value })
-                }
+                onChange={(e) => onFormDataChange({ ...formData, description: e.target.value })}
                 placeholder="Hikaye açıklaması (opsiyonel)"
                 rows={2}
                 maxLength={500}
@@ -243,9 +228,7 @@ export function StoriesForm({
                 <Input
                   type="url"
                   value={formData.imageUrl.startsWith('data:') ? '' : formData.imageUrl}
-                  onChange={(e) =>
-                    onFormDataChange({ ...formData, imageUrl: e.target.value })
-                  }
+                  onChange={(e) => onFormDataChange({ ...formData, imageUrl: e.target.value })}
                   placeholder="https://example.com/image.jpg"
                   className="mt-2 rounded-lg"
                 />
@@ -298,9 +281,7 @@ export function StoriesForm({
                 placeholder="https://..."
                 className="bg-slate-50 border-slate-200 focus:border-rose-500 focus:ring-rose-500 rounded-lg"
               />
-              <p className="text-xs text-slate-500">
-                Hikayeye tıklandığında bu bağlantı açılacak
-              </p>
+              <p className="text-xs text-slate-500">Hikayeye tıklandığında bu bağlantı açılacak</p>
             </div>
           </form>
         </div>

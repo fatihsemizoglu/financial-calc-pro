@@ -6,7 +6,9 @@ describe('useLazyImage helpers', () => {
   describe('buildSrcSet', () => {
     it('should build srcset with multiple widths', () => {
       const srcset = buildSrcSet('/img/hero.jpg', [400, 800, 1200]);
-      expect(srcset).toBe('/img/hero-400.jpg 400w, /img/hero-800.jpg 800w, /img/hero-1200.jpg 1200w');
+      expect(srcset).toBe(
+        '/img/hero-400.jpg 400w, /img/hero-800.jpg 800w, /img/hero-1200.jpg 1200w',
+      );
     });
 
     it('should preserve query params', () => {
@@ -68,26 +70,20 @@ describe('useLazyImage helpers', () => {
     });
 
     it('should return ref and initial state', () => {
-      const { result } = renderHook(() =>
-        useLazyImage({ src: '/test.jpg' }),
-      );
+      const { result } = renderHook(() => useLazyImage({ src: '/test.jpg' }));
       expect(result.current.ref).toBeDefined();
       expect(result.current.loaded).toBe(false);
       expect(result.current.inView).toBe(false);
     });
 
     it('should immediately load when eager=true', () => {
-      const { result } = renderHook(() =>
-        useLazyImage({ src: '/test.jpg', eager: true }),
-      );
+      const { result } = renderHook(() => useLazyImage({ src: '/test.jpg', eager: true }));
       expect(result.current.inView).toBe(true);
     });
 
     it('should fallback to immediate load if IntersectionObserver unavailable', () => {
       delete (global as any).IntersectionObserver;
-      const { result } = renderHook(() =>
-        useLazyImage({ src: '/test.jpg' }),
-      );
+      const { result } = renderHook(() => useLazyImage({ src: '/test.jpg' }));
       expect(result.current.inView).toBe(true);
     });
   });

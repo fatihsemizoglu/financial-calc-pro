@@ -80,7 +80,7 @@ export function useLazyImage({
     loaded,
     inView,
     imageProps: {
-      src: inView ? src : undefined as unknown as string,
+      src: inView ? src : (undefined as unknown as string),
       srcSet,
       loading: eager ? 'eager' : 'lazy',
     },

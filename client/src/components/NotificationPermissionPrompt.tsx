@@ -34,6 +34,8 @@ export function NotificationPermissionPrompt({
       if (Date.now() - ts < 30 * 24 * 60 * 60 * 1000) return;
     }
 
+    if (typeof Notification === 'undefined') return;
+
     if (Notification.permission === 'granted' || Notification.permission === 'denied') return;
 
     setIsIOS(/iPad|iPhone|iPod/.test(navigator.userAgent));

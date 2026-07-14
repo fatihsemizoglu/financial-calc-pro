@@ -63,7 +63,9 @@ export function usePushNotifications(): UsePushNotificationsReturn {
   useEffect(() => {
     if (!isSupported) return;
 
-    setPermission(Notification.permission);
+    if (typeof Notification !== 'undefined') {
+      setPermission(Notification.permission);
+    }
 
     navigator.serviceWorker.getRegistration().then((reg) => {
       registrationRef.current = reg ?? null;
@@ -87,6 +89,12 @@ export function usePushNotifications(): UsePushNotificationsReturn {
     setError(null);
 
     try {
+      if (typeof Notification === 'undefined') {
+        setError('Bu tarayıcı bildirimleri desteklemiyor.');
+        setIsSubscribing(false);
+        return false;
+      }
+
       let currentPermission = Notification.permission;
       if (currentPermission === 'denied') {
         setError('Bildirim izni reddedildi. Lütfen tarayıcı ayarlarından izin verin.');

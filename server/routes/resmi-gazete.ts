@@ -1,5 +1,6 @@
 import { type Express, type Request, type Response } from 'express';
 import { asyncHandler } from '../lib/error-handler';
+import { logger } from '../lib/logger.js';
 
 const FETCH_TIMEOUT_MS = 10000;
 
@@ -37,7 +38,7 @@ export function registerResmiGazeteRoutes(app: Express): void {
           res.status(504).json({ error: 'Resmi Gazete sayfası zaman aşımına uğradı' });
           return;
         }
-        console.error('Resmi Gazete fetch error:', error);
+        logger.error('Resmi Gazete fetch error:', { error });
         res.status(500).json({ error: 'Resmi Gazete sayfası yüklenemedi' });
       }
     }),

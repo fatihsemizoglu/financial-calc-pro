@@ -3,6 +3,7 @@ import { nanoid } from 'nanoid';
 import { getWebSocketServer } from './websocket-server.js';
 import { getSSEHandler } from './sse-handler.js';
 import { hotReload, HotReloadEvent } from './hot-reload.js';
+import { logger } from './logger.js';
 
 // Types for broadcasting system
 export interface BroadcastMessage {
@@ -43,23 +44,23 @@ export class RealtimeBroadcaster extends EventEmitter {
 
   constructor() {
     super();
-    console.log('📡 Initializing real-time broadcaster...');
+    logger.info('📡 Initializing real-time broadcaster...');
 
     this.setupHotReloadIntegration();
     this.setupSystemMessageHandlers();
     this.startBroadcastProcessor();
 
-    console.log('✅ Real-time broadcaster initialized');
+    logger.info('✅ Real-time broadcaster initialized');
   }
 
   private setupHotReloadIntegration() {
     if (!this.hotReloadIntegration) return;
 
-    console.log('🔗 Integrating with hot reload system...');
+    logger.info('🔗 Integrating with hot reload system...');
 
     // Listen to hot reload events
     hotReload.on('reload-start', (event: HotReloadEvent) => {
-      console.log('🔥 Hot reload started, broadcasting event...');
+      logger.info('🔥 Hot reload started, broadcasting event...');
       this.broadcastSystemUpdate({
         type: 'hot_reload_start',
         payload: {
@@ -76,7 +77,7 @@ export class RealtimeBroadcaster extends EventEmitter {
     });
 
     hotReload.on('reload-success', (event: HotReloadEvent) => {
-      console.log('✅ Hot reload completed, broadcasting success...');
+      logger.info('✅ Hot reload completed, broadcasting success...');
       this.broadcastSystemUpdate({
         type: 'hot_reload_success',
         payload: {
@@ -92,7 +93,7 @@ export class RealtimeBroadcaster extends EventEmitter {
     });
 
     hotReload.on('reload-error', (event: HotReloadEvent) => {
-      console.log('❌ Hot reload failed, broadcasting error...');
+      logger.info('❌ Hot reload failed, broadcasting error...');
       this.broadcastSystemUpdate({
         type: 'hot_reload_error',
         payload: {
@@ -108,7 +109,7 @@ export class RealtimeBroadcaster extends EventEmitter {
       });
     });
 
-    console.log('✅ Hot reload integration configured');
+    logger.info('✅ Hot reload integration configured');
   }
 
   private setupSystemMessageHandlers() {
@@ -152,7 +153,7 @@ export class RealtimeBroadcaster extends EventEmitter {
         this.processMessage(message);
       }
     } catch (error) {
-      console.error('❌ Error processing broadcast queue:', error);
+      logger.error('❌ Error processing broadcast queue:', { error });
     } finally {
       this.isProcessing = false;
     }
@@ -163,7 +164,7 @@ export class RealtimeBroadcaster extends EventEmitter {
     const sseHandler = getSSEHandler();
 
     if (!wsServer && !sseHandler) {
-      console.warn('⚠️ No real-time handlers available for broadcasting');
+      logger.warn('⚠️ No real-time handlers available for broadcasting');
       return;
     }
 
@@ -202,7 +203,7 @@ export class RealtimeBroadcaster extends EventEmitter {
         break;
     }
 
-    console.log(`📡 Broadcasted "${message.type}" to ${targetCount} connections`);
+    logger.info(`📡 Broadcasted "${message.type}" to ${targetCount} connections`);
   }
 
   // Public API methods
@@ -410,23 +411,21 @@ export class RealtimeBroadcaster extends EventEmitter {
 
   // Event handlers
   private handleSystemAnnouncement(message: BroadcastMessage) {
-    console.log('📢 Processing system announcement:', message.payload.title);
+    logger.info('📢 Processing system announcement: ' + message.payload.title);
   }
 
   private handleMaintenanceMode(message: BroadcastMessage) {
-    console.log('🔧 Processing maintenance mode:', message.payload.title);
+    logger.info('🔧 Processing maintenance mode: ' + message.payload.title);
   }
 
   private handleContentUpdate(message: BroadcastMessage) {
-    console.log(
-      '📝 Processing content update:',
-      message.payload.contentType,
-      message.payload.action,
+    logger.info(
+      '📝 Processing content update: ' + message.payload.contentType + ' ' + message.payload.action,
     );
   }
 
   private handleAdminNotification(message: BroadcastMessage) {
-    console.log('👤 Processing admin notification:', message.payload.activity);
+    logger.info('👤 Processing admin notification: ' + message.payload.activity);
   }
 
   // Utility methods
@@ -458,7 +457,7 @@ export class RealtimeBroadcaster extends EventEmitter {
   }
 
   public destroy() {
-    console.log('🧹 Destroying real-time broadcaster...');
+    logger.info('🧹 Destroying real-time broadcaster...');
 
     // Clear all data
     this.systemUpdates.clear();
@@ -475,7 +474,7 @@ let broadcaster: RealtimeBroadcaster | null = null;
 
 export function initializeRealtimeBroadcaster(): RealtimeBroadcaster {
   if (broadcaster) {
-    console.log('⚠️ Real-time broadcaster already initialized');
+    logger.info('⚠️ Real-time broadcaster already initialized');
     return broadcaster;
   }
 

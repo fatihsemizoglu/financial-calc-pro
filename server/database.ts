@@ -113,6 +113,36 @@ export function runWithServiceRole<T>(callback: () => T): T {
   return supabaseContext.run(SupabasePool.getInstance(), callback);
 }
 
+/**
+ * Execute a Supabase RPC call atomically via a service-role client.
+ * If the RPC fails (e.g. migration not yet applied), falls back to the
+ * provided fallback function, also running with service-role privileges.
+ */
+export async function runRpcWithFallback<T>(
+  rpcName: string,
+  rpcArgs: Record<string, unknown>,
+  fallback: () => Promise<T>,
+  logTag: string,
+): Promise<T> {
+  try {
+    return await runWithServiceRole(async () => {
+      const sb = getSupabase();
+      const { data, error } = await sb.rpc(rpcName, rpcArgs);
+      if (error) throw error;
+      return data as T;
+    });
+  } catch (rpcError) {
+    logger.debug(`[${logTag}] RPC ${rpcName} failed, using fallback`, {
+      error: rpcError instanceof Error ? rpcError.message : String(rpcError),
+    });
+    try {
+      return await runWithServiceRole(fallback);
+    } catch {
+      return undefined as unknown as T;
+    }
+  }
+}
+
 export async function testConnection(retries = 3): Promise<boolean> {
   return SupabasePool.testConnection(retries);
 }

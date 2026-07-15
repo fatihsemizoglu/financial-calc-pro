@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { getSupabase } from '../database';
 import type { Category, InsertCategory } from '@shared/schema';
 import type { ICategoryStorage } from './types';
+import { logger } from '../lib/logger.js';
 
 export class CategoryStorage implements ICategoryStorage {
   async getAllCategories(): Promise<Category[]> {
@@ -11,15 +12,14 @@ export class CategoryStorage implements ICategoryStorage {
       .select('*')
       .order('sort_order', { ascending: true });
     if (error) {
-      console.error(
-        '[CategoryStorage] Supabase error fetching categories:',
-        error.message,
-        error.code,
-      );
+      logger.error('[CategoryStorage] Supabase error fetching categories', {
+        error: error.message,
+        code: error.code,
+      });
       return [];
     }
     if (!data) {
-      console.warn('[CategoryStorage] No categories found in Supabase');
+      logger.warn('[CategoryStorage] No categories found in Supabase');
       return [];
     }
     return data.map((row: Record<string, unknown>) => this.parseCategoryRow(row)) as Category[];

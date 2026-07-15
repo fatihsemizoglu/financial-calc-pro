@@ -1,7 +1,7 @@
 import { type Express } from 'express';
 import { storage } from '../storage';
 import { insertFeedbackSchema } from '@shared/schema';
-import { requireAuth, type AuthenticatedRequest } from '../lib/authMiddleware';
+import { requireAuth, requireRole, type AuthenticatedRequest } from '../lib/authMiddleware';
 import { sendContactNotification } from '../lib/email';
 import { getRealtimeBroadcaster } from '../lib/realtime-broadcaster.js';
 import { logger } from '../lib/logger.js';
@@ -12,6 +12,7 @@ export function registerFeedbackRoutes(app: Express) {
   app.get(
     '/api/feedback',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const feedback = await storage.getAllFeedback();
       return res.json(feedback);
@@ -66,6 +67,7 @@ export function registerFeedbackRoutes(app: Express) {
   app.patch(
     '/api/feedback/:id/read',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const feedback = await storage.markFeedbackAsRead(req.params.id!);
       if (!feedback) {
@@ -79,6 +81,7 @@ export function registerFeedbackRoutes(app: Express) {
   app.delete(
     '/api/feedback/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const id = req.params.id!;
       const success = await storage.deleteFeedback(id);

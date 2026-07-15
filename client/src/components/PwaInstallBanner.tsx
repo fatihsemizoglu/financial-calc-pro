@@ -53,13 +53,13 @@ export function PwaInstallBanner() {
     };
     window.addEventListener('beforeinstallprompt', handler);
 
-    // Also show a soft prompt after 30s if no deferred prompt has fired
-    // (helps on iOS where the event never fires)
-    const timer = window.setTimeout(() => {
-      if (!deferredPrompt && /iPad|iPhone|iPod/.test(navigator.userAgent) && !isStandalone()) {
-        setVisible(true);
-      }
-    }, 30_000);
+     // Also show a soft prompt after 15s if no deferred prompt has fired
+     // (helps on iOS where the event never fires)
+     const timer = window.setTimeout(() => {
+       if (!deferredPrompt && /iPad|iPhone|iPod/.test(navigator.userAgent) && !isStandalone()) {
+         setVisible(true);
+       }
+     }, 15_000);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);

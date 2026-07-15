@@ -3,6 +3,7 @@ import { getSupabase } from '../database';
 import type { User, InsertUser } from '@shared/schema';
 import type { IUserStorage } from './types';
 import { hashPassword } from '../lib/auth';
+import { logger } from '../lib/logger.js';
 
 // Supabase column lists to avoid leaking sensitive fields in API responses
 const USER_SAFE_COLUMNS =
@@ -77,12 +78,12 @@ export class UserStorage implements IUserStorage {
       const { error } = await sb.from('users').update({ password_hash: hash, salt }).eq('id', id);
 
       if (error) {
-        console.error('[UserStorage] Error updating password:', error);
+        logger.error('[UserStorage] Error updating password', { error: error.message });
         return false;
       }
       return true;
     } catch (err) {
-      console.error('[UserStorage] Unexpected error updating password:', err);
+      logger.error('[UserStorage] Unexpected error updating password', { error: err });
       return false;
     }
   }

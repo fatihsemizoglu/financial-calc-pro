@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { getSupabase } from '../database';
+import { getSupabase, runRpcWithFallback } from '../database';
 import { logger } from '../lib/logger.js';
 import type {
   Comment,
@@ -233,32 +233,39 @@ export class TrafficStorage implements ITrafficStorage {
 
   async incrementTrafficStats(pagePath: string, isUnique: boolean): Promise<void> {
     const today = new Date().toISOString().split('T')[0];
-    const sb = getSupabase();
 
-    const { data: existing } = await sb
-      .from('traffic_stats')
-      .select('page_views, unique_visitors')
-      .eq('date', today)
-      .single();
+    await runRpcWithFallback<void>(
+      'increment_traffic_stats',
+      { stat_date: today, is_uniq: isUnique },
+      async () => {
+        const sb = getSupabase();
+        const { data: existing } = await sb
+          .from('traffic_stats')
+          .select('page_views, unique_visitors')
+          .eq('date', today)
+          .single();
 
-    if (!existing) {
-      await sb.from('traffic_stats').upsert(
-        {
-          date: today,
-          page_views: 1,
-          unique_visitors: isUnique ? 1 : 0,
-        },
-        { onConflict: 'date' },
-      );
-    } else {
-      await sb
-        .from('traffic_stats')
-        .update({
-          page_views: (existing.page_views || 0) + 1,
-          unique_visitors: (existing.unique_visitors || 0) + (isUnique ? 1 : 0),
-        })
-        .eq('date', today);
-    }
+        if (!existing) {
+          await sb.from('traffic_stats').upsert(
+            {
+              date: today,
+              page_views: 1,
+              unique_visitors: isUnique ? 1 : 0,
+            },
+            { onConflict: 'date' },
+          );
+        } else {
+          await sb
+            .from('traffic_stats')
+            .update({
+              page_views: (existing.page_views || 0) + 1,
+              unique_visitors: (existing.unique_visitors || 0) + (isUnique ? 1 : 0),
+            })
+            .eq('date', today);
+        }
+      },
+      'TrafficStorage',
+    );
   }
 
   private parseTrafficStatsRow(row: Record<string, unknown>): Partial<TrafficStats> {

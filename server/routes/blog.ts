@@ -1,7 +1,7 @@
 import { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
 import { insertBlogPostSchema } from '@shared/schema';
-import { requireAuth, type AuthenticatedRequest } from '../lib/authMiddleware';
+import { requireAuth, requireRole, type AuthenticatedRequest } from '../lib/authMiddleware';
 import { NotFoundError, ValidationError, asyncHandler } from '../lib/error-handler';
 import { logActivity } from '../lib/activityLogger.js';
 import { getSupabase } from '../database';
@@ -139,6 +139,7 @@ export function registerBlogRoutes(app: Express) {
   app.post(
     '/api/blog',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       // Clean empty strings to null before validation
@@ -167,6 +168,7 @@ export function registerBlogRoutes(app: Express) {
   app.patch(
     '/api/blog/:id',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const id = req.params.id;
@@ -198,6 +200,7 @@ export function registerBlogRoutes(app: Express) {
   app.delete(
     '/api/blog/:id',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const id = req.params.id;
@@ -246,6 +249,7 @@ export function registerBlogRoutes(app: Express) {
   app.post(
     '/api/blog/:id/restore',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const sb = getSupabase();
@@ -271,6 +275,7 @@ export function registerBlogRoutes(app: Express) {
   app.post(
     '/api/blog/:id/schedule',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const { scheduledAt } = req.body;
@@ -315,6 +320,7 @@ export function registerBlogRoutes(app: Express) {
   app.delete(
     '/api/blog/:id/schedule',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const sb = getSupabase();
@@ -347,6 +353,7 @@ export function registerBlogRoutes(app: Express) {
   app.get(
     '/api/admin/scheduled-posts',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: Request, res: Response) => {
       const sb = getSupabase();
       const { data, error } = await sb

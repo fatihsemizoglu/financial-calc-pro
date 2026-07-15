@@ -1,8 +1,9 @@
 import { type Express } from 'express';
 import { createServer, type Server } from 'http';
 import { storageReady } from './storage';
-import { requireAuth } from './lib/authMiddleware';
+import { requireAuth, requireRole } from './lib/authMiddleware';
 import { stopAllCleanupIntervals } from './lib/cache-manager.js';
+import { logger } from './lib/logger.js';
 
 const _cronIntervals: NodeJS.Timeout[] = [];
 
@@ -57,7 +58,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerResmiGazeteRoutes(app);
 
   // Global admin auth middleware - protects all /api/admin/* routes
-  app.use('/api/admin', requireAuth);
+  // requireAuth verifies the token and sets req.user; requireRole('admin')
+  // enforces that only admin-role users can reach admin endpoints.
+  app.use('/api/admin', requireAuth, requireRole('admin'));
 
   registerAdminRoutes(app);
   registerStoriesRoutes(app);
@@ -72,7 +75,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create HTTP server and initialize real-time systems
   const httpServer = createServer(app);
 
-  console.log('Initializing real-time communication systems...');
+  logger.info('Initializing real-time communication systems...');
 
   // Initialize enhanced WebSocket server
   initializeWebSocketServer(httpServer);
@@ -107,7 +110,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   _cronIntervals.push(
     setInterval(() => {
       processEmailQueue(10).catch((err: unknown) => {
-        console.error('[EmailQueue] Cron error:', err);
+        logger.error('[EmailQueue] Cron error:', { err });
       });
     }, 30_000),
   );
@@ -118,7 +121,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     setInterval(
       () => {
         processTaxReminders().catch((err: unknown) => {
-          console.error('[TaxReminder] Cron error:', err);
+          logger.error('[TaxReminder] Cron error:', { err });
         });
       },
       60 * 60 * 1000,
@@ -131,7 +134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     setInterval(
       () => {
         processScheduledCampaigns().catch((err: unknown) => {
-          console.error('[Campaign] Cron error:', err);
+          logger.error('[Campaign] Cron error:', { err });
         });
       },
       5 * 60 * 1000,
@@ -153,8 +156,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  console.log('Real-time communication and update notification systems initialized');
-  console.log('[Cron] Email queue: 30s | Tax reminders: 60min | Campaigns: 5min');
+  logger.info('Real-time communication and update notification systems initialized');
+  logger.info('[Cron] Email queue: 30s | Tax reminders: 60min | Campaigns: 5min');
 
   // Shutdown cleanup: clear all cron intervals on server close
   httpServer.on('close', () => {

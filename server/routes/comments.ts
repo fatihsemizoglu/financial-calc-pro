@@ -1,7 +1,7 @@
 import { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
 import { insertCommentSchema } from '@shared/schema';
-import { requireAuth } from '../lib/authMiddleware';
+import { requireAuth, requireRole } from '../lib/authMiddleware';
 import { logger } from '../lib/logger.js';
 import { asyncHandler, NotFoundError } from '../lib/error-handler';
 
@@ -19,6 +19,7 @@ export function registerCommentRoutes(app: Express) {
   app.get(
     '/api/comments',
     requireAuth,
+    requireRole('admin', 'editor', 'moderator'),
     asyncHandler(async (_req: Request, res: Response) => {
       const comments = await storage.getAllComments();
       return res.json(comments);
@@ -44,6 +45,7 @@ export function registerCommentRoutes(app: Express) {
   app.patch(
     '/api/comments/:id/approve',
     requireAuth,
+    requireRole('admin', 'editor', 'moderator'),
     asyncHandler(async (req: Request, res: Response) => {
       const comment = await storage.approveComment(req.params.id!);
       if (!comment) {
@@ -57,6 +59,7 @@ export function registerCommentRoutes(app: Express) {
   app.delete(
     '/api/comments/:id',
     requireAuth,
+    requireRole('admin', 'editor', 'moderator'),
     asyncHandler(async (req: Request, res: Response) => {
       const id = req.params.id!;
       const success = await storage.deleteComment(id);

@@ -1,7 +1,7 @@
 import { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
 import { insertCalculationSchema } from '@shared/schema';
-import { requireAuth, type AuthenticatedRequest } from '../lib/authMiddleware';
+import { requireAuth, requireRole, type AuthenticatedRequest } from '../lib/authMiddleware';
 import { getSupabase } from '../database';
 import { logActivity } from '../lib/activityLogger.js';
 import { logger } from '../lib/logger.js';
@@ -109,6 +109,7 @@ export function registerCalculationRoutes(app: Express) {
   app.post(
     '/api/calculations',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       // Clean empty strings to null before validation
@@ -135,6 +136,7 @@ export function registerCalculationRoutes(app: Express) {
   app.patch(
     '/api/calculations/:id',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const calculation = await storage.updateCalculation(req.params.id!, req.body);
@@ -158,6 +160,7 @@ export function registerCalculationRoutes(app: Express) {
   app.delete(
     '/api/calculations/:id',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const calculation = await storage.getCalculationById(req.params.id!);
@@ -181,6 +184,7 @@ export function registerCalculationRoutes(app: Express) {
   app.post(
     '/api/calculations/:id/restore',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const sb = getSupabase();
@@ -218,6 +222,7 @@ export function registerCalculationRoutes(app: Express) {
   app.post(
     '/api/calculations/:id/related-articles',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       logger.debug('[POST Related Articles] Calculator ID:', req.params.id);
 
@@ -235,6 +240,7 @@ export function registerCalculationRoutes(app: Express) {
   app.delete(
     '/api/related-articles/:id',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (req: Request, res: Response) => {
       await storage.removeRelatedArticle(req.params.id!);
       return res.json({ success: true });

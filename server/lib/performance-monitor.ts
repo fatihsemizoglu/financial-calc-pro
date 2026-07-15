@@ -5,6 +5,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { randomUUID } from 'crypto';
+import { logger } from './logger.js';
 
 // Request tracking interface
 interface RequestMetrics {
@@ -100,7 +101,7 @@ export function responseTimeLogger(req: Request, res: Response, next: NextFuncti
 
     // Log slow requests
     if (duration > 1000) {
-      console.warn(`🐌 Slow request: ${req.method} ${req.path} took ${duration.toFixed(2)}ms`);
+      logger.warn(`🐌 Slow request: ${req.method} ${req.path} took ${duration.toFixed(2)}ms`);
     }
   });
 
@@ -294,15 +295,15 @@ export function formatBytes(bytes: number): string {
 export function logPerformanceSummary(): void {
   const stats = getPerformanceStats();
 
-  console.log('\n📊 === Performance Summary ===');
-  console.log(`🕐 Uptime: ${stats.uptime.formatted}`);
-  console.log(
+  logger.info('\n📊 === Performance Summary ===');
+  logger.info(`🕐 Uptime: ${stats.uptime.formatted}`);
+  logger.info(
     `💾 Memory: ${stats.memory.heapUsed}${stats.memory.unit} / ${stats.memory.heapTotal}${stats.memory.unit}`,
   );
-  console.log(
+  logger.info(
     `📈 Requests: ${stats.requests.total} (${stats.requests.successful} OK, ${stats.requests.failed} errors)`,
   );
-  console.log(`⏱️  Avg Response: ${stats.requests.averageDuration}ms`);
+  logger.info(`⏱️  Avg Response: ${stats.requests.averageDuration}ms`);
 
   // Top 5 endpoints by request count
   const topEndpoints = Object.entries(stats.endpoints)
@@ -310,15 +311,15 @@ export function logPerformanceSummary(): void {
     .slice(0, 5);
 
   if (topEndpoints.length > 0) {
-    console.log('\n🔝 Top Endpoints:');
+    logger.info('\n🔝 Top Endpoints:');
     topEndpoints.forEach(([endpoint, data]) => {
-      console.log(
+      logger.info(
         `   ${endpoint}: ${data.requests} reqs, ${data.avgDuration}ms avg, ${data.errorRate}% errors`,
       );
     });
   }
 
-  console.log('============================\n');
+  logger.info('============================\n');
 }
 
 export default {

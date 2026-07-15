@@ -6,7 +6,7 @@ import { randomUUID } from 'crypto';
 import { asyncHandler, errorResponse } from '../lib/error-handler';
 import { validate } from '../lib/validation';
 import { z } from 'zod';
-import { requireAuth } from '../lib/authMiddleware';
+import { requireAuth, requireRole } from '../lib/authMiddleware';
 import {
   getActiveSubscribers,
   getCampaigns,
@@ -138,6 +138,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.get(
     '/api/newsletter/subscribers',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req, res) => {
       const subs = await getActiveSubscribers();
       return res.json(subs);
@@ -171,6 +172,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.get(
     '/api/newsletter/campaigns',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req, res) => {
       const status = req.query.status as string | undefined;
       const campaigns = await getCampaigns(status);
@@ -181,6 +183,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.get(
     '/api/newsletter/campaigns/stats',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req, res) => {
       const stats = await getCampaignStats();
       return res.json(stats);
@@ -190,6 +193,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.post(
     '/api/newsletter/campaigns',
     requireAuth,
+    requireRole('admin'),
     validate(campaignCreateSchema),
     asyncHandler(async (req, res) => {
       const campaign = await createCampaign(req.body);
@@ -200,6 +204,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.post(
     '/api/newsletter/campaigns/:id/send',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req, res) => {
       const result = await sendCampaign(req.params.id);
       return res.json(result);
@@ -209,6 +214,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.patch(
     '/api/newsletter/campaigns/:id/status',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req, res) => {
       const { status } = req.body;
       if (!status) return res.status(400).json(errorResponse('VALIDATION_ERROR', 'status gerekli'));
@@ -221,6 +227,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.get(
     '/api/newsletter/queue/stats',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req, res) => {
       const stats = await getQueueStats();
       return res.json(stats);
@@ -231,6 +238,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.get(
     '/api/newsletter/queue/redis-stats',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req, res) => {
       const stats = await getQueueStatsRedis();
       return res.json(stats);
@@ -241,6 +249,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.post(
     '/api/newsletter/queue/flush',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req, res) => {
       await flushRedisQueue();
       return res.json({ success: true, message: 'Redis kuyruğu temizlendi' });
@@ -288,6 +297,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.post(
     '/api/newsletter/tax-reminders/process',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req, res) => {
       const result = await processTaxReminders();
       return res.json(result);
@@ -298,6 +308,7 @@ export function registerNewsletterRoutes(app: Express) {
   app.patch(
     '/api/newsletter/subscribers/:id/tags',
     requireAuth,
+    requireRole('admin'),
     validate(z.object({ tags: z.array(z.string()) })),
     asyncHandler(async (req, res) => {
       const { id } = req.params;

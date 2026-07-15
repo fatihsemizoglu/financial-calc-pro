@@ -4,6 +4,8 @@
 export { useIsMobile } from './use-mobile';
 export { useTouchGestures } from './useTouchGestures';
 export { useMouseMove } from './useMouseMove';
+export { usePullToRefresh } from './usePullToRefresh';
+export { useHapticFeedback, triggerHaptic } from './useHapticFeedback';
 
 // Toast & Notifications
 export { useToast } from './use-toast';

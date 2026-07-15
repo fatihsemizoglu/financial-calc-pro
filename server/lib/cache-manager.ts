@@ -3,6 +3,8 @@
  * Prevents memory leaks and ensures efficient caching
  */
 
+import { logger } from './logger.js';
+
 export interface CacheEntry<T> {
   data: T;
   timestamp: number;
@@ -67,7 +69,7 @@ export class CacheManager<T = unknown> {
 
     // Check if entry is too large (> 10% of max size)
     if (size > this.maxSize * 0.1) {
-      console.warn(`⚠️ Cache entry too large: ${size} bytes (${key})`);
+      logger.warn(`Cache entry too large: ${size} bytes (${key})`);
       return;
     }
 
@@ -283,7 +285,7 @@ export class CacheManager<T = unknown> {
     return setInterval(() => {
       const cleaned = this.cleanExpired();
       if (cleaned > 0) {
-        console.log(`🧹 Cache cleanup: removed ${cleaned} expired entries`);
+        logger.info(`Cache cleanup: removed ${cleaned} expired entries`);
       }
     }, interval);
   }

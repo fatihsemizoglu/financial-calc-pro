@@ -1,7 +1,8 @@
 import crypto from 'crypto';
-import { getSupabase } from '../database';
+import { getSupabase, runRpcWithFallback } from '../database';
 import type { Calculation, InsertCalculation } from '@shared/schema';
 import type { ICalculationStorage } from './types';
+import { logger } from '../lib/logger.js';
 
 export class CalculationStorage implements ICalculationStorage {
   async getAllCalculations(): Promise<Calculation[]> {
@@ -13,11 +14,10 @@ export class CalculationStorage implements ICalculationStorage {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error(
-        '[CalculationStorage] Supabase error fetching calculations:',
-        error.message,
-        error.code,
-      );
+      logger.error('[CalculationStorage] Supabase error fetching calculations', {
+        error: error.message,
+        code: error.code,
+      });
       return [];
     }
     if (!data) return [];
@@ -27,25 +27,27 @@ export class CalculationStorage implements ICalculationStorage {
   }
 
   async incrementViewCount(slug: string): Promise<number> {
-    const sb = getSupabase();
-    try {
-      const { data, error } = await sb
-        .from('calculations')
-        .select('view_count')
-        .eq('slug', slug)
-        .single();
+    return runRpcWithFallback<number>(
+      'increment_view_count',
+      { calc_slug: slug },
+      async () => {
+        const sb = getSupabase();
+        const { data, error } = await sb
+          .from('calculations')
+          .select('view_count')
+          .eq('slug', slug)
+          .single();
 
-      if (error || !data) return 0;
+        if (error || !data) return 0;
 
-      const currentCount = (data['view_count'] as number) || 0;
-      const newCount = currentCount + 1;
+        const currentCount = (data['view_count'] as number) || 0;
+        const newCount = currentCount + 1;
 
-      await sb.from('calculations').update({ view_count: newCount }).eq('slug', slug);
-      return newCount;
-    } catch {
-      // view_count column might not exist yet, silently ignore
-      return 0;
-    }
+        await sb.from('calculations').update({ view_count: newCount }).eq('slug', slug);
+        return newCount;
+      },
+      'CalculationStorage',
+    );
   }
 
   async getCalculationsPaginated(
@@ -86,11 +88,10 @@ export class CalculationStorage implements ICalculationStorage {
     const { data, error, count } = await query;
 
     if (error) {
-      console.error(
-        '[CalculationStorage] Supabase error fetching paginated calculations:',
-        error.message,
-        error.code,
-      );
+      logger.error('[CalculationStorage] Supabase error fetching paginated calculations', {
+        error: error.message,
+        code: error.code,
+      });
       return { data: [], total: 0, page: Math.floor(offset / limit) + 1, limit };
     }
 
@@ -156,7 +157,9 @@ export class CalculationStorage implements ICalculationStorage {
       .limit(limit);
 
     if (error) {
-      console.error('[CalculationStorage] Error fetching recent calculations:', error.message);
+      logger.error('[CalculationStorage] Error fetching recent calculations', {
+        error: error.message,
+      });
       return [];
     }
     if (!data) return [];

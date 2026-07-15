@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { getSupabase } from '../database';
+import { logger } from '../lib/logger.js';
 
 export interface RelatedArticle {
   id: string;
@@ -111,11 +112,8 @@ export class RelatedArticlesStorage implements IRelatedArticlesStorage {
 
   async setRelatedArticles(calculatorId: string, blogPostIds: string[]): Promise<void> {
     const sb = getSupabase();
-    console.log(
-      '[Set Related Articles] Calculator ID:',
-      calculatorId,
-      'Blog Post IDs:',
-      blogPostIds,
+    logger.info(
+      '[Set Related Articles] Calculator ID: ' + calculatorId + ' Blog Post IDs: ' + blogPostIds,
     );
 
     await sb.from('calculator_related_articles').delete().eq('calculator_id', calculatorId);
@@ -127,10 +125,10 @@ export class RelatedArticlesStorage implements IRelatedArticlesStorage {
         blog_post_id: blogPostId,
         sort_order: i,
       }));
-      console.log('[Set Related Articles] Inserting:', inserts.length, 'articles');
+      logger.info('[Set Related Articles] Inserting: ' + inserts.length + ' articles');
       const { error } = await sb.from('calculator_related_articles').insert(inserts);
       if (error) {
-        console.error('[Set Related Articles] Error:', error);
+        logger.error('[Set Related Articles] Error:', { error });
         throw error;
       }
     }

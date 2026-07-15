@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { getSupabase } from '../database';
 import type { ActivityLog, InsertActivityLog } from '@shared/schema';
+import { logger } from '../lib/logger.js';
 
 export interface IActivityLogStorage {
   createActivityLog(log: InsertActivityLog): Promise<ActivityLog>;
@@ -96,7 +97,9 @@ export class ActivityLogStorage implements IActivityLogStorage {
     ]);
 
     if (error) throw error;
-    if (countError) console.error('Count error:', countError);
+    if (countError) {
+      logger.error('[ActivityLogStorage] Count error', { error: countError.message });
+    }
 
     const logs = (data || []).map((row: Record<string, unknown>) => this.parseActivityLogRow(row));
     return { logs, total: count || 0 };

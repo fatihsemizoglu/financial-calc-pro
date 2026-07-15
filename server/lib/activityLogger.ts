@@ -1,5 +1,6 @@
 import { storage } from '../storage';
 import { getRealtimeBroadcaster } from './realtime-broadcaster';
+import { logger } from './logger.js';
 
 interface RequestLike {
   headers?: Record<string, string | string[] | undefined>;
@@ -60,6 +61,6 @@ export async function logActivity(params: LogActivityParams): Promise<void> {
       });
     }
   } catch (error) {
-    console.error('[ActivityLog] Failed to log activity:', error);
+    logger.error('[ActivityLog] Failed to log activity:', { error });
   }
 }

@@ -63,6 +63,9 @@ export { VoiceWaveform, GradientVoiceButton, VoiceStatusIndicator } from './Sear
 // Error Handling
 export * from './ErrorBoundary';
 
+// Mobile Components
+export { PullToRefreshWrapper } from './PullToRefreshWrapper';
+
 // UI components
 export * from './ui/accordion';
 export * from './ui/alert-dialog';

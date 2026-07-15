@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { getSupabase } from '../database';
 import type { BlogPost, InsertBlogPost } from '@shared/schema';
 import type { IBlogStorage } from './types';
+import { logger } from '../lib/logger.js';
 
 export class BlogStorage implements IBlogStorage {
   private sanitizeText(text: string | null | undefined): string | null {
@@ -28,7 +29,10 @@ export class BlogStorage implements IBlogStorage {
       .select('*')
       .order('created_at', { ascending: false });
     if (error) {
-      console.error('[BlogStorage] Supabase error fetching blog posts:', error.message, error.code);
+      logger.error('[BlogStorage] Supabase error fetching blog posts', {
+        error: error.message,
+        code: error.code,
+      });
       return [];
     }
     if (!data) return [];
@@ -47,11 +51,10 @@ export class BlogStorage implements IBlogStorage {
       .range(offset, offset + limit - 1);
 
     if (error) {
-      console.error(
-        '[BlogStorage] Supabase error fetching paginated blog posts:',
-        error.message,
-        error.code,
-      );
+      logger.error('[BlogStorage] Supabase error fetching paginated blog posts', {
+        error: error.message,
+        code: error.code,
+      });
       return { data: [], total: 0, page: Math.floor(offset / limit) + 1, limit };
     }
 
@@ -143,7 +146,7 @@ export class BlogStorage implements IBlogStorage {
     const { data, error } = await sb.from('blog_posts').insert(insertPayload).select('*').single();
 
     if (error) {
-      console.error('[BlogStorage] Error creating blog post:', error);
+      logger.error('[BlogStorage] Error creating blog post', { error });
       throw error;
     }
 

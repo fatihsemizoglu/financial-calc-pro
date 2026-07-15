@@ -191,13 +191,20 @@ app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 // ✅ HTTP Cache: Auto-apply Cache-Control + ETag for GET /api requests
 app.use('/api', autoCache);
 
-// Base64 ile şifrelenmiş WAF HTML yüklerini çözen middleware
-function decodeWafPayload(data: any): any {
+const MAX_B64_DECODED_SIZE = 1024 * 1024;
+const MAX_B64_RECURSION_DEPTH = 10;
+
+function decodeWafPayload(data: unknown, depth = 0): unknown {
   if (data === null || data === undefined) return data;
+  if (depth > MAX_B64_RECURSION_DEPTH) return data;
   if (typeof data === 'string') {
     if (data.startsWith('B64:')) {
+      const encoded = data.substring(4);
+      if (encoded.length > MAX_B64_DECODED_SIZE * 1.5) return data;
       try {
-        return Buffer.from(data.substring(4), 'base64').toString('utf-8');
+        const decoded = Buffer.from(encoded, 'base64').toString('utf-8');
+        if (decoded.length > MAX_B64_DECODED_SIZE) return data;
+        return decoded;
       } catch {
         return data;
       }
@@ -205,12 +212,12 @@ function decodeWafPayload(data: any): any {
     return data;
   }
   if (Array.isArray(data)) {
-    return data.map(decodeWafPayload);
+    return data.map((item) => decodeWafPayload(item, depth + 1));
   }
   if (typeof data === 'object') {
-    const decoded: any = {};
+    const decoded: Record<string, unknown> = {};
     for (const key in data) {
-      decoded[key] = decodeWafPayload(data[key]);
+      decoded[key] = decodeWafPayload((data as Record<string, unknown>)[key], depth + 1);
     }
     return decoded;
   }

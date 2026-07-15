@@ -1,7 +1,7 @@
 import { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
 import { insertCategorySchema } from '@shared/schema';
-import { requireAuth, type AuthenticatedRequest } from '../lib/authMiddleware';
+import { requireAuth, requireRole, type AuthenticatedRequest } from '../lib/authMiddleware';
 import { getRealtimeBroadcaster } from '../lib/realtime-broadcaster.js';
 import { logActivity } from '../lib/activityLogger.js';
 import { getSupabase } from '../database';
@@ -54,6 +54,7 @@ export function registerCategoryRoutes(app: Express) {
   app.post(
     '/api/categories',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const validated = insertCategorySchema.parse(req.body);
@@ -79,6 +80,7 @@ export function registerCategoryRoutes(app: Express) {
   app.patch(
     '/api/categories/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const category = await storage.updateCategory(req.params.id!, req.body);
@@ -107,6 +109,7 @@ export function registerCategoryRoutes(app: Express) {
   app.delete(
     '/api/categories/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const category = await storage.getCategoryById(req.params.id!);
@@ -135,6 +138,7 @@ export function registerCategoryRoutes(app: Express) {
   app.post(
     '/api/categories/:id/restore',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: Request, res: Response) => {
       const authReq = req as AuthenticatedRequest;
       const sb = getSupabase();

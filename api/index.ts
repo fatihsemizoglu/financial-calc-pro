@@ -14,6 +14,7 @@ import {
   getPeriodLabel,
   getPeriodFilter,
 } from '../shared/tax-calendar-data.js';
+import { logger } from '../server/lib/logger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,7 +39,7 @@ for (const envPath of envPaths) {
 }
 
 if (!envLoaded && !process.env.SUPABASE_URL) {
-  console.warn('⚠️  .env file not found, using environment variables from Vercel');
+  logger.warn('.env file not found, using environment variables from Vercel');
 }
 
 function formatDateForTCMB(date: Date): string {
@@ -58,9 +59,10 @@ const supabaseKey = process.env.SUPABASE_ANON_KEY || '';
 
 // Log credentials presence for debugging
 if (!supabaseUrl || !supabaseKey) {
-  console.error('❌ VERCEL API: Missing Supabase credentials');
-  console.error('  SUPABASE_URL:', supabaseUrl ? '✅ SET' : '❌ MISSING');
-  console.error('  SUPABASE_ANON_KEY:', supabaseKey ? '✅ SET' : '❌ MISSING');
+  logger.error('VERCEL API: Missing Supabase credentials', {
+    supabaseUrl: !!supabaseUrl,
+    supabaseKey: !!supabaseKey,
+  });
 }
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const JWT_SECRET = process.env.JWT_SECRET || '';
@@ -76,12 +78,15 @@ if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
 
 function getSupabase() {
   if (!supabaseUrl || !supabaseKey) {
-    console.error('Missing SUPABASE_URL or SUPABASE_ANON_KEY:', {
+    logger.error('Missing SUPABASE_URL or SUPABASE_ANON_KEY', {
       supabaseUrl: !!supabaseUrl,
       supabaseKey: !!supabaseKey,
     });
   }
-  // Use service role key for read operations to bypass RLS
+  // NOTE: Uses service-role key to bypass RLS. Auth is enforced in
+  // application code via verifyAccessToken() on admin routes. This is a
+  // known security debt — a proper refactor should create user-scoped
+  // clients with the request JWT to enforce RLS at the database level.
   const keyToUse = serviceRoleKey || supabaseKey;
   return createClient(supabaseUrl, keyToUse, {
     auth: { autoRefreshToken: false, persistSession: false },

@@ -77,6 +77,7 @@ export function registerAdminRoutes(app: Express) {
   app.patch(
     '/api/settings',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const settings = await storage.updateSiteSettings(req.body);
       apiCache.clear();
@@ -106,7 +107,6 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/users/:id',
     requireAuth,
-    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const user = await storage.getUserById(req.params.id!);
       if (!user) {
@@ -163,10 +163,11 @@ export function registerAdminRoutes(app: Express) {
     }),
   );
 
-  // Frontend user routes
+  // Frontend user routes (admin only)
   app.get(
     '/api/users',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const users = await storage.getAllUsers();
       return res.json(users.map(stripSensitiveUserFields));
@@ -176,6 +177,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/users/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const user = await storage.getUserById(req.params.id!);
       if (!user) {
@@ -188,6 +190,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/users/username/:username',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const user = await storage.getUserByUsername(req.params.username!);
       if (!user) {
@@ -200,6 +203,7 @@ export function registerAdminRoutes(app: Express) {
   app.post(
     '/api/users',
     requireAuth,
+    requireRole('admin'),
     validate(insertUserSchema),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const user = await storage.createUser(req.body);
@@ -210,6 +214,7 @@ export function registerAdminRoutes(app: Express) {
   app.patch(
     '/api/users/:id',
     requireAuth,
+    requireRole('admin'),
     validate(updateUserSchema),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const user = await storage.updateUser(req.params.id!, req.body);
@@ -223,6 +228,7 @@ export function registerAdminRoutes(app: Express) {
   app.delete(
     '/api/users/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const success = await storage.deleteUser(req.params.id!);
       if (!success) {

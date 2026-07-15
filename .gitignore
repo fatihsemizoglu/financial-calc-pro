@@ -123,3 +123,35 @@ Dockerfile.local
 .worktrees/
 
 .vercel
+
+# Legacy root-level HTML calculators (ingested into DB custom_html, no longer used)
+/*.html
+
+# One-off fix/redesign/fetch scripts at repo root (not part of runtime)
+/fix-*.cjs
+/fix-*.mjs
+/redesign-*.mjs
+/redesign-*.cjs
+/*-update.mjs
+/fetch-*.mjs
+/extract-*.js
+/extract-*.mjs
+/verify-*.mjs
+/restore-*.mjs
+/update-*.mjs
+/check_calculations.mjs
+/create-new-admin.mjs
+/upload-last-4.mjs
+
+# One-off root report files (transient work logs, not product docs)
+/*-REPORT*.md
+/*-REPORT_*.md
+/*_REPORT*.md
+/*_REPORT_*.md
+/FIXES_*.md
+/HATA_*.md
+/QUICK_WINS*.md
+/WHITE_SCREEN*.md
+/RESTART_*.md
+/NEXT_STEPS.md
+/REFACTORING_*.md

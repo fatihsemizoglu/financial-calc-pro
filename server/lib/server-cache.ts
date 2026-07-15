@@ -4,6 +4,8 @@
  * Built-in implementation - no external dependencies
  */
 
+import { logger } from './logger.js';
+
 // Cache entry interface
 interface CacheEntry<T> {
   value: T;
@@ -55,7 +57,7 @@ function startCleanupTimer(): void {
     }
 
     if (deleted > 0) {
-      console.log(`🧹 Cache cleanup: removed ${deleted} expired entries`);
+      logger.info(`🧹 Cache cleanup: removed ${deleted} expired entries`);
     }
   }, CACHE_CONFIG.CLEANUP_INTERVAL);
 }
@@ -92,7 +94,7 @@ export function get<T>(key: string): T | undefined {
     return entry.value as T;
   } catch (error) {
     cacheStats.errors++;
-    console.error('Cache get error:', error);
+    logger.error('Cache get error:', { error });
     return undefined;
   }
 }
@@ -126,7 +128,7 @@ export function set<T>(key: string, value: T, ttl?: number): boolean {
     return true;
   } catch (error) {
     cacheStats.errors++;
-    console.error('Cache set error:', error);
+    logger.error('Cache set error:', { error });
     return false;
   }
 }
@@ -143,7 +145,7 @@ export function del(key: string): boolean {
     return success;
   } catch (error) {
     cacheStats.errors++;
-    console.error('Cache delete error:', error);
+    logger.error('Cache delete error:', { error });
     return false;
   }
 }
@@ -191,7 +193,7 @@ export function delPattern(pattern: RegExp): number {
     return deleted;
   } catch (error) {
     cacheStats.errors++;
-    console.error('Cache pattern delete error:', error);
+    logger.error('Cache pattern delete error:', { error });
     return 0;
   }
 }
@@ -262,18 +264,18 @@ export async function preWarmCache(
     ttl?: number;
   }>,
 ): Promise<void> {
-  console.log('🚀 Pre-warming cache...');
+  logger.info('🚀 Pre-warming cache...');
 
   for (const query of queries) {
     try {
       const value = await query.fetch();
       set(query.key, value, query.ttl);
     } catch (error) {
-      console.error(`Failed to pre-warm cache for ${query.key}:`, error);
+      logger.error(`Failed to pre-warm cache for ${query.key}:`, { error });
     }
   }
 
-  console.log('✅ Cache pre-warming complete');
+  logger.info('✅ Cache pre-warming complete');
 }
 
 /**
@@ -332,7 +334,7 @@ export const cacheUtils = {
 export function shutdown(): void {
   stopCleanupTimer();
   flushAll();
-  console.log('🛑 Cache system shutdown');
+  logger.info('🛑 Cache system shutdown');
 }
 
 export default {

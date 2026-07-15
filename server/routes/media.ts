@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
-import { requireAuth } from '../lib/authMiddleware';
+import { requireAuth, requireRole } from '../lib/authMiddleware';
 import { getSupabase } from '../database';
 import multer from 'multer';
 import path from 'path';
@@ -96,6 +96,7 @@ export function registerMediaRoutes(app: Express) {
   app.get(
     '/api/admin/media',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: Request, res: Response) => {
       try {
         const mediaList = await storage.getAllMedia();
@@ -109,6 +110,7 @@ export function registerMediaRoutes(app: Express) {
   app.post(
     '/api/admin/media',
     requireAuth,
+    requireRole('admin'),
     upload.single('file'),
     asyncHandler(async (req: Request, res: Response) => {
       try {
@@ -136,6 +138,7 @@ export function registerMediaRoutes(app: Express) {
   app.delete(
     '/api/admin/media/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: Request, res: Response) => {
       try {
         const mediaId = req.params.id!;
@@ -153,6 +156,9 @@ export function registerMediaRoutes(app: Express) {
       }
     }),
   );
+
+  // Gate: all non-admin media routes require admin or editor role
+  app.use('/api/media', requireAuth, requireRole('admin', 'editor'));
 
   // Frontend media routes
   app.get(

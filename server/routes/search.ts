@@ -405,7 +405,7 @@ export function registerSearchRoutes(app: Express): void {
 
       return res.json({ suggestions });
     } catch (error) {
-      console.error('Search suggestions error:', error);
+      logger.error('Search suggestions error:', { error });
       return res.status(500).json({ suggestions: [] });
     }
   });
@@ -456,7 +456,7 @@ export function registerSearchRoutes(app: Express): void {
 
       res.json({ popular: popularSearches.slice(0, limit) });
     } catch (error) {
-      console.error('Popular searches error:', error);
+      logger.error('Popular searches error:', { error });
       res.json({
         popular: [
           {

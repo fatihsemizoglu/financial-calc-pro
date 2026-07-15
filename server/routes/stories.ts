@@ -1,6 +1,6 @@
 import { type Express, type Request, type Response } from 'express';
 import { getSupabase } from '../database';
-import { requireAuth, type AuthenticatedRequest } from '../lib/authMiddleware';
+import { requireAuth, requireRole, type AuthenticatedRequest } from '../lib/authMiddleware';
 import { logger } from '../lib/logger.js';
 import {
   asyncHandler,
@@ -49,6 +49,7 @@ export function registerStoriesRoutes(app: Express) {
   app.get(
     '/api/stories/admin/all',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
       const supabase = getSupabase();
       const { data, error } = await supabase
@@ -102,6 +103,7 @@ export function registerStoriesRoutes(app: Express) {
   app.post(
     '/api/stories',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
       const { title, description, imageUrl, link, storyType, calculatorId, orderIndex } = req.body;
 
@@ -140,6 +142,7 @@ export function registerStoriesRoutes(app: Express) {
   app.put(
     '/api/stories/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
       const { title, description, imageUrl, link, storyType, calculatorId, orderIndex, isActive } =
         req.body;
@@ -177,6 +180,7 @@ export function registerStoriesRoutes(app: Express) {
   app.delete(
     '/api/stories/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
       const supabase = getSupabase();
       const { error } = await supabase.from('stories').delete().eq('id', req.params.id);
@@ -193,6 +197,7 @@ export function registerStoriesRoutes(app: Express) {
   app.patch(
     '/api/stories/:id/order',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
       const { orderIndex } = req.body;
 
@@ -223,6 +228,7 @@ export function registerStoriesRoutes(app: Express) {
   app.patch(
     '/api/stories/:id/toggle',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
       const supabase = getSupabase();
 

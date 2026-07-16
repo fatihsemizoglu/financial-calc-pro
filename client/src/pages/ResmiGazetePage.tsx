@@ -11,8 +11,6 @@ interface Decision {
   type: 'pdf' | 'html';
 }
 
-const BASE_URL = 'https://resmigazete.gov.tr';
-
 function formatDate(date: Date): string {
   const months = [
     'Ocak',
@@ -74,7 +72,7 @@ export default function ResmiGazetePage() {
       const results: Decision[] = Array.isArray(data.decisions) ? data.decisions : [];
 
       setDecisions(results);
-    } catch (err) {
+    } catch {
       setError('Veriler yüklenemedi. Lütfen daha sonra tekrar deneyin.');
       setDecisions([]);
     } finally {

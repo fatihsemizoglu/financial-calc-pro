@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Calendar, Clock, FileText, Search, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import type { BlogPostData } from '@/lib/api';
 

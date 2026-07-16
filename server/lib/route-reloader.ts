@@ -101,7 +101,7 @@ export class RouteReloader extends EventEmitter {
         .replace(/\\\*/g, '*')
         .replace(/\\\(.*?\\\)/g, '(param)')
         .replace(/\\\[.*?\\\]/g, '[range]');
-    } catch (error) {
+    } catch {
       return '(complex-regexp)';
     }
   }

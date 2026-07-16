@@ -66,7 +66,7 @@ export function SettingsSiteEnhanced() {
         title: 'Site ayarları kaydedildi',
         description: 'Tüm değişiklikler başarıyla kaydedildi.',
       });
-    } catch (error) {
+    } catch {
       toast({
         title: 'Kaydetme hatası',
         description: 'Ayarlar kaydedilirken bir hata oluştu.',
@@ -241,7 +241,7 @@ export function SettingsSiteEnhanced() {
                             } else {
                               throw new Error('Yükleme başarısız');
                             }
-                          } catch (error) {
+                          } catch {
                             toast({
                               title: 'Hata',
                               description: 'Logo yüklenirken hata oluştu.',
@@ -319,7 +319,7 @@ export function SettingsSiteEnhanced() {
                             } else {
                               throw new Error('Yükleme başarısız');
                             }
-                          } catch (error) {
+                          } catch {
                             toast({
                               title: 'Hata',
                               description: 'Favicon yüklenirken hata oluştu.',

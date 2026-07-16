@@ -1,13 +1,12 @@
 import { useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, TrendingUp, ArrowRight, Sparkles, Clock } from 'lucide-react';
+import { BookOpen, TrendingUp, ArrowRight, Clock } from 'lucide-react';
 import { SEO, Breadcrumb } from '@/components/EnhancedSEO';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Link } from 'wouter';
 import { useBlogPosts, useCategories } from '@/lib/apiQueries';
-import { BlogGrid, BlogSidebar } from './blog/index';
+import { BlogGrid } from './blog/index';
 import { AdvancedSearch } from '@/components/Search';
 
 export default function Blog() {
@@ -16,8 +15,6 @@ export default function Blog() {
 
   const { data: blogs, isLoading } = useBlogPosts();
   const { data: categories } = useCategories();
-
-  const featuredBlog = blogs?.find((blog) => blog.featured && blog.published);
 
   const categoriesList = useMemo(
     () => [

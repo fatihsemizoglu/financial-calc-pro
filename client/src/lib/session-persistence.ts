@@ -239,7 +239,7 @@ export class SessionManager {
 
         localStorage.setItem(STORAGE_KEYS.SESSION_DATA, encrypted);
       }
-    } catch (error) {
+    } catch {
       // Silently fail - not critical
     }
   }
@@ -262,7 +262,7 @@ export class SessionManager {
       if (typeof sessionStorage !== 'undefined') {
         sessionStorage.clear();
       }
-    } catch (error) {
+    } catch {
       // Silent fail for clear auth
     }
   }

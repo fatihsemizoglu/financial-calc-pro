@@ -101,7 +101,7 @@ export function registerMediaRoutes(app: Express) {
       try {
         const mediaList = await storage.getAllMedia();
         return res.json(mediaList);
-      } catch (error) {
+      } catch {
         return res.status(500).json(errorResponse('MEDIA_FETCH_FAILED', 'Failed to fetch media'));
       }
     }),
@@ -151,7 +151,7 @@ export function registerMediaRoutes(app: Express) {
         } else {
           return res.status(404).json(errorResponse('NOT_FOUND', 'Media not found'));
         }
-      } catch (error) {
+      } catch {
         return res.status(500).json(errorResponse('MEDIA_DELETE_FAILED', 'Failed to delete media'));
       }
     }),
@@ -169,7 +169,7 @@ export function registerMediaRoutes(app: Express) {
       try {
         const mediaList = await storage.getAllMedia();
         return res.json(mediaList);
-      } catch (error) {
+      } catch {
         return res.status(500).json(errorResponse('MEDIA_FETCH_FAILED', 'Failed to fetch media'));
       }
     }),
@@ -212,7 +212,7 @@ export function registerMediaRoutes(app: Express) {
           return res.status(404).json(errorResponse('NOT_FOUND', 'Media not found'));
         }
         return res.json({ success: true });
-      } catch (error) {
+      } catch {
         return res.status(500).json(errorResponse('MEDIA_DELETE_FAILED', 'Failed to delete media'));
       }
     }),

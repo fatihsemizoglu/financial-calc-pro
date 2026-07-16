@@ -111,8 +111,6 @@ export function NewsletterSubscribers() {
     setCurrentPage(1);
   };
 
-  const activeCount = subscribers?.filter((s) => s.active && !s.unsubscribed_at).length || 0;
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}

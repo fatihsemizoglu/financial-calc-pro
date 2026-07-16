@@ -217,7 +217,7 @@ export function registerSitemapRoutes(app: any, storage: any) {
       res.header('Content-Type', 'application/xml');
       res.header('Cache-Control', 'public, max-age=3600'); // 1 saat cache
       res.send(xml);
-    } catch (error) {
+    } catch {
       res.status(500).send('Sitemap generation error');
     }
   });
@@ -229,7 +229,7 @@ export function registerSitemapRoutes(app: any, storage: any) {
       res.header('Content-Type', 'application/xml');
       res.header('Cache-Control', 'public, max-age=3600');
       res.send(xml);
-    } catch (error) {
+    } catch {
       res.status(500).send('Main sitemap generation error');
     }
   });
@@ -241,7 +241,7 @@ export function registerSitemapRoutes(app: any, storage: any) {
       res.header('Content-Type', 'application/xml');
       res.header('Cache-Control', 'public, max-age=3600');
       res.send(xml);
-    } catch (error) {
+    } catch {
       res.status(500).send('Blog sitemap generation error');
     }
   });
@@ -253,7 +253,7 @@ export function registerSitemapRoutes(app: any, storage: any) {
       res.header('Content-Type', 'application/xml');
       res.header('Cache-Control', 'public, max-age=3600');
       res.send(xml);
-    } catch (error) {
+    } catch {
       res.status(500).send('Calculations sitemap generation error');
     }
   });
@@ -265,7 +265,7 @@ export function registerSitemapRoutes(app: any, storage: any) {
       res.header('Content-Type', 'application/rss+xml');
       res.header('Cache-Control', 'public, max-age=3600');
       res.send(rss);
-    } catch (error) {
+    } catch {
       res.status(500).send('RSS feed generation error');
     }
   });

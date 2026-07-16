@@ -64,7 +64,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort();
-        } catch (e) {
+        } catch {
           // Ignore abort errors
         }
       }
@@ -230,7 +230,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
-      } catch (e) {
+      } catch {
         // Ignore stop errors
       }
     }

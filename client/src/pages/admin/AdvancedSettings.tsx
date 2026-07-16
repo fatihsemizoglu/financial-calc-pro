@@ -28,7 +28,7 @@ export default function AdvancedSettings() {
         title: 'Ayarlar kaydedildi',
         description: 'Tüm değişiklikler başarıyla kaydedildi.',
       });
-    } catch (error) {
+    } catch {
       toast({
         title: 'Kaydetme hatası',
         description: 'Ayarlar kaydedilirken bir hata oluştu.',

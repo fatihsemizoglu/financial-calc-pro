@@ -3,7 +3,7 @@ import { apiRequest, queryClient } from '@/lib/queryClient';
 import { queryKeys } from '@/lib/queryKeys';
 import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
-import { Calendar, Send, AlertTriangle, RefreshCw, CalendarDays } from 'lucide-react';
+import { Calendar, Send, AlertTriangle, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

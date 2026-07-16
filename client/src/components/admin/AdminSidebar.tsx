@@ -19,7 +19,6 @@ import {
   KeyRound,
   Activity,
   Newspaper,
-  TrendingUp,
   HeartPulse,
   Bell,
   Trash2,

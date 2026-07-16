@@ -195,6 +195,7 @@ export default function TCMBKurlarPage() {
 
   const resolvedDateStr = data?.resolvedDate ?? dateStr;
   const requestedDateStr = data?.requestedDate ?? dateStr;
+  const bulletinNo = data?.bulletinNo?.trim() || '-';
 
   const filteredRates = data?.rates.filter((rate) => {
     if (!search.trim()) return true;
@@ -326,10 +327,13 @@ export default function TCMBKurlarPage() {
                   <div className="flex items-center gap-3">
                     <Calendar className="h-5 w-5 opacity-80" />
                     <div>
-                      <p className="font-semibold">{formatDisplayDate(dateStr)}</p>
-                      <p className="text-blue-100 text-sm">
-                        TCMB Bülten No: {rates?.[0] ? '2026/127' : '-'}
-                      </p>
+                      <p className="font-semibold">{formatDisplayDate(resolvedDateStr)}</p>
+                      <p className="text-blue-100 text-sm">TCMB Bülten No: {bulletinNo}</p>
+                      {requestedDateStr !== resolvedDateStr && (
+                        <p className="text-blue-100 text-xs mt-1">
+                          Seçilen tarih için veri bulunamadı; en yakın iş günü gösteriliyor.
+                        </p>
+                      )}
                     </div>
                   </div>
                   {filteredRates && filteredRates.length > 0 && (

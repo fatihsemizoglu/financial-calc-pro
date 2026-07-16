@@ -267,7 +267,7 @@ export function useGarbageCollection(intervalMs: number = 60000) {
         try {
           (window as any).gc();
           logger.debug('🧹 Manual garbage collection triggered');
-        } catch (error) {
+        } catch {
           // Garbage collection not available or failed
         }
       }

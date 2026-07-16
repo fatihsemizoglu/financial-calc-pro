@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
 import {
   Activity,
   Server,
@@ -7,7 +6,6 @@ import {
   MemoryStick,
   Timer,
   CheckCircle,
-  AlertTriangle,
   XCircle,
   BarChart3,
   Zap,
@@ -117,12 +115,6 @@ export default function SystemHealth() {
     queryKey: ['/api/admin/cache/stats'],
     refetchInterval: 30000,
   });
-
-  const statusIcon = (status: string) => {
-    if (status === 'healthy') return <CheckCircle className="h-5 w-5 text-emerald-500" />;
-    if (status === 'degraded') return <AlertTriangle className="h-5 w-5 text-amber-500" />;
-    return <XCircle className="h-5 w-5 text-red-500" />;
-  };
 
   const formatUptime = (seconds: number) => {
     const d = Math.floor(seconds / 86400);
@@ -297,7 +289,7 @@ export default function SystemHealth() {
                       {Object.entries(health.stats.endpoints)
                         .sort(([, a], [, b]) => b.count - a.count)
                         .slice(0, 20)
-                        .map(([path, data], idx) => (
+                        .map(([path, data]) => (
                           <tr key={path} className="hover:bg-slate-50 transition-colors">
                             <td className="py-2">
                               <span className="text-sm font-mono text-slate-700">{path}</span>

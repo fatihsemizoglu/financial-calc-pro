@@ -5,7 +5,6 @@ import {
   X,
   ArrowRight,
   Clock,
-  Sparkles,
   Calculator,
   TrendingUp,
   Command,

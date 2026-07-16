@@ -1,6 +1,5 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { Server } from 'http';
-// @ts-expect-error - cookie module lacks bundled types
 import cookie from 'cookie';
 import { verifyAccessToken } from './auth.js';
 import { nanoid } from 'nanoid';
@@ -525,7 +524,7 @@ export class WebSocketServerManager {
     this.connections.forEach((connection) => {
       try {
         connection.ws.close(1001, 'Server shutting down');
-      } catch (error) {
+      } catch {
         // Ignore close errors
       }
     });

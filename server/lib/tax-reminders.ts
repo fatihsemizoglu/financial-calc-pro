@@ -180,20 +180,6 @@ export const TAX_CALENDAR = [
   },
 ];
 
-// ── Reminder Types ─────────────────────────────────────────────────────────────
-interface TaxReminder {
-  id: string;
-  email: string;
-  tax_type: string;
-  display_name: string;
-  days_until_deadline: number;
-  deadline_label: string;
-  link?: string | null;
-  sent_at?: string | null;
-  status?: 'pending' | 'sent' | 'failed';
-  created_at?: string;
-}
-
 interface ReminderResult {
   sent: number;
   skipped: number;

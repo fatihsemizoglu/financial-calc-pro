@@ -48,7 +48,7 @@ export async function getRedis(): Promise<Redis | null> {
     await redis.connect();
     logger.info('[RedisQueue] Connected');
     return redis;
-  } catch (err) {
+  } catch {
     logger.warn('[RedisQueue] Not available, falling back to Supabase queue');
     return null;
   }

@@ -117,7 +117,6 @@ export function CategoryCalculatorList({
   calculations,
   isLoading,
   categoryName,
-  color,
 }: CategoryCalculatorListProps) {
   const styles = (CATEGORY_STYLES[categoryName] || CATEGORY_STYLES.default)!;
 

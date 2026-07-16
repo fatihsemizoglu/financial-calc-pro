@@ -277,7 +277,7 @@ export default function CalculationDetail() {
           description: 'Sonuçlar aşağıda gösterilmektedir.',
         });
       }
-    } catch (error) {
+    } catch {
       if (!isAuto) {
         toast({
           title: 'Hesaplama Hatası',

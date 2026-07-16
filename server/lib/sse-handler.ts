@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import { nanoid } from 'nanoid';
-// @ts-expect-error - cookie module lacks bundled types
 import cookie from 'cookie';
 import { verifyAccessToken } from './auth.js';
 
@@ -193,7 +192,7 @@ export class SSEHandler {
     if (connection) {
       try {
         connection.response.end();
-      } catch (error) {
+      } catch {
         // Ignore end errors
       }
       this.handleDisconnection(connectionId);

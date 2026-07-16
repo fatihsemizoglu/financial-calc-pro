@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Sparkles, Calendar } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { Calculation } from '@shared/schema';

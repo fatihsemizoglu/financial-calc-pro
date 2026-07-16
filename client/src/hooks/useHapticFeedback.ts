@@ -4,7 +4,7 @@
  * Supports vibration API with fallback handling
  */
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback } from 'react';
 
 // Haptic patterns for different feedback types
 const HAPTIC_PATTERNS = {

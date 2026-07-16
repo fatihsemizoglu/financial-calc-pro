@@ -8,6 +8,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import webpush from 'web-push';
 import { XMLParser } from 'fast-xml-parser';
+import { JSDOM } from 'jsdom';
 import {
   BEYANNAMELER,
   getOccurrencesInYear,
@@ -3776,16 +3777,35 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
         const gazeteUrl = `https://resmigazete.gov.tr/eskiler/${year}/${month}/${dateStr}.htm`;
 
-        const response = await fetch(gazeteUrl, {
-          headers: {
-            'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-            'Accept-Language': 'tr-TR,tr;q=0.9',
-          },
-        });
+        let response;
+        try {
+          response = await fetch(gazeteUrl, {
+            headers: {
+              'User-Agent':
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+              Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+              'Accept-Language': 'tr-TR,tr;q=0.9',
+              Referer: 'https://resmigazete.gov.tr/',
+              'Cache-Control': 'no-cache',
+            },
+          });
+        } catch (fetchError: any) {
+          console.error('Resmi Gazete fetch failed:', {
+            gazeteUrl,
+            error: fetchError?.message ?? fetchError,
+          });
+          return res.status(500).json({
+            error: 'Veriler alınamadı',
+            message: 'Resmi Gazete fetch failed',
+            details: String(fetchError?.message ?? fetchError),
+          });
+        }
 
         if (!response.ok) {
+          console.error('Resmi Gazete non-ok response:', {
+            gazeteUrl,
+            status: response.status,
+          });
           return res.json({
             decisions: [],
             date: targetDate,
@@ -3794,72 +3814,41 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         }
 
         const htmlText = await response.text();
-        const parsed = xmlParser.parse(htmlText);
+        const dom = new JSDOM(htmlText, { contentType: 'text/html' });
+        const document = dom.window.document;
 
         const decisions: any[] = [];
         const seenUrls = new Set<string>();
 
-        const extractLinks = (element: any): void => {
-          if (!element) return;
+        const links = document.querySelectorAll('a[href]');
+        links.forEach((link) => {
+          const href = link.getAttribute('href')?.trim() || '';
+          let text = link.textContent?.trim() || '';
 
-          if (element.a) {
-            const links = Array.isArray(element.a) ? element.a : [element.a];
-            links.forEach((link: any) => {
-              if (!link) return;
-              const attrs = link['@_href'];
-              const href = typeof attrs === 'string' ? attrs : attrs?.['@_href'] || '';
-              let text = '';
+          if (
+            href &&
+            text &&
+            text.length > 15 &&
+            (href.toLowerCase().includes('.htm') || href.toLowerCase().includes('.pdf'))
+          ) {
+            const fullUrl = href.startsWith('http') ? href : `https://resmigazete.gov.tr${href}`;
+            const isPdf = href.toLowerCase().includes('.pdf');
+            const cleanTitle = text.replace(/\s+/g, ' ').trim();
 
-              if (typeof link === 'object') {
-                if (link._) text = String(link._);
-                else if (link['#text']) text = String(link['#text']);
-                else if (typeof link === 'string') text = link;
-              } else {
-                text = String(link);
-              }
-
-              text = text.trim();
-
-              if (
-                href &&
-                text &&
-                text.length > 10 &&
-                (href.includes('.htm') || href.includes('.pdf'))
-              ) {
-                const fullUrl = href.startsWith('http')
-                  ? href
-                  : `https://resmigazete.gov.tr${href}`;
-                const isPdf = href.toLowerCase().includes('.pdf');
-                const cleanTitle = text.replace(/\s+/g, ' ').trim();
-
-                if (
-                  !seenUrls.has(fullUrl) &&
-                  !cleanTitle.includes('javascript') &&
-                  cleanTitle.length > 15
-                ) {
-                  seenUrls.add(fullUrl);
-                  decisions.push({
-                    title: cleanTitle,
-                    url: fullUrl,
-                    type: isPdf ? 'pdf' : 'html',
-                  });
-                }
-              }
-            });
-          }
-
-          for (const key of Object.keys(element)) {
-            if (key === '@_href' || key === '@_class') continue;
-            const child = element[key];
-            if (child && typeof child === 'object') {
-              extractLinks(child);
+            if (
+              !seenUrls.has(fullUrl) &&
+              !cleanTitle.toLowerCase().includes('javascript') &&
+              !cleanTitle.toLowerCase().includes('undefined')
+            ) {
+              seenUrls.add(fullUrl);
+              decisions.push({
+                title: cleanTitle,
+                url: fullUrl,
+                type: isPdf ? 'pdf' : 'html',
+              });
             }
           }
-        };
-
-        if (parsed?.html?.body) {
-          extractLinks(parsed.html.body);
-        }
+        });
 
         const filteredDecisions = decisions.filter(
           (d) =>

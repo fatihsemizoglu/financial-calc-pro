@@ -180,6 +180,15 @@ export function AdvancedSearch({
       .slice(0, maxResults);
   }, [query, calculations, blogs, maxResults]);
 
+  // Split results by type for categorized display
+  const calculationResults = useMemo(() => {
+    return searchResults.filter((r) => r.type === 'calculation');
+  }, [searchResults]);
+
+  const blogResults = useMemo(() => {
+    return searchResults.filter((r) => r.type === 'blog');
+  }, [searchResults]);
+
   // Handle result selection
   const handleResultSelect = useCallback(
     (result: SearchResult) => {
@@ -458,75 +467,137 @@ export function AdvancedSearch({
             {/* Search Results */}
             {!isLoading && query.length > 0 && searchResults.length > 0 && (
               <div className="p-3">
-                <div className="flex items-center gap-2 mb-3 px-2">
-                  <Sparkles className="h-4 w-4 text-blue-500" />
-                  <span className="text-xs font-semibold text-blue-600">
-                    Sonuçlar ({searchResults.length})
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  {searchResults.map((result, idx) => (
-                    <motion.button
-                      key={`${result.type}-${result.id}`}
-                      custom={idx}
-                      variants={resultItemVariants}
-                      initial="hidden"
-                      animate="visible"
-                      className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${
-                        focusedIndex === idx ? 'bg-blue-100 shadow-sm' : 'hover:bg-blue-50'
-                      }`}
-                      onClick={() => handleResultSelect(result)}
-                      onMouseEnter={() => setFocusedIndex(idx)}
-                    >
-                      {/* Icon */}
-                      <div
-                        className={`p-2 rounded-lg ${
-                          focusedIndex === idx
-                            ? 'bg-blue-500 text-white'
-                            : result.type === 'calculation'
-                              ? 'bg-blue-100 text-blue-600'
-                              : 'bg-cyan-100 text-cyan-600'
-                        }`}
-                      >
-                        {result.type === 'calculation' ? (
-                          <Calculator className="h-4 w-4" />
-                        ) : (
-                          <FileText className="h-4 w-4" />
-                        )}
-                      </div>
-
-                      {/* Content */}
-                      <div className="flex-1 text-left min-w-0">
-                        <p
-                          className={`font-medium text-sm truncate ${
-                            focusedIndex === idx ? 'text-blue-700' : 'text-slate-700'
-                          }`}
-                        >
-                          {result.title}
-                        </p>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-xs text-slate-500">{result.category}</span>
-                          <span
-                            className={`text-xs px-2 py-0.5 rounded-full ${
-                              result.type === 'calculation'
-                                ? 'bg-blue-100 text-blue-600'
-                                : 'bg-cyan-100 text-cyan-600'
+                {/* Calculations section */}
+                {calculationResults.length > 0 && (
+                  <div className="mb-2">
+                    <div className="flex items-center gap-2 mb-1.5 px-2">
+                      <Calculator className="h-4 w-4 text-blue-500" />
+                      <span className="text-xs font-semibold text-blue-600">
+                        Hesaplamalar ({calculationResults.length})
+                      </span>
+                    </div>
+                    <div className="space-y-1">
+                      {calculationResults.map((result, idx) => {
+                        const globalIdx = searchResults.indexOf(result);
+                        return (
+                          <motion.button
+                            key={`${result.type}-${result.id}`}
+                            custom={idx}
+                            variants={resultItemVariants}
+                            initial="hidden"
+                            animate="visible"
+                            className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${
+                              focusedIndex === globalIdx
+                                ? 'bg-blue-100 shadow-sm'
+                                : 'hover:bg-blue-50'
                             }`}
+                            onClick={() => handleResultSelect(result)}
+                            onMouseEnter={() => setFocusedIndex(globalIdx)}
                           >
-                            {result.type === 'calculation' ? 'Hesaplama' : 'Blog'}
-                          </span>
-                        </div>
-                      </div>
+                            <div
+                              className={`p-2 rounded-lg ${
+                                focusedIndex === globalIdx
+                                  ? 'bg-blue-500 text-white'
+                                  : 'bg-blue-100 text-blue-600'
+                              }`}
+                            >
+                              <Calculator className="h-4 w-4" />
+                            </div>
+                            <div className="flex-1 text-left min-w-0">
+                              <p
+                                className={`font-medium text-sm truncate ${
+                                  focusedIndex === globalIdx ? 'text-blue-700' : 'text-slate-700'
+                                }`}
+                              >
+                                {result.title}
+                              </p>
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <span className="text-xs text-slate-500">{result.category}</span>
+                                <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-600">
+                                  Hesaplama
+                                </span>
+                              </div>
+                            </div>
+                            {focusedIndex === globalIdx && (
+                              <motion.div
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                              >
+                                <ArrowRight className="h-4 w-4 text-blue-500" />
+                              </motion.div>
+                            )}
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
-                      {/* Arrow */}
-                      {focusedIndex === idx && (
-                        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
-                          <ArrowRight className="h-4 w-4 text-blue-500" />
-                        </motion.div>
-                      )}
-                    </motion.button>
-                  ))}
-                </div>
+                {/* Blog section */}
+                {blogResults.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 mb-1.5 px-2">
+                      <FileText className="h-4 w-4 text-cyan-500" />
+                      <span className="text-xs font-semibold text-cyan-600">
+                        Blog ({blogResults.length})
+                      </span>
+                    </div>
+                    <div className="space-y-1">
+                      {blogResults.map((result, idx) => {
+                        const globalIdx = searchResults.indexOf(result);
+                        return (
+                          <motion.button
+                            key={`${result.type}-${result.id}`}
+                            custom={idx}
+                            variants={resultItemVariants}
+                            initial="hidden"
+                            animate="visible"
+                            className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${
+                              focusedIndex === globalIdx
+                                ? 'bg-cyan-100 shadow-sm'
+                                : 'hover:bg-cyan-50'
+                            }`}
+                            onClick={() => handleResultSelect(result)}
+                            onMouseEnter={() => setFocusedIndex(globalIdx)}
+                          >
+                            <div
+                              className={`p-2 rounded-lg ${
+                                focusedIndex === globalIdx
+                                  ? 'bg-cyan-500 text-white'
+                                  : 'bg-cyan-100 text-cyan-600'
+                              }`}
+                            >
+                              <FileText className="h-4 w-4" />
+                            </div>
+                            <div className="flex-1 text-left min-w-0">
+                              <p
+                                className={`font-medium text-sm truncate ${
+                                  focusedIndex === globalIdx ? 'text-cyan-700' : 'text-slate-700'
+                                }`}
+                              >
+                                {result.title}
+                              </p>
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <span className="text-xs text-slate-500">{result.category}</span>
+                                <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-600">
+                                  Blog
+                                </span>
+                              </div>
+                            </div>
+                            {focusedIndex === globalIdx && (
+                              <motion.div
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                              >
+                                <ArrowRight className="h-4 w-4 text-cyan-500" />
+                              </motion.div>
+                            )}
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

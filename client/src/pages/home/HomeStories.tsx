@@ -97,25 +97,25 @@ function InstagramStoryTray({
   };
 
   return (
-    <section className="border-b border-slate-200/60 dark:border-slate-800/60 bg-white/60 dark:bg-slate-900/60 backdrop-blur-sm">
+    <section className="border-b border-white/10 bg-white/5 backdrop-blur-sm">
       <div className="container mx-auto px-4 sm:px-6 lg:px-10">
         <div className="relative py-4">
           {canLeft && (
             <button
               onClick={() => scroll('left')}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-white shadow-md border border-slate-200 hover:bg-slate-50 transition"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-slate-800/80 shadow-md border border-white/15 hover:bg-slate-700/80 transition"
               aria-label="Sola kaydır"
             >
-              <ChevronLeft className="h-4 w-4 text-slate-700" />
+              <ChevronLeft className="h-4 w-4 text-slate-200" />
             </button>
           )}
           {canRight && (
             <button
               onClick={() => scroll('right')}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-white shadow-md border border-slate-200 hover:bg-slate-50 transition"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-slate-800/80 shadow-md border border-white/15 hover:bg-slate-700/80 transition"
               aria-label="Sağa kaydır"
             >
-              <ChevronRight className="h-4 w-4 text-slate-700" />
+              <ChevronRight className="h-4 w-4 text-slate-200" />
             </button>
           )}
 
@@ -132,8 +132,8 @@ function InstagramStoryTray({
                 aria-label={`Hikaye: ${story.title}`}
               >
                 <div className="p-[2.5px] rounded-full bg-gradient-to-tr from-rose-500 via-pink-500 to-fuchsia-500 group-hover:scale-105 transition-transform">
-                  <div className="p-[2px] rounded-full bg-white dark:bg-slate-900">
-                    <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden bg-slate-100">
+                  <div className="p-[2px] rounded-full bg-slate-900">
+                    <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden bg-slate-800">
                       <img
                         src={story.imageUrl}
                         alt={story.title}
@@ -143,7 +143,7 @@ function InstagramStoryTray({
                     </div>
                   </div>
                 </div>
-                <span className="text-[11px] sm:text-xs font-medium text-slate-700 dark:text-slate-200 max-w-[70px] truncate group-hover:text-rose-600 transition-colors">
+                <span className="text-[11px] sm:text-xs font-medium text-slate-300 max-w-[70px] truncate group-hover:text-rose-400 transition-colors">
                   {story.title}
                 </span>
               </button>

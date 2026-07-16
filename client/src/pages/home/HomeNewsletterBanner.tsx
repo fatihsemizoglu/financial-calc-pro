@@ -14,7 +14,16 @@ import {
   CalendarDays,
   Sparkles,
   PartyPopper,
+  Newspaper,
+  Shield,
 } from 'lucide-react';
+
+const PERKS = [
+  { icon: Newspaper, label: 'Günlük mevzuat özeti', desc: 'Yasalar ve tebliğler' },
+  { icon: CalendarDays, label: 'Vergi takvimi hatırlatması', desc: 'Önemli tarihler' },
+  { icon: Calculator, label: 'Yeni hesaplama araçları', desc: 'İlk siz haberdar olun' },
+  { icon: Shield, label: 'KVKK uyumlu & istediğinde çıkış', desc: 'Veriler korunur' },
+];
 
 export function HomeNewsletterBanner() {
   const [email, setEmail] = useState('');
@@ -204,24 +213,20 @@ export function HomeNewsletterBanner() {
   }
 
   return (
-    <div className="w-full h-full rounded-2xl overflow-hidden shadow-xl shadow-blue-500/10 border border-blue-100/50">
-      {/* Gradient Header */}
-      <div className="bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 px-8 py-6">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg">
-            <Mail className="w-7 h-7 text-white" />
-          </div>
-          <div>
-            <h3 className="text-xl font-bold text-white">Günlük Mevzuat Bülteni</h3>
-            <p className="text-blue-100 text-sm mt-0.5">
-              Türkiye'nin en güncel finans ve vergi bilgileri
-            </p>
-          </div>
+    <div className="w-full h-full rounded-2xl overflow-hidden shadow-xl shadow-blue-500/10 border border-blue-100/50 flex flex-col">
+      {/* Gradient Header — centered */}
+      <div className="bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 px-6 py-6 text-center">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm shadow-lg">
+          <Mail className="h-7 w-7 text-white" />
         </div>
+        <h3 className="text-xl font-bold text-white">Günlük Mevzuat Bülteni</h3>
+        <p className="text-blue-100 text-sm mt-1 max-w-xs mx-auto leading-relaxed">
+          Türkiye'nin en güncel finans ve vergi bilgileri, her sabah e-postanızda
+        </p>
       </div>
 
-      {/* Form Area */}
-      <div className="bg-white px-8 py-6">
+      {/* Form + perks — fills remaining height, centered */}
+      <div className="flex-1 flex flex-col bg-white px-6 py-5">
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1 relative">
             <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -232,13 +237,13 @@ export function HomeNewsletterBanner() {
               placeholder="E-posta adresinizi yazın..."
               required
               disabled={status === 'loading'}
-              className="w-full pl-12 pr-4 py-4 rounded-xl bg-gray-50 border-2 border-gray-100 text-gray-800 text-base placeholder:text-gray-400 focus:outline-none focus:border-blue-400 focus:bg-white transition-all duration-200 disabled:bg-gray-100 disabled:text-gray-500"
+              className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-gray-50 border-2 border-gray-100 text-gray-800 text-base placeholder:text-gray-400 focus:outline-none focus:border-blue-400 focus:bg-white transition-all duration-200 disabled:bg-gray-100 disabled:text-gray-500"
             />
           </div>
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-semibold text-base whitespace-nowrap transition-all duration-200 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/40 flex items-center justify-center gap-2"
+            className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-semibold text-base whitespace-nowrap transition-all duration-200 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/40 flex items-center justify-center gap-2"
           >
             {status === 'loading' ? (
               <>
@@ -255,12 +260,33 @@ export function HomeNewsletterBanner() {
         </form>
 
         {status === 'error' && (
-          <p className="mt-3 text-sm text-red-600 text-center">
+          <p className="mt-2.5 text-sm text-red-600 text-center">
             Bir hata oluştu. Lütfen tekrar deneyin.
           </p>
         )}
 
-        <div className="flex flex-wrap items-center justify-center gap-4 mt-5 pt-5 border-t border-gray-100">
+        {/* What you get — fills the space, content-relevant */}
+        <div className="flex-1 mt-4 grid grid-cols-2 gap-2.5 content-center">
+          {PERKS.map(({ icon: Icon, label, desc }) => (
+            <div
+              key={label}
+              className="flex items-start gap-2.5 rounded-xl border border-gray-100 bg-gray-50/60 px-3 py-2.5"
+            >
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+                <Icon className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[12px] font-semibold leading-tight text-gray-800">
+                  {label}
+                </span>
+                <span className="block text-[10.5px] leading-tight text-gray-400">{desc}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Trust badges at the very bottom */}
+        <div className="flex flex-wrap items-center justify-center gap-4 mt-4 pt-4 border-t border-gray-100">
           <div className="flex items-center gap-1.5 text-xs text-gray-500">
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
             <span>Ücretsiz</span>

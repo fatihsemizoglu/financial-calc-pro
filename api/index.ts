@@ -8,7 +8,6 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import webpush from 'web-push';
 import { XMLParser } from 'fast-xml-parser';
-import { JSDOM } from 'jsdom';
 import * as https from 'node:https';
 import {
   BEYANNAMELER,
@@ -60,6 +59,33 @@ const RESMI_GAZETE_HOSTS = ['https://resmigazete.gov.tr', 'https://www.resmigaze
 
 function createResmiGazeteAgent(): https.Agent {
   return new https.Agent({ family: 4, keepAlive: true, maxSockets: 5 });
+}
+
+function stripHtmlTags(input: string): string {
+  return input
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractLinksFromHtml(htmlText: string, baseUrl: string) {
+  const anchors: Array<{ href: string; text: string }> = [];
+  const anchorRegex =
+    /<a\s+[^>]*href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/gi;
+  let match: RegExpExecArray | null = null;
+
+  while ((match = anchorRegex.exec(htmlText))) {
+    const href = match[1] || match[2] || match[3] || '';
+    const rawText = match[4] || '';
+    const cleanedText = stripHtmlTags(rawText).trim();
+
+    if (!href || !cleanedText) continue;
+    anchors.push({ href, text: cleanedText });
+  }
+
+  return anchors;
 }
 
 async function fetchResmiGazeteHtml(path: string, headers: Record<string, string>) {
@@ -3868,37 +3894,39 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           });
         }
 
-        const dom = new JSDOM(htmlText, { contentType: 'text/html' });
-        const document = dom.window.document;
-
         const decisions: any[] = [];
         const seenUrls = new Set<string>();
 
-        const links = document.querySelectorAll('a[href]');
-        links.forEach((link) => {
-          const href = link.getAttribute('href')?.trim() || '';
-          let text = link.textContent?.trim() || '';
+        const anchors = extractLinksFromHtml(htmlText, sourceUrl || 'https://resmigazete.gov.tr/');
+        anchors.forEach(({ href, text }) => {
+          const normalizedHref = href.trim();
+          const normalizedText = text.trim().replace(/\s+/g, ' ');
 
           if (
-            href &&
-            text &&
-            text.length > 15 &&
-            (href.toLowerCase().includes('.htm') || href.toLowerCase().includes('.pdf'))
+            normalizedHref &&
+            normalizedText.length > 15 &&
+            (normalizedHref.toLowerCase().includes('.htm') ||
+              normalizedHref.toLowerCase().includes('.pdf'))
           ) {
-            const fullUrl = href.startsWith('http')
-              ? href
-              : new URL(href, 'https://resmigazete.gov.tr/').href;
-            const isPdf = href.toLowerCase().includes('.pdf');
-            const cleanTitle = text.replace(/\s+/g, ' ').trim();
+            let fullUrl: string;
+            try {
+              fullUrl = normalizedHref.startsWith('http')
+                ? normalizedHref
+                : new URL(normalizedHref, sourceUrl || 'https://resmigazete.gov.tr/').href;
+            } catch {
+              fullUrl = normalizedHref;
+            }
+
+            const isPdf = normalizedHref.toLowerCase().includes('.pdf');
 
             if (
               !seenUrls.has(fullUrl) &&
-              !cleanTitle.toLowerCase().includes('javascript') &&
-              !cleanTitle.toLowerCase().includes('undefined')
+              !normalizedText.toLowerCase().includes('javascript') &&
+              !normalizedText.toLowerCase().includes('undefined')
             ) {
               seenUrls.add(fullUrl);
               decisions.push({
-                title: cleanTitle,
+                title: normalizedText,
                 url: fullUrl,
                 type: isPdf ? 'pdf' : 'html',
               });

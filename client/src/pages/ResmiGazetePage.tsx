@@ -66,38 +66,12 @@ export default function ResmiGazetePage() {
     setError(null);
 
     try {
-      const response = await fetch(`/api/resmi-gazete/${y}/${m}/${day}`);
+      const response = await fetch(`/api/resmi-gazete?date=${y}-${m}-${day}`);
       if (!response.ok) {
         throw new Error('Veriler yüklenemedi');
       }
       const data = await response.json();
-      const html = data.html;
-
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, 'text/html');
-      const links = doc.querySelectorAll('a[href]');
-      const seen = new Set<string>();
-      const results: Decision[] = [];
-
-      links.forEach((a) => {
-        const href = a.getAttribute('href') || '';
-        const text = a.textContent?.trim() || '';
-
-        if (
-          (href.includes('.htm') || href.includes('.pdf')) &&
-          text.length > 15 &&
-          !text.toLowerCase().includes('javascript') &&
-          !seen.has(href)
-        ) {
-          seen.add(href);
-          const fullUrl = href.startsWith('http') ? href : BASE_URL + href;
-          results.push({
-            title: text.replace(/\s+/g, ' ').trim(),
-            url: fullUrl,
-            type: href.toLowerCase().includes('.pdf') ? 'pdf' : 'html',
-          });
-        }
-      });
+      const results: Decision[] = Array.isArray(data.decisions) ? data.decisions : [];
 
       setDecisions(results);
     } catch (err) {

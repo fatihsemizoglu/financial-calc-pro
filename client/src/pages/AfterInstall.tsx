@@ -34,25 +34,24 @@ function ParticleCanvas() {
     resize();
     globalThis.addEventListener('resize', resize);
 
-    const count = Math.min(60, Math.floor((canvas.offsetWidth * canvas.offsetHeight) / 20000));
-    const particles: {
+    const count = Math.min(45, Math.floor((canvas.offsetWidth * canvas.offsetHeight) / 42000));
+    const nodes: {
       x: number;
       y: number;
       vx: number;
       vy: number;
       size: number;
-      opacity: number;
-      hue: number;
+      alpha: number;
     }[] = [];
+
     for (let k = 0; k < count; k++) {
-      particles.push({
+      nodes.push({
         x: Math.random() * canvas.offsetWidth,
         y: Math.random() * canvas.offsetHeight,
-        vx: (Math.random() - 0.5) * 0.6,
-        vy: (Math.random() - 0.5) * 0.6,
-        size: Math.random() * 3 + 1,
-        opacity: Math.random() * 0.5 + 0.1,
-        hue: Math.random() * 60 + 200,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        size: Math.random() * 2.2 + 1,
+        alpha: Math.random() * 0.4 + 0.2,
       });
     }
 
@@ -62,37 +61,46 @@ function ParticleCanvas() {
       const w = canvas.offsetWidth;
       const h = canvas.offsetHeight;
       ctx.clearRect(0, 0, w, h);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0) p.x = w;
-        if (p.x > w) p.x = 0;
-        if (p.y < 0) p.y = h;
-        if (p.y > h) p.y = 0;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = 'hsla(' + p.hue + ',80%,65%,' + p.opacity + ')';
-        ctx.fill();
+      ctx.fillStyle = '#031627';
+      ctx.fillRect(0, 0, w, h);
+
+      for (const node of nodes) {
+        node.x += node.vx;
+        node.y += node.vy;
+        if (node.x < 0) node.x = w;
+        if (node.x > w) node.x = 0;
+        if (node.y < 0) node.y = h;
+        if (node.y > h) node.y = 0;
       }
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const pi = particles[i]!;
-          const pj = particles[j]!;
-          const dx = pi.x - pj.x;
-          const dy = pi.y - pj.y;
+
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i]!;
+          const b = nodes[j]!;
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120) {
+          if (dist < 140) {
             ctx.beginPath();
-            ctx.moveTo(pi.x, pi.y);
-            ctx.lineTo(pj.x, pj.y);
-            ctx.strokeStyle = 'hsla(210,70%,60%,' + (0.08 * (1 - dist / 120)).toFixed(3) + ')';
-            ctx.lineWidth = 0.5;
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(96, 165, 250, ${0.12 * (1 - dist / 140)})`;
+            ctx.lineWidth = 0.8;
             ctx.stroke();
           }
         }
       }
+
+      for (const node of nodes) {
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(56, 189, 248, ${node.alpha})`;
+        ctx.fill();
+      }
+
       animId = requestAnimationFrame(animate);
     };
+
     animId = requestAnimationFrame(animate);
     return () => {
       globalThis.removeEventListener('resize', resize);
@@ -104,7 +112,7 @@ function ParticleCanvas() {
     <canvas
       ref={canvasRef}
       className="absolute inset-0 w-full h-full pointer-events-none"
-      style={{ opacity: 0.6 }}
+      style={{ opacity: 0.8 }}
     />
   );
 }
@@ -287,16 +295,16 @@ export default function AfterInstall() {
       </Helmet>
 
       <section className="relative min-h-screen flex items-center justify-center px-4 py-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(59,130,246,0.2),transparent_70%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_80%,rgba(139,92,246,0.1),transparent_60%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#041427] via-[#08214b] to-[#02101f]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(56,189,248,0.15),transparent_35%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(129,140,248,0.12),transparent_40%)]" />
         <ParticleCanvas />
         <div
-          className="absolute inset-0 opacity-[0.03]"
+          className="absolute inset-0 opacity-[0.06]"
           style={{
             backgroundImage:
-              'linear-gradient(rgba(255,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.1) 1px,transparent 1px)',
-            backgroundSize: '60px 60px',
+              'linear-gradient(rgba(96,165,250,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,0.08) 1px,transparent 1px)',
+            backgroundSize: '72px 72px',
           }}
         />
 
@@ -310,17 +318,32 @@ export default function AfterInstall() {
                 exit={{ opacity: 0, scale: 0.95 }}
               >
                 <SuccessIcon />
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-4">
+                <motion.h1
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, ease: 'easeOut' }}
+                  className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-4"
+                >
                   Tebrikler!
-                </h1>
-                <p className="text-xl sm:text-2xl">
-                  <span className="bg-gradient-to-r from-blue-300 via-cyan-300 to-violet-300 bg-clip-text text-transparent font-medium">
+                </motion.h1>
+                <motion.p
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, delay: 0.1, ease: 'easeOut' }}
+                  className="text-xl sm:text-2xl"
+                >
+                  <span className="bg-gradient-to-r from-sky-300 via-cyan-300 to-violet-300 bg-clip-text text-transparent font-semibold">
                     FinancialCalcPro başarıyla kuruldu
                   </span>
-                </p>
-                <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-slate-400 text-sm">
-                  <Sparkles className="w-4 h-4 text-blue-400" /> Size özel içerikler hazırlanıyor...
-                </div>
+                </motion.p>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 1, delay: 0.25, ease: 'easeOut' }}
+                  className="mt-8 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-slate-300 text-sm"
+                >
+                  <Sparkles className="w-4 h-4 text-sky-300" /> Size özel içerikler hazırlanıyor...
+                </motion.div>
               </motion.div>
             )}
 

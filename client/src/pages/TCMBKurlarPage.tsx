@@ -132,12 +132,14 @@ export default function TCMBKurlarPage() {
 
   const dateStr = formatDate(selectedDate);
 
-  const {
-    data: rates,
-    isLoading,
-    error,
-    refetch,
-  } = useQuery<Currency[]>({
+  interface RatesResponse {
+    rates: Currency[];
+    requestedDate: string;
+    resolvedDate: string;
+    bulletinNo: string;
+  }
+
+  const { data, isLoading, error, refetch } = useQuery<RatesResponse>({
     queryKey: ['tcmb-rates', dateStr],
     queryFn: async () => {
       const response = await fetch(`/api/tcmb-rates?date=${dateStr}`);
@@ -149,10 +151,15 @@ export default function TCMBKurlarPage() {
       const data = await response.json();
 
       if (data.error && data.rates?.length === 0) {
-        return [];
+        return {
+          rates: [],
+          requestedDate: data.requestedDate || dateStr,
+          resolvedDate: data.resolvedDate || data.requestedDate || dateStr,
+          bulletinNo: data.bulletinNo || '',
+        };
       }
 
-      if (!data.rates || !Array.isArray(data.rates)) {
+      if (!Array.isArray(data.rates)) {
         throw new Error('Geçersiz yanıt formatı');
       }
 
@@ -169,7 +176,12 @@ export default function TCMBKurlarPage() {
           BANKNOTESELLING: r.banknoteSelling || 0,
         }));
 
-      return currencies;
+      return {
+        rates: currencies,
+        requestedDate: data.requestedDate || dateStr,
+        resolvedDate: data.resolvedDate || data.requestedDate || dateStr,
+        bulletinNo: data.bulletinNo || '',
+      };
     },
     staleTime: 1000 * 60 * 30,
     retry: 2,
@@ -181,7 +193,10 @@ export default function TCMBKurlarPage() {
     keywords: ['TCMB', 'döviz kurları', 'dolar', 'euro', 'GBP'],
   });
 
-  const filteredRates = rates?.filter((rate) => {
+  const resolvedDateStr = data?.resolvedDate ?? dateStr;
+  const requestedDateStr = data?.requestedDate ?? dateStr;
+
+  const filteredRates = data?.rates.filter((rate) => {
     if (!search.trim()) return true;
     const s = search.toLowerCase();
     return (
@@ -285,11 +300,13 @@ export default function TCMBKurlarPage() {
           </Card>
         )}
 
-        {rates && rates.length === 0 && !isLoading && (
+        {data && data.rates.length === 0 && !isLoading && (
           <Card className="mt-4 border-0 shadow-md">
             <CardContent className="p-4 bg-amber-50 text-amber-700 rounded-lg">
               <p className="font-medium">Veri bulunamadı</p>
-              <p className="text-sm mt-1">Seçilen tarih için döviz kuru verisi bulunamadı.</p>
+              <p className="text-sm mt-1">
+                Seçilen tarih ve önceki tarihler için TCMB verisi bulunamadı.
+              </p>
             </CardContent>
           </Card>
         )}

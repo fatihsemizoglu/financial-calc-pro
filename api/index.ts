@@ -3653,78 +3653,103 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (url === '/api/tcmb-rates' && req.method === 'GET') {
       try {
         const dateParam = query.date as string;
-        let targetDate: Date;
+        const todayDate = new Date();
+        let targetDate = dateParam ? new Date(dateParam) : new Date();
 
-        if (dateParam) {
-          targetDate = new Date(dateParam);
-        } else {
-          targetDate = new Date();
+        if (isNaN(targetDate.getTime()) || targetDate > todayDate) {
+          targetDate = todayDate;
         }
 
-        const today = formatDateForTCMB(new Date());
-        const targetDateStr = formatDateForTCMB(targetDate);
+        const today = formatDateForTCMB(todayDate);
+        const requestedDateStr = formatDateForTCMB(targetDate);
+        let resolvedDate = new Date(targetDate);
+        let resolvedDateStr = requestedDateStr;
 
-        let tcmbUrl: string;
-        if (targetDateStr === today) {
-          tcmbUrl = 'https://www.tcmb.gov.tr/kurlar/today.xml';
-        } else {
-          const yearMonth = `${targetDate.getFullYear()}${String(targetDate.getMonth() + 1).padStart(2, '0')}`;
-          const dayMonthYear = `${String(targetDate.getDate()).padStart(2, '0')}${String(targetDate.getMonth() + 1).padStart(2, '0')}${targetDate.getFullYear()}`;
-          tcmbUrl = `https://www.tcmb.gov.tr/kurlar/${yearMonth}/${dayMonthYear}.xml`;
-        }
+        let rates: any[] = [];
+        let bulletinNo = '';
+        let lastError: Error | null = null;
 
-        const tcmbResponse = await fetch(tcmbUrl, {
-          headers: {
-            Referer: 'https://www.tcmb.gov.tr/',
-            Accept: 'application/xml, text/xml, */*',
-          },
-        });
+        for (let attempt = 0; attempt < 14; attempt += 1) {
+          const candidateDateStr = formatDateForTCMB(resolvedDate);
 
-        if (!tcmbResponse.ok) {
-          if (tcmbResponse.status === 404) {
-            return res.json({ rates: [], date: targetDateStr, error: 'Veri bulunamadı' });
+          let tcmbUrl: string;
+          if (candidateDateStr === today) {
+            tcmbUrl = 'https://www.tcmb.gov.tr/kurlar/today.xml';
+          } else {
+            const yearMonth = `${resolvedDate.getFullYear()}${String(resolvedDate.getMonth() + 1).padStart(2, '0')}`;
+            const dayMonthYear = `${String(resolvedDate.getDate()).padStart(2, '0')}${String(resolvedDate.getMonth() + 1).padStart(2, '0')}${resolvedDate.getFullYear()}`;
+            tcmbUrl = `https://www.tcmb.gov.tr/kurlar/${yearMonth}/${dayMonthYear}.xml`;
           }
-          throw new Error(`TCMB API error: ${tcmbResponse.status}`);
-        }
 
-        const xmlText = await tcmbResponse.text();
-        const parsed = xmlParser.parse(xmlText);
-        const tarihDate = parsed['Tarih_Date'];
-        const currencies = tarihDate?.Currency || [];
-        const currencyList = Array.isArray(currencies) ? currencies : [currencies];
-
-        const rates: any[] = [];
-
-        for (const curr of currencyList) {
-          const code = curr['@_CurrencyCode'] || curr['@_Kod'] || '';
-          if (code === 'XDR' || !code) continue;
-
-          const parseNum = (val: any): number => {
-            if (val === undefined || val === null || val === '') return 0;
-            const str = String(val).replace(',', '.').trim();
-            const num = parseFloat(str);
-            return isNaN(num) ? 0 : num;
-          };
-
-          rates.push({
-            code,
-            name: curr['Isim'] || '',
-            currencyName: curr['CurrencyName'] || '',
-            unit: parseInt(String(curr['Unit'] || '1')),
-            crossOrder: parseInt(String(curr['@_CrossOrder'] || '0')),
-            forexBuying: parseNum(curr['ForexBuying']),
-            forexSelling: parseNum(curr['ForexSelling']),
-            banknoteBuying: parseNum(curr['BanknoteBuying']),
-            banknoteSelling: parseNum(curr['BanknoteSelling']),
+          const tcmbResponse = await fetch(tcmbUrl, {
+            headers: {
+              Referer: 'https://www.tcmb.gov.tr/',
+              Accept: 'application/xml, text/xml, */*',
+            },
           });
-        }
 
-        rates.sort((a, b) => a.crossOrder - b.crossOrder);
+          if (!tcmbResponse.ok) {
+            if (tcmbResponse.status === 404) {
+              resolvedDate.setDate(resolvedDate.getDate() - 1);
+              continue;
+            }
+            throw new Error(`TCMB API error: ${tcmbResponse.status}`);
+          }
+
+          const xmlText = await tcmbResponse.text();
+          const parsed = xmlParser.parse(xmlText);
+          const tarihDate = parsed['Tarih_Date'];
+          const currencies = tarihDate?.Currency || [];
+          const currencyList = Array.isArray(currencies) ? currencies : [currencies];
+
+          if (!currencyList.length) {
+            resolvedDate.setDate(resolvedDate.getDate() - 1);
+            continue;
+          }
+
+          const parsedRates: any[] = [];
+
+          for (const curr of currencyList) {
+            const code = curr['@_CurrencyCode'] || curr['@_Kod'] || '';
+            if (code === 'XDR' || !code) continue;
+
+            const parseNum = (val: any): number => {
+              if (val === undefined || val === null || val === '') return 0;
+              const str = String(val).replace(',', '.').trim();
+              const num = parseFloat(str);
+              return isNaN(num) ? 0 : num;
+            };
+
+            parsedRates.push({
+              code,
+              name: curr['Isim'] || '',
+              currencyName: curr['CurrencyName'] || '',
+              unit: parseInt(String(curr['Unit'] || '1')),
+              crossOrder: parseInt(String(curr['@_CrossOrder'] || '0')),
+              forexBuying: parseNum(curr['ForexBuying']),
+              forexSelling: parseNum(curr['ForexSelling']),
+              banknoteBuying: parseNum(curr['BanknoteBuying']),
+              banknoteSelling: parseNum(curr['BanknoteSelling']),
+            });
+          }
+
+          if (!parsedRates.length) {
+            resolvedDate.setDate(resolvedDate.getDate() - 1);
+            continue;
+          }
+
+          parsedRates.sort((a, b) => a.crossOrder - b.crossOrder);
+          rates = parsedRates;
+          bulletinNo = tarihDate?.['@_Bulten_No'] || '';
+          resolvedDateStr = candidateDateStr;
+          break;
+        }
 
         return res.json({
           rates,
-          date: targetDateStr,
-          bulletinNo: tarihDate?.['@_Bulten_No'] || '',
+          requestedDate: requestedDateStr,
+          resolvedDate: resolvedDateStr,
+          bulletinNo,
         });
       } catch (err: any) {
         console.error('TCMB rates error:', err);
@@ -3732,10 +3757,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
-    // GET /api/resmi-gazete - Fetch today's decisions from Resmi Gazete
-    if (url === '/api/resmi-gazete' && req.method === 'GET') {
+    // GET /api/resmi-gazete - Fetch decisions from Resmi Gazete
+    if (
+      (url === '/api/resmi-gazete' || /^\/api\/resmi-gazete\/\d{4}\/\d{2}\/\d{2}$/.test(url)) &&
+      req.method === 'GET'
+    ) {
       try {
-        const targetDate: string = String(query.date || new Date().toISOString().split('T')[0]);
+        const pathMatch = url.match(/^\/api\/resmi-gazete\/(\d{4})\/(\d{2})\/(\d{2})$/);
+        const targetDateBase = pathMatch
+          ? `${pathMatch[1]}-${pathMatch[2]}-${pathMatch[3]}`
+          : String(query.date || '');
+        const targetDate: string = targetDateBase || new Date().toISOString().split('T')[0];
         const date = new Date(targetDate);
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');

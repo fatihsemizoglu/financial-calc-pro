@@ -9,6 +9,7 @@ import bcrypt from 'bcrypt';
 import webpush from 'web-push';
 import { XMLParser } from 'fast-xml-parser';
 import { JSDOM } from 'jsdom';
+import * as https from 'node:https';
 import {
   BEYANNAMELER,
   getOccurrencesInYear,
@@ -54,6 +55,70 @@ const xmlParser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '@_',
 });
+
+const RESMI_GAZETE_HOSTS = ['https://resmigazete.gov.tr', 'https://www.resmigazete.gov.tr'];
+
+function createResmiGazeteAgent(): https.Agent {
+  return new https.Agent({ family: 4, keepAlive: true, maxSockets: 5 });
+}
+
+async function fetchResmiGazeteHtml(path: string, headers: Record<string, string>) {
+  const errors: Array<{ url: string; message: string }> = [];
+
+  for (const baseUrl of RESMI_GAZETE_HOSTS) {
+    const url = new URL(path, baseUrl);
+    const agent = createResmiGazeteAgent();
+
+    try {
+      const htmlText = await new Promise<string>((resolve, reject) => {
+        const request = https.request(
+          url,
+          {
+            method: 'GET',
+            headers,
+            agent,
+            timeout: 15000,
+          },
+          (res) => {
+            const { statusCode } = res;
+            if (!statusCode) {
+              reject(new Error('No status code received'));
+              return;
+            }
+            if (statusCode !== 200) {
+              reject(new Error(`HTTP ${statusCode}`));
+              return;
+            }
+
+            const chunks: Buffer[] = [];
+            res.on('data', (chunk) => chunks.push(Buffer.from(chunk)));
+            res.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')));
+          },
+        );
+
+        request.on('error', reject);
+        request.on('timeout', () => {
+          request.destroy(new Error('Request timeout'));
+        });
+        request.end();
+      });
+
+      return { htmlText, url: url.toString() };
+    } catch (error: any) {
+      console.error('Resmi Gazete fetch attempt failed:', {
+        url: url.toString(),
+        message: error?.message ?? error,
+      });
+      errors.push({ url: url.toString(), message: String(error?.message ?? error) });
+    }
+  }
+
+  throw new Error(
+    `All Resmi Gazete fetch attempts failed: ${errors
+      .map((entry) => `${entry.url} -> ${entry.message}`)
+      .join(' | ')}`,
+  );
+}
 
 const supabaseUrl = process.env.SUPABASE_URL || '';
 const supabaseKey = process.env.SUPABASE_ANON_KEY || '';
@@ -3775,23 +3840,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const day = String(date.getDate()).padStart(2, '0');
         const dateStr = `${year}${month}${day}`;
 
-        const gazeteUrl = `https://resmigazete.gov.tr/eskiler/${year}/${month}/${dateStr}.htm`;
+        const requestPath = `/eskiler/${year}/${month}/${dateStr}.htm`;
 
-        let response;
+        let htmlText: string;
+        let sourceUrl = '';
         try {
-          response = await fetch(gazeteUrl, {
-            headers: {
-              'User-Agent':
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-              Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-              'Accept-Language': 'tr-TR,tr;q=0.9',
-              Referer: 'https://resmigazete.gov.tr/',
-              'Cache-Control': 'no-cache',
-            },
+          const result = await fetchResmiGazeteHtml(requestPath, {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'tr-TR,tr;q=0.9',
+            Referer: 'https://resmigazete.gov.tr/',
+            'Cache-Control': 'no-cache',
           });
+
+          htmlText = result.htmlText;
+          sourceUrl = result.url;
         } catch (fetchError: any) {
           console.error('Resmi Gazete fetch failed:', {
-            gazeteUrl,
+            requestPath,
             error: fetchError?.message ?? fetchError,
           });
           return res.status(500).json({
@@ -3801,19 +3868,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           });
         }
 
-        if (!response.ok) {
-          console.error('Resmi Gazete non-ok response:', {
-            gazeteUrl,
-            status: response.status,
-          });
-          return res.json({
-            decisions: [],
-            date: targetDate,
-            error: 'Bu tarihte yayın bulunamadı',
-          });
-        }
-
-        const htmlText = await response.text();
         const dom = new JSDOM(htmlText, { contentType: 'text/html' });
         const document = dom.window.document;
 
@@ -3831,7 +3885,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             text.length > 15 &&
             (href.toLowerCase().includes('.htm') || href.toLowerCase().includes('.pdf'))
           ) {
-            const fullUrl = href.startsWith('http') ? href : `https://resmigazete.gov.tr${href}`;
+            const fullUrl = href.startsWith('http')
+              ? href
+              : new URL(href, 'https://resmigazete.gov.tr/').href;
             const isPdf = href.toLowerCase().includes('.pdf');
             const cleanTitle = text.replace(/\s+/g, ' ').trim();
 
@@ -3861,7 +3917,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.json({
           decisions: filteredDecisions.slice(0, 200),
           date: targetDate,
-          sourceUrl: gazeteUrl,
+          sourceUrl,
         });
       } catch (err: any) {
         console.error('Resmi Gazete error:', err);

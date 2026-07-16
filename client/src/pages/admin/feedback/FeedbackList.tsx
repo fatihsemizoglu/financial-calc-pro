@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Trash2, Mail, CheckSquare, Square } from 'lucide-react';
+import { Phone, Trash2, Mail, CheckSquare, Square } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -185,6 +185,7 @@ export function FeedbackList({
                   </TableHead>
                   <TableHead>Kategori</TableHead>
                   <TableHead>Konu</TableHead>
+                  <TableHead>Telefon</TableHead>
                   <TableHead>Kaynak</TableHead>
                   <TableHead>Tarih</TableHead>
                   <TableHead>Durum</TableHead>
@@ -194,13 +195,13 @@ export function FeedbackList({
               <TableBody>
                 {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                       Yükleniyor...
                     </TableCell>
                   </TableRow>
                 ) : feedbacks?.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                       Henüz mesaj yok
                     </TableCell>
                   </TableRow>
@@ -250,6 +251,19 @@ export function FeedbackList({
                         </TableCell>
                         <TableCell className="text-sm max-w-[200px] truncate font-medium">
                           {feedback.subject}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {feedback.phone ? (
+                            <a
+                              href={`tel:${feedback.phone.replace(/\s/g, '')}`}
+                              className="inline-flex items-center gap-1 text-emerald-700 hover:underline font-medium"
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                              {feedback.phone}
+                            </a>
+                          ) : (
+                            <span className="text-muted-foreground italic">Belirtilmedi</span>
+                          )}
                         </TableCell>
                         <TableCell>
                           <div

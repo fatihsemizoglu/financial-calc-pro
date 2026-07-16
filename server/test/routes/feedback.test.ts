@@ -13,6 +13,7 @@ vi.mock('../../storage', () => ({
 
 vi.mock('../../lib/authMiddleware', () => ({
   requireAuth: vi.fn((_req: any, _res: any, next: any) => next()),
+  requireRole: vi.fn(() => (_req: any, _res: any, next: any) => next()),
 }));
 
 vi.mock('../../lib/activityLogger.js', () => ({

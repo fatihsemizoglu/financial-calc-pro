@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { AdvancedSearch } from '@/components/Search';
 import { HomeStories } from './HomeStories';
+import { ConstellationCanvas } from '@/components/ConstellationCanvas';
 import type { Calculation } from '@shared/schema';
 
 interface FloatingIcon {
@@ -36,7 +37,7 @@ const floatingIcons: FloatingIcon[] = [
     top: '18%',
     left: '10%',
     size: 'h-7 w-7',
-    color: 'text-violet-400/40',
+    color: 'text-sky-400/30',
     delay: 0.2,
     duration: 7,
   },
@@ -45,7 +46,7 @@ const floatingIcons: FloatingIcon[] = [
     top: '22%',
     right: '14%',
     size: 'h-9 w-9',
-    color: 'text-fuchsia-400/35',
+    color: 'text-indigo-400/25',
     delay: 0.8,
     duration: 8,
   },
@@ -54,7 +55,7 @@ const floatingIcons: FloatingIcon[] = [
     top: '55%',
     left: '7%',
     size: 'h-8 w-8',
-    color: 'text-indigo-400/35',
+    color: 'text-sky-400/25',
     delay: 1.4,
     duration: 6.5,
   },
@@ -63,7 +64,7 @@ const floatingIcons: FloatingIcon[] = [
     top: '62%',
     right: '9%',
     size: 'h-7 w-7',
-    color: 'text-violet-400/35',
+    color: 'text-indigo-400/25',
     delay: 0.5,
     duration: 7.5,
   },
@@ -72,7 +73,7 @@ const floatingIcons: FloatingIcon[] = [
     top: '35%',
     left: '85%',
     size: 'h-6 w-6',
-    color: 'text-fuchsia-400/30',
+    color: 'text-sky-400/20',
     delay: 1.1,
     duration: 6,
   },
@@ -81,7 +82,7 @@ const floatingIcons: FloatingIcon[] = [
     top: '70%',
     left: '22%',
     size: 'h-7 w-7',
-    color: 'text-indigo-400/30',
+    color: 'text-indigo-400/20',
     delay: 1.7,
     duration: 7.2,
   },
@@ -90,7 +91,7 @@ const floatingIcons: FloatingIcon[] = [
     top: '12%',
     left: '70%',
     size: 'h-6 w-6',
-    color: 'text-violet-400/40',
+    color: 'text-sky-400/30',
     delay: 2.0,
     duration: 6.8,
   },
@@ -99,7 +100,7 @@ const floatingIcons: FloatingIcon[] = [
     top: '48%',
     right: '25%',
     size: 'h-6 w-6',
-    color: 'text-fuchsia-400/30',
+    color: 'text-indigo-400/20',
     delay: 0.3,
     duration: 7.8,
   },
@@ -108,7 +109,7 @@ const floatingIcons: FloatingIcon[] = [
     top: '78%',
     right: '22%',
     size: 'h-6 w-6',
-    color: 'text-indigo-400/30',
+    color: 'text-sky-400/20',
     delay: 1.3,
     duration: 6.3,
   },
@@ -126,38 +127,22 @@ export function HomeHero() {
     .slice(0, 3);
 
   return (
-    <section className="relative min-h-[calc(100vh-5rem)] flex overflow-hidden bg-gradient-to-b from-slate-50 via-white to-violet-50/50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      {/* Animated gradient orbs */}
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-40 -left-20 w-[600px] h-[600px] rounded-full bg-violet-300/30 blur-3xl animate-float-3d-slow" />
-        <div
-          className="absolute -top-20 -right-32 w-[500px] h-[500px] rounded-full bg-fuchsia-300/25 blur-3xl animate-float-3d"
-          style={{ animationDelay: '2s' }}
-        />
-        <div
-          className="absolute -bottom-32 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full bg-indigo-300/25 blur-3xl animate-float-3d-slow"
-          style={{ animationDelay: '4s' }}
-        />
-        <div
-          className="absolute top-1/3 right-1/4 w-[300px] h-[300px] rounded-full bg-purple-300/20 blur-3xl animate-float-3d-fast"
-          style={{ animationDelay: '1s' }}
-        />
-      </div>
+    <section className="relative min-h-[calc(100vh-5rem)] flex overflow-hidden bg-gradient-to-b from-[#0d2236] via-[#132a3e] to-[#1a3d5c]">
+      {/* 3D constellation canvas */}
+      <ConstellationCanvas className="absolute inset-0 z-0 opacity-70" />
 
-      {/* Dot grid pattern with radial mask */}
+      {/* Radial blue glow overlay */}
       <div
-        className="absolute inset-0 -z-10 opacity-50"
+        aria-hidden
+        className="absolute inset-0 z-[2] pointer-events-none"
         style={{
-          backgroundImage: 'radial-gradient(circle, #a78bfa 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-          maskImage: 'radial-gradient(ellipse 70% 55% at 50% 50%, black 25%, transparent 75%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 70% 55% at 50% 50%, black 25%, transparent 75%)',
+          background:
+            'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(22,164,250,0.22) 0%, transparent 70%)',
         }}
       />
 
       {/* Floating decorative icons */}
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
+      <div className="absolute inset-0 z-[3] overflow-hidden pointer-events-none">
         {floatingIcons.map(({ Icon, top, left, right, size, color, delay, duration }, i) => (
           <motion.div
             key={i}
@@ -187,7 +172,7 @@ export function HomeHero() {
         ))}
       </div>
 
-      <div className="relative container mx-auto px-4 sm:px-6 lg:px-10 w-full flex flex-col items-center">
+      <div className="relative z-[4] container mx-auto px-4 sm:px-6 lg:px-10 w-full flex flex-col items-center">
         {/* Instagram-style stories tray at the very top */}
         <div className="w-full pt-3 pb-2">
           <HomeStories />
@@ -199,10 +184,10 @@ export function HomeHero() {
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col items-center text-center w-full"
         >
-          {/* Slogan */}
-          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-medium tracking-tight text-slate-800 dark:text-slate-100 max-w-2xl mb-5 leading-tight">
+          {/* Slogan — FDM-style heavy heading with gradient accent */}
+          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-black tracking-[-0.03em] text-white max-w-2xl mb-5 leading-[1.1]">
             Türkiye'nin{' '}
-            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-indigo-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
               en kapsamlı
             </span>{' '}
             finansal hesaplama platformu
@@ -210,8 +195,8 @@ export function HomeHero() {
 
           {/* Search with multi-layer glow */}
           <div className="w-full max-w-3xl relative">
-            <div className="absolute -inset-6 -z-10 bg-gradient-to-r from-violet-500/25 via-fuchsia-500/25 to-indigo-500/25 rounded-[2rem] blur-2xl animate-pulse-glow" />
-            <div className="absolute -inset-2 -z-10 bg-gradient-to-r from-violet-400/20 via-fuchsia-400/20 to-indigo-400/20 rounded-3xl blur-xl" />
+            <div className="absolute -inset-6 -z-10 bg-gradient-to-r from-sky-500/20 via-indigo-500/20 to-sky-500/20 rounded-[2rem] blur-2xl animate-pulse-glow" />
+            <div className="absolute -inset-2 -z-10 bg-gradient-to-r from-sky-400/15 via-indigo-400/15 to-sky-400/15 rounded-3xl blur-xl" />
             <AdvancedSearch
               placeholder="Hangi hesaplamayı yapmak istersiniz?"
               showVoiceSearch={true}
@@ -219,23 +204,23 @@ export function HomeHero() {
             />
           </div>
 
-          {/* 3 popular calculation cards - directly under search */}
+          {/* 3 popular calculation cards — glass-morphism on dark */}
           {popularCalcs.length > 0 && (
             <div className="w-full max-w-3xl mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
               {popularCalcs.map((calc) => (
                 <Link
                   key={calc.id}
                   href={`/hesaplama/${calc.slug}`}
-                  className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white/70 backdrop-blur-sm hover:bg-violet-50 hover:border-violet-200 hover:shadow-md transition-all text-left dark:border-slate-700 dark:bg-slate-800/70 dark:hover:bg-violet-950/30 dark:hover:border-violet-800"
+                  className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-sky-400/30 hover:shadow-lg transition-all text-left"
                 >
-                  <div className="flex-shrink-0 p-2 rounded-lg bg-violet-100 text-violet-600 group-hover:bg-violet-200 group-hover:scale-110 transition-all dark:bg-violet-900/40 dark:text-violet-300 dark:group-hover:bg-violet-900/60">
+                  <div className="flex-shrink-0 p-2 rounded-lg bg-sky-500/15 text-sky-300 group-hover:bg-sky-500/25 group-hover:scale-110 transition-all">
                     <Calculator className="h-4 w-4" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm text-slate-700 group-hover:text-violet-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-violet-300">
+                    <p className="font-medium text-sm text-white group-hover:text-sky-200 truncate transition-colors">
                       {calc.title}
                     </p>
-                    <p className="text-xs text-slate-400 truncate dark:text-slate-500">
+                    <p className="text-xs text-slate-400 truncate">
                       {calc.category ?? 'Hesaplama'}
                     </p>
                   </div>
@@ -248,11 +233,11 @@ export function HomeHero() {
           {popularCalcs.length > 0 && (
             <>
               <div className="w-full max-w-3xl flex items-center gap-3 mt-5">
-                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent dark:via-slate-600" />
-                <span className="text-xs font-medium text-slate-400 dark:text-slate-500 px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full border border-slate-200 dark:border-slate-700">
+                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+                <span className="text-xs font-medium text-slate-400 px-3 py-1 bg-white/5 rounded-full border border-white/10">
                   Hızlı Erişim
                 </span>
-                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent dark:via-slate-600" />
+                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
               </div>
             </>
           )}
@@ -261,16 +246,16 @@ export function HomeHero() {
           <div className="w-full max-w-3xl mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
             <Link
               href="/mali-parametreler"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-amber-200 bg-amber-50/70 backdrop-blur-sm hover:bg-amber-100 hover:border-amber-300 hover:shadow-md transition-all text-left dark:border-amber-900/50 dark:bg-amber-950/30 dark:hover:bg-amber-900/40"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-amber-400/30 hover:shadow-lg transition-all text-left"
             >
-              <div className="flex-shrink-0 p-2 rounded-lg bg-amber-100 text-amber-600 group-hover:bg-amber-200 group-hover:scale-110 transition-all dark:bg-amber-900/40 dark:text-amber-300 dark:group-hover:bg-amber-900/60">
+              <div className="flex-shrink-0 p-2 rounded-lg bg-amber-500/15 text-amber-300 group-hover:bg-amber-500/25 group-hover:scale-110 transition-all">
                 <FileText className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-slate-700 group-hover:text-amber-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-amber-300">
+                <p className="font-medium text-sm text-white group-hover:text-amber-200 truncate transition-colors">
                   Mali Parametreler
                 </p>
-                <p className="text-xs text-slate-400 truncate dark:text-slate-500">
+                <p className="text-xs text-slate-400 truncate">
                   2026 asgari ücret, vergi dilimleri
                 </p>
               </div>
@@ -278,33 +263,31 @@ export function HomeHero() {
 
             <Link
               href="/vergi-takvimi"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-orange-200 bg-orange-50/70 backdrop-blur-sm hover:bg-orange-100 hover:border-orange-300 hover:shadow-md transition-all text-left dark:border-orange-900/50 dark:bg-orange-950/30 dark:hover:bg-orange-900/40"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-orange-400/30 hover:shadow-lg transition-all text-left"
             >
-              <div className="flex-shrink-0 p-2 rounded-lg bg-orange-100 text-orange-600 group-hover:bg-orange-200 group-hover:scale-110 transition-all dark:bg-orange-900/40 dark:text-orange-300 dark:group-hover:bg-orange-900/60">
+              <div className="flex-shrink-0 p-2 rounded-lg bg-orange-500/15 text-orange-300 group-hover:bg-orange-500/25 group-hover:scale-110 transition-all">
                 <CalendarDays className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-slate-700 group-hover:text-orange-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-orange-300">
+                <p className="font-medium text-sm text-white group-hover:text-orange-200 truncate transition-colors">
                   Vergi Takvimi
                 </p>
-                <p className="text-xs text-slate-400 truncate dark:text-slate-500">
-                  Önemli vergi tarihleri
-                </p>
+                <p className="text-xs text-slate-400 truncate">Önemli vergi tarihleri</p>
               </div>
             </Link>
 
             <Link
               href="/tcmb-kurlar"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/70 backdrop-blur-sm hover:bg-cyan-100 hover:border-cyan-300 hover:shadow-md transition-all text-left dark:border-cyan-900/50 dark:bg-cyan-950/30 dark:hover:bg-cyan-900/40"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-cyan-400/30 hover:shadow-lg transition-all text-left"
             >
-              <div className="flex-shrink-0 p-2 rounded-lg bg-cyan-100 text-cyan-600 group-hover:bg-cyan-200 group-hover:scale-110 transition-all dark:bg-cyan-900/40 dark:text-cyan-300 dark:group-hover:bg-cyan-900/60">
+              <div className="flex-shrink-0 p-2 rounded-lg bg-cyan-500/15 text-cyan-300 group-hover:bg-cyan-500/25 group-hover:scale-110 transition-all">
                 <DollarSign className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-slate-700 group-hover:text-cyan-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-cyan-300">
+                <p className="font-medium text-sm text-white group-hover:text-cyan-200 truncate transition-colors">
                   TCMB Kurlar
                 </p>
-                <p className="text-xs text-slate-400 truncate dark:text-slate-500">Döviz kurları</p>
+                <p className="text-xs text-slate-400 truncate">Döviz kurları</p>
               </div>
             </Link>
           </div>
@@ -313,52 +296,46 @@ export function HomeHero() {
           <div className="w-full max-w-3xl mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
             <Link
               href="/yif-endeks"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-violet-200 bg-violet-50/70 backdrop-blur-sm hover:bg-violet-100 hover:border-violet-300 hover:shadow-md transition-all text-left dark:border-violet-900/50 dark:bg-violet-950/30 dark:hover:bg-violet-900/40"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-violet-400/30 hover:shadow-lg transition-all text-left"
             >
-              <div className="flex-shrink-0 p-2 rounded-lg bg-violet-100 text-violet-600 group-hover:bg-violet-200 group-hover:scale-110 transition-all dark:bg-violet-900/40 dark:text-violet-300 dark:group-hover:bg-violet-900/60">
+              <div className="flex-shrink-0 p-2 rounded-lg bg-violet-500/15 text-violet-300 group-hover:bg-violet-500/25 group-hover:scale-110 transition-all">
                 <TrendingUp className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-slate-700 group-hover:text-violet-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-violet-300">
+                <p className="font-medium text-sm text-white group-hover:text-violet-200 truncate transition-colors">
                   YİF Endeks
                 </p>
-                <p className="text-xs text-slate-400 truncate dark:text-slate-500">
-                  Yurt içi fiyat endeksleri
-                </p>
+                <p className="text-xs text-slate-400 truncate">Yurt içi fiyat endeksleri</p>
               </div>
             </Link>
 
             <Link
               href="/tufe-endeks"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 backdrop-blur-sm hover:bg-emerald-100 hover:border-emerald-300 hover:shadow-md transition-all text-left dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:hover:bg-emerald-900/40"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-emerald-400/30 hover:shadow-lg transition-all text-left"
             >
-              <div className="flex-shrink-0 p-2 rounded-lg bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200 group-hover:scale-110 transition-all dark:bg-emerald-900/40 dark:text-emerald-300 dark:group-hover:bg-emerald-900/60">
+              <div className="flex-shrink-0 p-2 rounded-lg bg-emerald-500/15 text-emerald-300 group-hover:bg-emerald-500/25 group-hover:scale-110 transition-all">
                 <BarChart3 className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-slate-700 group-hover:text-emerald-700 truncate transition-colors dark:text-slate-200 dark:group-hover:text-emerald-300">
+                <p className="font-medium text-sm text-white group-hover:text-emerald-200 truncate transition-colors">
                   TÜFE Endeks
                 </p>
-                <p className="text-xs text-slate-400 truncate dark:text-slate-500">
-                  Tüketici fiyat endeksi
-                </p>
+                <p className="text-xs text-slate-400 truncate">Tüketici fiyat endeksi</p>
               </div>
             </Link>
 
             <Link
               href="/resmi-gazete"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 backdrop-blur-sm hover:bg-slate-100 hover:border-slate-300 hover:shadow-md transition-all text-left dark:border-slate-700 dark:bg-slate-800/70 dark:hover:bg-slate-700"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-slate-300/40 hover:shadow-lg transition-all text-left"
             >
-              <div className="flex-shrink-0 p-2 rounded-lg bg-slate-200 text-slate-600 group-hover:bg-slate-300 group-hover:scale-110 transition-all dark:bg-slate-700 dark:text-slate-300 dark:group-hover:bg-slate-600">
+              <div className="flex-shrink-0 p-2 rounded-lg bg-slate-500/15 text-slate-300 group-hover:bg-slate-500/25 group-hover:scale-110 transition-all">
                 <Receipt className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-slate-700 group-hover:text-slate-900 truncate transition-colors dark:text-slate-200 dark:group-hover:text-slate-100">
+                <p className="font-medium text-sm text-white group-hover:text-slate-200 truncate transition-colors">
                   Resmi Gazete
                 </p>
-                <p className="text-xs text-slate-400 truncate dark:text-slate-500">
-                  Günlük kararlar
-                </p>
+                <p className="text-xs text-slate-400 truncate">Günlük kararlar</p>
               </div>
             </Link>
           </div>

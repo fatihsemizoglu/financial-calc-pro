@@ -24,25 +24,25 @@ export function BottomNav() {
   if (!isMobile || location.startsWith('/admin')) return null;
 
   return (
-    <nav
-      className="fixed bottom-0 left-0 right-0 z-50 md:hidden"
-      aria-label="Mobil navigasyon"
-    >
-      <div className="bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] mx-2 mb-2 rounded-2xl" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.5rem)' }}>
+    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden" aria-label="Mobil navigasyon">
+      <div
+        className="bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] mx-2 mb-2 rounded-2xl"
+        style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.5rem)' }}
+      >
         <div className="flex items-center justify-around px-1 py-2 gap-1 sm:gap-2">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const isActive = href === '/' ? location === '/' : location.startsWith(href);
 
             return (
-               <Link key={href} href={href}>
-                 <button
-                   className={cn(
-                     'flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 min-w-[56px]',
-                     isActive ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600',
-                   )}
-                   aria-current={isActive ? 'page' : undefined}
-                   aria-label={`${label} sayfasına git`}
-                 >
+              <Link key={href} href={href}>
+                <button
+                  className={cn(
+                    'flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 min-w-[56px]',
+                    isActive ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600',
+                  )}
+                  aria-current={isActive ? 'page' : undefined}
+                  aria-label={`${label} sayfasına git`}
+                >
                   <div
                     className={cn(
                       'p-1.5 rounded-lg transition-all duration-200',

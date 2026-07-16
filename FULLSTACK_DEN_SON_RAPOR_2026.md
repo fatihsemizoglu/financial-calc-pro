@@ -14,20 +14,20 @@ FinancialCalcPro, **React 18 + Vite + Express + Supabase** tabanlı, 400+ hesapl
 
 ### Otomatik Doğrulama Sonuçları
 
-| Kontrol | Sonuç | Detay |
-|--------|-------|-------|
-| `tsc --noEmit` | ✅ **0 hata** | TypeScript strict mode, temiz |
-| `eslint` | ✅ **0 hata, 49 uyarı** | `--max-warnings 500` eşiğinin altında |
-| Git durumu | ⚠️ 21 commit, **20 commitlenmemiş değişiklik** | Storage logger çevirimleri commitlenmemiş |
+| Kontrol        | Sonuç                                          | Detay                                     |
+| -------------- | ---------------------------------------------- | ----------------------------------------- |
+| `tsc --noEmit` | ✅ **0 hata**                                  | TypeScript strict mode, temiz             |
+| `eslint`       | ✅ **0 hata, 49 uyarı**                        | `--max-warnings 500` eşiğinin altında     |
+| Git durumu     | ⚠️ 21 commit, **20 commitlenmemiş değişiklik** | Storage logger çevirimleri commitlenmemiş |
 
 ### Proje Sağlığı Değerlendirmesi
 
-| Kategori | Durum | Sayı |
-|----------|-------|------|
-| 🔴 Kritik | Production'ı engeller / güvenlik | 1 |
-| 🟠 Yüksek | Core fonksiyonalite / güvenlik | 4 |
-| 🟡 Orta | Performans / sürdürülebilirlik | 7 |
-| 🟢 Düşük | Best practice / hijyen | 7 |
+| Kategori  | Durum                            | Sayı |
+| --------- | -------------------------------- | ---- |
+| 🔴 Kritik | Production'ı engeller / güvenlik | 1    |
+| 🟠 Yüksek | Core fonksiyonalite / güvenlik   | 4    |
+| 🟡 Orta   | Performans / sürdürülebilirlik   | 7    |
+| 🟢 Düşük  | Best practice / hijyen           | 7    |
 
 **Genel Production Hazırlık Oranı: ~%80**
 
@@ -35,15 +35,15 @@ FinancialCalcPro, **React 18 + Vite + Express + Supabase** tabanlı, 400+ hesapl
 
 ## 🧱 TEKNOLOJİ YIĞINI
 
-| Katman | Teknoloji |
-|--------|-----------|
-| Frontend | React 18.3, Vite 5, TypeScript 5.9, wouter (router), TanStack Query 5.60, Tailwind 3.4 + shadcn/ui (new-york), Radix UI, Framer Motion, Tiptap 3, recharts |
-| Backend | Express 4, TypeScript, Winston logger, Zod validation, bcrypt+pepper, JWT |
-| Veritabanı | Supabase (PostgreSQL) + RLS, PostgREST |
-| Gerçek zamanlı | SSE (aktif), WebSocket (devre dışı), Web Push (VAPID) |
-| Mobil/PWA | PWA install, pull-to-refresh, haptik feedback, service worker, safe-area |
-| Test | Vitest (71 test), Playwright (3 e2e) |
-| Dağıtım | Docker (3-stage, non-root), Vercel (serverless `api/index.ts`), CI (GitHub Actions) |
+| Katman         | Teknoloji                                                                                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend       | React 18.3, Vite 5, TypeScript 5.9, wouter (router), TanStack Query 5.60, Tailwind 3.4 + shadcn/ui (new-york), Radix UI, Framer Motion, Tiptap 3, recharts |
+| Backend        | Express 4, TypeScript, Winston logger, Zod validation, bcrypt+pepper, JWT                                                                                  |
+| Veritabanı     | Supabase (PostgreSQL) + RLS, PostgREST                                                                                                                     |
+| Gerçek zamanlı | SSE (aktif), WebSocket (devre dışı), Web Push (VAPID)                                                                                                      |
+| Mobil/PWA      | PWA install, pull-to-refresh, haptik feedback, service worker, safe-area                                                                                   |
+| Test           | Vitest (71 test), Playwright (3 e2e)                                                                                                                       |
+| Dağıtım        | Docker (3-stage, non-root), Vercel (serverless `api/index.ts`), CI (GitHub Actions)                                                                        |
 
 **Ölçek:** 432 client `.ts/.tsx` dosyası, ~130+ API endpoint (17 route dosyası), 29 `server/lib` dosyası, 11 storage modülü.
 
@@ -78,6 +78,7 @@ FinancialCalcPro, **React 18 + Vite + Express + Supabase** tabanlı, 400+ hesapl
 **📍 Konum:** `api/index.ts` (3.980 satır, ~137 KB — Vercel serverless fonksiyonu)
 
 **Sorun:**
+
 - `getSupabase()` (`api/index.ts:79–91`) okuma işlemlerinde **service-role key kullanarak RLS'yi bypass ediyor** (`:86–87`). Bu, Supabase'in satır-seviyesi güvenliğini devre dışı bırakır.
 - `parseCategory`/`parseCalculation`/`getSupabase` gibi fonksiyonlar `server/` mantığını **yeniden implement ediyor** — iki paralel backend diverjans riski taşıyor.
 - Secret'lar boş-string fallback ile okunuyor: `JWT_SECRET = process.env.JWT_SECRET || ''` (`:68`).
@@ -98,6 +99,7 @@ FinancialCalcPro, **React 18 + Vite + Express + Supabase** tabanlı, 400+ hesapl
 ### 4. ⚠️ Race Condition'lar (Read-Then-Write)
 
 **📍 Konum:**
+
 - `server/storage/CalculationStorage.ts:29–44` — `incrementViewCount`
 - `server/storage/TrafficStorage.ts:234–261` — `incrementTrafficStats`
 
@@ -124,6 +126,7 @@ FinancialCalcPro, **React 18 + Vite + Express + Supabase** tabanlı, 400+ hesapl
 ### 7. 📝 Hardcoded Veri Setleri (Yıllık Bakım Yükü)
 
 **📍 Konumlar:**
+
 - `client/src/pages/YIFEndeksPage.tsx:7–73` — hardcoded endeks verisi 2006–2026
 - `client/src/pages/TUFEEndeksPage.tsx:8–31` — hardcoded TÜFE verisi 2005–2026
 - `client/src/pages/MaliParametrelerPage.tsx:18–352` — hardcoded 34 satır mali parametre (asgari ücret, SGK, vergi dilimleri)
@@ -138,7 +141,7 @@ FinancialCalcPro, **React 18 + Vite + Express + Supabase** tabanlı, 400+ hesapl
 
 **Not:** ESLint'te `@typescript-eslint/no-explicit-any: off` — kural kapalı.
 
-### 9. 🖨️ console.* Gürültüsü (Server + Client)
+### 9. 🖨️ console.\* Gürültüsü (Server + Client)
 
 - **Client:** 191 occurrence / 48 dosya (production'da `drop_console` ile siliniyor — runtime temiz ama kaynak gürültülü).
 - **Server:** `app.ts` winston kullanıyor ama birçok modül bypass ediyor: `routes.ts:75/110/121/134`, `search.ts:408/459`, `RelatedArticlesStorage.ts:114/130/133` (storage katmanında!), `activityLogger.ts:63`, `performance-monitor.ts:297–321`.
@@ -210,22 +213,22 @@ Playwright konfigüre ama `webServer` bloğu **comment out**, CI (`ci.yml`) Play
 
 ## ✅ GÜÇLÜ YANLAR
 
-| Alan | Durum |
-|------|------|
-| **TypeScript strict mode** | ✅ Açık, 0 tip hatası |
-| **Güvenlik middleware** | ✅ Helmet (CSP/HSTS/X-Frame), strict CORS (origin allowlist), CSRF (double-submit cookie), rate limiting (4 profil), JWT + bcrypt+pepper |
-| **XSS koruması** | ✅ Tüm `dangerouslySetInnerHTML` kullanımlarında DOMPurify sanitization (`CalculationDetail.tsx:810`, `BlogDetailContent`, `BlogForm`, `PythonCalculator` vb.) |
-| **Bundle optimizasyon** | ✅ Code-splitting (React.lazy tüm sayfalar), manualChunks, terser `drop_console`, visualizer |
-| **Mobil/PWA** | ✅ PWA install, service worker, haptik feedback, safe-area, BottomNav, offline banner, push notifications (VAPID) — `usePushNotifications` ve `useHapticFeedback` temiz implemente |
-| **Docker** | ✅ 3-stage build, `node:20-alpine`, non-root user (nodejs:1001), `tini` PID 1, HEALTHCHECK |
-| **CI/CD** | ✅ GitHub Actions: static-analysis → test + build → bundle-budget → docker |
-| **Hata yönetimi** | ✅ `AppError` hiyerarşisi + `asyncHandler` + global error handler (production'da stack gizleme, requestId) |
-| **Soft delete** | ✅ `deleted_at` pattern, kullanıcı silme/geri yükleme |
-| **RLS-aware** | ✅ Request-scoped Supabase client (`bindSupabaseClient`), RLS hardening migrasyonları (`migrations/005`, `009`) |
-| **Winston logger** | ✅ Yapılandırılmış loglama mevcut (tutarlı kullanım gerekse de) |
-| **Erişilebilirlik** | ✅ Skip-link, `aria-label` (96), `role=` (37), `alt=` (42), `aria-current`, `a11y-improvements.css`, `lang="tr-TR"` |
-| **Önbellekleme** | ✅ HTTP cache (ETag/304), LRU+TTL cache-manager, client-side persistent query cache (quota korumalı) |
-| **Dokümantasyon** | ✅ README (160 satır), `docs/` (8 dosya), API docs |
+| Alan                       | Durum                                                                                                                                                                              |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **TypeScript strict mode** | ✅ Açık, 0 tip hatası                                                                                                                                                              |
+| **Güvenlik middleware**    | ✅ Helmet (CSP/HSTS/X-Frame), strict CORS (origin allowlist), CSRF (double-submit cookie), rate limiting (4 profil), JWT + bcrypt+pepper                                           |
+| **XSS koruması**           | ✅ Tüm `dangerouslySetInnerHTML` kullanımlarında DOMPurify sanitization (`CalculationDetail.tsx:810`, `BlogDetailContent`, `BlogForm`, `PythonCalculator` vb.)                     |
+| **Bundle optimizasyon**    | ✅ Code-splitting (React.lazy tüm sayfalar), manualChunks, terser `drop_console`, visualizer                                                                                       |
+| **Mobil/PWA**              | ✅ PWA install, service worker, haptik feedback, safe-area, BottomNav, offline banner, push notifications (VAPID) — `usePushNotifications` ve `useHapticFeedback` temiz implemente |
+| **Docker**                 | ✅ 3-stage build, `node:20-alpine`, non-root user (nodejs:1001), `tini` PID 1, HEALTHCHECK                                                                                         |
+| **CI/CD**                  | ✅ GitHub Actions: static-analysis → test + build → bundle-budget → docker                                                                                                         |
+| **Hata yönetimi**          | ✅ `AppError` hiyerarşisi + `asyncHandler` + global error handler (production'da stack gizleme, requestId)                                                                         |
+| **Soft delete**            | ✅ `deleted_at` pattern, kullanıcı silme/geri yükleme                                                                                                                              |
+| **RLS-aware**              | ✅ Request-scoped Supabase client (`bindSupabaseClient`), RLS hardening migrasyonları (`migrations/005`, `009`)                                                                    |
+| **Winston logger**         | ✅ Yapılandırılmış loglama mevcut (tutarlı kullanım gerekse de)                                                                                                                    |
+| **Erişilebilirlik**        | ✅ Skip-link, `aria-label` (96), `role=` (37), `alt=` (42), `aria-current`, `a11y-improvements.css`, `lang="tr-TR"`                                                                |
+| **Önbellekleme**           | ✅ HTTP cache (ETag/304), LRU+TTL cache-manager, client-side persistent query cache (quota korumalı)                                                                               |
+| **Dokümantasyon**          | ✅ README (160 satır), `docs/` (8 dosya), API docs                                                                                                                                 |
 
 ---
 
@@ -233,12 +236,12 @@ Playwright konfigüre ama `webServer` bloğu **comment out**, CI (`ci.yml`) Play
 
 Repo kök dizini ciddi kirlilik içeriyor — **hepsi git'e commitlenmiş ve runtime'da kullanılmıyor**:
 
-| Tür | Adet | Durum |
-|----|------|-------|
-| `.html` (kök) | **127** | Legacy hesaplayıcı HTML'leri — React app'i tarafından **hiç referans verilmiyor** (grep: 0 eşleşme). Veriler DB `custom_html` kolonuna ingested edildikten sonra terk edilmiş. |
-| `.md` (kök) | **60** | Çoğu one-off audit/fix/status raporu (geçici iş logları). Gerçek dokümanlar `docs/` altında. |
-| `.mjs`/`.cjs` (kök) | **~44** | One-off fix/redesign/fetch/update scriptleri (`fix-print.cjs`, `redesign-*.mjs`, `*-update.mjs`, `fetch-*.html`). Root HTML'leri **üreten** scriptler. |
-| `.bat` | 3 | `kill-port.bat`, `restart-server.bat`, `run_mysql_fix.bat` |
+| Tür                 | Adet    | Durum                                                                                                                                                                          |
+| ------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.html` (kök)       | **127** | Legacy hesaplayıcı HTML'leri — React app'i tarafından **hiç referans verilmiyor** (grep: 0 eşleşme). Veriler DB `custom_html` kolonuna ingested edildikten sonra terk edilmiş. |
+| `.md` (kök)         | **60**  | Çoğu one-off audit/fix/status raporu (geçici iş logları). Gerçek dokümanlar `docs/` altında.                                                                                   |
+| `.mjs`/`.cjs` (kök) | **~44** | One-off fix/redesign/fetch/update scriptleri (`fix-print.cjs`, `redesign-*.mjs`, `*-update.mjs`, `fetch-*.html`). Root HTML'leri **üreten** scriptler.                         |
+| `.bat`              | 3       | `kill-port.bat`, `restart-server.bat`, `run_mysql_fix.bat`                                                                                                                     |
 
 **Bulgu:** Root HTML'leri çalışma zamanının parçası değil. Vite `root: client/` olduğundan `publicDir: client/public/`'dir — kök HTML'leri asla statik serve edilmez. Yalnızca `client/public/calculators/sigara-malamati.html` referans veriliyor.
 
@@ -248,31 +251,31 @@ Repo kök dizini ciddi kirlilik içeriyor — **hepsi git'e commitlenmiş ve run
 
 ## ❌ ÖNCEKİ RAPORDAKİ YANLIŞ TESPİTLER
 
-| Önceki İddia | Gerçek |
-|--------------|--------|
-| "api/index.ts'de **1378+ console.log**" | ❌ Yanlış. Gerçekte **28 `console.log`** (toplam 66 `console.*`) |
-| "Unused **server/src/** dizini (~40+ dosya)" | ❌ Yanlış. `server/src/` **mevcut değil** (glob: 0 dosya) |
+| Önceki İddia                                    | Gerçek                                                                                                                                        |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| "api/index.ts'de **1378+ console.log**"         | ❌ Yanlış. Gerçekte **28 `console.log`** (toplam 66 `console.*`)                                                                              |
+| "Unused **server/src/** dizini (~40+ dosya)"    | ❌ Yanlış. `server/src/` **mevcut değil** (glob: 0 dosya)                                                                                     |
 | "WebSocket server pasif, ioredis kullanılmıyor" | ⚠️ Kısmen doğru. WebSocket devre dışı (`websocket-server.ts:87`) ama `ioredis` `rateLimiter.ts` ve `redis-email-queue.ts`'te **kullanılıyor** |
-| "Production Hazırlık %85" | ❌ Aşırı iyimser. Yetki açığı nedeniyle **~%80** |
+| "Production Hazırlık %85"                       | ❌ Aşırı iyimser. Yetki açığı nedeniyle **~%80**                                                                                              |
 
 ---
 
 ## 🎯 ÖNERİLEN EYLEM PLANI
 
-| Öncelik | İşlem | Tahmini Süre | Etki |
-|---------|-------|--------------|------|
-| 🔴 Kritik | `/api/admin` gate'ine `requireRole('admin')` ekle | 1–2 saat | Privilege escalation kapatılır |
-| 🟠 Yüksek | `api/index.ts`'de RLS-aware client'a geç + server modüllerini import et | 4–8 saat | RLS bypass kapatılır, duplikasyon biter |
-| 🟠 Yüksek | `PullToRefreshWrapper` touch handler'ları bağla | 10 dakika | Mobil özellik çalışır |
-| 🟠 Yüksek | `incrementViewCount`/`incrementTrafficStats` atomic RPC'ye çevir | 1–2 saat | Race condition giderilir |
-| 🟡 Orta | Migrasyon dizinlerini `supabase/migrations/` altında birleştir | 2–3 saat | Tek source of truth |
-| 🟡 Orta | Hardcoded veri setlerini DB'ye taşı | 1 gün | Yıllık bakım otomatikleşir |
-| 🟡 Orta | Tüm server `console.*`'ı Winston logger'a çevir | 2–3 saat | Log tutarlılığı |
-| 🟡 Orta | `vercel.json` CSP'yi sıkılaştır (`unsafe-inline`/`unsafe-eval` kaldır) | 1 saat | XSS koruması |
-| 🟢 Düşük | Root clutter'ı temizle (127 HTML + scriptler) + `.gitignore` | 30 dakika | Repo hijyeni |
-| 🟢 Düşük | ESLint hook kurallarını aç, `noUnusedLocals` aç | 1 saat | Kod kalitesi |
-| 🟢 Düşük | E2E'yi CI'ya ekle + `npm test` script ekle | 1 saat | Test güvenliği |
-| 🟢 Düşük | `AGENTS.md` oluştur (build/lint/test komutları ile) | 15 dakika | Konvansiyon |
+| Öncelik   | İşlem                                                                   | Tahmini Süre | Etki                                    |
+| --------- | ----------------------------------------------------------------------- | ------------ | --------------------------------------- |
+| 🔴 Kritik | `/api/admin` gate'ine `requireRole('admin')` ekle                       | 1–2 saat     | Privilege escalation kapatılır          |
+| 🟠 Yüksek | `api/index.ts`'de RLS-aware client'a geç + server modüllerini import et | 4–8 saat     | RLS bypass kapatılır, duplikasyon biter |
+| 🟠 Yüksek | `PullToRefreshWrapper` touch handler'ları bağla                         | 10 dakika    | Mobil özellik çalışır                   |
+| 🟠 Yüksek | `incrementViewCount`/`incrementTrafficStats` atomic RPC'ye çevir        | 1–2 saat     | Race condition giderilir                |
+| 🟡 Orta   | Migrasyon dizinlerini `supabase/migrations/` altında birleştir          | 2–3 saat     | Tek source of truth                     |
+| 🟡 Orta   | Hardcoded veri setlerini DB'ye taşı                                     | 1 gün        | Yıllık bakım otomatikleşir              |
+| 🟡 Orta   | Tüm server `console.*`'ı Winston logger'a çevir                         | 2–3 saat     | Log tutarlılığı                         |
+| 🟡 Orta   | `vercel.json` CSP'yi sıkılaştır (`unsafe-inline`/`unsafe-eval` kaldır)  | 1 saat       | XSS koruması                            |
+| 🟢 Düşük  | Root clutter'ı temizle (127 HTML + scriptler) + `.gitignore`            | 30 dakika    | Repo hijyeni                            |
+| 🟢 Düşük  | ESLint hook kurallarını aç, `noUnusedLocals` aç                         | 1 saat       | Kod kalitesi                            |
+| 🟢 Düşük  | E2E'yi CI'ya ekle + `npm test` script ekle                              | 1 saat       | Test güvenliği                          |
+| 🟢 Düşük  | `AGENTS.md` oluştur (build/lint/test komutları ile)                     | 15 dakika    | Konvansiyon                             |
 
 ---
 

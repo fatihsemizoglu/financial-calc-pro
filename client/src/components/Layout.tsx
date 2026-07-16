@@ -112,7 +112,12 @@ const LayoutInner = ({ children }: LayoutProps) => {
       <div className="min-h-screen flex flex-col bg-slate-50">
         <Header2026 settings={settings} categories={categories} />
         {/* pb-24 for mobile nav, safe-area padding for iOS notch support */}
-        <main id="main-content" className="flex-1 pb-24 md:pb-0" role="main" style={{ paddingBottom: 'calc(6rem + max(env(safe-area-inset-bottom), 0.75rem))' }}>
+        <main
+          id="main-content"
+          className="flex-1 pb-24 md:pb-0"
+          role="main"
+          style={{ paddingBottom: 'calc(6rem + max(env(safe-area-inset-bottom), 0.75rem))' }}
+        >
           {children}
         </main>
         <Footer2026 categories={categories} />

@@ -42,6 +42,7 @@ export function registerAdminRoutes(app: Express) {
   app.post(
     '/api/admin/purge-cache',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       apiCache.clear();
       const broadcaster = getRealtimeBroadcaster();

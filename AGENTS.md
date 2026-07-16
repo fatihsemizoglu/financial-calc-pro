@@ -14,6 +14,7 @@ FinancialCalcPro is a fullstack financial calculation platform built with React 
 ## Commands
 
 ### Development
+
 ```bash
 npm run dev              # Start dev server (Express + Vite on port 5555)
 npm run dev:hot          # Start with hot reload
@@ -21,6 +22,7 @@ npm run dev:client       # Vite client only
 ```
 
 ### Build
+
 ```bash
 npm run build            # Build client (Vite) + server (esbuild)
 npm run build:client     # Build client only
@@ -28,6 +30,7 @@ npm run build:server     # Build server only
 ```
 
 ### Quality
+
 ```bash
 npm run check            # TypeScript typecheck (tsc --noEmit)
 npm run lint             # ESLint (max-warnings 500)
@@ -38,6 +41,7 @@ npm run bundle:budget    # Check bundle size budget
 ```
 
 ### Testing
+
 ```bash
 npx vitest run           # Run unit tests (vitest)
 npx vitest --ui          # Run with UI
@@ -46,12 +50,14 @@ npm run test:e2e:headed  # Playwright e2e tests (headed mode)
 ```
 
 ### Database
+
 ```bash
 npm run db:geoip-check     # Check GeoIP database
 npm run db:geoip-download  # Download GeoIP database
 ```
 
 ### Other
+
 ```bash
 npm run vapid:generate   # Generate VAPID keys for push notifications
 npm run generate:og      # Generate Open Graph images

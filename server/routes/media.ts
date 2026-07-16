@@ -164,6 +164,7 @@ export function registerMediaRoutes(app: Express) {
   app.get(
     '/api/media',
     requireAuth,
+    requireRole('admin', 'editor'),
     asyncHandler(async (_req: Request, res: Response) => {
       try {
         const mediaList = await storage.getAllMedia();

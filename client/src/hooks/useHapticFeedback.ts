@@ -43,11 +43,14 @@ export function triggerHaptic(type: HapticType | number[] = 'light'): boolean {
 export function useHapticFeedback() {
   const [isSupported] = useState(isHapticSupported);
 
-  const impact = useCallback((type: HapticType) => {
-    if (isSupported) {
-      triggerHaptic(type);
-    }
-  }, [isSupported]);
+  const impact = useCallback(
+    (type: HapticType) => {
+      if (isSupported) {
+        triggerHaptic(type);
+      }
+    },
+    [isSupported],
+  );
 
   const impactLight = useCallback(() => impact('light'), [impact]);
   const impactMedium = useCallback(() => impact('medium'), [impact]);

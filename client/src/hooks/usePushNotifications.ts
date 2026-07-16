@@ -60,32 +60,32 @@ export function usePushNotifications(): UsePushNotificationsReturn {
     };
   }, []);
 
-   useEffect(() => {
-     if (!isSupported) return;
+  useEffect(() => {
+    if (!isSupported) return;
 
-     if (typeof Notification !== 'undefined') {
-       setPermission(Notification.permission);
-     }
+    if (typeof Notification !== 'undefined') {
+      setPermission(Notification.permission);
+    }
 
-     navigator.serviceWorker.getRegistration().then(async (reg) => {
-       // Update SW registration to get latest version
-       if (reg) {
-         try {
-           await reg.update();
-         } catch {
-           // Ignore update errors
-         }
-       }
-       registrationRef.current = reg ?? null;
-       if (reg) {
-         reg.pushManager.getSubscription().then((sub) => {
-           if (mountedRef.current) {
-             setIsSubscribed(!!sub);
-           }
-         });
-       }
-     });
-   }, [isSupported]);
+    navigator.serviceWorker.getRegistration().then(async (reg) => {
+      // Update SW registration to get latest version
+      if (reg) {
+        try {
+          await reg.update();
+        } catch {
+          // Ignore update errors
+        }
+      }
+      registrationRef.current = reg ?? null;
+      if (reg) {
+        reg.pushManager.getSubscription().then((sub) => {
+          if (mountedRef.current) {
+            setIsSubscribed(!!sub);
+          }
+        });
+      }
+    });
+  }, [isSupported]);
 
   const subscribe = useCallback(async (): Promise<boolean> => {
     if (!isSupported) {

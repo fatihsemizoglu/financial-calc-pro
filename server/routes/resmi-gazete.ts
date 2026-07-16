@@ -2,7 +2,7 @@ import { type Express, type Request, type Response } from 'express';
 import { asyncHandler } from '../lib/error-handler';
 import { logger } from '../lib/logger.js';
 
-const FETCH_TIMEOUT_MS = 10000;
+const FETCH_TIMEOUT_MS = 8000;
 
 export function registerResmiGazeteRoutes(app: Express): void {
   app.get(

@@ -46,7 +46,6 @@ const MaliParametrelerPage = React.lazy(() => import('@/pages/MaliParametrelerPa
 const YIFEndeksPage = React.lazy(() => import('@/pages/YIFEndeksPage'));
 const TUFEEndeksPage = React.lazy(() => import('@/pages/TUFEEndeksPage'));
 const TCMBKurlarPage = React.lazy(() => import('@/pages/TCMBKurlarPage'));
-const ResmiGazetePage = React.lazy(() => import('@/pages/ResmiGazetePage'));
 const AfterInstall = React.lazy(() => import('@/pages/AfterInstall'));
 
 // Admin pages
@@ -172,7 +171,6 @@ function PublicRouter() {
             <Route path="/yif-endeks" component={YIFEndeksPage} />
             <Route path="/tufe-endeks" component={TUFEEndeksPage} />
             <Route path="/tcmb-kurlar" component={TCMBKurlarPage} />
-            <Route path="/resmi-gazete" component={ResmiGazetePage} />
             <Route path="/kurulum-basarili" component={AfterInstall} />
             <Route component={NotFound} />
           </Switch>

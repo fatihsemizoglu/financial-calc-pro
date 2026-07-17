@@ -323,21 +323,6 @@ export function HomeHero() {
                 <p className="text-xs text-slate-400 truncate">Tüketici fiyat endeksi</p>
               </div>
             </Link>
-
-            <Link
-              href="/resmi-gazete"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-slate-300/40 hover:shadow-lg transition-all text-left"
-            >
-              <div className="flex-shrink-0 p-2 rounded-lg bg-slate-500/15 text-slate-300 group-hover:bg-slate-500/25 group-hover:scale-110 transition-all">
-                <Receipt className="h-4 w-4" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-white group-hover:text-slate-200 truncate transition-colors">
-                  Resmi Gazete
-                </p>
-                <p className="text-xs text-slate-400 truncate">Günlük kararlar</p>
-              </div>
-            </Link>
           </div>
         </motion.div>
       </div>

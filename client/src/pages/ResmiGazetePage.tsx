@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSEO } from '@/hooks/useSEO';
-import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Search, RefreshCw, FileText, ExternalLink, Loader2 } from 'lucide-react';
 
 interface Decision {
@@ -11,22 +9,35 @@ interface Decision {
   type: 'pdf' | 'html';
 }
 
-function formatDate(date: Date): string {
-  const months = [
-    'Ocak',
-    'Şubat',
-    'Mart',
-    'Nisan',
-    'Mayıs',
-    'Haziran',
-    'Temmuz',
-    'Ağustos',
-    'Eylül',
-    'Ekim',
-    'Kasım',
-    'Aralık',
-  ];
-  return date.getDate() + ' ' + months[date.getMonth()] + ' ' + date.getFullYear();
+const MONTHS = [
+  'Ocak',
+  'Şubat',
+  'Mart',
+  'Nisan',
+  'Mayıs',
+  'Haziran',
+  'Temmuz',
+  'Ağustos',
+  'Eylül',
+  'Ekim',
+  'Kasım',
+  'Aralık',
+];
+
+const TURKISH_DAY = (dateStr: string): string => {
+  const y = parseInt(dateStr.split('-')[0] ?? '1970', 10);
+  const m = parseInt(dateStr.split('-')[1] ?? '1', 10);
+  const d = parseInt(dateStr.split('-')[2] ?? '1', 10);
+  const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return days[dt.getUTCDay()] ?? '';
+};
+
+function formatDisplayDate(dateStr: string): string {
+  const y = parseInt(dateStr.split('-')[0] ?? '1970', 10);
+  const m = parseInt(dateStr.split('-')[1] ?? '1', 10);
+  const d = parseInt(dateStr.split('-')[2] ?? '1', 10);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
 function formatInputDate(date: Date): string {
@@ -38,6 +49,69 @@ function formatInputDate(date: Date): string {
     String(date.getDate()).padStart(2, '0')
   );
 }
+
+const monoStyle: React.CSSProperties = {
+  fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+  fontVariantNumeric: 'tabular-nums',
+  fontFeatureSettings: '"tnum", "zero"',
+};
+
+const cssBlock = `
+.rg-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'zero'; }
+.rg-display { font-family: 'Fraunces', Georgia, serif; font-optical-sizing: auto; font-variation-settings: 'opsz' 144, 'SOFT' 30; letter-spacing: -0.02em; }
+.rg-row { border-bottom: 1px solid #D8CDB7; transition: background-color .15s ease, box-shadow .15s ease; }
+.rg-row:hover { background-color: rgba(92, 26, 27, 0.04); box-shadow: inset 3px 0 0 0 #A8862E; }
+.rg-row:last-child { border-bottom: 0; }
+.rg-stamp {
+  width: 116px;
+  height: 116px;
+  border: 2px solid #5C1A1B;
+  border-radius: 50%;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  text-align: center;
+  color: #5C1A1B;
+  background:
+    radial-gradient(circle at center, transparent 38%, rgba(92, 26, 27, 0.10) 39%, rgba(92, 26, 27, 0.10) 42%, transparent 43%),
+    transparent;
+}
+.rg-stamp::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #5C1A1B;
+  border-radius: 50%;
+}
+.rg-date {
+  background: transparent;
+  border: 1px solid #3A0F11;
+  padding: 9px 12px;
+  outline: none;
+  color: #1A0E0E;
+  border-radius: 0;
+  font-size: 14px;
+}
+.rg-date:focus { border-color: #A8862E; box-shadow: 0 0 0 3px rgba(168, 134, 46, 0.18); }
+.rg-refresh {
+  border: 1px solid #5C1A1B;
+  background: #5C1A1B;
+  color: #F5EFE3;
+  padding: 10px 16px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.rg-refresh:hover { background: #A8862E; border-color: #A8862E; }
+.rg-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
+`;
 
 export default function ResmiGazetePage() {
   const [selectedDate, setSelectedDate] = useState('');
@@ -54,23 +128,21 @@ export default function ResmiGazetePage() {
 
   const fetchDecisions = useCallback(async (dateStr: string) => {
     if (!dateStr) return;
-
-    const d = new Date(dateStr);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
+    const parts = dateStr.split('-');
+    const y = parts[0] ?? '';
+    const m = parts[1] ?? '';
+    const d = parts[2] ?? '';
 
     setLoading(true);
     setError(null);
 
     try {
-      const response = await fetch(`/api/resmi-gazete?date=${y}-${m}-${day}`);
+      const response = await fetch(`/api/resmi-gazete/${y}/${m}/${d}`);
       if (!response.ok) {
-        throw new Error('Veriler yüklenemedi');
+        throw new Error(`Veriler yüklenemedi (${response.status})`);
       }
       const data = await response.json();
       const results: Decision[] = Array.isArray(data.decisions) ? data.decisions : [];
-
       setDecisions(results);
     } catch {
       setError('Veriler yüklenemedi. Lütfen daha sonra tekrar deneyin.');
@@ -97,151 +169,330 @@ export default function ResmiGazetePage() {
       d.title.toLocaleLowerCase('tr-TR').includes(searchQuery.toLocaleLowerCase('tr-TR')),
   );
 
+  const issueNo = (() => {
+    const day = parseInt(selectedDate.split('-')[2] ?? '0', 10);
+    return day > 0
+      ? `${new Date(selectedDate).getFullYear()} · ${String(day).padStart(4, '0')}`
+      : '—';
+  })();
+
   return (
-    <div
-      className="min-h-screen bg-slate-50"
-      style={{
-        fontFamily:
-          'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      }}
-    >
-      <div className="bg-gradient-to-br from-slate-900 via-teal-900 to-slate-900 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-10">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h1 className="text-3xl font-bold">Resmi Gazete Günlük Kararlar</h1>
-              <p className="text-teal-200 mt-2">
-                Seçtiğiniz tarihte yayımlanan tüm kararları listeler
+    <div className="min-h-screen" style={{ backgroundColor: '#F5EFE3', color: '#1A0E0E' }}>
+      <style dangerouslySetInnerHTML={{ __html: cssBlock }} />
+
+      <div
+        style={{
+          backgroundColor: '#5C1A1B',
+          color: '#F5EFE3',
+          borderBottom: '4px solid #A8862E',
+        }}
+      >
+        <div className="max-w-[920px] mx-auto px-6 lg:px-8 py-10 lg:py-14">
+          <div
+            className="flex items-baseline justify-between pb-3 mb-8"
+            style={{ borderBottom: '1px solid rgba(168, 134, 46, 0.45)' }}
+          >
+            <p
+              className="rg-mono text-[10px] uppercase"
+              style={{ letterSpacing: '0.32em', opacity: 0.7 }}
+            >
+              T.C. · Resmî Gazete
+            </p>
+            <p
+              className="rg-mono text-[10px] uppercase"
+              style={{ letterSpacing: '0.32em', opacity: 0.7 }}
+            >
+              FinancialCalcPro · Günlük Bülten
+            </p>
+          </div>
+
+          <div className="flex items-start justify-between gap-8 flex-wrap">
+            <div className="flex-1 min-w-[260px]">
+              <h1
+                className="rg-display"
+                style={{
+                  fontSize: 'clamp(40px, 6vw, 64px)',
+                  lineHeight: 0.96,
+                  fontWeight: 500,
+                  letterSpacing: '-0.03em',
+                }}
+              >
+                Resmî Gazete
+                <br />
+                <span style={{ fontStyle: 'italic', fontWeight: 400 }}>Günlük Kararlar</span>
+              </h1>
+              <p
+                className="mt-5 max-w-[520px]"
+                style={{
+                  color: 'rgba(245, 239, 227, 0.78)',
+                  fontSize: '15px',
+                  lineHeight: 1.55,
+                }}
+              >
+                Seçtiğiniz tarihte yayımlanan tüm karar, tebliğ ve duyuruları tek bir sayfada
+                görüntüleyin.
               </p>
             </div>
-            <span className="px-4 py-2 bg-teal-500/20 border border-teal-400/30 rounded-full text-teal-300 font-bold text-sm">
-              resmigazete.gov.tr
-            </span>
+
+            <div className="rg-stamp shrink-0">
+              <span className="rg-mono" style={{ fontSize: '9px', letterSpacing: '0.22em' }}>
+                T.C.
+              </span>
+              <span
+                className="rg-display"
+                style={{
+                  fontStyle: 'italic',
+                  fontWeight: 500,
+                  fontSize: '22px',
+                  lineHeight: 1,
+                  marginTop: '2px',
+                }}
+              >
+                Mühür
+              </span>
+              <span
+                className="rg-mono"
+                style={{ fontSize: '9px', letterSpacing: '0.18em', marginTop: '4px' }}
+              >
+                {issueNo}
+              </span>
+              <span
+                className="rg-mono"
+                style={{
+                  fontSize: '8px',
+                  letterSpacing: '0.32em',
+                  marginTop: '2px',
+                  opacity: 0.75,
+                }}
+              >
+                ★ ★ ★
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 -mt-6">
-        <div className="bg-gradient-to-br from-teal-500 via-cyan-500 to-blue-600 rounded-2xl shadow-xl p-6 mb-6 text-white">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <p className="text-white/80 text-sm font-medium mb-1">Günün Resmi Gazetesi</p>
-              <h2 className="text-2xl font-bold">
-                {selectedDate ? formatDate(new Date(selectedDate)) : formatDate(new Date())}
-              </h2>
-              <p className="text-white/70 text-sm mt-1">
-                {loading ? 'Yükleniyor...' : `${filteredDecisions.length} adet karar yayımlandı`}
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <p className="text-white/60 text-xs">Kaynak</p>
-                <p className="text-white font-semibold text-sm">resmigazete.gov.tr</p>
-              </div>
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <FileText className="h-6 w-6 text-white" />
-              </div>
+      <div className="max-w-[920px] mx-auto px-6 lg:px-8 -mt-6 pb-20">
+        <section
+          className="grid grid-cols-1 md:grid-cols-12 gap-6 py-6"
+          style={{ borderBottom: '1px solid #3A0F11' }}
+        >
+          <div className="md:col-span-4">
+            <label
+              className="rg-mono text-[10px] uppercase block mb-2"
+              style={{ color: '#A8862E', letterSpacing: '0.24em' }}
+            >
+              Tarih
+            </label>
+            <input
+              type="date"
+              value={selectedDate}
+              max={formatInputDate(new Date())}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="rg-date w-full"
+              style={monoStyle}
+            />
+          </div>
+
+          <div className="md:col-span-5">
+            <label
+              className="rg-mono text-[10px] uppercase block mb-2"
+              style={{ color: '#A8862E', letterSpacing: '0.24em' }}
+            >
+              Karar Ara
+            </label>
+            <div className="relative">
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4"
+                style={{ color: '#A8862E' }}
+              />
+              <Input
+                placeholder="Karar başlığında ara…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full"
+                style={{
+                  ...monoStyle,
+                  backgroundColor: 'transparent',
+                  border: '1px solid #3A0F11',
+                  borderRadius: 0,
+                  padding: '10px 12px 10px 36px',
+                  color: '#1A0E0E',
+                  fontSize: '14px',
+                }}
+              />
             </div>
           </div>
-        </div>
 
-        <Card className="shadow-lg border-0">
-          <CardContent className="p-6">
-            <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 mb-6">
-              <p className="text-sm text-sky-700">
-                <strong>Bilgi:</strong> Veriler doğrudan Resmi Gazete web sitesinden çekilir.
-                Hesaplama ve bilgilendirme amaçlıdır.
-              </p>
-            </div>
+          <div className="md:col-span-3 flex md:justify-end items-end">
+            <button
+              type="button"
+              onClick={() => fetchDecisions(selectedDate)}
+              disabled={loading}
+              className="rg-refresh"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Yenile
+            </button>
+          </div>
+        </section>
 
-            <div className="flex flex-col md:flex-row gap-3 mb-4">
-              <input
-                type="date"
-                value={selectedDate}
-                max={formatInputDate(new Date())}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="h-11 px-3 border border-slate-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
-              />
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <Input
-                  placeholder="Karar ara..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 h-11"
-                />
-              </div>
-              <Button
-                onClick={() => fetchDecisions(selectedDate)}
-                disabled={loading}
-                className="bg-teal-600 hover:bg-teal-700"
+        {/* Issue placard */}
+        <header
+          className="flex flex-wrap items-baseline justify-between gap-3 pt-10 pb-6"
+          style={{ borderBottom: '2px solid #1A0E0E' }}
+        >
+          <div>
+            <p
+              className="rg-mono text-[10px] uppercase mb-1"
+              style={{ color: '#A8862E', letterSpacing: '0.32em' }}
+            >
+              Günün Sayısı
+            </p>
+            <p
+              className="rg-display"
+              style={{
+                fontSize: 'clamp(30px, 4vw, 44px)',
+                lineHeight: 1,
+                fontWeight: 500,
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {selectedDate ? formatDisplayDate(selectedDate) : '—'}
+              <span
+                className="rg-mono"
+                style={{
+                  fontSize: '12px',
+                  color: '#A8862E',
+                  marginLeft: '12px',
+                  letterSpacing: '0.18em',
+                  textTransform: 'uppercase',
+                  verticalAlign: 'middle',
+                }}
               >
-                <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-                Yenile
-              </Button>
-            </div>
+                {selectedDate ? TURKISH_DAY(selectedDate) : ''}
+              </span>
+            </p>
+          </div>
+          <p
+            className="rg-mono text-[11px] uppercase"
+            style={{ color: '#5C1A1B', letterSpacing: '0.22em' }}
+          >
+            {loading ? 'Yükleniyor…' : `${filteredDecisions.length} karar yayımlandı`}
+          </p>
+        </header>
 
-            {error && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm mb-4">
-                {error}
+        {error && (
+          <div
+            className="mt-8 tcmb-display italic text-center py-10"
+            style={{
+              borderTop: '1px solid #5C1A1B',
+              borderBottom: '1px solid #5C1A1B',
+              color: '#5C1A1B',
+            }}
+          >
+            <p className="text-xl">Veriler yüklenemedi</p>
+            <p
+              className="rg-mono text-[12px] mt-2"
+              style={{ letterSpacing: '0.14em', textTransform: 'uppercase', fontStyle: 'normal' }}
+            >
+              Lütfen tekrar deneyin
+            </p>
+          </div>
+        )}
+
+        {!error && (
+          <div className="mt-2">
+            {loading ? (
+              <div className="py-20 flex flex-col items-center justify-center">
+                <Loader2 className="h-7 w-7 animate-spin mb-4" style={{ color: '#5C1A1B' }} />
+                <p
+                  className="rg-mono text-[12px] uppercase"
+                  style={{ color: '#A8862E', letterSpacing: '0.24em' }}
+                >
+                  Yanıt bekleniyor…
+                </p>
               </div>
-            )}
-
-            <div className="border border-slate-200 rounded-xl overflow-hidden">
-              <div className="bg-slate-50 border-b border-slate-200 px-4 py-3 flex justify-between items-center">
-                <h2 className="font-semibold text-slate-800">
-                  {loading ? 'Yükleniyor...' : `${filteredDecisions.length} Karar`}
-                </h2>
-                <span className="text-sm text-slate-500">
-                  {selectedDate ? formatDate(new Date(selectedDate)) : ''}
-                </span>
+            ) : filteredDecisions.length === 0 ? (
+              <div className="rg-display italic text-center py-16" style={{ color: '#A8862E' }}>
+                <p className="text-2xl">
+                  {decisions.length === 0 ? 'Bu tarihte karar yayımlanmadı' : 'Arama sonucu boş'}
+                </p>
               </div>
-
-              <div className="max-h-[500px] overflow-y-auto">
-                {loading ? (
-                  <div className="flex flex-col items-center justify-center py-12">
-                    <Loader2 className="h-8 w-8 text-teal-600 animate-spin mb-3" />
-                    <p className="text-slate-500">Yükleniyor...</p>
-                  </div>
-                ) : filteredDecisions.length === 0 ? (
-                  <div className="text-center py-12 text-slate-500">
-                    {decisions.length === 0 ? 'Bu tarihte karar bulunamadı.' : 'Arama sonucu boş.'}
-                  </div>
-                ) : (
-                  filteredDecisions.map((decision, index) => (
-                    <div
-                      key={index}
-                      className="flex items-start gap-3 px-4 py-3 border-b border-slate-100 last:border-b-0 hover:bg-slate-50 transition-colors"
-                    >
-                      <div className="w-8 h-8 bg-sky-100 rounded-lg flex items-center justify-center shrink-0">
-                        <FileText className="h-4 w-4 text-sky-600" />
+            ) : (
+              <ul className="divide-y" style={{ borderColor: '#D8CDB7' }}>
+                {filteredDecisions.map((decision, index) => (
+                  <li key={index} className="rg-row py-5 px-1">
+                    <div className="flex items-start gap-5">
+                      <span
+                        className="rg-mono shrink-0"
+                        style={{
+                          fontSize: '11px',
+                          letterSpacing: '0.18em',
+                          color: '#A8862E',
+                          minWidth: '52px',
+                          paddingTop: '4px',
+                        }}
+                      >
+                        № {String(index + 1).padStart(3, '0')}
+                      </span>
+                      <div
+                        className="shrink-0 flex items-center justify-center"
+                        style={{
+                          width: '32px',
+                          height: '32px',
+                          border: '1px solid #5C1A1B',
+                          color: '#5C1A1B',
+                        }}
+                      >
+                        <FileText className="h-4 w-4" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-slate-800 leading-relaxed">
+                        <p
+                          className="text-[15px] leading-snug"
+                          style={{ color: '#1A0E0E', fontWeight: 500 }}
+                        >
                           {decision.title}
                         </p>
                         <a
                           href={decision.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-sky-600 hover:text-sky-800 mt-1 font-medium"
+                          className="inline-flex items-center gap-1.5 mt-2 text-[12px]"
+                          style={{
+                            color: '#5C1A1B',
+                            letterSpacing: '0.06em',
+                            textDecoration: 'underline',
+                            textUnderlineOffset: '3px',
+                          }}
                         >
-                          {decision.type === 'pdf' ? '📄 PDF' : '📑 HTML'} - Resmi Gazete'de Aç
+                          {decision.type === 'pdf' ? 'PDF' : 'HTML'} · Resmî Gazete'de aç
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
-            </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
 
-            <p className="text-center text-sm text-slate-500 mt-6">
-              Veriler resmigazete.gov.tr'den alınmaktadır. Resmî işlemler için orijinal kaynağı
-              kontrol edin.
-            </p>
-          </CardContent>
-        </Card>
+        <footer className="mt-16 pt-6" style={{ borderTop: '1px solid #D8CDB7' }}>
+          <p
+            className="rg-mono text-[10px] uppercase text-center"
+            style={{ color: '#A8862E', letterSpacing: '0.32em' }}
+          >
+            — Son —
+          </p>
+          <p
+            className="text-center mt-4 rg-display italic text-[13px]"
+            style={{ color: '#1A0E0E' }}
+          >
+            Veriler <span style={{ fontWeight: 500 }}>resmigazete.gov.tr</span> üzerinden
+            çekilmektedir. Resmî işlemler için orijinal kaynağı kontrol edin.
+          </p>
+        </footer>
       </div>
     </div>
   );

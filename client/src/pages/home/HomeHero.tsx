@@ -127,39 +127,19 @@ export function HomeHero() {
     .slice(0, 3);
 
   return (
-    <section className="relative min-h-[calc(100vh-5rem)] flex">
-      {/* Animated gradient orbs */}
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-40 -left-20 w-[600px] h-[600px] rounded-full bg-violet-300/30 blur-3xl animate-float-3d-slow" />
-        <div
-          className="absolute -top-20 -right-32 w-[500px] h-[500px] rounded-full bg-fuchsia-300/25 blur-3xl animate-float-3d"
-          style={{ animationDelay: '2s' }}
-        />
-        <div
-          className="absolute -bottom-32 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full bg-indigo-300/25 blur-3xl animate-float-3d-slow"
-          style={{ animationDelay: '4s' }}
-        />
-        <div
-          className="absolute top-1/3 right-1/4 w-[300px] h-[300px] rounded-full bg-purple-300/20 blur-3xl animate-float-3d-fast"
-          style={{ animationDelay: '1s' }}
-        />
-      </div>
+    <section className="relative min-h-[calc(100vh-5rem)] flex overflow-hidden bg-gradient-to-b from-[#0d2236] via-[#132a3e] to-[#1a3d5c]">
+      {/* 3D constellation canvas */}
+      <ConstellationCanvas className="absolute inset-0 z-0 opacity-70" />
 
-      {/* Decorative blurred blobs */}
-      <div className="absolute inset-0 z-[2] overflow-hidden pointer-events-none">
-        <div
-          aria-hidden
-          className="absolute -top-20 -left-12 h-44 w-44 rounded-full bg-amber-400/20 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-20 -right-12 h-44 w-44 rounded-full bg-teal-400/25 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="absolute top-1/3 right-1/4 w-[300px] h-[300px] rounded-full bg-purple-300/20 blur-3xl"
-        />
-      </div>
+      {/* Radial blue glow overlay */}
+      <div
+        aria-hidden
+        className="absolute inset-0 z-[2] pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(22,164,250,0.22) 0%, transparent 70%)',
+        }}
+      />
 
       {/* Floating decorative icons */}
       <div className="absolute inset-0 z-[3] overflow-hidden pointer-events-none">

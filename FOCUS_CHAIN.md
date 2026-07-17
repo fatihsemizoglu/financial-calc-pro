@@ -3,8 +3,8 @@
 
 - [x] Önceki hata denetimi/commit/deploy tamamlandı
 - [x] `/api/resmi-gazete` backend route'unu incelemeye başla
-- [ ] 504 zaman aşımı nedenini düzelt
-- [ ] Lokal lint/check/build doğrula
-- [ ] Yeni commit oluştur
-- [ ] Vercel production deploy yap
-- [ ] Sonucu raporla
+- [x] 504 zaman aşımı nedenini düzelt
+- [x] Lokal lint/check/build doğrula
+- [x] Yeni commit oluştur (`a354fc0`)
+- [x] Vercel production deploy yap
+- [x] Sonucu raporla

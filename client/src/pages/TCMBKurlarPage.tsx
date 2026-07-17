@@ -1,24 +1,9 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSEO } from '@/hooks/useSEO';
-import {
-  Calendar,
-  DollarSign,
-  Euro,
-  PoundSterling,
-  JapaneseYen,
-  SwissFranc,
-  Globe,
-  CreditCard,
-  RefreshCw,
-  Search,
-  TrendingUp,
-  ArrowUpRight,
-  ArrowDownRight,
-} from 'lucide-react';
+import { Calendar, RefreshCw, Search } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 
 interface Currency {
   CODE: string;
@@ -30,50 +15,6 @@ interface Currency {
   BANKNOTEBUYING: number;
   BANKNOTESELLING: number;
 }
-
-const currencyIcons: Record<string, typeof DollarSign> = {
-  USD: DollarSign,
-  EUR: Euro,
-  GBP: PoundSterling,
-  JPY: JapaneseYen,
-  CHF: SwissFranc,
-  AUD: Globe,
-  CAD: CreditCard,
-  DKK: Globe,
-  NOK: Globe,
-  SEK: Globe,
-  KWD: Globe,
-  SAR: Globe,
-  RUB: Globe,
-  IRR: Globe,
-  CNY: Globe,
-  PKR: Globe,
-  BGN: Globe,
-  RON: Globe,
-  TRY: DollarSign,
-};
-
-const currencyColors: Record<string, string> = {
-  USD: 'bg-emerald-100 text-emerald-700',
-  EUR: 'bg-blue-100 text-blue-700',
-  GBP: 'bg-violet-100 text-violet-700',
-  JPY: 'bg-rose-100 text-rose-700',
-  CHF: 'bg-red-100 text-red-700',
-  AUD: 'bg-amber-100 text-amber-700',
-  CAD: 'bg-orange-100 text-orange-700',
-  DKK: 'bg-cyan-100 text-cyan-700',
-  NOK: 'bg-teal-100 text-teal-700',
-  SEK: 'bg-indigo-100 text-indigo-700',
-  KWD: 'bg-purple-100 text-purple-700',
-  SAR: 'bg-green-100 text-green-700',
-  RUB: 'bg-gray-100 text-gray-700',
-  IRR: 'bg-yellow-100 text-yellow-700',
-  CNY: 'bg-red-100 text-red-800',
-  PKR: 'bg-emerald-100 text-emerald-800',
-  BGN: 'bg-orange-100 text-orange-800',
-  RON: 'bg-blue-100 text-blue-800',
-  TRY: 'bg-red-100 text-red-600',
-};
 
 const currencyNames: Record<string, string> = {
   USD: 'ABD DOLARI',
@@ -123,8 +64,70 @@ const formatDisplayDate = (dateStr: string): string => {
     'Kasım',
     'Aralık',
   ];
-  return `${parseInt(day)} ${months[parseInt(month) - 1]} ${year}`;
+  const m = months[parseInt(month) - 1] ?? '';
+  return `${parseInt(day)} ${m} ${year}`;
 };
+
+const TURKISH_DAY = (dateStr: string): string => {
+  const y = parseInt(dateStr.split('-')[0] ?? '1970', 10);
+  const m = parseInt(dateStr.split('-')[1] ?? '1', 10);
+  const d = parseInt(dateStr.split('-')[2] ?? '1', 10);
+  const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return days[dt.getUTCDay()] ?? '';
+};
+
+const monoStyle: React.CSSProperties = {
+  fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+  fontVariantNumeric: 'tabular-nums',
+  fontFeatureSettings: '"tnum", "zero"',
+};
+
+const cssBlock = `
+.tcmb-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'zero'; }
+.tcmb-display { font-family: 'Fraunces', Georgia, serif; font-optical-sizing: auto; font-variation-settings: 'opsz' 144, 'SOFT' 30; letter-spacing: -0.02em; }
+@keyframes tcmb-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.tcmb-row { animation: tcmb-fade .35s ease both; border-bottom: 1px solid #D9D2C3; }
+.tcmb-row:hover { background-color: rgba(11, 18, 32, 0.035); box-shadow: inset 2px 0 0 0 #C8102E; }
+@media (prefers-reduced-motion: reduce) {
+  .tcmb-row { animation: none; }
+}
+.tcmb-date {
+  background: transparent;
+  border: 1px solid #1F2937;
+  padding: 8px 10px;
+  outline: none;
+  color: #0B1220;
+  border-radius: 2px;
+}
+.tcmb-date:focus { border-color: #C8102E; box-shadow: 0 0 0 3px rgba(200,16,46,0.10); }
+.tcmb-input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #1F2937;
+  padding: 6px 2px;
+  outline: none;
+  color: #0B1220;
+}
+.tcmb-input:focus { border-bottom-color: #C8102E; }
+.tcmb-refresh {
+  border: 1px solid #0B1220;
+  background: #0B1220;
+  color: #F6F1E6;
+  padding: 9px 14px;
+  border-radius: 2px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.tcmb-refresh:hover { background: #C8102E; border-color: #C8102E; }
+.tcmb-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
+`;
 
 export default function TCMBKurlarPage() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -148,22 +151,22 @@ export default function TCMBKurlarPage() {
         throw new Error(`Kurlar yüklenemedi (${response.status})`);
       }
 
-      const data = await response.json();
+      const payload = await response.json();
 
-      if (data.error && data.rates?.length === 0) {
+      if (payload.error && payload.rates?.length === 0) {
         return {
           rates: [],
-          requestedDate: data.requestedDate || dateStr,
-          resolvedDate: data.resolvedDate || data.requestedDate || dateStr,
-          bulletinNo: data.bulletinNo || '',
+          requestedDate: payload.requestedDate || dateStr,
+          resolvedDate: payload.resolvedDate || payload.requestedDate || dateStr,
+          bulletinNo: payload.bulletinNo || '',
         };
       }
 
-      if (!Array.isArray(data.rates)) {
+      if (!Array.isArray(payload.rates)) {
         throw new Error('Geçersiz yanıt formatı');
       }
 
-      const currencies: Currency[] = data.rates
+      const currencies: Currency[] = payload.rates
         .filter((r: any) => r.code && r.code !== 'XDR')
         .map((r: any) => ({
           CODE: r.code,
@@ -178,9 +181,9 @@ export default function TCMBKurlarPage() {
 
       return {
         rates: currencies,
-        requestedDate: data.requestedDate || dateStr,
-        resolvedDate: data.resolvedDate || data.requestedDate || dateStr,
-        bulletinNo: data.bulletinNo || '',
+        requestedDate: payload.requestedDate || dateStr,
+        resolvedDate: payload.resolvedDate || payload.requestedDate || dateStr,
+        bulletinNo: payload.bulletinNo || '',
       };
     },
     staleTime: 1000 * 60 * 30,
@@ -195,24 +198,32 @@ export default function TCMBKurlarPage() {
 
   const resolvedDateStr = data?.resolvedDate ?? dateStr;
   const requestedDateStr = data?.requestedDate ?? dateStr;
-  const bulletinNo = data?.bulletinNo?.trim() || '-';
+  const bulletinNo = data?.bulletinNo?.trim() || '—';
+  const issueDay = TURKISH_DAY(resolvedDateStr);
 
-  const filteredRates = data?.rates.filter((rate) => {
-    if (!search.trim()) return true;
-    const s = search.toLowerCase();
-    return (
-      rate.CODE.toLowerCase().includes(s) ||
-      rate.NAME.toLowerCase().includes(s) ||
-      currencyNames[rate.CODE]?.toLowerCase().includes(s)
-    );
-  });
+  const filteredRates = data?.rates
+    .filter((rate) => {
+      if (!search.trim()) return true;
+      const s = search.toLowerCase();
+      return (
+        rate.CODE.toLowerCase().includes(s) ||
+        rate.NAME.toLowerCase().includes(s) ||
+        currencyNames[rate.CODE]?.toLowerCase().includes(s)
+      );
+    })
+    .sort((a, b) => a.CROSSORDER - b.CROSSORDER);
 
-  const formatCurrency = (value: number, unit: number = 1): string => {
-    if (value === 0) return '-';
+  const formatRateValue = (value: number, unit: number = 1): string => {
+    if (value === 0) return '—';
     return (value / unit).toLocaleString('tr-TR', {
       minimumFractionDigits: 4,
       maximumFractionDigits: 4,
     });
+  };
+
+  const formatUnit = (unit: number): string => {
+    if (!unit || unit === 1) return '1';
+    return unit.toLocaleString('tr-TR');
   };
 
   const minDate = new Date('2000-01-04');
@@ -220,244 +231,434 @@ export default function TCMBKurlarPage() {
   maxDate.setDate(maxDate.getDate() - 1);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-12">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-white/10 rounded-xl backdrop-blur-sm">
-              <TrendingUp className="h-8 w-8" />
+    <div className="min-h-screen" style={{ backgroundColor: '#F6F1E6', color: '#0B1220' }}>
+      <style dangerouslySetInnerHTML={{ __html: cssBlock }} />
+
+      <div className="max-w-[920px] mx-auto px-6 lg:px-8 pt-14 lg:pt-20 pb-24">
+        <div
+          className="flex items-center justify-between text-[11px] uppercase tcmb-mono pb-3"
+          style={{
+            color: '#6B6849',
+            letterSpacing: '0.18em',
+            borderBottom: '1px solid #1F2937',
+          }}
+        >
+          <span>FinancialCalcPro · Resmi Veri</span>
+          <span>
+            Sayı&nbsp;№&nbsp;
+            {String(filteredRates?.length ?? '—').padStart(2, '0')}
+          </span>
+        </div>
+
+        <header className="pt-10 pb-8 text-center">
+          <p
+            className="tcmb-mono text-[11px] uppercase mb-3"
+            style={{ color: '#6B6849', letterSpacing: '0.32em' }}
+          >
+            Türkiye Cumhuriyet Merkez Bankası
+          </p>
+          <h1
+            className="tcmb-display"
+            style={{
+              fontSize: 'clamp(40px, 6vw, 68px)',
+              lineHeight: 0.95,
+              fontWeight: 500,
+              letterSpacing: '-0.035em',
+            }}
+          >
+            Gösterge Niteliğinde
+            <br />
+            <span style={{ fontStyle: 'italic', fontWeight: 400 }}>Kurlar</span>
+          </h1>
+          <p
+            className="tcmb-display mt-5"
+            style={{
+              fontSize: '20px',
+              fontStyle: 'italic',
+              fontWeight: 400,
+              color: '#1F2937',
+            }}
+          >
+            {formatDisplayDate(resolvedDateStr)}
+            <span
+              className="tcmb-mono"
+              style={{
+                fontSize: '12px',
+                color: '#6B6849',
+                marginLeft: '12px',
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                fontStyle: 'normal',
+              }}
+            >
+              {issueDay}
+            </span>
+          </p>
+
+          <div
+            className="mt-7 mx-auto inline-flex items-stretch tcmb-mono text-[12px]"
+            style={{ border: '1px solid #1F2937', color: '#0B1220' }}
+          >
+            <div
+              className="px-3 py-1.5"
+              style={{
+                backgroundColor: '#0B1220',
+                color: '#F6F1E6',
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Bülten
             </div>
-            <div>
-              <h1 className="text-3xl font-bold">TCMB Döviz Kurları</h1>
-              <p className="text-blue-200 mt-1">Türkiye Cumhuriyet Merkez Bankası verileri</p>
+            <div className="px-3 py-1.5" style={{ letterSpacing: '0.06em' }}>
+              №&nbsp;{bulletinNo}
+            </div>
+            <div
+              className="px-3 py-1.5"
+              style={{
+                borderLeft: '1px solid #1F2937',
+                letterSpacing: '0.06em',
+              }}
+            >
+              Çapraz&nbsp;kur&nbsp;referansı
             </div>
           </div>
-        </div>
-      </div>
 
-      <div className="max-w-6xl mx-auto px-4 -mt-6">
-        <Card className="shadow-lg border-0">
-          <CardContent className="p-6">
-            <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center">
-              <div className="flex items-center gap-3 w-full lg:w-auto">
-                <div className="p-3 bg-blue-600 rounded-xl shadow-lg shadow-blue-200">
-                  <Calendar className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <label className="text-sm font-semibold text-slate-700 mb-1.5 block">
-                    Tarih Seçin
-                  </label>
-                  <input
-                    type="date"
-                    value={dateStr}
-                    min={formatDate(minDate)}
-                    max={formatDate(maxDate)}
-                    onChange={(e) => {
-                      if (e.target.value) {
-                        setSelectedDate(new Date(e.target.value));
-                      }
-                    }}
-                    className="w-full lg:w-56 px-4 py-2.5 bg-white border-2 border-slate-200 rounded-xl
-                      text-slate-800 font-medium text-sm
-                      focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-slate-200
-                      hover:border-blue-300 transition-all
-                      cursor-pointer shadow-sm"
-                  />
-                </div>
-              </div>
+          {requestedDateStr !== resolvedDateStr && (
+            <p className="tcmb-display italic mt-5 text-[14px]" style={{ color: '#C8102E' }}>
+              Seçilen tarih için veri yayımlanmamıştır. En yakın iş gününün kurları
+              gösterilmektedir.
+            </p>
+          )}
+        </header>
 
-              <div className="flex-1 w-full">
-                <label className="text-sm font-medium text-slate-600 mb-1 block">Döviz Ara</label>
-                <div className="relative">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input
-                    type="text"
-                    placeholder="Döviz kodu veya adı ile arayın..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="pl-11 h-11 bg-slate-50 border-slate-200 focus:bg-white transition-colors"
-                  />
-                </div>
-              </div>
+        <div
+          style={{
+            borderBottom: '1px solid #1F2937',
+            marginBottom: '1.5rem',
+          }}
+        />
 
-              <Button
-                onClick={() => refetch()}
-                disabled={isLoading}
-                className="w-full lg:w-auto h-11 px-5 bg-blue-600 hover:bg-blue-700 text-white"
-              >
-                <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
-                Yenile
-              </Button>
+        <section className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-4 pb-6">
+          <div className="md:col-span-4">
+            <label
+              className="tcmb-mono text-[10px] uppercase block mb-2"
+              style={{ color: '#6B6849', letterSpacing: '0.22em' }}
+            >
+              Tarih
+            </label>
+            <div className="flex items-center gap-3">
+              <Calendar className="h-4 w-4 shrink-0" style={{ color: '#0B1220' }} />
+              <input
+                type="date"
+                value={dateStr}
+                min={formatDate(minDate)}
+                max={formatDate(maxDate)}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    setSelectedDate(new Date(e.target.value));
+                  }
+                }}
+                className="tcmb-date flex-1 text-[13px]"
+                style={monoStyle}
+              />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+
+          <div className="md:col-span-5">
+            <label
+              className="tcmb-mono text-[10px] uppercase block mb-2"
+              style={{ color: '#6B6849', letterSpacing: '0.22em' }}
+            >
+              Döviz Ara
+            </label>
+            <div className="relative">
+              <Search
+                className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4"
+                style={{ color: '#6B6849' }}
+              />
+              <Input
+                type="text"
+                placeholder="USD, EUR, dolar, euro…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="tcmb-input w-full text-[14px]"
+                style={{ ...monoStyle, paddingLeft: '28px', color: '#0B1220' }}
+              />
+            </div>
+          </div>
+
+          <div className="md:col-span-3 flex md:justify-end items-end">
+            <button
+              type="button"
+              onClick={() => refetch()}
+              disabled={isLoading}
+              className="tcmb-refresh"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              Yenile
+            </button>
+          </div>
+        </section>
 
         {error && (
-          <Card className="mt-4 border-0 shadow-md">
-            <CardContent className="p-4 bg-red-50 text-red-700 rounded-lg">
-              <p className="font-medium">Hata oluştu</p>
-              <p className="text-sm mt-1">Kurlar yüklenemedi. Lütfen tekrar deneyin.</p>
-            </CardContent>
-          </Card>
+          <div
+            className="tcmb-display italic text-center py-10"
+            style={{
+              borderTop: '1px solid #C8102E',
+              borderBottom: '1px solid #C8102E',
+              color: '#C8102E',
+            }}
+          >
+            <p className="text-xl">Kurlar yüklenemedi</p>
+            <p
+              className="tcmb-mono text-[12px] mt-2"
+              style={{
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                fontStyle: 'normal',
+              }}
+            >
+              Lütfen tekrar deneyin
+            </p>
+          </div>
         )}
 
         {data && data.rates.length === 0 && !isLoading && (
-          <Card className="mt-4 border-0 shadow-md">
-            <CardContent className="p-4 bg-amber-50 text-amber-700 rounded-lg">
-              <p className="font-medium">Veri bulunamadı</p>
-              <p className="text-sm mt-1">
-                Seçilen tarih ve önceki tarihler için TCMB verisi bulunamadı.
-              </p>
-            </CardContent>
-          </Card>
+          <div className="tcmb-display italic text-center py-12" style={{ color: '#6B6849' }}>
+            <p className="text-2xl">Bu tarih için kayıt yok</p>
+            <p
+              className="tcmb-mono text-[12px] mt-3"
+              style={{
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                fontStyle: 'normal',
+              }}
+            >
+              Başka bir tarih deneyin
+            </p>
+          </div>
         )}
 
         {isLoading ? (
-          <Card className="mt-4 border-0 shadow-md">
-            <CardContent className="p-12 flex flex-col items-center justify-center">
-              <RefreshCw className="h-10 w-10 animate-spin text-blue-600 mb-4" />
-              <p className="text-slate-600 font-medium">Kurlar yükleniyor...</p>
-            </CardContent>
-          </Card>
+          <div className="py-20 flex flex-col items-center justify-center">
+            <RefreshCw className="h-7 w-7 animate-spin mb-4" style={{ color: '#C8102E' }} />
+            <p
+              className="tcmb-mono text-[12px] uppercase"
+              style={{ color: '#6B6849', letterSpacing: '0.22em' }}
+            >
+              Kurlar yükleniyor…
+            </p>
+          </div>
         ) : (
           <>
-            <Card className="mt-4 border-0 shadow-md overflow-hidden">
-              <div className="bg-blue-600 text-white px-6 py-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Calendar className="h-5 w-5 opacity-80" />
-                    <div>
-                      <p className="font-semibold">{formatDisplayDate(resolvedDateStr)}</p>
-                      <p className="text-blue-100 text-sm">TCMB Bülten No: {bulletinNo}</p>
-                      {requestedDateStr !== resolvedDateStr && (
-                        <p className="text-blue-100 text-xs mt-1">
-                          Seçilen tarih için veri bulunamadı; en yakın iş günü gösteriliyor.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  {filteredRates && filteredRates.length > 0 && (
-                    <span className="bg-white/20 px-3 py-1 rounded-full text-sm font-medium">
-                      {filteredRates.length} döviz
-                    </span>
-                  )}
+            <Card
+              className="border-0 shadow-none rounded-none"
+              style={{
+                backgroundColor: 'transparent',
+                borderTop: '2px solid #0B1220',
+                borderBottom: '2px solid #0B1220',
+              }}
+            >
+              <CardContent className="p-0">
+                <div
+                  className="flex items-baseline justify-between py-5"
+                  style={{ borderBottom: '1px solid #0B1220' }}
+                >
+                  <p
+                    className="tcmb-display text-[26px] md:text-[30px]"
+                    style={{
+                      fontWeight: 500,
+                      letterSpacing: '-0.02em',
+                      lineHeight: 1,
+                    }}
+                  >
+                    Çapraz Kurlar
+                  </p>
+                  <p
+                    className="tcmb-mono text-[11px] uppercase"
+                    style={{
+                      color: '#6B6849',
+                      letterSpacing: '0.16em',
+                    }}
+                  >
+                    Birim referans: Türk Lirası
+                  </p>
                 </div>
-              </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200">
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        Döviz
-                      </th>
-                      <th className="px-4 py-4 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        Birim
-                      </th>
-                      <th className="px-4 py-4 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        <span className="flex items-center justify-end gap-1">
-                          <ArrowDownRight className="h-3 w-3 text-green-600" />
-                          Döviz Alış
-                        </span>
-                      </th>
-                      <th className="px-4 py-4 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        <span className="flex items-center justify-end gap-1">
-                          <ArrowUpRight className="h-3 w-3 text-red-600" />
-                          Döviz Satış
-                        </span>
-                      </th>
-                      <th className="px-4 py-4 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        <span className="flex items-center justify-end gap-1">
-                          <ArrowDownRight className="h-3 w-3 text-green-600" />
-                          Efektif Alış
-                        </span>
-                      </th>
-                      <th className="px-4 py-4 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        <span className="flex items-center justify-end gap-1">
-                          <ArrowUpRight className="h-3 w-3 text-red-600" />
-                          Efektif Satış
-                        </span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredRates?.map((rate, index) => {
-                      const Icon = currencyIcons[rate.CODE] || DollarSign;
-                      const name = currencyNames[rate.CODE] || rate.NAME;
-                      const colorClass = currencyColors[rate.CODE] || 'bg-slate-100 text-slate-600';
-                      const isHighlighted = index === 0;
-
-                      return (
-                        <tr
-                          key={rate.CODE}
-                          className={`transition-colors ${
-                            isHighlighted ? 'bg-amber-50' : 'hover:bg-slate-50'
-                          }`}
-                        >
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-4">
-                              <div className={`p-2.5 rounded-xl ${colorClass}`}>
-                                <Icon className="h-5 w-5" />
+                <div className="overflow-x-auto">
+                  <table className="w-full" style={{ borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr
+                        className="tcmb-mono text-[10px] uppercase"
+                        style={{
+                          color: '#6B6849',
+                          letterSpacing: '0.18em',
+                          borderBottom: '1px solid #1F2937',
+                        }}
+                      >
+                        <th className="py-3 pl-1 pr-4 text-left font-medium">Döviz</th>
+                        <th className="py-3 px-3 text-right font-medium w-[68px]">Birim</th>
+                        <th className="py-3 px-3 text-right font-medium">Döviz&nbsp;Alış</th>
+                        <th className="py-3 px-3 text-right font-medium">Döviz&nbsp;Satış</th>
+                        <th className="py-3 px-3 text-right font-medium">Efektif&nbsp;Alış</th>
+                        <th className="py-3 pl-3 pr-1 text-right font-medium">
+                          Efektif&nbsp;Satış
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredRates?.map((rate, index) => {
+                        const name = currencyNames[rate.CODE] || rate.NAME;
+                        const isAnchor = rate.CODE === 'USD';
+                        return (
+                          <tr
+                            key={rate.CODE}
+                            className="tcmb-row"
+                            style={{
+                              backgroundColor:
+                                index % 2 === 1 ? 'rgba(11, 18, 32, 0.02)' : 'transparent',
+                            }}
+                          >
+                            <td className="py-4 pl-1 pr-4 align-middle">
+                              <div className="flex items-baseline gap-3">
+                                <span
+                                  className="tcmb-mono text-[13px]"
+                                  style={{
+                                    letterSpacing: '0.06em',
+                                    color: isAnchor ? '#C8102E' : '#0B1220',
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  {rate.CODE}
+                                </span>
+                                <span className="text-[13px]" style={{ color: '#0B1220' }}>
+                                  {name}
+                                </span>
                               </div>
-                              <div>
-                                <p className="font-semibold text-slate-800">{name}</p>
-                                <p className="text-sm text-slate-500">{rate.CODE}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-4 py-4 text-center">
-                            <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium">
-                              {rate.UNIT}
-                            </span>
-                          </td>
-                          <td className="px-4 py-4 text-right">
-                            <span className="font-semibold text-slate-800">
-                              {formatCurrency(rate.FOREXBUYING, rate.UNIT)}
-                            </span>
-                          </td>
-                          <td className="px-4 py-4 text-right">
-                            <span className="font-semibold text-slate-800">
-                              {formatCurrency(rate.FOREXSELLING, rate.UNIT)}
-                            </span>
-                          </td>
-                          <td className="px-4 py-4 text-right">
-                            <span
-                              className={`font-medium ${
-                                rate.BANKNOTEBUYING > 0 ? 'text-slate-800' : 'text-slate-400'
-                              }`}
+                            </td>
+                            <td
+                              className="py-4 px-3 text-right align-middle"
+                              style={{
+                                ...monoStyle,
+                                color: '#6B6849',
+                                fontSize: '13px',
+                              }}
+                            >
+                              {formatUnit(rate.UNIT)}
+                            </td>
+                            <td
+                              className="py-4 px-3 text-right align-middle"
+                              style={{
+                                ...monoStyle,
+                                color: '#0B1220',
+                                fontSize: '14px',
+                              }}
+                            >
+                              {formatRateValue(rate.FOREXBUYING, rate.UNIT)}
+                            </td>
+                            <td
+                              className="py-4 px-3 text-right align-middle"
+                              style={{
+                                ...monoStyle,
+                                color: '#0B1220',
+                                fontSize: '14px',
+                              }}
+                            >
+                              {formatRateValue(rate.FOREXSELLING, rate.UNIT)}
+                            </td>
+                            <td
+                              className="py-4 px-3 text-right align-middle"
+                              style={{
+                                ...monoStyle,
+                                color: rate.BANKNOTEBUYING > 0 ? '#0B1220' : '#B5AE96',
+                                fontSize: '14px',
+                              }}
                             >
                               {rate.BANKNOTEBUYING > 0
-                                ? formatCurrency(rate.BANKNOTEBUYING, rate.UNIT)
-                                : '-'}
-                            </span>
-                          </td>
-                          <td className="px-4 py-4 text-right">
-                            <span
-                              className={`font-medium ${
-                                rate.BANKNOTESELLING > 0 ? 'text-slate-800' : 'text-slate-400'
-                              }`}
+                                ? formatRateValue(rate.BANKNOTEBUYING, rate.UNIT)
+                                : '—'}
+                            </td>
+                            <td
+                              className="py-4 pl-3 pr-1 text-right align-middle"
+                              style={{
+                                ...monoStyle,
+                                color: rate.BANKNOTESELLING > 0 ? '#0B1220' : '#B5AE96',
+                                fontSize: '14px',
+                              }}
                             >
                               {rate.BANKNOTESELLING > 0
-                                ? formatCurrency(rate.BANKNOTESELLING, rate.UNIT)
-                                : '-'}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                                ? formatRateValue(rate.BANKNOTESELLING, rate.UNIT)
+                                : '—'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {filteredRates && filteredRates.length > 0 && (
+                  <div
+                    className="flex items-center justify-between pt-5 pb-1 tcmb-mono text-[11px] uppercase"
+                    style={{
+                      color: '#6B6849',
+                      letterSpacing: '0.16em',
+                    }}
+                  >
+                    <span>Toplam {filteredRates.length} döviz</span>
+                    <span>Kaynak: TCMB · {formatDisplayDate(resolvedDateStr)}</span>
+                  </div>
+                )}
+              </CardContent>
             </Card>
 
-            <div className="mt-6 text-center">
-              <p className="text-sm text-slate-500">
-                * Veriler TCMB (Türkiye Cumhuriyet Merkez Bankası) resmi API'sinden alınmaktadır.
+            <footer className="mt-14 pt-6" style={{ borderTop: '1px solid #D9D2C3' }}>
+              <div
+                className="grid grid-cols-1 md:grid-cols-3 gap-6 text-[12px]"
+                style={{ color: '#6B6849' }}
+              >
+                <div>
+                  <p
+                    className="tcmb-mono uppercase mb-2 text-[10px]"
+                    style={{ letterSpacing: '0.22em' }}
+                  >
+                    Veri
+                  </p>
+                  <p className="tcmb-display italic text-[14px]" style={{ color: '#0B1220' }}>
+                    TCMB resmi günlük bülten verileri
+                  </p>
+                </div>
+                <div>
+                  <p
+                    className="tcmb-mono uppercase mb-2 text-[10px]"
+                    style={{ letterSpacing: '0.22em' }}
+                  >
+                    Yayın
+                  </p>
+                  <p className="tcmb-display italic text-[14px]" style={{ color: '#0B1220' }}>
+                    Hafta sonu ve resmi tatillerde yayımlanmaz.
+                  </p>
+                </div>
+                <div>
+                  <p
+                    className="tcmb-mono uppercase mb-2 text-[10px]"
+                    style={{ letterSpacing: '0.22em' }}
+                  >
+                    Not
+                  </p>
+                  <p className="tcmb-display italic text-[14px]" style={{ color: '#0B1220' }}>
+                    Efektif kurlar banknote işlemleri için referans değerlerdir.
+                  </p>
+                </div>
+              </div>
+              <p
+                className="tcmb-mono text-[10px] uppercase text-center mt-10"
+                style={{ color: '#B5AE96', letterSpacing: '0.32em' }}
+              >
+                — Son —
               </p>
-              <p className="text-xs text-slate-400 mt-2">
-                Hafta sonları ve resmi tatil günlerinde veri yayınlanmamaktadır.
-              </p>
-            </div>
+            </footer>
           </>
         )}
       </div>

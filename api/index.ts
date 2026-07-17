@@ -8,7 +8,6 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import webpush from 'web-push';
 import { XMLParser } from 'fast-xml-parser';
-import * as https from 'node:https';
 import {
   BEYANNAMELER,
   getOccurrencesInYear,
@@ -56,10 +55,7 @@ const xmlParser = new XMLParser({
 });
 
 const RESMI_GAZETE_HOSTS = ['https://resmigazete.gov.tr', 'https://www.resmigazete.gov.tr'];
-
-function createResmiGazeteAgent(): https.Agent {
-  return new https.Agent({ family: 4, keepAlive: true, maxSockets: 5 });
-}
+const RESMI_GAZETE_TIMEOUT_MS = 8000;
 
 function stripHtmlTags(input: string): string {
   return input
@@ -88,100 +84,35 @@ function extractLinksFromHtml(htmlText: string, baseUrl: string) {
   return anchors;
 }
 
-const MAX_HTML_SIZE = 5 * 1024 * 1024;
-
-function fetchFromResmiGazeteHost(
-  baseUrl: string,
-  path: string,
-  headers: Record<string, string>,
-  signal: AbortSignal,
-): Promise<{ htmlText: string; url: string }> {
-  return new Promise((resolve, reject) => {
-    const url = new URL(path, baseUrl);
-    const agent = createResmiGazeteAgent();
-
-    const request = https.request(
-      url,
-      {
-        method: 'GET',
-        headers,
-        agent,
-        timeout: 8000,
-        signal,
-      },
-      (res) => {
-        const { statusCode } = res;
-        if (!statusCode || statusCode !== 200) {
-          reject(new Error(statusCode ? `HTTP ${statusCode}` : 'No status'));
-          return;
-        }
-
-        const chunks: Buffer[] = [];
-        let totalSize = 0;
-
-        res.on('data', (chunk: Buffer) => {
-          totalSize += chunk.length;
-          if (totalSize > MAX_HTML_SIZE) {
-            request.destroy(new Error('Response too large'));
-            return;
-          }
-          chunks.push(chunk);
-        });
-        res.on('end', () => {
-          resolve({ htmlText: Buffer.concat(chunks).toString('utf-8'), url: url.toString() });
-        });
-      },
-    );
-
-    request.on('error', (err) => reject(err));
-    request.on('timeout', () => {
-      request.destroy(new Error('Request timeout'));
-    });
-    request.end();
-  });
-}
-
 async function fetchResmiGazeteHtml(path: string, headers: Record<string, string>) {
-  const controller = new AbortController();
-  const overallTimeoutId = setTimeout(() => controller.abort(), 8000);
-
   const errors: Array<{ url: string; message: string }> = [];
 
-  try {
-    return await new Promise<{ htmlText: string; url: string }>((resolve, reject) => {
-      let settled = false;
+  for (const baseUrl of RESMI_GAZETE_HOSTS) {
+    try {
+      const url = `${baseUrl}${path}`;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), RESMI_GAZETE_TIMEOUT_MS);
 
-      RESMI_GAZETE_HOSTS.forEach((baseUrl) => {
-        fetchFromResmiGazeteHost(baseUrl, path, headers, controller.signal)
-          .then((result) => {
-            if (!settled) {
-              settled = true;
-              clearTimeout(overallTimeoutId);
-              resolve(result);
-            }
-          })
-          .catch((error: Error) => {
-            const msg = error?.message ?? String(error);
-            console.error('Resmi Gazete fetch attempt failed:', {
-              url: baseUrl + path,
-              message: msg,
-            });
-            errors.push({ url: baseUrl + path, message: msg });
-            if (errors.length === RESMI_GAZETE_HOSTS.length && !settled) {
-              settled = true;
-              clearTimeout(overallTimeoutId);
-              reject(
-                new Error(
-                  `All Resmi Gazete fetch attempts failed: ${errors.map((e) => `${e.url} -> ${e.message}`).join('; ')}`,
-                ),
-              );
-            }
-          });
-      });
-    });
-  } finally {
-    clearTimeout(overallTimeoutId);
+      const response = await fetch(url, { method: 'GET', headers, signal: controller.signal });
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        errors.push({ url, message: `HTTP ${response.status}` });
+        continue;
+      }
+
+      const htmlText = await response.text();
+      return { htmlText, url };
+    } catch (error: any) {
+      const msg = error?.message ?? String(error);
+      errors.push({ url: baseUrl + path, message: msg });
+      console.error('Resmi Gazete fetch attempt failed:', { url: baseUrl + path, message: msg });
+    }
   }
+
+  throw new Error(
+    `All Resmi Gazete fetch attempts failed: ${errors.map((e) => `${e.url} -> ${e.message}`).join('; ')}`,
+  );
 }
 const supabaseUrl = process.env.SUPABASE_URL || '';
 const supabaseKey = process.env.SUPABASE_ANON_KEY || '';

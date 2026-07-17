@@ -594,67 +594,57 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
   }, []);
 
   return (
-    <div
-      className="min-h-screen bg-slate-50"
-      style={{
-        fontFamily:
-          'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      }}
-    >
-      <div className="bg-gradient-to-br from-slate-900 via-teal-900 to-slate-900 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-10">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h1 className="text-3xl font-bold">Güncel Mali Parametreler</h1>
-              <p className="text-teal-200 mt-2">
-                Asgari ücret, SGK, vergi oranları, istisnalar ve diğer kritik mali sınırlar.
-              </p>
-            </div>
-            <span className="px-4 py-2 bg-teal-500/20 border border-teal-400/30 rounded-full text-teal-300 font-bold text-sm">
-              2026 Parametreleri
-            </span>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="container mx-auto px-4 py-8 max-w-7xl">
+        <div className="flex justify-between items-start gap-4 mb-6">
+          <div>
+            <h1
+              className="text-3xl font-bold text-slate-800 dark:text-slate-100"
+              style={{ letterSpacing: '-0.025em' }}
+            >
+              Güncel Mali Parametreler
+            </h1>
+            <p className="text-slate-500 mt-2">
+              Asgari ücret, SGK, vergi oranları, istisnalar ve diğer kritik mali sınırlar.
+            </p>
           </div>
+          <span className="px-3 py-1 border border-green-200 rounded-full bg-green-50 text-green-700 text-xs font-bold whitespace-nowrap">
+            2026 Parametreleri
+          </span>
         </div>
-      </div>
 
-      <div className="max-w-6xl mx-auto px-4 -mt-6">
-        <Card className="shadow-lg border-0">
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-5">
+          <strong className="text-blue-700">{DATA.length} mali parametre tek ekranda</strong>
+          <p className="text-slate-500 text-xs mt-1">
+            Değerler 2026 çalışma rehberi olarak hazırlanmıştır. Uygulama öncesinde ilgili kanun,
+            tebliğ, genelge ve resmî duyuruyla doğrulayın.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-5">
+          {[
+            {
+              label: 'Toplam Parametre',
+              value: DATA.length.toString(),
+              color: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+            },
+            {
+              label: 'Kategori',
+              value: (categories.length - 1).toString(),
+              color: 'border-blue-200 bg-blue-50 text-blue-700',
+            },
+            { label: 'Gösterilen', value: filtered.length.toString(), color: 'border-slate-200' },
+            { label: 'Ana Dönem', value: '2026', color: 'border-slate-200' },
+          ].map((s, i) => (
+            <div key={i} className={`p-3 border rounded-lg ${s.color}`}>
+              <span className="text-xs text-slate-500">{s.label}</span>
+              <strong className="block mt-1 text-sm">{s.value}</strong>
+            </div>
+          ))}
+        </div>
+
+        <Card className="mb-5">
           <CardContent className="p-6">
-            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-6">
-              <p className="font-semibold text-emerald-800">
-                {DATA.length} mali parametre tek ekranda
-              </p>
-              <p className="text-sm text-emerald-600 mt-1">
-                Değerler 2026 çalışma rehberi olarak hazırlanmıştır. Uygulama öncesinde ilgili
-                kanun, tebliğ, genelge ve resmî duyuruyla doğrulayın.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-              <div className="p-3 border border-emerald-200 rounded-xl bg-emerald-50">
-                <span className="text-xs text-emerald-600 font-medium">Toplam Parametre</span>
-                <strong className="block text-lg font-bold text-emerald-700 mt-1">
-                  {DATA.length}
-                </strong>
-              </div>
-              <div className="p-3 border border-sky-200 rounded-xl bg-sky-50">
-                <span className="text-xs text-sky-600 font-medium">Kategori</span>
-                <strong className="block text-lg font-bold text-sky-700 mt-1">
-                  {categories.length - 1}
-                </strong>
-              </div>
-              <div className="p-3 border border-slate-200 rounded-xl bg-white">
-                <span className="text-xs text-slate-500 font-medium">Gösterilen</span>
-                <strong className="block text-lg font-bold text-slate-700 mt-1">
-                  {filtered.length}
-                </strong>
-              </div>
-              <div className="p-3 border border-slate-200 rounded-xl bg-white">
-                <span className="text-xs text-slate-500 font-medium">Ana Dönem</span>
-                <strong className="block text-lg font-bold text-slate-700 mt-1">2026</strong>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -662,13 +652,13 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
                   placeholder="Parametre, kategori veya değer ara..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-10 h-11"
+                  className="pl-10 h-10"
                 />
               </div>
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value as any)}
-                className="h-11 px-3 border border-slate-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
               >
                 <option value="all">Tüm değer türleri</option>
                 <option value="amount">Tutar ve sınırlar</option>
@@ -677,7 +667,7 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as any)}
-                className="h-11 px-3 border border-slate-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
               >
                 <option value="category">Kategoriye göre</option>
                 <option value="name">Ada göre</option>
@@ -687,7 +677,7 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
               <select
                 value={view}
                 onChange={(e) => setView(e.target.value as any)}
-                className="h-11 px-3 border border-slate-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
               >
                 <option value="cards">Kart görünümü</option>
                 <option value="table">Tablo görünümü</option>
@@ -802,17 +792,17 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
                 ))}
               </div>
             ) : (
-              <div className="overflow-x-auto border border-slate-200 rounded-xl">
+              <div className="overflow-x-auto border border-slate-200 rounded-lg">
                 <table className="w-full min-w-[800px]">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200">
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
+                    <tr className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase">
                         Parametre
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase">
                         Geçerlilik
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">
+                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase">
                         Değer
                       </th>
                     </tr>
@@ -826,7 +816,10 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
                           </td>
                         </tr>
                         {items.map((param) => (
-                          <tr key={`${param.category}|${param.name}`} className="hover:bg-slate-50">
+                          <tr
+                            key={`${param.category}|${param.name}`}
+                            className="hover:bg-slate-50/50"
+                          >
                             <td className="px-4 py-3 text-sm text-slate-800">{param.name}</td>
                             <td className="px-4 py-3 text-sm text-slate-500">{param.date}</td>
                             <td className="px-4 py-3 text-sm font-bold text-teal-600 text-right">
@@ -842,29 +835,27 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
             )}
 
             {filtered.length === 0 && (
-              <div className="text-center py-12 border-2 border-dashed border-slate-300 rounded-xl text-slate-500">
+              <div className="text-center py-12 border-2 border-dashed border-slate-300 rounded-lg text-slate-500">
                 Arama veya filtreyle eşleşen parametre bulunamadı.
               </div>
             )}
           </CardContent>
         </Card>
 
-        <Card className="mt-6 shadow-lg border-0">
+        <Card className="mb-5">
           <CardContent className="p-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-1">
-              Hızlı Sınır ve Oran Kontrolü
-            </h2>
-            <p className="text-sm text-slate-500 mb-4">
+            <h2 className="text-base font-semibold mb-1">Hızlı Sınır ve Oran Kontrolü</h2>
+            <p className="text-xs text-slate-500 mb-4">
               Bir parametre seçip tutarınızı karşılaştırın veya oran üzerinden hesap yapın.
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">Parametre</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">Parametre</label>
                 <select
                   value={checkParam}
                   onChange={(e) => setCheckParam(e.target.value)}
-                  className="w-full h-11 px-3 border border-slate-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
                 >
                   <option value="">Parametre seçiniz</option>
                   {DATA.map((p, i) => (
@@ -875,7 +866,7 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">
                   Kontrol Edilecek Tutar
                 </label>
                 <Input
@@ -885,13 +876,16 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
                   placeholder="0,00"
                   value={checkAmount}
                   onChange={(e) => setCheckAmount(e.target.value)}
-                  className="h-11"
+                  className="h-10"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">&nbsp;</label>
-                <Button onClick={handleCheck} className="w-full h-11 bg-teal-600 hover:bg-teal-700">
-                  <CheckCircle className="h-4 w-4 mr-2" />
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">&nbsp;</label>
+                <Button
+                  onClick={handleCheck}
+                  className="bg-teal-600 hover:bg-teal-700 text-white w-full h-10"
+                >
+                  <CheckCircle className="h-4 w-4 mr-1" />
                   Kontrol Et
                 </Button>
               </div>
@@ -899,64 +893,44 @@ Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenl
 
             {checkResult && (
               <div
-                className={`mt-4 p-4 rounded-xl border ${
+                className={`p-3 border rounded-lg text-xs ${
                   checkResult.type === 'ok'
-                    ? 'bg-emerald-50 border-emerald-200'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                     : checkResult.type === 'warn'
-                      ? 'bg-amber-50 border-amber-200'
-                      : 'bg-red-50 border-red-200'
+                      ? 'bg-amber-50 border-amber-200 text-amber-700'
+                      : 'bg-red-50 border-red-200 text-red-700'
                 }`}
               >
-                <strong
-                  className={`block ${
-                    checkResult.type === 'ok'
-                      ? 'text-emerald-700'
-                      : checkResult.type === 'warn'
-                        ? 'text-amber-700'
-                        : 'text-red-700'
-                  }`}
-                >
-                  {checkResult.title}
-                </strong>
-                <p className="text-sm text-slate-600 mt-1">{checkResult.message}</p>
+                <strong className="block">{checkResult.title}</strong>
+                <p className="text-slate-500 mt-1">{checkResult.message}</p>
               </div>
             )}
           </CardContent>
         </Card>
 
-        <Card className="mt-6 shadow-lg border-0">
+        <Card className="mb-5">
           <CardContent className="p-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">Kullanım Notları</h2>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="p-4 border border-slate-200 rounded-xl">
-                <span className="text-sm text-slate-500">Arama</span>
-                <strong className="block text-sm font-semibold text-slate-800 mt-1">
-                  Parametre adı, kategori veya değer içinde arar
-                </strong>
-              </div>
-              <div className="p-4 border border-slate-200 rounded-xl">
-                <span className="text-sm text-slate-500">Favoriler</span>
-                <strong className="block text-sm font-semibold text-slate-800 mt-1">
-                  Sık kullanılan değerleri tarayıcıda saklar
-                </strong>
-              </div>
-              <div className="p-4 border border-slate-200 rounded-xl">
-                <span className="text-sm text-slate-500">Hızlı Kontrol</span>
-                <strong className="block text-sm font-semibold text-slate-800 mt-1">
-                  Sınır karşılaştırması veya oran hesaplaması yapar
-                </strong>
-              </div>
-              <div className="p-4 border border-slate-200 rounded-xl">
-                <span className="text-sm text-slate-500">Dışa Aktarma</span>
-                <strong className="block text-sm font-semibold text-slate-800 mt-1">
-                  CSV, JSON ve yazdırılabilir liste üretir
-                </strong>
-              </div>
+            <h2 className="text-base font-semibold mb-3">Kullanım Notları</h2>
+            <div className="grid grid-cols-4 gap-2">
+              {[
+                { label: 'Arama', value: 'Parametre adı, kategori veya değer içinde arar' },
+                { label: 'Favoriler', value: 'Sık kullanılan değerleri tarayıcıda saklar' },
+                {
+                  label: 'Hızlı Kontrol',
+                  value: 'Sınır karşılaştırması veya oran hesaplaması yapar',
+                },
+                { label: 'Dışa Aktarma', value: 'CSV, JSON ve yazdırılabilir liste üretir' },
+              ].map((item, i) => (
+                <div key={i} className="p-3 border border-slate-200 rounded-lg">
+                  <span className="text-xs text-slate-500">{item.label}</span>
+                  <strong className="block mt-1 text-sm">{item.value}</strong>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
 
-        <p className="text-center text-sm text-slate-500 mt-6 mb-8">
+        <p className="text-center text-xs text-slate-400 mt-5">
           Bu çalışma resmî mevzuat metni değildir. İşlem tarihinde geçerli düzenlemeler ve özel
           durumlar ayrıca kontrol edilmelidir.
         </p>

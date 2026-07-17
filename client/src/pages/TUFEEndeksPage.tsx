@@ -3,7 +3,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Download, Upload, Calculator, Trash2 } from 'lucide-react';
+import { Download, Calculator, Trash2 } from 'lucide-react';
 
 const DATA: Record<number, number[]> = {
   2026: [115.73, 119.16, 121.47, 126.55, 128.72, 129.99, 0, 0, 0, 0, 0, 0],
@@ -223,218 +223,204 @@ export default function TUFEEndeksPage() {
   const avg12 = latestP ? avg12Change(latestP) : null;
 
   return (
-    <div
-      className="min-h-screen bg-slate-50"
-      style={{
-        fontFamily:
-          'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      }}
-    >
-      <div className="bg-gradient-to-br from-slate-900 via-teal-900 to-slate-900 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-10">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h1 className="text-3xl font-bold">BOBİ FRS ve TMS 29 TÜFE Endeksleri</h1>
-              <p className="text-teal-200 mt-2">
-                BOBİ FRS ve TMS 29 kapsamında genel fiyat endeksi olarak kullanılacak aylık TÜFE
-                değerlerini inceleyin ve dönemler arası güncelleme hesaplayın.
-              </p>
-            </div>
-            <span className="px-4 py-2 bg-teal-500/20 border border-teal-400/30 rounded-full text-teal-300 font-bold text-sm">
-              BOBİ FRS · TMS 29
-            </span>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="container mx-auto px-4 py-8 max-w-7xl">
+        <div className="flex justify-between items-start gap-4 mb-6">
+          <div>
+            <h1
+              className="text-3xl font-bold text-slate-800 dark:text-slate-100"
+              style={{ letterSpacing: '-0.025em' }}
+            >
+              BOBİ FRS ve TMS 29 TÜFE Endeksleri
+            </h1>
+            <p className="text-slate-500 mt-2">
+              BOBİ FRS ve TMS 29 kapsamında genel fiyat endeksi olarak kullanılacak aylık TÜFE
+              değerlerini inceleyin ve dönemler arası güncelleme hesaplayın.
+            </p>
           </div>
+          <span className="px-3 py-1 border border-green-200 rounded-full bg-green-50 text-green-700 text-xs font-bold whitespace-nowrap">
+            BOBİ FRS · TMS 29
+          </span>
         </div>
-      </div>
 
-      <div className="max-w-6xl mx-auto px-4 -mt-6">
-        <Card className="shadow-lg border-0 mb-6">
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-5">
+          <strong className="text-blue-700">Yıl–ay endeks tablosu ve dönem hesaplama</strong>
+          <p className="text-slate-500 text-xs mt-1">
+            Tablo, BOBİ FRS ve TMS 29 kapsamında genel fiyat endeksi olarak kullanılacak TÜFE
+            değerlerini içerir. 2026 Temmuz–Aralık değerleri henüz açıklanmadığı için boş
+            bırakılmıştır.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-2 mb-5">
+          {[
+            {
+              label: 'Son Endeks',
+              value: latestP ? formatNumber(latestP.value, 2) : '—',
+              color: 'border-green-200 bg-green-50 text-green-700',
+            },
+            {
+              label: 'Son Dönem',
+              value: latestP ? `${AYLAR[latestP.month]} ${latestP.year}` : '—',
+              color: 'border-blue-200 bg-blue-50 text-blue-700',
+            },
+            {
+              label: 'Aylık Değişim',
+              value: monthly != null ? pct(monthly) : '—',
+              color: 'border-slate-200',
+            },
+            {
+              label: 'Yıllık Değişim',
+              value: annual != null ? pct(annual) : '—',
+              color: 'border-amber-200 bg-amber-50 text-amber-700',
+            },
+            {
+              label: '12 Aylık Ortalama',
+              value: avg12 != null ? pct(avg12) : '—',
+              color: 'border-slate-200',
+            },
+            {
+              label: 'Veri Kapsamı',
+              value: `${Object.keys(DATA).length} yıl · ${periods.length} değer`,
+              color: 'border-slate-200',
+            },
+          ].map((s, i) => (
+            <div key={i} className={`p-3 border rounded-lg ${s.color}`}>
+              <span className="text-xs text-slate-500">{s.label}</span>
+              <strong className="block mt-1 text-sm">{s.value}</strong>
+            </div>
+          ))}
+        </div>
+
+        <Card className="mb-5">
           <CardContent className="p-6">
-            <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 mb-6">
-              <p className="text-sm text-sky-700">
-                <strong>Yıl–ay endeks tablosu ve dönem hesaplama</strong>
-              </p>
-              <p className="text-xs text-sky-600 mt-1">
-                Tablo, BOBİ FRS ve TMS 29 kapsamında genel fiyat endeksi olarak kullanılacak TÜFE
-                değerlerini içerir. 2026 Temmuz–Aralık değerleri henüz açıklanmadığı için boş
-                bırakılmıştır.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-6 gap-3 mb-6">
-              <div className="p-3 border border-emerald-200 rounded-xl bg-emerald-50">
-                <span className="text-xs text-emerald-600 font-medium">Son Endeks</span>
-                <strong className="block text-lg font-bold text-emerald-700 mt-1">
-                  {latestP ? formatNumber(latestP.value, 2) : '—'}
-                </strong>
-              </div>
-              <div className="p-3 border border-sky-200 rounded-xl bg-sky-50">
-                <span className="text-xs text-sky-600 font-medium">Son Dönem</span>
-                <strong className="block text-lg font-bold text-sky-700 mt-1">
-                  {latestP ? `${AYLAR[latestP.month]} ${latestP.year}` : '—'}
-                </strong>
-              </div>
-              <div className="p-3 border border-slate-200 rounded-xl bg-white">
-                <span className="text-xs text-slate-500 font-medium">Aylık Değişim</span>
-                <strong className="block text-lg font-bold text-slate-700 mt-1">
-                  {monthly != null ? pct(monthly) : '—'}
-                </strong>
-              </div>
-              <div className="p-3 border border-amber-200 rounded-xl bg-amber-50">
-                <span className="text-xs text-amber-600 font-medium">Yıllık Değişim</span>
-                <strong className="block text-lg font-bold text-amber-700 mt-1">
-                  {annual != null ? pct(annual) : '—'}
-                </strong>
-              </div>
-              <div className="p-3 border border-slate-200 rounded-xl bg-white">
-                <span className="text-xs text-slate-500 font-medium">12 Aylık Ortalama</span>
-                <strong className="block text-lg font-bold text-slate-700 mt-1">
-                  {avg12 != null ? pct(avg12) : '—'}
-                </strong>
-              </div>
-              <div className="p-3 border border-slate-200 rounded-xl bg-white">
-                <span className="text-xs text-slate-500 font-medium">Veri Kapsamı</span>
-                <strong className="block text-lg font-bold text-slate-700 mt-1">
-                  {Object.keys(DATA).length} yıl · {periods.length} değer
-                </strong>
-              </div>
-            </div>
-
-            <div className="border-t border-slate-200 pt-6 mb-6">
-              <h2 className="text-base font-semibold text-slate-800 mb-1">
-                Endeks Farkı ve Tutar Güncelleme
-              </h2>
-              <p className="text-sm text-slate-500 mb-4">
-                Başlangıç ve bitiş dönemini seçerek katsayıyı ve güncellenmiş tutarı hesaplayın.
-              </p>
-
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-2">
-                    Başlangıç Dönemi
-                  </label>
-                  <select
-                    value={startPeriod}
-                    onChange={(e) => setStartPeriod(e.target.value)}
-                    className="w-full h-11 px-3 border border-slate-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
-                  >
-                    <option value="">Dönem seçiniz</option>
-                    {periods.map((p) => (
-                      <option key={p.key} value={p.key}>
-                        {AYLAR[p.month]} {p.year} — {formatNumber(p.value, 2)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-2">
-                    Bitiş Dönemi
-                  </label>
-                  <select
-                    value={endPeriod}
-                    onChange={(e) => setEndPeriod(e.target.value)}
-                    className="w-full h-11 px-3 border border-slate-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
-                  >
-                    <option value="">Dönem seçiniz</option>
-                    {periods.map((p) => (
-                      <option key={p.key} value={p.key}>
-                        {AYLAR[p.month]} {p.year} — {formatNumber(p.value, 2)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-2">
-                    Güncellenecek Tutar
-                  </label>
-                  <Input
-                    type="number"
-                    min="0"
-                    step=".01"
-                    placeholder="İsteğe bağlı"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    className="h-11"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-2">
-                    Veri İçe Aktarma
-                  </label>
-                  <Button variant="outline" className="w-full h-11 text-sm font-semibold">
-                    <Upload className="h-4 w-4 mr-2" />
-                    CSV Yükle
-                  </Button>
-                </div>
-              </div>
-
-              <div className="flex gap-3 mt-4">
-                <Button
-                  onClick={handleCalculate}
-                  className="bg-teal-600 hover:bg-teal-700 text-white font-semibold"
+            <h2 className="text-base font-semibold mb-1">Endeks Farkı ve Tutar Güncelleme</h2>
+            <p className="text-xs text-slate-500 mb-4">
+              Başlangıç ve bitiş dönemini seçerek katsayıyı ve güncellenmiş tutarı hesaplayın.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                  Başlangıç Dönemi
+                </label>
+                <select
+                  value={startPeriod}
+                  onChange={(e) => setStartPeriod(e.target.value)}
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
                 >
-                  <Calculator className="h-4 w-4 mr-2" />
-                  Hesapla
-                </Button>
-                <Button variant="outline" onClick={handleReset} className="font-semibold">
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Temizle
+                  <option value="">Dönem seçiniz</option>
+                  {periods.map((p) => (
+                    <option key={p.key} value={p.key}>
+                      {AYLAR[p.month]} {p.year} — {formatNumber(p.value, 2)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                  Bitiş Dönemi
+                </label>
+                <select
+                  value={endPeriod}
+                  onChange={(e) => setEndPeriod(e.target.value)}
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
+                >
+                  <option value="">Dönem seçiniz</option>
+                  {periods.map((p) => (
+                    <option key={p.key} value={p.key}>
+                      {AYLAR[p.month]} {p.year} — {formatNumber(p.value, 2)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                  Güncellenecek Tutar
+                </label>
+                <Input
+                  type="number"
+                  min="0"
+                  step=".01"
+                  placeholder="İsteğe bağlı"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="h-10"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                  Veri İçe Aktarma
+                </label>
+                <Button variant="outline" className="w-full h-10">
+                  CSV Yükle
                 </Button>
               </div>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <Button
+                className="bg-teal-600 hover:bg-teal-700 text-white"
+                onClick={handleCalculate}
+              >
+                <Calculator className="h-4 w-4 mr-1" />
+                Hesapla
+              </Button>
+              <Button variant="outline" onClick={handleReset}>
+                <Trash2 className="h-4 w-4 mr-1" />
+                Temizle
+              </Button>
             </div>
 
             {result && (
-              <div className="border border-slate-200 rounded-xl overflow-hidden mb-6">
-                <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 flex justify-between items-center">
-                  <div>
-                    <h2 className="font-semibold text-slate-800">Endeks Güncelleme Sonucu</h2>
-                    <p className="text-sm text-slate-500">{result.subtitle}</p>
-                  </div>
+              <div className="mt-5 border border-slate-200 rounded-lg overflow-hidden">
+                <div className="p-4 border-b border-slate-100 bg-slate-50">
+                  <h3 className="font-semibold text-slate-800">Endeks Güncelleme Sonucu</h3>
+                  <p className="text-xs text-slate-500 mt-1">{result.subtitle}</p>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-6 gap-3 p-4 bg-slate-50/50">
-                  <div className="p-3 border border-sky-200 rounded-lg bg-sky-50">
-                    <span className="text-xs text-sky-600 font-medium">Başlangıç Endeksi</span>
-                    <strong className="block text-base font-bold text-sky-700 mt-1">
-                      {formatNumber(result.startVal, 2)}
-                    </strong>
-                  </div>
-                  <div className="p-3 border border-slate-200 rounded-lg bg-white">
-                    <span className="text-xs text-slate-500 font-medium">Bitiş Endeksi</span>
-                    <strong className="block text-base font-bold text-slate-700 mt-1">
-                      {formatNumber(result.endVal, 2)}
-                    </strong>
-                  </div>
-                  <div className="p-3 border border-emerald-200 rounded-lg bg-emerald-50">
-                    <span className="text-xs text-emerald-600 font-medium">
-                      Güncelleme Katsayısı
-                    </span>
-                    <strong className="block text-base font-bold text-emerald-700 mt-1">
-                      {formatNumber(result.coef, 6)}
-                    </strong>
-                  </div>
-                  <div className="p-3 border border-amber-200 rounded-lg bg-amber-50">
-                    <span className="text-xs text-amber-600 font-medium">Toplam Artış</span>
-                    <strong className="block text-base font-bold text-amber-700 mt-1">
-                      {pct(result.change)}
-                    </strong>
-                  </div>
-                  <div className="p-3 border border-emerald-200 rounded-lg bg-emerald-50">
-                    <span className="text-xs text-emerald-600 font-medium">Güncellenmiş Tutar</span>
-                    <strong className="block text-base font-bold text-emerald-700 mt-1">
-                      {amount ? money(result.updated) : 'Tutar girilmedi'}
-                    </strong>
-                  </div>
-                  <div className="p-3 border border-slate-200 rounded-lg bg-white">
-                    <span className="text-xs text-slate-500 font-medium">Tutar Farkı</span>
-                    <strong className="block text-base font-bold text-slate-700 mt-1">
-                      {amount ? money(result.diff) : '—'}
-                    </strong>
-                  </div>
+                <div className="grid grid-cols-2 md:grid-cols-6 gap-2 p-4 bg-slate-50/50">
+                  {[
+                    {
+                      label: 'Başlangıç Endeksi',
+                      value: formatNumber(result.startVal, 2),
+                      color: 'border-blue-200 bg-blue-50 text-blue-700',
+                    },
+                    {
+                      label: 'Bitiş Endeksi',
+                      value: formatNumber(result.endVal, 2),
+                      color: 'border-slate-200',
+                    },
+                    {
+                      label: 'Güncelleme Katsayısı',
+                      value: formatNumber(result.coef, 6),
+                      color: 'border-green-200 bg-green-50 text-green-700',
+                    },
+                    {
+                      label: 'Toplam Artış',
+                      value: pct(result.change),
+                      color: 'border-amber-200 bg-amber-50 text-amber-700',
+                    },
+                    {
+                      label: 'Güncellenmiş Tutar',
+                      value: amount ? money(result.updated) : 'Tutar girilmedi',
+                      color: 'border-green-200 bg-green-50 text-green-700',
+                    },
+                    {
+                      label: 'Tutar Farkı',
+                      value: amount ? money(result.diff) : '—',
+                      color: 'border-slate-200',
+                    },
+                  ].map((s, i) => (
+                    <div key={i} className={`p-3 border rounded-lg ${s.color}`}>
+                      <span className="text-xs text-slate-500">{s.label}</span>
+                      <strong className="block mt-1 text-sm">{s.value}</strong>
+                    </div>
+                  ))}
                 </div>
-                <div className="p-4">
-                  <div className="p-3 border border-emerald-200 rounded-lg bg-emerald-50 mb-3">
-                    <strong className="text-emerald-700">Endeks güncellemesi hesaplandı</strong>
-                    <p className="text-sm text-slate-600 mt-1">
+                <div className="p-4 space-y-3">
+                  <div className="p-3 border border-green-200 rounded-lg bg-green-50">
+                    <strong className="text-green-700 text-sm">
+                      Endeks güncellemesi hesaplandı
+                    </strong>
+                    <p className="text-xs text-slate-500 mt-1">
                       {formatNumber(result.startVal, 2)} başlangıç endeksi ile{' '}
                       {formatNumber(result.endVal, 2)} bitiş endeksi arasında {pct(result.change)}{' '}
                       artış ve {formatNumber(result.coef, 6)} katsayı oluştu.
@@ -443,171 +429,153 @@ export default function TUFEEndeksPage() {
                         : ''}
                     </p>
                   </div>
-                  <div className="p-3 border border-violet-200 rounded-lg bg-violet-50">
-                    <strong className="text-violet-700">Formül:</strong> Güncelleme katsayısı =
+                  <div className="p-3 border border-purple-200 rounded-lg bg-purple-50 text-xs text-slate-600">
+                    <strong className="text-purple-700">Formül:</strong> Güncelleme katsayısı =
                     bitiş endeksi ÷ başlangıç endeksi. Güncel tutar = eski tutar × güncelleme
                     katsayısı.
                   </div>
                 </div>
               </div>
             )}
-
-            <div className="border-t border-slate-200 pt-6">
-              <h2 className="text-base font-semibold text-slate-800 mb-1">
-                BOBİ FRS / TMS 29 TÜFE Aylık Endeks Değerleri
-              </h2>
-              <p className="text-sm text-slate-500 mb-4">
-                Tablodaki bir değere tıklayarak başlangıç ve bitiş dönemini hızlıca seçebilirsiniz.
-              </p>
-
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-2">
-                    Başlangıç Yılı
-                  </label>
-                  <select
-                    value={minYear}
-                    onChange={(e) => setMinYear(e.target.value)}
-                    className="w-full h-11 px-3 border border-slate-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
-                  >
-                    {Object.keys(DATA)
-                      .map(Number)
-                      .sort((a, b) => a - b)
-                      .map((y) => (
-                        <option key={y} value={y}>
-                          {y}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-2">Bitiş Yılı</label>
-                  <select
-                    value={maxYear}
-                    onChange={(e) => setMaxYear(e.target.value)}
-                    className="w-full h-11 px-3 border border-slate-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
-                  >
-                    {Object.keys(DATA)
-                      .map(Number)
-                      .sort((a, b) => a - b)
-                      .map((y) => (
-                        <option key={y} value={y}>
-                          {y}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-2">Yıl Sırası</label>
-                  <select
-                    value={yearSort}
-                    onChange={(e) => setYearSort(e.target.value as 'asc' | 'desc')}
-                    className="w-full h-11 px-3 border border-slate-200 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm"
-                  >
-                    <option value="desc">Yeniden eskiye</option>
-                    <option value="asc">Eskiden yeniye</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-2">&nbsp;</label>
-                  <Button
-                    variant="outline"
-                    onClick={handleCsvDownload}
-                    className="w-full h-11 text-sm font-semibold"
-                  >
-                    <Download className="h-4 w-4 mr-2" />
-                    CSV İndir
-                  </Button>
-                </div>
-              </div>
-
-              <div className="overflow-x-auto border border-slate-200 rounded-xl">
-                <table className="w-full min-w-[1120px]">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200">
-                      <th className="px-3 py-3 text-left text-xs font-semibold text-slate-500 uppercase sticky left-0 bg-slate-50 z-10 min-w-[70px]">
-                        Yıl
-                      </th>
-                      {AYLAR.map((ay) => (
-                        <th
-                          key={ay}
-                          className="px-3 py-3 text-right text-xs font-semibold text-slate-500 uppercase min-w-[80px]"
-                        >
-                          {ay}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredYears.map((y) => (
-                      <tr key={y} className="border-b border-slate-100 hover:bg-slate-50/50">
-                        <td className="px-3 py-2.5 font-bold text-slate-800 sticky left-0 bg-white z-10">
-                          {y}
-                        </td>
-                        {(DATA[y] ?? []).map((v, m) => {
-                          const isEmpty = v === 0;
-                          const isSelected =
-                            periodKey(y, m) === startPeriod || periodKey(y, m) === endPeriod;
-                          return (
-                            <td
-                              key={m}
-                              className={`px-3 py-2.5 text-right text-sm font-medium ${isEmpty ? 'text-slate-300' : isSelected ? 'bg-emerald-100 text-emerald-700' : 'text-slate-700'}`}
-                              onClick={() => {
-                                if (!startPeriod || endPeriod) {
-                                  setStartPeriod(periodKey(y, m));
-                                  setEndPeriod('');
-                                } else {
-                                  setEndPeriod(periodKey(y, m));
-                                }
-                              }}
-                              style={{ cursor: 'pointer' }}
-                            >
-                              {isEmpty ? '—' : formatNumber(v, 2)}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
           </CardContent>
         </Card>
 
-        <Card className="shadow-lg border-0 mb-6">
+        <Card className="mb-5">
           <CardContent className="p-6">
-            <h2 className="text-base font-semibold text-slate-800 mb-4">Hesaplama Bilgileri</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="p-3 border border-slate-200 rounded-xl">
-                <span className="text-xs text-slate-500">Endeks Değişimi</span>
-                <strong className="block text-sm font-semibold text-slate-700 mt-1">
-                  (Bitiş / başlangıç − 1) × 100
-                </strong>
+            <h2 className="text-base font-semibold mb-1">
+              BOBİ FRS / TMS 29 TÜFE Aylık Endeks Değerleri
+            </h2>
+            <p className="text-xs text-slate-500 mb-4">
+              Tablodaki bir değere tıklayarak başlangıç ve bitiş dönemini hızlıca seçebilirsiniz.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                  Başlangıç Yılı
+                </label>
+                <select
+                  value={minYear}
+                  onChange={(e) => setMinYear(e.target.value)}
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
+                >
+                  {Object.keys(DATA)
+                    .map(Number)
+                    .sort((a, b) => a - b)
+                    .map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                </select>
               </div>
-              <div className="p-3 border border-slate-200 rounded-xl">
-                <span className="text-xs text-slate-500">Aylık Değişim</span>
-                <strong className="block text-sm font-semibold text-slate-700 mt-1">
-                  Son ayın önceki aya göre farkı
-                </strong>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">Bitiş Yılı</label>
+                <select
+                  value={maxYear}
+                  onChange={(e) => setMaxYear(e.target.value)}
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
+                >
+                  {Object.keys(DATA)
+                    .map(Number)
+                    .sort((a, b) => a - b)
+                    .map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                </select>
               </div>
-              <div className="p-3 border border-slate-200 rounded-xl">
-                <span className="text-xs text-slate-500">Yıllık Değişim</span>
-                <strong className="block text-sm font-semibold text-slate-700 mt-1">
-                  Aynı ayın önceki yıla göre farkı
-                </strong>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">Yıl Sırası</label>
+                <select
+                  value={yearSort}
+                  onChange={(e) => setYearSort(e.target.value as 'asc' | 'desc')}
+                  className="w-full h-10 px-3 border border-slate-300 rounded-lg focus:border-teal-600 focus:ring-2 focus:ring-teal-100 outline-none bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
+                >
+                  <option value="desc">Yeniden eskiye</option>
+                  <option value="asc">Eskiden yeniye</option>
+                </select>
               </div>
-              <div className="p-3 border border-slate-200 rounded-xl">
-                <span className="text-xs text-slate-500">12 Aylık Ortalama</span>
-                <strong className="block text-sm font-semibold text-slate-700 mt-1">
-                  Son 12 ay ortalamasının önceki 12 aya oranı
-                </strong>
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">&nbsp;</label>
+                <Button variant="outline" className="w-full h-10" onClick={handleCsvDownload}>
+                  <Download className="h-4 w-4 mr-1" />
+                  CSV İndir
+                </Button>
               </div>
+            </div>
+            <div className="overflow-x-auto border border-slate-200 rounded-lg">
+              <table className="w-full text-xs min-w-[1120px]">
+                <thead>
+                  <tr className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <th className="p-2 text-left font-semibold sticky left-0 bg-slate-100 dark:bg-slate-800 z-10">
+                      Yıl
+                    </th>
+                    {AYLAR.map((ay) => (
+                      <th key={ay} className="p-2 text-right font-medium min-w-[80px]">
+                        {ay}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredYears.map((y) => (
+                    <tr key={y} className="border-t border-slate-100 hover:bg-slate-50/50">
+                      <td className="p-2 text-left font-bold sticky left-0 bg-white dark:bg-slate-900 z-10 text-slate-700 dark:text-slate-200">
+                        {y}
+                      </td>
+                      {(DATA[y] ?? []).map((v, m) => {
+                        const isEmpty = v === 0;
+                        const isSelected =
+                          periodKey(y, m) === startPeriod || periodKey(y, m) === endPeriod;
+                        return (
+                          <td
+                            key={m}
+                            className={`p-2 text-right ${isEmpty ? 'text-slate-300' : isSelected ? 'bg-green-100 text-green-700 font-bold' : 'text-slate-700'} cursor-pointer hover:bg-slate-100`}
+                            onClick={() => {
+                              if (!startPeriod || endPeriod) {
+                                setStartPeriod(periodKey(y, m));
+                                setEndPeriod('');
+                              } else {
+                                setEndPeriod(periodKey(y, m));
+                              }
+                            }}
+                          >
+                            {isEmpty ? '—' : formatNumber(v, 2)}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </CardContent>
         </Card>
 
-        <p className="text-center text-sm text-slate-500 mb-8">
+        <Card>
+          <CardContent className="p-6">
+            <h2 className="text-base font-semibold mb-3">Hesaplama Bilgileri</h2>
+            <div className="grid grid-cols-4 gap-2">
+              {[
+                { label: 'Endeks Değişimi', value: '(Bitiş / başlangıç − 1) × 100' },
+                { label: 'Aylık Değişim', value: 'Son ayın önceki aya göre farkı' },
+                { label: 'Yıllık Değişim', value: 'Aynı ayın önceki yıla göre farkı' },
+                {
+                  label: '12 Aylık Ortalama',
+                  value: 'Son 12 ay ortalamasının önceki 12 aya oranı',
+                },
+              ].map((item, i) => (
+                <div key={i} className="p-3 border border-slate-200 rounded-lg">
+                  <span className="text-xs text-slate-500">{item.label}</span>
+                  <strong className="block mt-1 text-sm">{item.value}</strong>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <p className="text-center text-xs text-slate-400 mt-5">
           Bu tablo çalışma ve hesaplama amacıyla hazırlanmıştır. Finansal raporlama veya resmî işlem
           öncesinde güncel TÜİK verileri ve ilgili BOBİ FRS / TMS 29 düzenlemeleriyle doğrulayın.
         </p>

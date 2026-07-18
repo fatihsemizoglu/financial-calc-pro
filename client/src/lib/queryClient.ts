@@ -439,31 +439,59 @@ export class QueryCacheManager {
 export const queryCacheManager = QueryCacheManager.getInstance();
 
 // Auto-persist query cache on change and hydrate on load
+//
+// Performance strategy: query cache subscribe only marks a "dirty" flag
+// (cheap). The expensive serialization + localStorage write happens on
+// visibilitychange (tab hidden / page blur) and beforeunload, plus a
+// debounced fallback so long-running sessions still persist periodically.
 if (typeof window !== 'undefined') {
-  let saveTimeout: any = null;
+  let cacheDirty = false;
+  let debouncedSaveTimer: any = null;
+
+  const flushCache = async () => {
+    if (!cacheDirty) return;
+    cacheDirty = false;
+    if (debouncedSaveTimer) {
+      clearTimeout(debouncedSaveTimer);
+      debouncedSaveTimer = null;
+    }
+    try {
+      const queries = queryClient.getQueryCache().getAll();
+      const cacheData = queries
+        .filter((q) => q.state.status === 'success' && q.queryKey[0] !== '/api/admin')
+        .map((q) => ({
+          queryKey: q.queryKey,
+          state: {
+            data: q.state.data,
+            dataUpdatedAt: q.state.dataUpdatedAt,
+          },
+        }));
+      await queryCacheManager.saveCache(cacheData);
+    } catch (err) {
+      console.warn('Failed to auto-save query cache:', err);
+    }
+  };
+
+  // Mark dirty on success — cheap, no serialization here
   queryClient.getQueryCache().subscribe((event) => {
-    // Only persist query data on success or change
     if (event.type === 'updated' && event.action.type === 'success') {
-      if (saveTimeout) clearTimeout(saveTimeout);
-      saveTimeout = setTimeout(async () => {
-        try {
-          const queries = queryClient.getQueryCache().getAll();
-          const cacheData = queries
-            .filter((q) => q.state.status === 'success' && q.queryKey[0] !== '/api/admin') // don't cache admin queries
-            .map((q) => ({
-              queryKey: q.queryKey,
-              state: {
-                data: q.state.data,
-                dataUpdatedAt: q.state.dataUpdatedAt,
-              },
-            }));
-          await queryCacheManager.saveCache(cacheData);
-        } catch (err) {
-          console.warn('Failed to auto-save query cache:', err);
-        }
-      }, 1000); // Debounce saves by 1 second
+      cacheDirty = true;
+      // Debounced fallback (30s) so active sessions persist even without
+      // tab visibility changes. Cleared on manual flush.
+      if (!debouncedSaveTimer) {
+        debouncedSaveTimer = setTimeout(flushCache, 30000);
+      }
     }
   });
+
+  // Persist when tab is hidden or user switches away — best moment to write
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') {
+      flushCache();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pagehide', flushCache);
 
   // Load and hydrate cache on startup
   (async () => {

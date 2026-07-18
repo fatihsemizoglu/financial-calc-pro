@@ -297,7 +297,7 @@ export function BlogList({
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Link href={`/blog/${blog.slug}`} target="_blank">
+                      <Link href={`/blog/${blog.slug}`} target="_blank" rel="noopener noreferrer">
                         <motion.span
                           whileHover={{ scale: 1.05 }}
                           className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"

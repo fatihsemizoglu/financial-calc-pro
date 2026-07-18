@@ -7,13 +7,12 @@ import './index.css';
 document.documentElement.lang = 'tr-TR';
 document.documentElement.setAttribute('xml:lang', 'tr-TR');
 
-// Disable Service Worker completely in development to prevent reload loops
-if (import.meta.env.DEV) {
-  // Unregister any existing service workers
-  if ('serviceWorker' in navigator) {
+// Service Worker registration
+if ('serviceWorker' in navigator) {
+  if (import.meta.env.DEV) {
+    // Dev: unregister any existing service workers to prevent reload loops
     navigator.serviceWorker.getRegistrations().then((registrations) => {
       registrations.forEach((registration) => {
-        console.log('🧹 Unregistering existing Service Worker:', registration.scope);
         registration.unregister();
       });
     });
@@ -22,11 +21,13 @@ if (import.meta.env.DEV) {
     if ('caches' in window) {
       caches.keys().then((cacheNames) => {
         cacheNames.forEach((cacheName) => {
-          console.log('🧹 Deleting cache:', cacheName);
           caches.delete(cacheName);
         });
       });
     }
+  } else {
+    // Production: register service worker for offline support & push notifications
+    navigator.serviceWorker.register('/sw.js');
   }
 }
 

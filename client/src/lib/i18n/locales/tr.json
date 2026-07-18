@@ -1,0 +1,99 @@
+{
+  "common": {
+    "loading": "Yükleniyor...",
+    "error": "Hata oluştu",
+    "save": "Kaydet",
+    "cancel": "İptal",
+    "delete": "Sil",
+    "edit": "Düzenle",
+    "create": "Oluştur",
+    "search": "Ara",
+    "filter": "Filtrele",
+    "reset": "Sıfırla",
+    "confirm": "Onayla",
+    "back": "Geri",
+    "next": "İleri",
+    "close": "Kapat",
+    "noData": "Veri bulunamadı",
+    "language": "Dil"
+  },
+  "nav": {
+    "home": "Ana Sayfa",
+    "calculations": "Hesaplamalar",
+    "blog": "Blog",
+    "compare": "Karşılaştır",
+    "contact": "İletişim",
+    "about": "Hakkımızda",
+    "admin": "Yönetim Paneli"
+  },
+  "home": {
+    "title": "Finansal Hesaplama Platformu",
+    "subtitle": "Kredi, faiz, KDV ve daha fazlası için profesyonel hesaplama araçları",
+    "featured": "Öne Çıkanlar",
+    "categories": "Kategoriler",
+    "recentCalculations": "Son Hesaplamalar",
+    "popularCalculations": "Popüler Hesaplamalar",
+    "allCalculations": "Tüm Hesaplamalar",
+    "startCalculating": "Hemen Hesapla"
+  },
+  "calculator": {
+    "calculate": "Hesapla",
+    "result": "Sonuç",
+    "reset": "Yeniden Hesapla",
+    "share": "Paylaş",
+    "download": "PDF İndir",
+    "copyResult": "Sonucu Kopyala",
+    "print": "Yazdır",
+    "fields": {
+      "principal": "Anapara",
+      "rate": "Faiz Oranı",
+      "term": "Vade (Ay)",
+      "amount": "Tutar",
+      "percentage": "Yüzde"
+    }
+  },
+  "blog": {
+    "title": "Blog",
+    "readMore": "Devamını Oku",
+    "publishedAt": "Yayınlanma",
+    "author": "Yazar",
+    "relatedPosts": "İlgili Yazılar",
+    "noPosts": "Henüz blog yazısı bulunmuyor"
+  },
+  "admin": {
+    "dashboard": "Gösterge Paneli",
+    "categories": "Kategoriler",
+    "calculations": "Hesaplamalar",
+    "blogPosts": "Blog Yazıları",
+    "comments": "Yorumlar",
+    "settings": "Ayarlar",
+    "users": "Kullanıcılar",
+    "security": "Güvenlik",
+    "twoFactor": "İki Faktörlü Doğrulama",
+    "enable2FA": "2FA'yı Etkinleştir",
+    "disable2FA": "2FA'yı Devre Dışı Bırak",
+    "verify2FA": "Doğrulama Kodu",
+    "scanQR": "QR Kodu Okutun",
+    "enterCode": "Kodu Girin",
+    "login": "Giriş",
+    "logout": "Çıkış"
+  },
+  "footer": {
+    "rights": "Tüm hakları saklıdır.",
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Koşulları",
+    "cookie": "Çerez Politikası",
+    "kvkk": "KVKK"
+  },
+  "errors": {
+    "notFound": "Sayfa bulunamadı",
+    "serverError": "Sunucu hatası",
+    "networkError": "Bağlantı hatası",
+    "unauthorized": "Bu sayfaya erişim yetkiniz yok",
+    "invalidCredentials": "Geçersiz kullanıcı adı veya şifre",
+    "required": "Bu alan zorunludur",
+    "invalidEmail": "Geçersiz e-posta adresi",
+    "passwordMismatch": "Şifreler eşleşmiyor",
+    "invalid2FACode": "Geçersiz doğrulama kodu"
+  }
+}

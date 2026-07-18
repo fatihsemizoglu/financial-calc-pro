@@ -186,7 +186,7 @@ describe('CalcDetailForm', () => {
       />,
     );
 
-    const resetButton = screen.getByLabelText('Formu sıfırla');
+    const resetButton = screen.getByText('Yeniden Hesapla');
     expect(resetButton).toBeTruthy();
   });
 
@@ -203,7 +203,7 @@ describe('CalcDetailForm', () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText('Formu sıfırla'));
+    fireEvent.click(screen.getByText('Yeniden Hesapla'));
     expect(onReset).toHaveBeenCalledOnce();
   });
 
@@ -219,7 +219,7 @@ describe('CalcDetailForm', () => {
       />,
     );
 
-    expect(screen.queryByLabelText('Formu sıfırla')).toBeNull();
+    expect(screen.queryByText('Yeniden Hesapla')).toBeNull();
   });
 
   it('should render CustomHtmlCalculator for custom_html type', () => {

@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
-import { Lock, User, Eye, EyeOff } from 'lucide-react';
+import { Lock, User, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,9 +24,14 @@ type LoginFormValues = z.infer<typeof loginFormSchema>;
 
 export function LoginForm({ onLoginSuccess }: LoginFormProps) {
   const { toast } = useToast();
-  const { login } = useAuth();
+  const { login, verify2FA } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [show2FA, setShow2FA] = useState(false);
+  const [tempToken, setTempToken] = useState<string | null>(null);
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [isVerifying2FA, setIsVerifying2FA] = useState(false);
+  const [twoFactorError, setTwoFactorError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -41,20 +46,136 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
-      await login(values.username, values.password);
+      const result = await login(values.username, values.password);
+      if (result?.requires2FA) {
+        setTempToken(result.tempToken);
+        setShow2FA(true);
+        return;
+      }
       toast({
         title: 'Giriş Başarılı',
         description: 'Yönetim paneline yönlendiriliyorsunuz...',
       });
       onLoginSuccess();
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'E-posta veya şifre hatalı.';
       toast({
         title: 'Giriş Başarısız',
-        description: error?.message || 'E-posta veya şifre hatalı.',
+        description: message,
         variant: 'destructive',
       });
     }
   };
+
+  const handleVerify2FA = async () => {
+    if (!tempToken || !twoFactorCode.trim()) {
+      setTwoFactorError('Doğrulama kodu zorunludur.');
+      return;
+    }
+    setIsVerifying2FA(true);
+    setTwoFactorError(null);
+    try {
+      await verify2FA(tempToken, twoFactorCode.trim());
+      toast({
+        title: 'Giriş Başarılı',
+        description: 'Yönetim paneline yönlendiriliyorsunuz...',
+      });
+      onLoginSuccess();
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Geçersiz doğrulama kodu.';
+      setTwoFactorError(message);
+      toast({
+        title: 'Doğrulama Başarısız',
+        description: message,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsVerifying2FA(false);
+    }
+  };
+
+  const handleBackToLogin = () => {
+    setShow2FA(false);
+    setTempToken(null);
+    setTwoFactorCode('');
+    setTwoFactorError(null);
+  };
+
+  if (show2FA) {
+    return (
+      <div className="space-y-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center"
+        >
+          <div className="mx-auto w-16 h-16 bg-violet-100 rounded-full flex items-center justify-center mb-4">
+            <ShieldCheck className="h-8 w-8 text-violet-600" />
+          </div>
+          <h3 className="text-xl font-bold text-slate-800 mb-2">İki Faktörlü Doğrulama</h3>
+          <p className="text-sm text-slate-500">
+            Google Authenticator veya benzeri bir uygulamadaki kodu girin.
+          </p>
+        </motion.div>
+
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="2fa-code" className="text-slate-700 font-medium">
+              Doğrulama Kodu
+            </Label>
+            <Input
+              id="2fa-code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="000000"
+              value={twoFactorCode}
+              onChange={(e) => {
+                setTwoFactorCode(e.target.value);
+                setTwoFactorError(null);
+              }}
+              maxLength={6}
+              className="border-slate-200 focus:border-violet-500 focus:ring-violet-500 h-12 text-center text-2xl tracking-widest bg-white"
+              aria-invalid={!!twoFactorError}
+            />
+            {twoFactorError && (
+              <p className="text-sm text-red-600" role="alert">
+                {twoFactorError}
+              </p>
+            )}
+          </div>
+
+          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <Button
+              type="button"
+              onClick={handleVerify2FA}
+              disabled={isVerifying2FA || !twoFactorCode.trim()}
+              className="w-full bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-600 hover:from-violet-600 hover:via-purple-600 hover:to-indigo-700 text-white h-12 font-semibold rounded-xl shadow-lg shadow-purple-500/30 transition-all duration-300"
+            >
+              {isVerifying2FA ? (
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+                  className="h-5 w-5 border-2 border-white border-t-transparent rounded-full mr-2"
+                />
+              ) : null}
+              {isVerifying2FA ? 'Doğrulanıyor...' : 'Doğrula'}
+            </Button>
+          </motion.div>
+
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={handleBackToLogin}
+              className="text-sm text-slate-500 hover:text-slate-700 underline"
+            >
+              Geri dön
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>

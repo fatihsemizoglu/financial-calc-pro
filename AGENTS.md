@@ -87,3 +87,45 @@ supabase/            # Supabase config and migrations
 - Sanitize HTML with DOMPurify before `dangerouslySetInnerHTML`
 - Follow existing TypeScript strict mode conventions
 - Run `npm run check` and `npm run lint` before committing
+
+## Feature Roadmap
+
+### ✅ Phase 1 — Completed (8 items)
+
+1. ✅ Redis zorunlu yap — `profiles: ["with-redis"]` kaldırıldı, Redis her zaman başlıyor
+2. ✅ Admin paneli 2FA (TOTP) — speakeasy + qrcode ile 5 endpoint, yönetim UI'ı
+3. ✅ Çoklu dil (i18n) — react-i18next, TR/EN çeviriler, LanguageSwitcher
+4. ✅ Swagger/OpenAPI — swagger-jsdoc, `/api-docs` dokümantasyon
+5. ✅ GitHub Actions CI/CD — quality → test → build pipeline
+6. ✅ PWA/Service Worker — production SW registration, dev cleanup
+7. ✅ Tesseract.js OCR — lazy-load ile çalışıyor, değişiklik gerekmedi
+8. ✅ Legacy HTML — 127 standalone HTML dosyası `archive/` klasörüne taşındı
+
+### ✅ Phase 2 — TCMB EVDS Entegrasyonu (Completed)
+
+- [x] `.env.example` → TCMB_EVDS_API_KEY eklendi
+- [x] `shared/schema.ts` → EVDS tip tanımları (EvdsSeries, EvdsDataPoint, EVDS_FREQUENCIES, KNOWN_EVDS_SERIES)
+- [x] `server/routes/tcmb-evds.ts` → Proxy endpoint (/api/tcmb-evds/series, /api/tcmb-evds/data, /api/tcmb-evds/series-info)
+- [x] `server/routes.ts` → registerTcmbEvdsRoutes kaydı
+- [x] `client/src/lib/api.ts` → db.evds.getSeriesInfo(), db.evds.getData()
+- [x] `client/src/lib/apiQueries.ts` → useEvdsSeriesInfo, useEvdsData hooks
+- [x] `client/src/pages/TCMBEvdsPage.tsx` → EVDS veri görüntüleme sayfası (grafik + tablo + CSV)
+- [x] Navigasyon → Header2026, Footer2026 eklendi
+- [x] Route → /tcmb-evds (App.tsx PublicRouter)
+
+### 📋 Phase 3 — Sıradaki Özellikler (Öncelik Sırası)
+
+1. AI Destekli Akıllı Yorum — Hesaplama sonuçlarına yapay zeka yorumu (Türkiye'de ilk)
+2. PDF/Excel Çıktı — Profesyonel rapor çıktısı
+3. URL ile Paylaşma — Hesaplama durumunu URL'de kodlayıp paylaşma
+4. Yan Yana Karşılaştırma — İki farklı senaryoyu aynı ekranda karşılaştırma
+5. Monte Carlo Simülasyonu — Binlerce rastgele senaryo ile olasılık dağılımı
+6. İlgili Hesaplamalar Akışı
+7. Gömülebilir Widget (iframe)
+8. Otomatik Yasal Güncelleme Bildirimi
+9. Excel/CSV Toplu Veri Girişi
+10. Scroll-Based Wizard UI
+11. Kamuya Açık API
+12. TÜİK/Resmi İstatistik Görselleştirme
+13. BES Simülasyonu (derinleştirilmiş)
+14. Çoklu Dil (EN/AZ/DE) — mevcut

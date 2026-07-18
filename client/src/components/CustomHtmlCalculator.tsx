@@ -363,6 +363,7 @@ ${autoResizeScript}
         }}
         title="Hesaplama Aracı"
         tabIndex={-1}
+        sandbox="allow-scripts allow-forms allow-popups"
       />
     </div>
   );

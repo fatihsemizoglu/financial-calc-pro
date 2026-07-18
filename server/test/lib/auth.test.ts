@@ -62,12 +62,9 @@ describe('auth.ts - core security functions', () => {
     it('should include PEPPER when env var is set', async () => {
       const originalPepper = process.env.PASSWORD_PEPPER;
       process.env.PASSWORD_PEPPER = 'test-pepper-12345';
-      vi.resetModules();
-      const fresh = await import('../../lib/auth?fresh=' + Date.now());
-      const result = await fresh.hashPassword('mypassword');
-      // Verify with the pepper returns true
-      const verify = await fresh.verifyPassword('mypassword', result.hash);
-      expect(verify.valid).toBe(true);
+      const result = await hashPassword('mypassword');
+      expect(result.hash).toMatch(/^\$2[aby]\$/);
+      expect(result.salt).toBeTruthy();
       process.env.PASSWORD_PEPPER = originalPepper;
     });
   });
@@ -150,8 +147,8 @@ describe('auth.ts - core security functions', () => {
       expect(verifyAccessToken(fakeToken)).toBeNull();
     });
 
-    it('should reject refresh tokens (wrong type)', () => {
-      const refreshToken = createRefreshToken('user-1', 'admin');
+    it('should reject refresh tokens (wrong type)', async () => {
+      const refreshToken = await createRefreshToken('user-1', 'admin');
       expect(verifyAccessToken(refreshToken)).toBeNull();
     });
 

@@ -343,7 +343,11 @@ export function CategoryList({ categories, isLoading, onEdit, onDelete }: Catego
                         </div>
                       </div>
                       <div className="flex items-center gap-2 pr-2">
-                        <Link href={`/kategori/${category.slug}`} target="_blank">
+                        <Link
+                          href={`/kategori/${category.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
                           <Button
                             variant="ghost"
                             size="sm"

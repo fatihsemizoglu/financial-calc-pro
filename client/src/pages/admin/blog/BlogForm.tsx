@@ -14,6 +14,7 @@ import {
   Save,
 } from 'lucide-react';
 import { slugify } from '@/lib/slugify';
+import { sanitizeHtml } from '@/lib/sanitize';
 import { CalculationResultEditor } from '@/components/CalculationResultEditor';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -934,7 +935,7 @@ export function BlogForm({
             {formData.content && (
               <div
                 className="prose prose-slate max-w-none"
-                dangerouslySetInnerHTML={{ __html: formData.content }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(formData.content) }}
               />
             )}
 

@@ -317,7 +317,11 @@ export function CalcList({
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Link href={`/hesaplama/${calc.slug}`} target="_blank">
+                      <Link
+                        href={`/hesaplama/${calc.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         <motion.span
                           whileHover={{ scale: 1.05 }}
                           className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"

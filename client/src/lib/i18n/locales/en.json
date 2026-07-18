@@ -1,0 +1,99 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "filter": "Filter",
+    "reset": "Reset",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close",
+    "noData": "No data found",
+    "language": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "calculations": "Calculations",
+    "blog": "Blog",
+    "compare": "Compare",
+    "contact": "Contact",
+    "about": "About Us",
+    "admin": "Admin Panel"
+  },
+  "home": {
+    "title": "Financial Calculation Platform",
+    "subtitle": "Professional calculation tools for loans, interest, VAT and more",
+    "featured": "Featured",
+    "categories": "Categories",
+    "recentCalculations": "Recent Calculations",
+    "popularCalculations": "Popular Calculations",
+    "allCalculations": "All Calculations",
+    "startCalculating": "Calculate Now"
+  },
+  "calculator": {
+    "calculate": "Calculate",
+    "result": "Result",
+    "reset": "Recalculate",
+    "share": "Share",
+    "download": "Download PDF",
+    "copyResult": "Copy Result",
+    "print": "Print",
+    "fields": {
+      "principal": "Principal",
+      "rate": "Interest Rate",
+      "term": "Term (Months)",
+      "amount": "Amount",
+      "percentage": "Percentage"
+    }
+  },
+  "blog": {
+    "title": "Blog",
+    "readMore": "Read More",
+    "publishedAt": "Published",
+    "author": "Author",
+    "relatedPosts": "Related Posts",
+    "noPosts": "No blog posts yet"
+  },
+  "admin": {
+    "dashboard": "Dashboard",
+    "categories": "Categories",
+    "calculations": "Calculations",
+    "blogPosts": "Blog Posts",
+    "comments": "Comments",
+    "settings": "Settings",
+    "users": "Users",
+    "security": "Security",
+    "twoFactor": "Two-Factor Authentication",
+    "enable2FA": "Enable 2FA",
+    "disable2FA": "Disable 2FA",
+    "verify2FA": "Verification Code",
+    "scanQR": "Scan QR Code",
+    "enterCode": "Enter Code",
+    "login": "Login",
+    "logout": "Logout"
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "cookie": "Cookie Policy",
+    "kvkk": "KVKK"
+  },
+  "errors": {
+    "notFound": "Page not found",
+    "serverError": "Server error",
+    "networkError": "Network error",
+    "unauthorized": "You are not authorized to access this page",
+    "invalidCredentials": "Invalid username or password",
+    "required": "This field is required",
+    "invalidEmail": "Invalid email address",
+    "passwordMismatch": "Passwords do not match",
+    "invalid2FACode": "Invalid verification code"
+  }
+}

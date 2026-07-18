@@ -35,6 +35,8 @@ import { registerSitemapRoute } from './routes/sitemap.js';
 import { registerNotificationRoutes } from './routes/notifications.js';
 import { registerCalculationResultsRoutes } from './routes/calculation-results.js';
 import { registerResmiGazeteRoutes } from './routes/resmi-gazete.js';
+import { registerTcmbEvdsRoutes } from './routes/tcmb-evds.js';
+import { setupSwagger } from './lib/swagger.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Wait for storage to be fully initialized before registering routes
@@ -43,6 +45,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register health check routes first (no auth required)
   registerHealthRoutes(app);
   registerSitemapRoute(app);
+
+  // Setup Swagger/OpenAPI documentation
+  setupSwagger(app);
 
   // Register all modular routes
   registerCategoryRoutes(app);
@@ -56,6 +61,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerNotificationRoutes(app);
   registerCalculationResultsRoutes(app);
   registerResmiGazeteRoutes(app);
+  registerTcmbEvdsRoutes(app);
 
   // Global admin auth middleware - protects all /api/admin/* routes
   // requireAuth verifies the token and sets req.user; requireRole('admin')

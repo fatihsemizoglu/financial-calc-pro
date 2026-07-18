@@ -21,6 +21,7 @@ import {
   refreshSupabaseSession,
   signOutSupabaseAuth,
 } from '../lib/supabaseAuth.js';
+import { setup2FA, enable2FA, disable2FA, is2FAEnabled, verify2FACode } from '../lib/twoFactorAuth';
 import { randomBytes } from 'crypto';
 import { getSupabase } from '../database';
 import { sendPasswordResetEmail } from '../lib/email';
@@ -101,14 +102,27 @@ export function registerAuthRoutes(app: Express) {
           });
         }
 
-        // ✅ STEP 5: Generate tokens
+        // ✅ STEP 5: Check if 2FA is enabled
+        const twoFactorEnabled = await is2FAEnabled(user.id);
+        if (twoFactorEnabled) {
+          // Generate a temporary token for 2FA verification step
+          const tempToken = createAccessToken(user.id, 'pending_2fa');
+          return res.json({
+            success: true,
+            requires2FA: true,
+            tempToken,
+            userId: user.id,
+          });
+        }
+
+        // ✅ STEP 6: Generate tokens
         const accessToken = createAccessToken(user.id, user.role);
         const refreshToken = await createRefreshToken(user.id, req);
 
-        // ✅ STEP 6: Update last login
+        // ✅ STEP 7: Update last login
         await storage.updateUserLastLogin(user.id);
 
-        // ✅ STEP 7: Log activity
+        // ✅ STEP 8: Log activity
         await logActivity({
           userId: user.id,
           username: user.username,
@@ -119,7 +133,7 @@ export function registerAuthRoutes(app: Express) {
           req,
         });
 
-        // ✅ STEP 8: Set secure cookies
+        // ✅ STEP 9: Set secure cookies
         const refreshCookieOptions = {
           httpOnly: true,
           secure: process.env.NODE_ENV === 'production',
@@ -147,6 +161,148 @@ export function registerAuthRoutes(app: Express) {
           code: 'SERVER_ERROR',
         });
       }
+    }),
+  );
+
+  // Verify 2FA code during login
+  app.post(
+    '/api/admin/2fa/verify-login',
+    rateLimiter('login'),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const { tempToken, code } = req.body;
+        if (!tempToken || !code) {
+          return res.status(400).json({ error: 'Token and verification code required' });
+        }
+
+        const decoded = require('jsonwebtoken').verify(
+          tempToken,
+          process.env.JWT_SECRET || 'fallback-secret',
+        );
+        if (!decoded || decoded.role !== 'pending_2fa') {
+          return res.status(401).json({ error: 'Invalid or expired verification token' });
+        }
+
+        const valid = await verify2FACode(decoded.userId, code);
+        if (!valid) {
+          return res.status(401).json({ error: 'Invalid verification code', code: 'INVALID_2FA' });
+        }
+
+        const user = await storage.getUserById(decoded.userId);
+        if (!user || !user.isActive) {
+          return res.status(401).json({ error: 'User not found or inactive' });
+        }
+
+        const accessToken = createAccessToken(user.id, user.role!);
+        const refreshToken = await createRefreshToken(user.id, req);
+        await storage.updateUserLastLogin(user.id);
+
+        await logActivity({
+          userId: user.id,
+          username: user.username,
+          action: 'admin_login_2fa',
+          entityType: 'admin_auth',
+          entityId: user.id,
+          entityName: user.username,
+          req,
+        });
+
+        const refreshCookieOptions = {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'strict' as const,
+          maxAge: 7 * 24 * 60 * 60 * 1000,
+        };
+        res.cookie('refreshToken', refreshToken, refreshCookieOptions);
+
+        return res.json({
+          success: true,
+          user: { id: user.id, username: user.username, role: user.role },
+          accessToken,
+        });
+      } catch (error) {
+        logger.error('2FA login error:', error instanceof Error ? error.message : String(error));
+        return res.status(401).json({ error: 'Verification failed', code: '2FA_FAILED' });
+      }
+    }),
+  );
+
+  // 2FA: Setup (generate secret + QR code)
+  app.post(
+    '/api/admin/2fa/setup',
+    requireAuth,
+    requireRole('admin'),
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const userId = req.user!.userId;
+      const user = await storage.getUserById(userId);
+      if (!user) return res.status(404).json({ error: 'User not found' });
+
+      const result = await setup2FA(userId, user.username);
+      return res.json(result);
+    }),
+  );
+
+  // 2FA: Enable (after verifying with a code)
+  app.post(
+    '/api/admin/2fa/enable',
+    requireAuth,
+    requireRole('admin'),
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const userId = req.user!.userId;
+      const { code } = req.body;
+      if (!code) return res.status(400).json({ error: 'Verification code required' });
+
+      const valid = await verify2FACode(userId, code);
+      if (!valid) return res.status(400).json({ error: 'Invalid code', code: 'INVALID_2FA' });
+
+      await enable2FA(userId);
+      return res.json({ success: true, message: '2FA enabled successfully' });
+    }),
+  );
+
+  // 2FA: Disable
+  app.post(
+    '/api/admin/2fa/disable',
+    requireAuth,
+    requireRole('admin'),
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const userId = req.user!.userId;
+      const { password, code } = req.body;
+
+      const user = await storage.getUserById(userId);
+      if (!user) return res.status(404).json({ error: 'User not found' });
+
+      if (!user.salt || !user.passwordHash) {
+        return res.status(400).json({ error: 'User account misconfigured' });
+      }
+
+      if (password) {
+        const verification = await verifyPassword(password, user.passwordHash);
+        if (!verification.valid) {
+          return res.status(401).json({ error: 'Invalid password' });
+        }
+      } else if (code) {
+        const valid = await verify2FACode(userId, code);
+        if (!valid) return res.status(401).json({ error: 'Invalid code' });
+      } else {
+        return res.status(400).json({ error: 'Password or verification code required' });
+      }
+
+      await disable2FA(userId);
+      logger.info(`[2FA] Disabled for user ${userId}`);
+      return res.json({ success: true, message: '2FA disabled successfully' });
+    }),
+  );
+
+  // 2FA: Status check
+  app.get(
+    '/api/admin/2fa/status',
+    requireAuth,
+    requireRole('admin'),
+    asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+      const userId = req.user!.userId;
+      const enabled = await is2FAEnabled(userId);
+      return res.json({ enabled, userId });
     }),
   );
 

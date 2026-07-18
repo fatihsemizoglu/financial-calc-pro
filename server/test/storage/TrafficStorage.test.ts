@@ -8,6 +8,7 @@ vi.mock('crypto', () => ({
 
 vi.mock('../../database', () => ({
   getSupabase: vi.fn(),
+  runRpcWithFallback: vi.fn((_rpcName, _rpcArgs, fallback) => fallback()),
 }));
 
 import { getSupabase } from '../../database';
@@ -31,6 +32,7 @@ function buildQueryChain(result: { data: unknown; error: unknown; count?: number
     'in',
     'update',
     'insert',
+    'upsert',
   ];
   methods.forEach((m) => {
     chain[m] = vi.fn().mockReturnValue(chain);
@@ -155,9 +157,9 @@ describe('TrafficStorage', () => {
       mockedGetSupabase.mockReturnValue(chain as any);
 
       await storage.incrementTrafficStats('/test', true);
-      // single() is called first (returns null), then insert() is called on the same chain
+      // single() is called first (returns null), then upsert() is called on the same chain
       expect(chain.single).toHaveBeenCalled();
-      expect(chain.insert).toHaveBeenCalled();
+      expect(chain.upsert).toHaveBeenCalled();
     });
 
     it('should update existing row when entry exists', async () => {

@@ -42,14 +42,20 @@ function rechartsCursorFix(): Plugin {
 function getDefineConfig() {
   const define: Record<string, string> = {};
 
-  // Hardcode for testing - ensure it's in the bundle
+  const rawApiUrl = process.env.VITE_API_URL;
+  if (!rawApiUrl) {
+    console.warn(
+      '[Vite Build] VITE_API_URL tanımlı değil. Üretim fallback değerine dönülüyor: ' +
+        'https://financialcalcpro.vercel.app/api',
+    );
+  }
   define['import.meta.env.VITE_API_URL'] = JSON.stringify(
-    process.env.VITE_API_URL || 'https://financialcalcpro.vercel.app/api',
+    rawApiUrl || 'https://financialcalcpro.vercel.app/api',
   );
 
   if (process.env.NODE_ENV !== 'production') {
     console.log('[Vite Build] Environment variables loaded:');
-    console.log('  VITE_API_URL:', process.env.VITE_API_URL);
+    console.log('  VITE_API_URL:', rawApiUrl || '(fallback)');
     console.log('  SUPABASE_URL:', process.env.SUPABASE_URL);
     console.log('[Vite Build] Define config:', define);
   }
@@ -149,7 +155,7 @@ export default defineConfig({
     rollupOptions: {
       plugins: [
         visualizer({
-          open: true, // Otomatik olarak tarayıcıda açar
+          open: false,
           filename: 'dist/stats.html', // Analiz dosyası
           gzipSize: true, // Gzip boyutunu hesaplar
           brotliSize: true, // Brotli boyutunu hesaplar

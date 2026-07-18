@@ -20,7 +20,8 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (username: string, password: string) => Promise<void>;
+  login: (username: string, password: string) => Promise<any>;
+  verify2FA: (tempToken: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
   error: string | null;
 }
@@ -81,11 +82,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const result = await auth.login(username, password);
 
+        if (result.requires2FA) {
+          return result;
+        }
+
         if (result.user) {
           setUser(mapApiUser(result.user));
         }
-      } catch (err: any) {
-        const message = err?.message || 'Giriş başarısız';
+        return result;
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Giriş başarısız';
+        setError(message);
+        throw err;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [mapApiUser],
+  );
+
+  const verify2FA = useCallback(
+    async (tempToken: string, code: string) => {
+      setError(null);
+      setIsLoading(true);
+
+      try {
+        const result = await auth.verify2FA(tempToken, code);
+
+        if (result.user) {
+          setUser(mapApiUser(result.user));
+        }
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : '2FA doğrulama başarısız';
         setError(message);
         throw err;
       } finally {
@@ -109,6 +137,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading,
     isAuthenticated: !!user,
     login,
+    verify2FA,
     logout,
     error,
   };

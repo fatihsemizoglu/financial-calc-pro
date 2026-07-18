@@ -19,6 +19,9 @@ import { AdminLayout } from '@/components/AdminLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PwaInstallBanner } from '@/components/PwaInstallBanner';
 
+// Initialize i18n (side-effect import)
+import '@/lib/i18n';
+
 // Lazy loaded pages
 const Home = React.lazy(() => import('@/pages/Home'));
 const CategoryPage = React.lazy(() => import('@/pages/CategoryPage'));
@@ -46,6 +49,7 @@ const MaliParametrelerPage = React.lazy(() => import('@/pages/MaliParametrelerPa
 const YIFEndeksPage = React.lazy(() => import('@/pages/YIFEndeksPage'));
 const TUFEEndeksPage = React.lazy(() => import('@/pages/TUFEEndeksPage'));
 const TCMBKurlarPage = React.lazy(() => import('@/pages/TCMBKurlarPage'));
+const TCMBEvdsPage = React.lazy(() => import('@/pages/TCMBEvdsPage'));
 const AfterInstall = React.lazy(() => import('@/pages/AfterInstall'));
 
 // Admin pages
@@ -98,10 +102,25 @@ function AnalyticsTracker() {
         localStorage.setItem(storageKey, '1');
       }
 
+      const payload = JSON.stringify({ path: location, isUnique });
+      const blob = new Blob([payload], { type: 'application/json' });
+
+      // Use sendBeacon when available — non-blocking, survives page unload.
+      // Fall back to fetch with keepalive for older browsers.
+      if (navigator.sendBeacon) {
+        try {
+          const ok = navigator.sendBeacon('/api/analytics/track', blob);
+          if (ok) return;
+        } catch (err) {
+          if (import.meta.env.DEV) console.warn('Analytics sendBeacon failed:', err);
+        }
+      }
+
       fetch('/api/analytics/track', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: location, isUnique }),
+        body: payload,
+        keepalive: true,
       }).catch((err) => {
         if (import.meta.env.DEV) console.warn('Analytics track failed:', err);
       });
@@ -171,6 +190,7 @@ function PublicRouter() {
             <Route path="/yif-endeks" component={YIFEndeksPage} />
             <Route path="/tufe-endeks" component={TUFEEndeksPage} />
             <Route path="/tcmb-kurlar" component={TCMBKurlarPage} />
+            <Route path="/tcmb-evds" component={TCMBEvdsPage} />
             <Route path="/kurulum-basarili" component={AfterInstall} />
             <Route component={NotFound} />
           </Switch>

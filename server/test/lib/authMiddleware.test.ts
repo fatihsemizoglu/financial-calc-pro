@@ -11,6 +11,19 @@ vi.mock('../../lib/auth.js', () => ({
   verifyAccessToken: vi.fn(),
 }));
 
+// Mock database module to prevent SupabasePool initialization
+vi.mock('../../database', () => ({
+  createSupabaseClient: vi.fn(() => ({
+    auth: {
+      getUser: mockState.mockGetUser,
+    },
+  })),
+  runWithSupabase: vi.fn((_client: any, callback: () => any) => callback()),
+}));
+
+// Mock storage module to prevent MySQLStorage initialization chain
+vi.mock('../../storage/index', () => ({}));
+
 // Mock supabase - return a stable client with shared getUser mock
 vi.mock('@supabase/supabase-js', () => ({
   createClient: vi.fn(() => ({

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Terminal, Play, Loader2, AlertTriangle } from 'lucide-react';
+import DOMPurify from 'dompurify';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -68,8 +69,9 @@ result if 'result' in dir() else {}
         : {};
 
       setResult(resultObj);
-    } catch (err: any) {
-      setError(err.message || 'Python kodu çalıştırılamadı');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Python kodu çalıştırılamadı';
+      setError(message);
       console.error('Python execution error:', err);
     } finally {
       setIsRunning(false);
@@ -140,7 +142,44 @@ result if 'result' in dir() else {}
             <div
               className="prose prose-emerald max-w-none"
               dangerouslySetInnerHTML={{
-                __html: renderTemplate(calculation.outputTemplate, result),
+                __html: DOMPurify.sanitize(renderTemplate(calculation.outputTemplate, result), {
+                  ALLOWED_TAGS: [
+                    'p',
+                    'br',
+                    'strong',
+                    'em',
+                    'b',
+                    'i',
+                    'u',
+                    's',
+                    'h1',
+                    'h2',
+                    'h3',
+                    'h4',
+                    'h5',
+                    'h6',
+                    'ul',
+                    'ol',
+                    'li',
+                    'a',
+                    'span',
+                    'div',
+                    'table',
+                    'thead',
+                    'tbody',
+                    'tfoot',
+                    'tr',
+                    'th',
+                    'td',
+                    'blockquote',
+                    'code',
+                    'pre',
+                    'img',
+                    'hr',
+                  ],
+                  ALLOWED_ATTR: ['href', 'title', 'src', 'alt', 'class', 'style'],
+                  ALLOW_DATA_ATTR: false,
+                }),
               }}
             />
           ) : (

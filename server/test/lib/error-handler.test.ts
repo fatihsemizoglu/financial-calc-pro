@@ -189,37 +189,30 @@ describe('error-handler', () => {
       expect(res.json).toHaveBeenCalledWith({ ok: true });
     });
 
-    it('should catch and forward thrown errors to response', async () => {
+    it('should catch and forward thrown errors to next', async () => {
       const handler = asyncHandler(async () => {
         throw new NotFoundError('User');
       });
       const req: any = {};
-      const res: any = {
-        json: vi.fn(),
-        status: vi.fn().mockReturnThis(),
-      };
-      await handler(req, res, () => {});
-      expect(res.status).toHaveBeenCalledWith(404);
-      expect(res.json).toHaveBeenCalledWith({
-        success: false,
-        error: {
-          code: 'NOT_FOUND',
-          message: 'User not found',
-        },
-      });
+      const res: any = {};
+      const next = vi.fn();
+      await handler(req, res, next);
+      expect(next).toHaveBeenCalledOnce();
+      expect(next).toHaveBeenCalledWith(expect.any(NotFoundError));
+      expect(next.mock.calls[0]?.[0]?.message).toBe('User not found');
     });
 
-    it('should catch generic errors as 500', async () => {
+    it('should catch generic errors as 500 via next', async () => {
       const handler = asyncHandler(async () => {
         throw new Error('boom');
       });
       const req: any = {};
-      const res: any = {
-        json: vi.fn(),
-        status: vi.fn().mockReturnThis(),
-      };
-      await handler(req, res, () => {});
-      expect(res.status).toHaveBeenCalledWith(500);
+      const res: any = {};
+      const next = vi.fn();
+      await handler(req, res, next);
+      expect(next).toHaveBeenCalledOnce();
+      expect(next).toHaveBeenCalledWith(expect.any(Error));
+      expect(next.mock.calls[0]?.[0]?.message).toBe('boom');
     });
   });
 });

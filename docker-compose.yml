@@ -11,7 +11,7 @@ services:
     container_name: financialcalcpro
     restart: unless-stopped
     ports:
-      - "5555:5555"
+      - '5555:5555'
     environment:
       NODE_ENV: production
       PORT: 5555
@@ -26,7 +26,13 @@ services:
       # Optional: Redis (rate limiter, sessions)
       REDIS_URL: ${REDIS_URL:-}
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:5555/api/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "require('http').get('http://127.0.0.1:5555/api/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))",
+        ]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -34,18 +40,17 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: "10m"
-        max-file: "3"
+        max-size: '10m'
+        max-file: '3'
     networks:
       - fcp-net
 
-  # Optional: Redis for distributed rate limiting / sessions
+  # Redis for rate limiting, sessions, email queue
   redis:
     image: redis:7-alpine
     container_name: fcp-redis
     restart: unless-stopped
-    profiles: ["with-redis"]
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - redis-data:/data
     networks:

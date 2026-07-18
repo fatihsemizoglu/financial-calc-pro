@@ -558,3 +558,129 @@ export interface RateSource {
   created_at: string | null;
   updated_at: string | null;
 }
+
+// ===== TCMB EVDS =====
+export interface EvdsSeries {
+  serieId: string;
+  serieName: string;
+  topic: string;
+  topicGroup: string;
+  frequency: string;
+  unit: string;
+  startDate: string;
+  endDate: string;
+  lastUpdate: string;
+}
+
+export interface EvdsDataPoint {
+  date: string;
+  value: number | null;
+}
+
+export interface EvdsSeriesData {
+  serieId: string;
+  serieName: string;
+  data: EvdsDataPoint[];
+}
+
+export interface EvdsResponse {
+  series: EvdsSeriesData[];
+  startDate: string;
+  endDate: string;
+}
+
+export const EVDS_FREQUENCIES = {
+  DAILY: '1',
+  WEEKLY: '2',
+  MONTHLY: '3',
+  QUARTERLY: '4',
+  SEMIANNUAL: '5',
+  ANNUAL: '6',
+} as const;
+
+export const KNOWN_EVDS_SERIES = [
+  {
+    id: 'TP.FE.OK0A01',
+    name: 'TÜFE (2003=100)',
+    topic: 'Enflasyon',
+    frequency: '3',
+    unit: 'Endeks',
+  },
+  {
+    id: 'TP.FE.OK0B01',
+    name: 'Yİ-ÜFE (2003=100)',
+    topic: 'Enflasyon',
+    frequency: '3',
+    unit: 'Endeks',
+  },
+  {
+    id: 'TP.FA.0001',
+    name: 'Politika Faizi (Haftalık Repo)',
+    topic: 'Faiz',
+    frequency: '1',
+    unit: 'Yüzde',
+  },
+  {
+    id: 'TP.FA.0002',
+    name: 'Ağırlıklı Ortalama Fonlama Faizi',
+    topic: 'Faiz',
+    frequency: '1',
+    unit: 'Yüzde',
+  },
+  {
+    id: 'TP.FA.0010',
+    name: 'Mevduat Faizi (1 Aya Kadar)',
+    topic: 'Faiz',
+    frequency: '1',
+    unit: 'Yüzde',
+  },
+  {
+    id: 'TP.FA.0011',
+    name: 'Mevduat Faizi (3 Aya Kadar)',
+    topic: 'Faiz',
+    frequency: '1',
+    unit: 'Yüzde',
+  },
+  {
+    id: 'TP.FA.0012',
+    name: 'Mevduat Faizi (6 Aya Kadar)',
+    topic: 'Faiz',
+    frequency: '1',
+    unit: 'Yüzde',
+  },
+  {
+    id: 'TP.FA.0013',
+    name: 'Mevduat Faizi (1 Yıla Kadar)',
+    topic: 'Faiz',
+    frequency: '1',
+    unit: 'Yüzde',
+  },
+  { id: 'TP.MK.0001', name: 'M1 Para Arzı', topic: 'Para Arzı', frequency: '3', unit: 'Bin TL' },
+  { id: 'TP.MK.0002', name: 'M2 Para Arzı', topic: 'Para Arzı', frequency: '3', unit: 'Bin TL' },
+  { id: 'TP.MK.0003', name: 'M3 Para Arzı', topic: 'Para Arzı', frequency: '3', unit: 'Bin TL' },
+  { id: 'TP.DO.0001', name: 'USD/TRY Döviz Kuru', topic: 'Döviz Kuru', frequency: '1', unit: 'TL' },
+  { id: 'TP.DO.0002', name: 'EUR/TRY Döviz Kuru', topic: 'Döviz Kuru', frequency: '1', unit: 'TL' },
+  { id: 'TP.DO.0003', name: 'GBP/TRY Döviz Kuru', topic: 'Döviz Kuru', frequency: '1', unit: 'TL' },
+  {
+    id: 'TP.OD.0001',
+    name: 'TCMB Toplam Rezervler',
+    topic: 'Rezervler',
+    frequency: '1',
+    unit: 'Milyon USD',
+  },
+  {
+    id: 'TP.OD.0002',
+    name: 'Altın Rezervleri',
+    topic: 'Rezervler',
+    frequency: '1',
+    unit: 'Milyon USD',
+  },
+  {
+    id: 'TP.GR.0001',
+    name: 'GSYH (Cari Fiyatlarla)',
+    topic: 'GSYH',
+    frequency: '4',
+    unit: 'Bin TL',
+  },
+  { id: 'TP.GR.0002', name: 'GSYH Büyüme Hızı', topic: 'GSYH', frequency: '4', unit: 'Yüzde' },
+] as const;

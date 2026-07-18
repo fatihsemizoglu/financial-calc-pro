@@ -5,3 +5,4 @@ export { SettingsSocial } from './SettingsSocial';
 export { SettingsRegional } from './SettingsRegional';
 export { SettingsHero } from './SettingsHero';
 export { SettingsMaintenance } from './SettingsMaintenance';
+export { Settings2FA } from './Settings2FA';

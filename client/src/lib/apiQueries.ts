@@ -496,6 +496,29 @@ export const useSearch = (query: string) => {
   });
 };
 
+// EVDS Queries
+export const useEvdsSeriesInfo = () => {
+  return useQuery({
+    queryKey: queryKeys.evds.seriesInfo,
+    queryFn: () => db.evds.getSeriesInfo(),
+    staleTime: 24 * 60 * 60 * 1000,
+  });
+};
+
+export const useEvdsData = (params: {
+  series: string;
+  startDate?: string;
+  endDate?: string;
+  frequency?: string;
+}) => {
+  return useQuery({
+    queryKey: queryKeys.evds.data(params),
+    queryFn: () => db.evds.getData(params),
+    enabled: !!params.series,
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
 export default {
   // Auth
   useLogin,
@@ -567,4 +590,8 @@ export default {
 
   // Search
   useSearch,
+
+  // EVDS
+  useEvdsSeriesInfo,
+  useEvdsData,
 };

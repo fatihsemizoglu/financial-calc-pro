@@ -76,6 +76,11 @@ export const queryKeys = {
     taxReminders: ['/api/newsletter/tax-reminders'] as const,
     taxCalendar: ['/api/newsletter/tax-calendar'] as const,
   },
+  evds: {
+    seriesInfo: ['tcmb-evds', 'series-info'] as const,
+    data: (params: { series: string; startDate?: string; endDate?: string; frequency?: string }) =>
+      ['tcmb-evds', 'data', params] as const,
+  },
   api: {
     settings: ['/api/settings'] as const,
     categories: ['/api/categories'] as const,

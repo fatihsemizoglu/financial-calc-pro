@@ -11,6 +11,7 @@ import {
   SettingsRegional,
   SettingsHero,
   SettingsMaintenance,
+  Settings2FA,
 } from './settings/index';
 
 export default function Settings() {
@@ -177,6 +178,8 @@ export default function Settings() {
           isPending={purgeMutation.isPending}
           onPurgeCache={() => purgeMutation.mutate()}
         />
+
+        <Settings2FA />
       </div>
     </div>
   );

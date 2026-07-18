@@ -48,6 +48,7 @@ import { useCallback, useState } from 'react';
 import { Input } from './ui/input';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
+import { sanitizeHtml } from '@/lib/sanitize';
 import './tiptap-styles.css';
 
 const lowlight = createLowlight(common);
@@ -1048,7 +1049,10 @@ export function CalculationResultPreview({ content }: { content: string }) {
   `;
 
   return (
-    <div className="max-w-none p-4" dangerouslySetInnerHTML={{ __html: customStyles + content }} />
+    <div
+      className="max-w-none p-4"
+      dangerouslySetInnerHTML={{ __html: customStyles + sanitizeHtml(content) }}
+    />
   );
 }
 

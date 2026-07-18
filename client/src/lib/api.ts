@@ -251,9 +251,7 @@ export const auth = {
       body: JSON.stringify({ username, password }),
       credentials: 'include',
     });
-    const data = await handleResponse<{ success: boolean; accessToken?: string; user: UserData }>(
-      response,
-    );
+    const data = await handleResponse<any>(response);
     if (data.accessToken) {
       setAccessToken(data.accessToken);
     }
@@ -298,6 +296,61 @@ export const auth = {
       credentials: 'include',
     });
     return handleResponse<{ success: boolean }>(response);
+  },
+
+  verify2FA: async (tempToken: string, code: string) => {
+    const response = await fetch(`${API_BASE_URL}/admin/2fa/verify-login`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ tempToken, code }),
+      credentials: 'include',
+    });
+    const data = await handleResponse<{
+      success: boolean;
+      accessToken?: string;
+      user: UserData;
+    }>(response);
+    if (data.accessToken) {
+      setAccessToken(data.accessToken);
+    }
+    return data;
+  },
+
+  get2FAStatus: async () => {
+    const response = await fetch(`${API_BASE_URL}/admin/2fa/status`, {
+      headers: getAuthHeaders(),
+      credentials: 'include',
+    });
+    return handleResponse<{ enabled: boolean; userId: string }>(response);
+  },
+
+  setup2FA: async () => {
+    const response = await fetch(`${API_BASE_URL}/admin/2fa/setup`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      credentials: 'include',
+    });
+    return handleResponse<{ secret: string; qrCode: string; backupCodes: string[] }>(response);
+  },
+
+  enable2FA: async (code: string) => {
+    const response = await fetch(`${API_BASE_URL}/admin/2fa/enable`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ code }),
+      credentials: 'include',
+    });
+    return handleResponse<{ success: boolean; message: string }>(response);
+  },
+
+  disable2FA: async (password: string) => {
+    const response = await fetch(`${API_BASE_URL}/admin/2fa/disable`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ password }),
+      credentials: 'include',
+    });
+    return handleResponse<{ success: boolean; message: string }>(response);
   },
 };
 
@@ -686,6 +739,45 @@ export const db = {
     search: async (query: string) => {
       const response = await fetch(`${API_BASE_URL}/search/${encodeURIComponent(query)}`);
       return handleResponse<{ calculations: CalculationData[]; blogs: BlogPostData[] }>(response);
+    },
+  },
+
+  // TCMB EVDS
+  evds: {
+    getSeriesInfo: async () => {
+      const response = await fetch(`${API_BASE_URL}/tcmb-evds/series-info`);
+      return handleResponse<{
+        knownSeries: Array<{
+          id: string;
+          name: string;
+          topic: string;
+          frequency: string;
+          unit: string;
+        }>;
+      }>(response);
+    },
+
+    getData: async (params: {
+      series: string;
+      startDate?: string;
+      endDate?: string;
+      frequency?: string;
+    }) => {
+      const query = new URLSearchParams();
+      query.set('series', params.series);
+      if (params.startDate) query.set('startDate', params.startDate);
+      if (params.endDate) query.set('endDate', params.endDate);
+      if (params.frequency) query.set('frequency', params.frequency);
+      const response = await fetch(`${API_BASE_URL}/tcmb-evds/data?${query.toString()}`);
+      return handleResponse<{
+        series: Array<{
+          serieId: string;
+          serieName: string;
+          data: Array<{ date: string; value: number | null }>;
+        }>;
+        startDate: string;
+        endDate: string;
+      }>(response);
     },
   },
 };

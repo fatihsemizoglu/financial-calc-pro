@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tapu Harcı Hesaplama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+        min-height: 100vh;
+        padding: 24px 16px 32px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .page-header {
+        text-align: center;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -16px -32px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 42, 84, 0.08) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          rgba(15, 42, 84, 0.08) 100%
+        );
+        border-radius: 24px;
+        filter: blur(40px);
+        opacity: 0.9;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #1e3a5f;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        margin-bottom: 8px;
+      }
+      .pill .dot {
+        width: 7px;
+        height: 7px;
+        background: #14532d;
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 10px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        font-size: clamp(1.5rem, 3.5vw, 2rem);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.84rem;
+        max-width: 580px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 8px;
+        overflow: hidden;
+      }
+      .card-head {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        padding: 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #14532d;
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.3px;
+      }
+      .card-body {
+        padding: 14px 16px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .form-grid + .form-grid {
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px dashed #e2e8f0;
+      }
+
+      .form-field {
+        margin-bottom: 0;
+      }
+      .form-field label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .form-field .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .form-field input,
+      .form-field select {
+        width: 100%;
+        padding: 8px 36px 8px 10px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #000 !important;
+        transition: all 0.2s;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+      .form-field input:focus,
+      .form-field select:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      .form-field input:disabled {
+        background: #f1f5f9;
+        color: #94a3b8 !important;
+        cursor: not-allowed;
+      }
+      .form-field.disabled label {
+        opacity: 0.6;
+      }
+      .form-field.disabled small {
+        color: inherit;
+        opacity: 0.7;
+      }
+      .tabs {
+        display: flex;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 4px;
+        margin: 0 0 10px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .tab {
+        flex: 1;
+        padding: 10px 12px;
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-align: center;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        min-width: 100px;
+      }
+      .tab:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+      .tab.active {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        box-shadow:
+          0 2px 0 #050d1f,
+          0 4px 10px rgba(15, 42, 84, 0.2);
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .formula {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 7px 12px;
+        font-size: 0.75rem;
+        color: #64748b;
+        margin-top: 8px;
+        font-family: 'JetBrains Mono', monospace;
+        text-align: center;
+        font-weight: 500;
+      }
+      .btn-corp {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 3px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .btn-corp.green {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        border-color: #0d3d22;
+        box-shadow:
+          0 3px 0 #072615,
+          0 6px 14px rgba(20, 83, 45, 0.25);
+      }
+      .btn-corp.green:hover {
+        box-shadow:
+          0 4px 0 #072615,
+          0 8px 18px rgba(20, 83, 45, 0.35);
+      }
+      .btn-corp.green:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #072615;
+      }
+      .empty-state.hidden {
+        display: none !important;
+      }
+      .empty-state .ic {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 8px;
+        border: 2px solid #f59e0b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        opacity: 0.6;
+      }
+      .empty-state .t {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        color: #78350f;
+        font-size: 0.95rem;
+        margin-bottom: 3px;
+      }
+      .empty-state .s {
+        color: #92400e;
+        font-size: 0.82rem;
+      }
+      .results {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .results.hidden {
+        display: none !important;
+      }
+      .result-head {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        color: #fff;
+        padding: 10px 16px;
+        text-align: center;
+        border-radius: 6px 6px 0 0;
+        border-bottom: 3px solid #0a1f3d;
+      }
+      .result-head h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      .headline {
+        text-align: center;
+        padding: 20px 16px;
+        position: relative;
+        overflow: hidden;
+      }
+      .headline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #0f2a54, #14532d);
+      }
+      .headline-label {
+        color: #64748b;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .headline-value {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        font-weight: 900;
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.05;
+        margin-bottom: 4px;
+        letter-spacing: -0.02em;
+      }
+      .headline-sub {
+        color: #475569;
+        font-size: 0.85rem;
+      }
+      .headline-sub b {
+        color: #0f2a54;
+      }
+      .result-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 12px 16px;
+      }
+      @media (max-width: 600px) {
+        .result-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .result-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 12px 10px;
+        text-align: center;
+      }
+      .result-card .rlabel {
+        color: #64748b;
+        font-size: 0.68rem;
+        font-weight: 600;
+        margin-bottom: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .result-card .rvalue {
+        font-family: 'JetBrains Mono', monospace;
+        color: #0f172a;
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .result-card.highlight {
+        background: linear-gradient(135deg, rgba(15, 42, 84, 0.06) 0%, rgba(20, 83, 45, 0.04) 100%);
+        border-color: rgba(15, 42, 84, 0.2);
+      }
+      .result-card.highlight .rvalue {
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .print-area {
+        text-align: center;
+        padding: 8px 16px 12px;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        border-radius: 0 0 6px 6px;
+      }
+      .info-box {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 10px 14px;
+        color: #1e3a5f;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        max-width: 780px;
+        margin: 10px auto 0;
+      }
+      .info-box strong {
+        color: #0f2a54;
+      }
+      .hidden {
+        display: none !important;
+      }
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .card,
+        .result-head,
+        .btn-corp,
+        #pdfBtn {
+          break-inside: avoid;
+        }
+        .page-header {
+          display: none !important;
+        }
+        #emptyState {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+        .print-area,
+        #pdfBtn {
+          display: none !important;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ccc;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-header">
+      <div class="pill"><span class="dot"></span><span class="text">Emlak · Tapu</span></div>
+      <h1>🧮 <span class="brand">Tapu Harcı</span> Hesaplama</h1>
+      <p class="subtitle">
+        Gayrimenkul satışında alıcı ve satıcının ödeyeceği tapu harcını hesaplayın
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="head-title">Hesaplama</span></div>
+      <div class="card-body">
+        <form id="calcForm">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab active" data-tab="1">
+              💰 Satış Değerinden Hesapla
+            </button>
+            <button type="button" class="tab" data-tab="2">🔢 Harç Tutarından Hesapla</button>
+          </div>
+
+          <div class="tab-content active" id="tab1">
+            <div class="form-field">
+              <label for="salesValue"><span class="ico">💵</span> Satış Değeri</label>
+              <div class="input-wrap"><input type="text" id="salesValue" placeholder="0,00" /></div>
+            </div>
+            <div class="form-field disabled">
+              <label for="taxAmount1"
+                ><span class="ico">📋</span> Harç Tutarı (Kişi Başı)
+                <small>(otomatik)</small></label
+              >
+              <div class="input-wrap">
+                <input type="text" id="taxAmount1" placeholder="0,00" disabled />
+              </div>
+            </div>
+            <div class="formula">Harç (Kişi Başı) = Satış Değeri × %0,2 (binde 20)</div>
+          </div>
+
+          <div class="tab-content" id="tab2">
+            <div class="form-field">
+              <label for="taxAmount2"><span class="ico">📋</span> Harç Tutarı (Kişi Başı)</label>
+              <div class="input-wrap"><input type="text" id="taxAmount2" placeholder="0,00" /></div>
+            </div>
+            <div class="form-field disabled">
+              <label for="salesValue2"
+                ><span class="ico">💵</span> Satış Değeri <small>(otomatik)</small></label
+              >
+              <div class="input-wrap">
+                <input type="text" id="salesValue2" placeholder="0,00" disabled />
+              </div>
+            </div>
+            <div class="formula">Satış Değeri = Harç Tutarı ÷ %0,2</div>
+          </div>
+
+          <div class="form-grid">
+            <button type="submit" class="btn-corp green">
+              <span>🧮</span><span>Hesapla</span>
+            </button>
+            <button type="button" class="btn-corp-outline" id="btnReset">🔄 Yeniden Hesapla</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="ic">💡</div>
+      <p class="t">Değerleri girin, sonuçlar burada görünsün</p>
+      <p class="s">Satış değeri veya harç tutarını girdikten sonra hesapla butonuna basın.</p>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div class="result-head"><h2>Tapu Harcı Sonucu</h2></div>
+      <div class="headline">
+        <div class="headline-label">Toplam Tapu Harcı</div>
+        <div class="headline-value" id="resTotalTax">-</div>
+        <div class="headline-sub">Kişi Başı: <b id="resPerPerson">-</b></div>
+      </div>
+      <div class="result-grid">
+        <div class="result-card">
+          <div class="rlabel">Satış Değeri</div>
+          <div class="rvalue" id="resSalesValue">-</div>
+        </div>
+        <div class="result-card">
+          <div class="rlabel">Alıcı Harcı (%0,2)</div>
+          <div class="rvalue" id="resBuyerTax">-</div>
+        </div>
+        <div class="result-card highlight">
+          <div class="rlabel">Satıcı Harcı (%0,2)</div>
+          <div class="rvalue" id="resSellerTax">-</div>
+        </div>
+      </div>
+      <div class="print-area">
+        <button class="btn-corp sm no-print" id="pdfBtn" type="button">🖨️ PDF Olarak Kaydet</button>
+      </div>
+    </div>
+
+    <div class="info-box" style="margin-top: 4px">
+      <strong>📌 Bilgi:</strong> Tapu harcı, hem alıcı hem de satıcı tarafından ayrı ayrı, beyan
+      edilen satış bedelinin <strong>binde 20'si (%0,2)</strong> oranında ödenir. Toplam harç satış
+      bedelinin <strong>binde 40'ı (%0,4)</strong>'dır. Bu hesaplama yalnızca tapu harcını içerir,
+      döner sermaye bedeli hariçtir.
+    </div>
+
+    <script>
+      (function () {
+        function formatTL(num) {
+          if (!num && num !== 0) return '-';
+          return (
+            num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+            ' TL'
+          );
+        }
+        function parseTL(str) {
+          if (!str) return 0;
+          return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+        }
+        function setupCurrencyInput(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', function (e) {
+            var val = e.target.value.replace(/[^\d,]/g, '');
+            var parts = val.split(',');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            if (parts[1]) parts[1] = parts[1].substring(0, 2);
+            e.target.value = parts.join(',');
+          });
+          el.addEventListener('blur', function (e) {
+            if (!e.target.value) return;
+            if (!e.target.value.includes(',')) e.target.value += ',00';
+            else {
+              var w = e.target.value.split(',')[0];
+              var d = e.target.value.split(',')[1];
+              e.target.value = w + ',' + (d + '00').substring(0, 2);
+            }
+          });
+        }
+        setupCurrencyInput('salesValue');
+        setupCurrencyInput('taxAmount2');
+
+        var activeTab = 1;
+        var tabs = document.querySelectorAll('.tab');
+        tabs.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var t = parseInt(this.getAttribute('data-tab'));
+            tabs.forEach(function (b) {
+              b.classList.remove('active');
+              b.setAttribute('aria-selected', 'false');
+            });
+            this.classList.add('active');
+            this.setAttribute('aria-selected', 'true');
+            document.querySelectorAll('.tab-content').forEach(function (c) {
+              c.classList.remove('active');
+            });
+            document.getElementById('tab' + t).classList.add('active');
+            activeTab = t;
+            document.getElementById('emptyState').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+          });
+        });
+
+        var form = document.getElementById('calcForm');
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var salesValue, taxPerPerson;
+          if (activeTab === 1) {
+            salesValue = parseTL(document.getElementById('salesValue').value);
+            if (salesValue <= 0 || isNaN(salesValue)) {
+              alert('Geçerli satış değeri giriniz!');
+              return;
+            }
+            taxPerPerson = salesValue * 0.002;
+            document.getElementById('taxAmount1').value = formatTL(taxPerPerson).replace(' TL', '');
+          } else {
+            taxPerPerson = parseTL(document.getElementById('taxAmount2').value);
+            if (taxPerPerson <= 0 || isNaN(taxPerPerson)) {
+              alert('Geçerli harç tutarı giriniz!');
+              return;
+            }
+            salesValue = taxPerPerson / 0.002;
+            document.getElementById('salesValue2').value = formatTL(salesValue).replace(' TL', '');
+          }
+          var totalTax = taxPerPerson * 2;
+          document.getElementById('resSalesValue').textContent = formatTL(salesValue);
+          document.getElementById('resBuyerTax').textContent = formatTL(taxPerPerson);
+          document.getElementById('resSellerTax').textContent = formatTL(taxPerPerson);
+          document.getElementById('resTotalTax').textContent = formatTL(totalTax);
+          document.getElementById('resPerPerson').textContent = formatTL(taxPerPerson);
+          document.getElementById('emptyState').classList.add('hidden');
+          document.getElementById('results').classList.remove('hidden');
+          document
+            .getElementById('results')
+            .scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        document.getElementById('btnReset').addEventListener('click', function () {
+          document.getElementById('calcForm').reset();
+          document.getElementById('taxAmount1').value = '';
+          document.getElementById('salesValue2').value = '';
+          document.getElementById('emptyState').classList.remove('hidden');
+          document.getElementById('results').classList.add('hidden');
+          var firstInput = activeTab === 1 ? 'salesValue' : 'taxAmount2';
+          document.getElementById(firstInput).focus();
+        });
+        document.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+            var btn = form.querySelector('button[type="submit"]');
+            if (btn) btn.click();
+          }
+        });
+      })();
+    </script>
+
+    <script>
+      (function () {
+        document.querySelectorAll('input[type="text"]').forEach(function (el) {
+          el.addEventListener('focus', function () {
+            if (parseFloat(this.value.replace(/\./g, '').replace(',', '.')) === 0) this.value = '';
+            this.select();
+          });
+        });
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          var r = document.getElementById('results');
+          if (!r || r.classList.contains('hidden')) {
+            alert('Lütfen önce hesaplama yapın.');
+            return;
+          }
+          parent.postMessage({ type: 'print' }, '*');
+        });
+      })();
+    </script>
+  </body>
+</html>

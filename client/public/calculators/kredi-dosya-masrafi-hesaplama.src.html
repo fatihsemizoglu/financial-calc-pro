@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kredi Dosya Masrafı Hesaplama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+        min-height: 100vh;
+        padding: 24px 16px 32px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .page-header {
+        text-align: center;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -16px -32px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 42, 84, 0.08) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          rgba(15, 42, 84, 0.08) 100%
+        );
+        border-radius: 24px;
+        filter: blur(40px);
+        opacity: 0.9;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #1e3a5f;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        margin-bottom: 8px;
+      }
+      .pill .dot {
+        width: 7px;
+        height: 7px;
+        background: #14532d;
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 10px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        font-size: clamp(1.5rem, 3.5vw, 2rem);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.84rem;
+        max-width: 580px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 8px;
+        overflow: hidden;
+      }
+      .card-head {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        padding: 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #14532d;
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.3px;
+      }
+      .card-body {
+        padding: 14px 16px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .form-grid + .form-grid {
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px dashed #e2e8f0;
+      }
+
+      .form-field {
+        margin-bottom: 0;
+      }
+      .form-field label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .form-field .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .form-field input,
+      .form-field select {
+        width: 100%;
+        padding: 8px 36px 8px 10px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #000 !important;
+        transition: all 0.2s;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+      .form-field input:focus,
+      .form-field select:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      .btn-corp {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 3px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .btn-corp.green {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        border-color: #0d3d22;
+        box-shadow:
+          0 3px 0 #072615,
+          0 6px 14px rgba(20, 83, 45, 0.25);
+      }
+      .btn-corp.green:hover {
+        box-shadow:
+          0 4px 0 #072615,
+          0 8px 18px rgba(20, 83, 45, 0.35);
+      }
+      .btn-corp.green:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #072615;
+      }
+      .empty-state.hidden {
+        display: none !important;
+      }
+      .empty-state .ic {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 8px;
+        border: 2px solid #f59e0b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        opacity: 0.6;
+      }
+      .empty-state .t {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        color: #78350f;
+        font-size: 0.95rem;
+        margin-bottom: 3px;
+      }
+      .empty-state .s {
+        color: #92400e;
+        font-size: 0.82rem;
+      }
+      .results {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .results.hidden {
+        display: none !important;
+      }
+      .result-head {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        color: #fff;
+        padding: 10px 16px;
+        text-align: center;
+        border-radius: 6px 6px 0 0;
+        border-bottom: 3px solid #0a1f3d;
+      }
+      .result-head h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      .headline {
+        text-align: center;
+        padding: 20px 16px;
+        position: relative;
+        overflow: hidden;
+      }
+      .headline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #0f2a54, #14532d);
+      }
+      .headline-label {
+        color: #64748b;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .headline-value {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        font-weight: 900;
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.05;
+        margin-bottom: 4px;
+        letter-spacing: -0.02em;
+      }
+      .headline-sub {
+        color: #475569;
+        font-size: 0.85rem;
+      }
+      .headline-sub b {
+        color: #0f2a54;
+      }
+      .result-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 12px 16px;
+      }
+      @media (max-width: 600px) {
+        .result-grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .result-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 12px 10px;
+        text-align: center;
+      }
+      .result-card .rlabel {
+        color: #64748b;
+        font-size: 0.68rem;
+        font-weight: 600;
+        margin-bottom: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .result-card .rvalue {
+        font-family: 'JetBrains Mono', monospace;
+        color: #0f172a;
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .result-card.highlight {
+        background: linear-gradient(135deg, rgba(15, 42, 84, 0.06) 0%, rgba(20, 83, 45, 0.04) 100%);
+        border-color: rgba(15, 42, 84, 0.2);
+      }
+      .result-card.highlight .rvalue {
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .print-area {
+        text-align: center;
+        padding: 8px 16px 12px;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        border-radius: 0 0 6px 6px;
+      }
+      .info-box {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 10px 14px;
+        color: #1e3a5f;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        max-width: 780px;
+        margin: 10px auto 0;
+      }
+      .info-box strong {
+        color: #0f2a54;
+      }
+      .hidden {
+        display: none !important;
+      }
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .card,
+        .result-head,
+        .btn-corp,
+        #pdfBtn {
+          break-inside: avoid;
+        }
+        .page-header {
+          display: none !important;
+        }
+        #emptyState {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+        .print-area,
+        #pdfBtn {
+          display: none !important;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ccc;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-header">
+      <div class="pill"><span class="dot"></span><span class="text">Finans · Kredi</span></div>
+      <h1>🧮 <span class="brand">Kredi Dosya Masrafı</span> Hesaplama</h1>
+      <p class="subtitle">Kredi tutarının binde 5'i (%0,5) oranında azami dosya masrafı hesabı</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="head-title">Kredi Bilgisi</span></div>
+      <div class="card-body">
+        <form id="feeForm">
+          <div class="form-field">
+            <label for="krediTutar"><span class="ico">💵</span> Kredi Tutarı</label>
+            <div class="input-wrap"><input type="text" id="krediTutar" placeholder="0,00" /></div>
+          </div>
+          <div class="form-grid" style="margin-top: 6px">
+            <button type="submit" class="btn-corp green">
+              <span>🧮</span><span>Hesapla</span>
+            </button>
+            <button type="button" class="btn-corp-outline" id="btnReset">🔄 Yeniden Hesapla</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="ic">💡</div>
+      <p class="t">Değerleri girin, sonuçlar burada görünsün</p>
+      <p class="s">Kredi tutarını girdikten sonra hesapla butonuna basın.</p>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div class="result-head"><h2>Dosya Masrafı Sonucu</h2></div>
+      <div class="headline">
+        <div class="headline-label">Azami Dosya Masrafı</div>
+        <div class="headline-value" id="feeResult">-</div>
+        <div class="headline-sub">Kredi tutarının <b id="oranText">binde 5'i (%0,5)</b></div>
+      </div>
+      <div class="result-grid-2">
+        <div class="result-card">
+          <div class="rlabel">Kredi Tutarı</div>
+          <div class="rvalue" id="krediTutarResult">-</div>
+        </div>
+        <div class="result-card highlight">
+          <div class="rlabel">Dosya Masrafı Oranı</div>
+          <div class="rvalue">%0,5</div>
+        </div>
+      </div>
+      <div class="print-area">
+        <button class="btn-corp sm no-print" id="pdfBtn" type="button">🖨️ PDF Olarak Kaydet</button>
+      </div>
+    </div>
+
+    <div class="info-box" style="margin-top: 4px">
+      <strong>ℹ️ Açıklama:</strong> Bireysel ihtiyaç, konut ve taşıt kredilerinde bankaların
+      müşteriden talep edebileceği azami dosya masrafı, kredi tutarının
+      <strong>binde 5'i (%0,5)</strong> ile sınırlandırılmıştır (BDDK düzenlemesi). Bu tutarın
+      üzerinde alınan ücretler tüketici hakem heyetine taşınabilir.
+    </div>
+
+    <script>
+      (function () {
+        function formatTRCurrency(num) {
+          if (!num && num !== 0) return '-';
+          return (
+            Math.abs(num).toLocaleString('tr-TR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }) + ' TL'
+          );
+        }
+        function parseTRCurrency(str) {
+          if (!str) return 0;
+          return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+        }
+        function setupCurrencyInput(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', function (e) {
+            var val = e.target.value.replace(/[^\d,]/g, '');
+            var parts = val.split(',');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            if (parts[1]) parts[1] = parts[1].substring(0, 2);
+            e.target.value = parts.join(',');
+          });
+          el.addEventListener('blur', function (e) {
+            if (!e.target.value) return;
+            if (!e.target.value.includes(',')) e.target.value += ',00';
+            else {
+              var w = e.target.value.split(',')[0];
+              var d = e.target.value.split(',')[1];
+              e.target.value = w + ',' + (d + '00').substring(0, 2);
+            }
+          });
+        }
+        setupCurrencyInput('krediTutar');
+
+        var form = document.getElementById('feeForm');
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var amount = parseTRCurrency(document.getElementById('krediTutar').value);
+          if (amount <= 0 || isNaN(amount)) {
+            alert('Geçerli kredi tutarı giriniz!');
+            return;
+          }
+          var fee = amount * 0.005;
+          document.getElementById('feeResult').textContent = formatTRCurrency(fee);
+          document.getElementById('krediTutarResult').textContent = formatTRCurrency(amount);
+          document.getElementById('emptyState').classList.add('hidden');
+          document.getElementById('results').classList.remove('hidden');
+          document
+            .getElementById('results')
+            .scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        document.getElementById('btnReset').addEventListener('click', function () {
+          document.getElementById('feeForm').reset();
+          document.getElementById('emptyState').classList.remove('hidden');
+          document.getElementById('results').classList.add('hidden');
+          document.getElementById('krediTutar').focus();
+        });
+        document.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+            var btn = form.querySelector('button[type="submit"]');
+            if (btn) btn.click();
+          }
+        });
+      })();
+    </script>
+
+    <script>
+      (function () {
+        document.querySelectorAll('input[type="text"]').forEach(function (el) {
+          el.addEventListener('focus', function () {
+            if (parseFloat(this.value.replace(/\./g, '').replace(',', '.')) === 0) this.value = '';
+            this.select();
+          });
+        });
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          var r = document.getElementById('results');
+          if (!r || r.classList.contains('hidden')) {
+            alert('Lütfen önce hesaplama yapın.');
+            return;
+          }
+          parent.postMessage({ type: 'print' }, '*');
+        });
+      })();
+    </script>
+  </body>
+</html>

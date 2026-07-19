@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 Bağ-Kur Primi Hesaplama Robotu</title>
+    <style>
+        /* --- RESET & GENEL --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f7fc;
+            color: #1e2f4a;
+            padding: 30px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 10px 40px rgba(0, 20, 40, 0.06);
+            padding: 45px 40px 55px;
+        }
+
+        /* --- BAŞLIK --- */
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0a2a4a;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .page-title .badge {
+            background: #e3edf8;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a5a9c;
+            padding: 2px 16px;
+            border-radius: 30px;
+            letter-spacing: 0.3px;
+        }
+
+        .update-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 20px;
+            font-size: 14px;
+            color: #2c4a6a;
+            background: #f5f9ff;
+            padding: 6px 20px;
+            border-radius: 30px;
+            margin: 8px 0 22px 0;
+            width: fit-content;
+        }
+
+        .sub-desc {
+            font-size: 16px;
+            background: #f8fbff;
+            padding: 16px 22px;
+            border-left: 5px solid #1a5a9c;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 34px;
+            color: #1a2a4a;
+        }
+
+        .sub-desc strong {
+            color: #0a3a6a;
+        }
+
+        /* --- PARAMETRE KUTUSU --- */
+        .param-box {
+            background: #f7fbff;
+            border: 1px solid #e0ebf7;
+            border-radius: 14px;
+            padding: 28px 30px;
+            margin-bottom: 30px;
+        }
+
+        .param-box h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0a2a4a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .param-box h3 small {
+            font-weight: 400;
+            font-size: 14px;
+            color: #5a7a9a;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 20px;
+            margin-bottom: 14px;
+        }
+
+        .form-row label {
+            font-weight: 600;
+            font-size: 15px;
+            color: #1a2a4a;
+            min-width: 180px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 11px 16px;
+            border: 2px solid #d6e2f0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #0a2a4a;
+            background: #ffffff;
+            transition: 0.2s;
+            min-width: 130px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #1a5a9c;
+            box-shadow: 0 0 0 4px rgba(26, 90, 156, 0.10);
+        }
+
+        .input-group .currency {
+            font-weight: 600;
+            font-size: 18px;
+            color: #1e3a5a;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            padding-top: 16px;
+            border-top: 1px dashed #d0dcec;
+        }
+
+        .quick-actions button {
+            background: #e7f0fa;
+            border: none;
+            padding: 7px 22px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1a4a7a;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .quick-actions button:hover {
+            background: #d0e2f5;
+        }
+
+        /* --- CHECKBOX (Hazine İndirimi) --- */
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #e8eef6;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #1a5a9c;
+            cursor: pointer;
+        }
+
+        .checkbox-row label {
+            font-size: 15px;
+            font-weight: 500;
+            color: #1a3a5a;
+            cursor: pointer;
+        }
+
+        .checkbox-row small {
+            color: #4a6a8a;
+            font-weight: 400;
+        }
+
+        /* --- HESAPLA BUTONU --- */
+        .btn-primary {
+            background: #1a5a9c;
+            color: #fff;
+            border: none;
+            padding: 14px 44px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            margin: 6px 0 16px;
+        }
+
+        .btn-primary:hover {
+            background: #104a7a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26, 90, 156, 0.20);
+        }
+
+        /* --- SONUÇ KUTUSU (ALT ALTA LİSTE) --- */
+        .result-box {
+            background: #f0f7fe;
+            border-radius: 14px;
+            padding: 28px 32px;
+            margin-top: 28px;
+            border: 1px solid #dce8f5;
+            display: none;
+        }
+
+        .result-box.visible {
+            display: block;
+        }
+
+        .result-box h4 {
+            font-size: 18px;
+            color: #0a2a4a;
+            margin-bottom: 18px;
+            font-weight: 600;
+            border-bottom: 2px solid #d0dcec;
+            padding-bottom: 10px;
+        }
+
+        .result-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-row .label {
+            font-weight: 500;
+            color: #2a4a6a;
+            font-size: 16px;
+        }
+
+        .result-row .value {
+            font-weight: 700;
+            color: #0a2a4a;
+            font-size: 17px;
+        }
+
+        .result-row .value.highlight {
+            color: #0a6a3a;
+            font-size: 19px;
+        }
+
+        .result-row .value.negative {
+            color: #b33c3c;
+        }
+
+        .result-row .value.primary {
+            color: #1a5a9c;
+        }
+
+        /* --- EN AZ PRİM BİLGİSİ --- */
+        .min-prim-info {
+            margin-top: 22px;
+            padding: 14px 20px;
+            background: #e2ecf9;
+            border-radius: 10px;
+            border-left: 5px solid #1a7a4a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .min-prim-info .label {
+            font-weight: 600;
+            color: #1a3a5a;
+            font-size: 15px;
+        }
+
+        .min-prim-info .value {
+            font-weight: 700;
+            color: #0a6a3a;
+            font-size: 17px;
+        }
+
+        .result-note {
+            margin-top: 18px;
+            font-size: 14px;
+            color: #2a5a7a;
+            background: #e3edfa;
+            padding: 12px 18px;
+            border-radius: 10px;
+        }
+
+        /* --- DUYARLI --- */
+        @media (max-width: 650px) {
+            .container { padding: 20px 16px; }
+            .page-title { font-size: 22px; }
+            .form-row { flex-direction: column; align-items: stretch; }
+            .form-row label { min-width: auto; }
+            .input-group { min-width: auto; }
+            .quick-actions { justify-content: center; }
+            .btn-primary { width: 100%; text-align: center; }
+            .result-row { flex-wrap: wrap; gap: 4px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- BAŞLIK -->
+    <h1 class="page-title">
+        📋 2026 Bağ-Kur Primi Hesaplama Robotu
+        <span class="badge">4B</span>
+    </h1>
+    <div class="update-line">
+        <span>📅 Güncelleme: Ocak 2026</span>
+        <span>🏛️ SGK Tavan/Taban Verileri</span>
+    </div>
+
+    <div class="sub-desc">
+        <strong>4B (Bağ-Kur)</strong> kapsamındaki esnaf ve şirket ortakları için 2026 yılı güncel prim tutarlarını hesaplayın. 
+        <strong>5 Puanlık Hazine İndirimi</strong> isteğe bağlı olarak uygulanabilir (beyan edilen kazancın %5'i).
+    </div>
+
+    <!-- PARAMETRELER -->
+    <div class="param-box">
+        <h3>
+            ⚙️ Parametreler
+            <small>(Mali Müşavir Kontrolü)</small>
+        </h3>
+
+        <div class="form-row">
+            <label for="primeEsasKazanc">Prime Esas Kazanç (Beyan Edilen)</label>
+            <div class="input-group">
+                <input type="number" id="primeEsasKazanc" value="33306.68" step="0.01" min="0">
+                <span class="currency">₺</span>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button onclick="setMin()">⬇ Alt Sınır (33.306,68 ₺)</button>
+            <button onclick="setMax()">⬆ Üst Sınır (249.800,10 ₺)</button>
+        </div>
+
+        <!-- HAZİNE İNDİRİMİ CHECKBOX -->
+        <div class="checkbox-row">
+            <input type="checkbox" id="hazineCheck" checked>
+            <label for="hazineCheck">
+                🏛️ 5 Puanlık Hazine İndirimini Uygula (%5)
+                <small>(Beyan edilen kazancın %5'i kadar indirim)</small>
+            </label>
+        </div>
+    </div>
+
+    <!-- HESAPLA -->
+    <button class="btn-primary" onclick="hesapla()">🧮 Hesapla</button>
+
+    <!-- SONUÇLAR -->
+    <div class="result-box" id="sonucBox">
+        <h4>✅ Hesaplama Sonucu</h4>
+        <div class="result-list" id="sonucList">
+            <!-- Dinamik olarak doldurulacak -->
+        </div>
+
+        <!-- EN AZ ÖDENMESİ GEREKEN PRİM -->
+        <div class="min-prim-info" id="minPrimBox">
+            <span class="label">🔽 En Az Ödenmesi Gereken Prim (Alt Sınır Bazlı)</span>
+            <span class="value" id="enAzPrim">-</span>
+        </div>
+
+        <div class="result-note">
+            💡 <strong>Not:</strong> Hesaplamalar 2026 yılı güncel oranlarına göre yapılmıştır. 
+            5 Puanlık Hazine indirimi, beyan edilen kazanç üzerinden hesaplanır ve sigortalının primini düzenli ödemesi durumunda uygulanır. 
+            Kesin tutarlar için mali müşavirinize danışınız.
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- SABİTLER (2026) ---
+    const ALT_SINIR = 33306.68;
+    const UST_SINIR = 249800.10;
+    const PRIM_ORAN = 0.345;          // %34,5
+    const HAZINE_INDIRIM_ORAN = 0.05; // 5 Puan (kazanç üzerinden)
+
+    // --- DOM ELEMENTLERİ ---
+    const input = document.getElementById('primeEsasKazanc');
+    const sonucBox = document.getElementById('sonucBox');
+    const sonucList = document.getElementById('sonucList');
+    const enAzPrimSpan = document.getElementById('enAzPrim');
+    const hazineCheck = document.getElementById('hazineCheck');
+
+    // --- HIZLI BUTONLAR ---
+    function setMin() {
+        input.value = ALT_SINIR;
+        hesapla();
+    }
+
+    function setMax() {
+        input.value = UST_SINIR;
+        hesapla();
+    }
+
+    // --- FORMATLAMA ---
+    function formatTR(num) {
+        return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' ₺';
+    }
+
+    // --- HESAPLAMA ---
+    function hesapla() {
+        let kazanc = parseFloat(input.value);
+
+        if (isNaN(kazanc) || kazanc < 0) {
+            alert('Lütfen geçerli bir kazanç tutarı girin.');
+            return;
+        }
+
+        // Sınır uyarıları (bilgilendirme)
+        if (kazanc < ALT_SINIR) {
+            alert('Girdiğiniz tutar alt sınırın (33.306,68 ₺) altında. Alt Sınır butonunu kullanabilirsiniz.');
+        } else if (kazanc > UST_SINIR) {
+            alert('Girdiğiniz tutar üst sınırın (249.800,10 ₺) üstünde. Üst Sınır butonunu kullanabilirsiniz.');
+        }
+
+        // 1. Brüt Aylık Prim (indirimsiz)
+        const brütPrim = kazanc * PRIM_ORAN;
+
+        // 2. Hazine İndirimi = kazancın %5'i (checkbox kontrolü)
+        let hazineIndirimi = 0;
+        let odenecekTutar = brütPrim;
+        const hazineAktif = hazineCheck.checked;
+
+        if (hazineAktif) {
+            hazineIndirimi = kazanc * HAZINE_INDIRIM_ORAN;
+            odenecekTutar = brütPrim - hazineIndirimi;
+        }
+
+        // 3. En Az Ödenmesi Gereken Prim (Alt sınır bazlı, hazine indirimi opsiyonel)
+        const enAzBrut = ALT_SINIR * PRIM_ORAN;
+        let enAzOdenecek = enAzBrut;
+        if (hazineAktif) {
+            const enAzHazineIndirimi = ALT_SINIR * HAZINE_INDIRIM_ORAN;
+            enAzOdenecek = enAzBrut - enAzHazineIndirimi;
+        }
+
+        // --- SONUÇ LİSTESİNİ OLUŞTUR ---
+        sonucList.innerHTML = '';
+
+        // Satırları tanımla
+        const rows = [
+            { label: '📌 Beyan Edilen Kazanç', value: formatTR(kazanc), cls: 'primary' },
+            { label: '📊 Aylık Prim Oranı', value: '%34,5', cls: '' },
+            { label: '💰 Brüt Aylık Prim', value: formatTR(brütPrim), cls: '' }
+        ];
+
+        if (hazineAktif) {
+            rows.push({ label: '🏛️ 5 Puanlık Hazine İndirimi (Kazanç %5)', value: '- ' + formatTR(hazineIndirimi), cls: 'negative' });
+            rows.push({ label: '✅ Hazine İndirimi Sonrası Tutar', value: formatTR(odenecekTutar), cls: 'highlight' });
+        } else {
+            rows.push({ label: '🏛️ 5 Puanlık Hazine İndirimi', value: 'Uygulanmadı (0 ₺)', cls: '' });
+            rows.push({ label: '✅ Ödenecek Tutar', value: formatTR(brütPrim), cls: 'highlight' });
+        }
+
+        // Her satırı DOM'a ekle
+        rows.forEach(row => {
+            const div = document.createElement('div');
+            div.className = 'result-row';
+            div.innerHTML = `
+                <span class="label">${row.label}</span>
+                <span class="value ${row.cls}">${row.value}</span>
+            `;
+            sonucList.appendChild(div);
+        });
+
+        // En Az Prim bilgisini güncelle
+        if (hazineAktif) {
+            enAzPrimSpan.textContent = formatTR(enAzOdenecek) + ' (Hazine İndirimli)';
+        } else {
+            enAzPrimSpan.textContent = formatTR(enAzBrut) + ' (İndirimsiz)';
+        }
+
+        sonucBox.classList.add('visible');
+    }
+
+    // --- ENTER TUŞU ---
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            hesapla();
+        }
+    });
+
+    // --- CHECKBOX DEĞİŞTİĞİNDE OTOMATİK HESAPLA ---
+    hazineCheck.addEventListener('change', function() {
+        hesapla();
+    });
+
+    // --- SAYFA YÜKLENDİĞİNDE OTOMATİK HESAPLA ---
+    window.addEventListener('DOMContentLoaded', function() {
+        hesapla();
+    });
+</script>
+
+</body>
+</html>

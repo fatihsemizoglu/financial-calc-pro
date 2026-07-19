@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yakıt Maliyet Karşılaştırma 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+        min-height: 100vh;
+        padding: 24px 16px 32px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .page-header {
+        text-align: center;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -16px -32px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 42, 84, 0.08) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          rgba(15, 42, 84, 0.08) 100%
+        );
+        border-radius: 24px;
+        filter: blur(40px);
+        opacity: 0.9;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #1e3a5f;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        margin-bottom: 8px;
+      }
+      .pill .dot {
+        width: 7px;
+        height: 7px;
+        background: #14532d;
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 10px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        font-size: clamp(1.5rem, 3.5vw, 2rem);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.84rem;
+        max-width: 580px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 8px;
+        overflow: hidden;
+      }
+      .card-head {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        padding: 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #14532d;
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.3px;
+      }
+      .card-body {
+        padding: 14px 16px;
+      }
+      .card-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1.5px solid #e2e8f0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 8px;
+      }
+      @media (max-width: 600px) {
+        .grid-2,
+        .grid-3,
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .form-field {
+        margin-bottom: 0;
+      }
+      .form-field label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .form-field .input-wrap {
+        position: relative;
+      }
+      .form-field input {
+        width: 100%;
+        padding: 8px 48px 8px 10px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #000 !important;
+        transition: all 0.2s;
+        -moz-appearance: textfield;
+      }
+      .form-field input::-webkit-outer-spin-button,
+      .form-field input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        appearance: none;
+        margin: 0;
+      }
+      .form-field input:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      .form-field .unit {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .card-body > .form-grid:last-child {
+        margin-top: 18px;
+      }
+      @media (max-width: 600px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .btn-corp {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 3px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .btn-corp.green {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        border-color: #0d3d22;
+        box-shadow:
+          0 3px 0 #072615,
+          0 6px 14px rgba(20, 83, 45, 0.25);
+      }
+      .btn-corp.green:hover {
+        box-shadow:
+          0 4px 0 #072615,
+          0 8px 18px rgba(20, 83, 45, 0.35);
+      }
+      .btn-corp.green:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #072615;
+      }
+      .btn-corp-outline {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 3px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp-outline:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp-outline:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .empty-state {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 28px 16px;
+        background: #fef9e7;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        text-align: center;
+      }
+      .empty-state.hidden {
+        display: none;
+      }
+      .empty-state .ic {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 8px;
+        border: 2px solid #f59e0b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        opacity: 0.6;
+      }
+      .empty-state .t {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        color: #78350f;
+        font-size: 0.95rem;
+        margin-bottom: 3px;
+      }
+      .empty-state .s {
+        color: #92400e;
+        font-size: 0.82rem;
+      }
+      .results {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .results.hidden {
+        display: none;
+      }
+      .result-head {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        color: #fff;
+        padding: 10px 16px;
+        text-align: center;
+        border-radius: 6px 6px 0 0;
+        border-bottom: 3px solid #0a1f3d;
+      }
+      .result-head h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      .result-section {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        padding: 0;
+        margin-bottom: 6px;
+      }
+      .result-section h3 {
+        background: repeating-linear-gradient(
+          45deg,
+          #f1f5f9,
+          #f1f5f9 6px,
+          #e2e8f0 6px,
+          #e2e8f0 12px
+        );
+        padding: 8px 16px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #0f2a54;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 1px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 12px 16px;
+      }
+      @media (max-width: 600px) {
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .summary-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 10px 12px;
+      }
+      .summary-label {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 3px;
+      }
+      .summary-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.1;
+      }
+      .summary-detail {
+        font-size: 0.72rem;
+        color: #94a3b8;
+        margin-top: 3px;
+      }
+      .savings-banner {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        border-radius: 6px;
+        margin: 0 16px 10px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .savings-icon {
+        font-size: 1.4rem;
+        flex-shrink: 0;
+      }
+      .savings-title {
+        font-size: 0.76rem;
+        font-weight: 600;
+        opacity: 0.95;
+      }
+      .savings-value {
+        font-size: 1rem;
+        font-weight: 800;
+        margin-top: 2px;
+      }
+      .rank-section {
+        padding: 0 16px 12px;
+      }
+      .rank-title {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .rank-title span {
+        font-size: 0.7rem;
+        font-weight: 500;
+        color: #94a3b8;
+      }
+      .rank-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .rank-item {
+        display: grid;
+        grid-template-columns: 28px 1fr auto;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        transition: all 0.15s;
+      }
+      .rank-item:hover {
+        border-color: #cbd5e1;
+      }
+      .rank-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 11px;
+        color: #fff;
+      }
+      .rank-num-1 {
+        background: linear-gradient(135deg, #10b981, #059669);
+      }
+      .rank-num-2 {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+      }
+      .rank-num-3 {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      }
+      .rank-num-4 {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+      }
+      .rank-num-5 {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+      }
+      .rank-num-6 {
+        background: linear-gradient(135deg, #64748b, #475569);
+      }
+      .rank-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .rank-name {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .rank-diff {
+        font-size: 0.68rem;
+        color: #64748b;
+        margin-top: 1px;
+      }
+      .rank-cost {
+        text-align: right;
+      }
+      .rank-cost-value {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.1;
+        font-family: 'JetBrains Mono', monospace;
+      }
+      .rank-cost-unit {
+        font-size: 0.68rem;
+        color: #94a3b8;
+        margin-top: 1px;
+      }
+      .bar-track {
+        height: 4px;
+        background: #e2e8f0;
+        border-radius: 2px;
+        overflow: hidden;
+        margin-top: 4px;
+        max-width: 200px;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 2px;
+        transition: width 0.5s ease;
+      }
+      .info-box {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-left: 3px solid #14532d;
+        border-radius: 6px;
+        padding: 10px 14px;
+        color: #1e3a5f;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        max-width: 780px;
+        margin: 10px auto 0;
+      }
+      .info-box strong {
+        color: #0f2a54;
+      }
+      .section-label {
+        background: repeating-linear-gradient(
+          45deg,
+          #f1f5f9,
+          #f1f5f9 6px,
+          #e2e8f0 6px,
+          #e2e8f0 12px
+        );
+        padding: 8px 16px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .results {
+        animation: resultFade 0.35s ease-out;
+      }
+      @keyframes resultFade {
+        0% {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .form-grid .btn-corp,
+      .form-grid .btn-corp.green,
+      .form-grid .btn-corp-outline {
+        margin-top: 0;
+      }
+      .sep {
+        border: none;
+        border-top: 1px dashed #e2e8f0;
+        margin: 10px 0;
+      }
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .card,
+        .result-section,
+        .result-head,
+        .btn-corp,
+        #pdfBtn {
+          break-inside: avoid;
+        }
+        .page-header {
+          display: none !important;
+        }
+        #emptyState {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+        .print-area,
+        #pdfBtn,
+        .no-print {
+          display: none !important;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ccc;
+        }
+        input,
+        select {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-header">
+      <div class="pill">
+        <span class="dot"></span><span class="text">Yakıt · Karşılaştırma</span>
+      </div>
+      <h1>⛽ Yakıt Maliyet <span class="brand">Karşılaştırma 2026</span></h1>
+      <p class="subtitle">
+        Benzin, dizel ve elektrikli araç (Ev AC, İstasyon AC/DC/HPC) 100 km maliyetlerini
+        karşılaştırın.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="head-title">💰 Birim Fiyatlar &amp; Kayıp Oranları</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Yakıt &amp; Şarj Fiyatları</div>
+        <div class="grid-2">
+          <div class="form-field">
+            <label for="benzinFiyat">⛽ Benzin Fiyatı</label>
+            <div class="input-wrap">
+              <input type="number" id="benzinFiyat" step="0.01" min="0" /><span class="unit"
+                >₺/L</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="dizelFiyat">⛽ Dizel Fiyatı</label>
+            <div class="input-wrap">
+              <input type="number" id="dizelFiyat" step="0.01" min="0" /><span class="unit"
+                >₺/L</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="evAcFiyat">🔌 Ev AC Şarj</label>
+            <div class="input-wrap">
+              <input type="number" id="evAcFiyat" step="0.01" min="0" /><span class="unit"
+                >₺/kWh</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="istasyonAcFiyat">🔌 İstasyon AC</label>
+            <div class="input-wrap">
+              <input type="number" id="istasyonAcFiyat" step="0.01" min="0" /><span class="unit"
+                >₺/kWh</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="istasyonDcFiyat">🔋 İstasyon DC</label>
+            <div class="input-wrap">
+              <input type="number" id="istasyonDcFiyat" step="0.01" min="0" /><span class="unit"
+                >₺/kWh</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="istasyonHpcFiyat">⚡ İstasyon HPC</label>
+            <div class="input-wrap">
+              <input type="number" id="istasyonHpcFiyat" step="0.01" min="0" /><span class="unit"
+                >₺/kWh</span
+              >
+            </div>
+          </div>
+        </div>
+        <hr class="sep" />
+        <div class="card-title">🔋 Şarj Kayıp Oranları (Şarj Verimliliği)</div>
+        <div class="grid-4">
+          <div class="form-field">
+            <label for="evAcKayip">Ev AC Kayıp</label>
+            <div class="input-wrap">
+              <input type="number" id="evAcKayip" step="0.5" min="0" max="50" /><span class="unit"
+                >%</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="istasyonAcKayip">İst. AC Kayıp</label>
+            <div class="input-wrap">
+              <input type="number" id="istasyonAcKayip" step="0.5" min="0" max="50" /><span
+                class="unit"
+                >%</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="istasyonDcKayip">İst. DC Kayıp</label>
+            <div class="input-wrap">
+              <input type="number" id="istasyonDcKayip" step="0.5" min="0" max="50" /><span
+                class="unit"
+                >%</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="istasyonHpcKayip">İst. HPC Kayıp</label>
+            <div class="input-wrap">
+              <input type="number" id="istasyonHpcKayip" step="0.5" min="0" max="50" /><span
+                class="unit"
+                >%</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="head-title">📏 Mesafe &amp; Tüketim Değerleri</span></div>
+      <div class="card-body">
+        <div class="card-title">Mesafe &amp; Yakıt Tüketimi</div>
+        <div class="grid-3">
+          <div class="form-field">
+            <label for="mesafe">📏 Mesafe</label>
+            <div class="input-wrap">
+              <input type="number" id="mesafe" step="1" min="1" /><span class="unit">km</span>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="benzinTuketim">⛽ Benzin Tüketimi</label>
+            <div class="input-wrap">
+              <input type="number" id="benzinTuketim" step="0.1" min="0" /><span class="unit"
+                >L/100km</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="dizelTuketim">⛽ Dizel Tüketimi</label>
+            <div class="input-wrap">
+              <input type="number" id="dizelTuketim" step="0.1" min="0" /><span class="unit"
+                >L/100km</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="elektrikTuketim">🔋 Elektrik Tüketimi</label>
+            <div class="input-wrap">
+              <input type="number" id="elektrikTuketim" step="0.1" min="0" /><span class="unit"
+                >kWh/100km</span
+              >
+            </div>
+          </div>
+        </div>
+        <hr class="sep" />
+        <div class="card-title">
+          🔧 Servis / Bakım Maliyeti
+          <span
+            style="
+              font-weight: 400;
+              color: #94a3b8;
+              letter-spacing: 0;
+              text-transform: none;
+              font-size: 0.7rem;
+            "
+            >(100 km başına, opsiyonel)</span
+          >
+        </div>
+        <div class="grid-3">
+          <div class="form-field">
+            <label for="benzinServis">⛽ Benzin Servis</label>
+            <div class="input-wrap">
+              <input type="number" id="benzinServis" step="0.01" min="0" /><span class="unit"
+                >₺</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="dizelServis">⛽ Dizel Servis</label>
+            <div class="input-wrap">
+              <input type="number" id="dizelServis" step="0.01" min="0" /><span class="unit"
+                >₺</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="elektrikServis">🔋 Elektrik Servis</label>
+            <div class="input-wrap">
+              <input type="number" id="elektrikServis" step="0.01" min="0" /><span class="unit"
+                >₺</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <button type="button" class="btn-corp green" id="calculateBtn">
+            <span>🧮</span><span>Hesapla ve Karşılaştır</span>
+          </button>
+          <button type="button" class="btn-corp-outline" id="btnReset">🔄 Yeniden Hesapla</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="ic">⛽</div>
+      <p class="t">Henüz Karşılaştırma Yapılmadı</p>
+      <p class="s">Değerleri girip "HESAPLA VE KARŞILAŞTIR" butonuna basın.</p>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div class="result-head">
+        <h2>Yakıt Maliyet Karşılaştırması</h2>
+      </div>
+      <div class="result-section">
+        <div class="section-label">📊 Özet</div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-label">En Ucuz</div>
+            <div class="summary-value" id="enUcuz">-</div>
+            <div class="summary-detail" id="enUcuzDetay">-</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">En Pahalı</div>
+            <div class="summary-value" id="enPahali">-</div>
+            <div class="summary-detail" id="enPahaliDetay">-</div>
+          </div>
+        </div>
+        <div class="savings-banner">
+          <div class="savings-icon">💰</div>
+          <div class="savings-content">
+            <div class="savings-title" id="savingsTitle">-</div>
+            <div class="savings-value" id="savingsValue">-</div>
+          </div>
+        </div>
+      </div>
+      <div class="result-section">
+        <div class="section-label">🏆 Sıralama</div>
+        <div class="rank-section">
+          <div class="rank-title">
+            📊 Maliyet Sıralaması <span id="rankingMesafe">100 km için</span>
+          </div>
+          <div class="rank-list" id="rankingList"></div>
+        </div>
+      </div>
+      <div
+        style="
+          text-align: center;
+          padding: 8px 16px 12px;
+          background: #fff;
+          border: 1px solid #cbd5e1;
+          border-top: none;
+          border-radius: 0 0 6px 6px;
+        "
+      >
+        <button class="btn-corp sm no-print" id="pdfBtn" type="button">🖨️ PDF Olarak Kaydet</button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      💡 <strong>Bilgi:</strong> Kayıp oranları şarj verimliliği kaybını gösterir. Ev şarjı
+      genellikle en ekonomiktir, ancak uzun yolda istasyon DC/HPC gerekebilir.
+    </div>
+
+    <script>
+      function __parseTR(v) {
+        if (!v && v !== 0) return 0;
+        var s = String(v).trim();
+        if (s.indexOf(',') !== -1) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          var ld = s.lastIndexOf('.');
+          if (ld !== -1) {
+            s = s.substring(0, ld).replace(/\./g, '') + '.' + s.substring(ld + 1);
+          }
+        }
+        return parseFloat(s) || 0;
+      }
+
+      function __fmtTR(v, dec) {
+        if (v === null || v === undefined || v === '') return '';
+        var n =
+          typeof v === 'number' ? v : parseFloat(String(v).replace(/\./g, '').replace(',', '.'));
+        if (isNaN(n)) return '';
+        dec = dec !== undefined ? dec : 2;
+        return n.toLocaleString('tr-TR', {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec,
+        });
+      }
+
+      document.querySelectorAll('input[type="number"]').forEach(function (el) {
+        el.addEventListener('focus', function () {
+          if (parseFloat(this.value) === 0) this.value = '';
+          this.select();
+        });
+        el.addEventListener('blur', function () {
+          if (this.value.trim() !== '') {
+            var n = __parseTR(this.value);
+            this.value = n.toLocaleString('tr-TR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+          }
+        });
+      });
+
+      (function () {
+        function val(id) {
+          return __parseTR(document.getElementById(id).value);
+        }
+        function fmt(n) {
+          return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function hesapla() {
+          var mesafe = val('mesafe') || 100;
+          var bf = val('benzinFiyat'),
+            df = val('dizelFiyat');
+          var evAc = val('evAcFiyat'),
+            isAc = val('istasyonAcFiyat'),
+            isDc = val('istasyonDcFiyat'),
+            isHpc = val('istasyonHpcFiyat');
+          var evAcK = val('evAcKayip') / 100,
+            isAcK = val('istasyonAcKayip') / 100,
+            isDcK = val('istasyonDcKayip') / 100,
+            isHpcK = val('istasyonHpcKayip') / 100;
+          var bt = val('benzinTuketim'),
+            dt = val('dizelTuketim'),
+            et = val('elektrikTuketim');
+          var bs = val('benzinServis'),
+            ds = val('dizelServis'),
+            es = val('elektrikServis');
+
+          var benzin = bt * bf + bs;
+          var dizel = dt * df + ds;
+          var evAcMaliyet = (et * evAc) / (1 - evAcK) + es;
+          var isAcMaliyet = (et * isAc) / (1 - isAcK) + es;
+          var isDcMaliyet = (et * isDc) / (1 - isDcK) + es;
+          var isHpcMaliyet = (et * isHpc) / (1 - isHpcK) + es;
+
+          var oran = mesafe / 100;
+          var options = [
+            { id: 'benzin', name: 'Benzin', maliyet: benzin * oran, km: benzin },
+            { id: 'dizel', name: 'Dizel', maliyet: dizel * oran, km: dizel },
+            { id: 'evAc', name: 'Ev AC Şarj', maliyet: evAcMaliyet * oran, km: evAcMaliyet },
+            { id: 'isAc', name: 'İstasyon AC', maliyet: isAcMaliyet * oran, km: isAcMaliyet },
+            { id: 'isDc', name: 'İstasyon DC', maliyet: isDcMaliyet * oran, km: isDcMaliyet },
+            { id: 'isHpc', name: 'İstasyon HPC', maliyet: isHpcMaliyet * oran, km: isHpcMaliyet },
+          ];
+
+          options.sort(function (a, b) {
+            return a.maliyet - b.maliyet;
+          });
+          var enUcuz = options[0];
+          var enPahali = options[options.length - 1];
+          var fark = enPahali.maliyet - enUcuz.maliyet;
+          var tasarrufYuzde = enPahali.maliyet > 0 ? (fark / enPahali.maliyet) * 100 : 0;
+
+          document.getElementById('enUcuz').textContent = fmt(enUcuz.maliyet) + ' ₺';
+          document.getElementById('enUcuzDetay').textContent =
+            enUcuz.name + ' • ' + fmt(enUcuz.km) + ' ₺/km';
+          document.getElementById('enPahali').textContent = fmt(enPahali.maliyet) + ' ₺';
+          document.getElementById('enPahaliDetay').textContent =
+            enPahali.name + ' • ' + fmt(enPahali.km) + ' ₺/km';
+
+          document.getElementById('savingsTitle').textContent =
+            mesafe + ' km için ' + enUcuz.name + ' seçeneği, ' + enPahali.name + "'e göre";
+          document.getElementById('savingsValue').textContent =
+            fmt(fark) + ' ₺ (%' + tasarrufYuzde.toFixed(1) + ') daha ucuz';
+
+          var maxMaliyet = Math.max.apply(
+            Math,
+            options.map(function (o) {
+              return o.maliyet;
+            }),
+          );
+          var list = document.getElementById('rankingList');
+          list.innerHTML = '';
+          for (var i = 0; i < options.length; i++) {
+            var o = options[i];
+            var diff = o.maliyet - enUcuz.maliyet;
+            var barWidth = maxMaliyet > 0 ? (o.maliyet / maxMaliyet) * 100 : 0;
+            var numClass = 'rank-num-' + Math.min(i + 1, 6);
+            var row = document.createElement('div');
+            row.className = 'rank-item';
+            row.innerHTML =
+              '<div class="rank-num ' +
+              numClass +
+              '">' +
+              (i + 1) +
+              '</div>' +
+              '<div class="rank-info">' +
+              '<div class="rank-name">' +
+              o.name +
+              '</div>' +
+              '<div class="rank-diff">' +
+              (diff > 0.01 ? '+' + fmt(diff) + ' ₺' : 'En ucuz') +
+              ' • ' +
+              fmt(o.km) +
+              ' ₺/km</div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' +
+              barWidth +
+              '%;background:linear-gradient(90deg,#3b82f6,#8b5cf6)"></div></div>' +
+              '</div>' +
+              '<div class="rank-cost">' +
+              '<div class="rank-cost-value">' +
+              fmt(o.maliyet) +
+              ' ₺</div>' +
+              '<div class="rank-cost-unit">' +
+              mesafe +
+              ' km</div>' +
+              '</div>';
+            list.appendChild(row);
+          }
+
+          document.getElementById('rankingMesafe').textContent =
+            mesafe + ' km için sıralanmış toplam maliyet';
+          document.getElementById('emptyState').classList.add('hidden');
+          document.getElementById('results').classList.remove('hidden');
+          setTimeout(function () {
+            document
+              .getElementById('results')
+              .scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 100);
+        }
+
+        document.getElementById('calculateBtn').addEventListener('click', hesapla);
+        document.getElementById('btnReset').addEventListener('click', function () {
+          document.querySelectorAll('input[type="number"]').forEach(function (el) {
+            el.value = '';
+          });
+          document.querySelectorAll('input[type="text"]').forEach(function (el) {
+            el.value = '';
+          });
+          document.getElementById('emptyState').classList.remove('hidden');
+          document.getElementById('results').classList.add('hidden');
+        });
+        document.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter') document.getElementById('calculateBtn').click();
+        });
+
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          var r = document.getElementById('results');
+          if (!r || r.classList.contains('hidden')) {
+            alert('Lütfen önce hesaplama yapın.');
+            return;
+          }
+          parent.postMessage({ type: 'print' }, '*');
+        });
+      })();
+    </script>
+  </body>
+</html>

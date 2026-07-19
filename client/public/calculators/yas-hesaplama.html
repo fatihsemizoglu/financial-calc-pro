@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yaş Hesaplama 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+        min-height: 100vh;
+        padding: 24px 16px 32px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 24px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -20px -40px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 42, 84, 0.08) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          rgba(15, 42, 84, 0.08) 100%
+        );
+        border-radius: 24px;
+        filter: blur(40px);
+        opacity: 0.9;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #1e3a5f;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        margin-bottom: 8px;
+      }
+      .pill .dot {
+        width: 8px;
+        height: 8px;
+        background: #1e3a5f;
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 11px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        font-size: clamp(1.7rem, 3.5vw, 2.2rem);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.92rem;
+        max-width: 580px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+
+      .card {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 16px;
+        overflow: hidden;
+      }
+      .card-head {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        padding: 12px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #14532d;
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card-body {
+        padding: 18px;
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+      .live-clock {
+        padding: 8px 14px;
+        background: #f1f5f9;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'JetBrains Mono', 'Inter', monospace;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0f2a54;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .today-date {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #475569;
+        padding: 8px 14px;
+        background: #f1f5f9;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      @media (max-width: 600px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .form-field {
+        margin-bottom: 0;
+      }
+      .form-field.full {
+        grid-column: 1/-1;
+      }
+      .form-field label,
+      .form-field .field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .form-field label .ico,
+      .form-field .field .ico {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 42, 84, 0.08);
+        border-radius: 4px;
+        font-size: 0.7rem;
+      }
+      .form-field .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .form-field input,
+      .form-field select {
+        width: 100%;
+        padding: 10px 36px 10px 12px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #000 !important;
+        transition: all 0.2s;
+      }
+      .form-field input:focus,
+      .form-field select:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      .form-field input::-webkit-outer-spin-button,
+      .form-field input::-webkit-inner-spin-button {
+        -webkit-appearance: auto;
+        appearance: auto;
+        margin: 0;
+        cursor: pointer;
+        opacity: 1;
+      }
+      input[type='date']::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        opacity: 0.6;
+        padding: 4px;
+      }
+      input[type='date']::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
+      }
+
+      .btn-corp {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.15s;
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 0;
+      }
+      .btn-corp:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 5px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.4);
+      }
+      .btn-corp:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .btn-corp.green {
+        background: linear-gradient(180deg, #14532d 0%, #0d3d22 100%);
+        border-color: #0d3d22;
+        box-shadow:
+          0 4px 0 #082818,
+          0 6px 14px rgba(20, 83, 45, 0.3);
+      }
+      .btn-corp.green:hover {
+        box-shadow:
+          0 5px 0 #082818,
+          0 8px 18px rgba(20, 83, 45, 0.4);
+      }
+      .btn-corp.green:active {
+        box-shadow: 0 1px 0 #082818;
+      }
+      .btn-corp-outline {
+        width: 100%;
+        padding: 12px;
+        background: transparent;
+        color: #0f2a54;
+        border: 2px solid #0f2a54;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .btn-corp-outline:hover {
+        background: rgba(15, 42, 84, 0.04);
+        box-shadow: 0 4px 12px rgba(15, 42, 84, 0.15);
+        transform: translateY(-1px);
+      }
+      .btn-corp-outline:active {
+        transform: translateY(1px);
+        box-shadow: none;
+      }
+
+      @keyframes resultFade {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .results {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin: 0 auto;
+        animation: resultFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      }
+      .results.hidden {
+        display: none !important;
+      }
+      .result-head {
+        background: linear-gradient(135deg, #0d3d22 0%, #14532d 50%, #0f2a54 100%);
+        color: #fff;
+        padding: 16px 20px 14px;
+        text-align: center;
+        border-radius: 8px 8px 0 0;
+        border-bottom: 3px solid #14532d;
+        position: relative;
+        overflow: hidden;
+      }
+      .result-head::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at 30% 50%,
+          rgba(255, 255, 255, 0.08) 0%,
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+      .result-head h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        position: relative;
+      }
+      .result-head .result-icon {
+        display: block;
+        font-size: 1.6rem;
+        margin-bottom: 4px;
+        position: relative;
+      }
+
+      .section-label {
+        background: #f1f5f9;
+        padding: 7px 18px;
+        border-left: 1px solid #cbd5e1;
+        border-right: 1px solid #cbd5e1;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: #e2e8f0;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+      }
+      .result-grid:last-of-type {
+        border-bottom: 1px solid #cbd5e1;
+      }
+      .result-grid.cols-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      @media (max-width: 600px) {
+        .result-grid.cols-4 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .result-card {
+        background: #fff;
+        padding: 16px 14px 14px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 88px;
+        position: relative;
+        transition: background 0.2s;
+      }
+      .result-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 30%;
+        right: 30%;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+        opacity: 0.5;
+      }
+      .result-card:hover {
+        background: #fafbfc;
+        z-index: 1;
+      }
+      .result-card .rlabel {
+        font-size: 0.6rem;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .result-card .rlabel .r-icon {
+        font-size: 0.75rem;
+        line-height: 1;
+      }
+      .result-card .rvalue {
+        font-family: 'JetBrains Mono', 'Inter', monospace;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.3;
+      }
+      .result-card.highlight {
+        background: linear-gradient(135deg, rgba(20, 83, 45, 0.04), rgba(20, 83, 45, 0.08));
+      }
+      .result-card.highlight::after {
+        background: linear-gradient(90deg, transparent, #86efac, transparent);
+        opacity: 0.7;
+      }
+      .result-card.highlight:hover {
+        background: linear-gradient(135deg, rgba(20, 83, 45, 0.08), rgba(20, 83, 45, 0.12));
+      }
+      .result-card.highlight .rvalue {
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .print-area {
+        text-align: center;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        padding: 12px 18px;
+        border-radius: 0 0 6px 6px;
+      }
+      .print-area .btn-corp {
+        margin-top: 0;
+        display: inline-flex;
+        width: auto;
+        padding: 10px 28px;
+        font-size: 0.9rem;
+      }
+      .no-print {
+        display: block;
+      }
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+      }
+
+      .info-box {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin-top: 10px;
+        margin-left: auto;
+        margin-right: auto;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-left: 3px solid #14532d;
+        border-radius: 6px;
+        padding: 12px 16px;
+        color: #1e3a5f;
+        font-size: 0.85rem;
+        line-height: 1.5;
+      }
+      .info-box strong {
+        color: #0f2a54;
+      }
+
+      input {
+        color: #000 !important;
+      }
+
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .page-header {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+        .card,
+        .result-head,
+        .result-grid,
+        .print-area {
+          break-inside: avoid;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ccc;
+        }
+        .print-area,
+        .no-print {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-header">
+      <div class="pill"><span class="dot"></span><span class="text">Yaş · Zaman</span></div>
+      <h1>🎂 Yaş <span class="brand">Hesaplama</span></h1>
+      <p class="subtitle">
+        Doğum tarihinizden bugüne geçen tam süreyi gün, saat, dakika ve saniye olarak görün.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="head-title">🎂 Doğum Tarihi</span></div>
+      <div class="card-body">
+        <div class="top-bar">
+          <span class="live-clock" id="liveClockDisplay">🕒 --:--:--</span>
+          <span class="today-date" id="todayDateDisplay">📆 --/--/----</span>
+        </div>
+        <form id="calcForm">
+          <div class="form-grid">
+            <div class="form-field full">
+              <label class="field" for="birthDatePicker"
+                ><span class="ico">🎂</span> Doğum gününüz</label
+              >
+              <div class="input-wrap"><input type="date" id="birthDatePicker" /></div>
+            </div>
+            <button type="button" class="btn-corp green" id="btnHesapla">🧮 Hesapla</button>
+            <button type="button" class="btn-corp" id="btnReset">🔄 Yeniden Hesapla</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div class="result-head">
+        <span class="result-icon">🎂</span>
+        <h2>Yaş Bilgisi</h2>
+      </div>
+      <div class="section-label">⚡ Zaman KPI Panosu</div>
+      <div class="result-grid cols-4">
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">📅</span> GÜN</div>
+          <div class="rvalue" id="daysDiffMetric">0</div>
+        </div>
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">⏰</span> SAAT</div>
+          <div class="rvalue" id="hoursTotalMetric">0</div>
+        </div>
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">⏱️</span> DAKİKA</div>
+          <div class="rvalue" id="minutesTotalMetric">0</div>
+        </div>
+        <div class="result-card highlight">
+          <div class="rlabel"><span class="r-icon">⚡</span> SANİYE</div>
+          <div class="rvalue" id="secondsTotalMetric">0</div>
+        </div>
+      </div>
+      <div class="section-label">🎂 Yıl · Ay · Gün</div>
+      <div class="result-grid" style="grid-template-columns: 1fr">
+        <div class="result-card highlight">
+          <div class="rlabel"><span class="r-icon">🎂</span> Yaş</div>
+          <div class="rvalue" id="ymdDisplayText">0 yıl 0 ay 0 gün önce doğdunuz</div>
+        </div>
+      </div>
+      <div class="print-area">
+        <button class="btn-corp sm no-print" id="pdfBtn" type="button">🖨️ PDF Olarak Kaydet</button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>💡 Bilgi:</strong> Gerçek zamanlı güncellenir. Hesaplama doğum tarihinizden şu ana
+      kadar geçen tam süreyi gün/saat/dakika/saniye hassasiyetinde gösterir.
+    </div>
+
+    <script>
+      (function () {
+        function __parseTR(v) {
+          if (!v && v !== 0) return 0;
+          var s = String(v).trim();
+          if (s.indexOf(',') !== -1) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            var ld = s.lastIndexOf('.');
+            if (ld !== -1) {
+              s = s.substring(0, ld).replace(/\./g, '') + '.' + s.substring(ld + 1);
+            }
+          }
+          return parseFloat(s) || 0;
+        }
+
+        var birthInput = document.getElementById('birthDatePicker');
+        var daysSpan = document.getElementById('daysDiffMetric');
+        var hoursSpan = document.getElementById('hoursTotalMetric');
+        var minutesSpan = document.getElementById('minutesTotalMetric');
+        var secondsSpan = document.getElementById('secondsTotalMetric');
+        var ymdSpan = document.getElementById('ymdDisplayText');
+        var todayDateSpan = document.getElementById('todayDateDisplay');
+        var liveClockSpan = document.getElementById('liveClockDisplay');
+
+        function getFullDaysBetween(birthMidnight, todayMidnight) {
+          var msPerDay = 24 * 60 * 60 * 1000;
+          return Math.floor((todayMidnight - birthMidnight) / msPerDay);
+        }
+
+        function getDateDifferenceYMD(startDate, endDate) {
+          var years = endDate.getFullYear() - startDate.getFullYear();
+          var months = endDate.getMonth() - startDate.getMonth();
+          var days = endDate.getDate() - startDate.getDate();
+          if (days < 0) {
+            var lastMonth = new Date(endDate.getFullYear(), endDate.getMonth(), 0);
+            var daysInPrevMonth = lastMonth.getDate();
+            days += daysInPrevMonth;
+            months--;
+          }
+          if (months < 0) {
+            months += 12;
+            years--;
+          }
+          return { years: years, months: months, days: days };
+        }
+
+        function computeAndRender() {
+          var birthVal = birthInput.value;
+          var daysDiff = 0;
+          var totalHours = 0;
+          var totalMinutes = 0;
+          var totalSeconds = 0;
+          var ymdText = '0 yıl 0 ay 0 gün önce doğdunuz';
+
+          if (birthVal) {
+            var birthParts = birthVal.split('-');
+            var birthYear = parseInt(birthParts[0], 10);
+            var birthMonth = parseInt(birthParts[1], 10) - 1;
+            var birthDay = parseInt(birthParts[2], 10);
+            var birthMidnight = new Date(birthYear, birthMonth, birthDay, 0, 0, 0, 0);
+
+            if (!isNaN(birthMidnight.getTime())) {
+              var now = new Date();
+              var todayMidnight = new Date(
+                now.getFullYear(),
+                now.getMonth(),
+                now.getDate(),
+                0,
+                0,
+                0,
+                0,
+              );
+              daysDiff = getFullDaysBetween(birthMidnight, todayMidnight);
+              var isFuture = birthMidnight > todayMidnight;
+
+              var currentHour = now.getHours();
+              var currentMinute = now.getMinutes();
+              var currentSecond = now.getSeconds();
+
+              totalHours = daysDiff * 24 + currentHour;
+              totalMinutes = totalHours * 60 + currentMinute;
+              totalSeconds = totalMinutes * 60 + currentSecond;
+
+              if (!isFuture) {
+                var ymdResult = getDateDifferenceYMD(birthMidnight, todayMidnight);
+                ymdText =
+                  ymdResult.years +
+                  ' yıl ' +
+                  ymdResult.months +
+                  ' ay ' +
+                  ymdResult.days +
+                  ' gün önce doğdunuz';
+              } else {
+                var futureDiff = getDateDifferenceYMD(todayMidnight, birthMidnight);
+                ymdText =
+                  'Doğum tarihiniz ' +
+                  futureDiff.years +
+                  ' yıl ' +
+                  futureDiff.months +
+                  ' ay ' +
+                  futureDiff.days +
+                  ' gün sonra';
+              }
+            }
+          }
+
+          daysSpan.innerText = Math.max(0, daysDiff).toLocaleString('tr-TR');
+          hoursSpan.innerText = Math.max(0, totalHours).toLocaleString('tr-TR');
+          minutesSpan.innerText = Math.max(0, totalMinutes).toLocaleString('tr-TR');
+          secondsSpan.innerText = Math.max(0, totalSeconds).toLocaleString('tr-TR');
+          ymdSpan.innerText = ymdText;
+
+          var now = new Date();
+          var todayFormatted =
+            String(now.getDate()).padStart(2, '0') +
+            '/' +
+            String(now.getMonth() + 1).padStart(2, '0') +
+            '/' +
+            now.getFullYear();
+          todayDateSpan.innerHTML = '📆 ' + todayFormatted;
+          var timeStr =
+            String(now.getHours()).padStart(2, '0') +
+            ':' +
+            String(now.getMinutes()).padStart(2, '0') +
+            ':' +
+            String(now.getSeconds()).padStart(2, '0');
+          liveClockSpan.innerHTML = '🕒 ' + timeStr;
+
+          var r = document.getElementById('results');
+          if (birthVal) {
+            r.classList.remove('hidden');
+          } else {
+            r.classList.add('hidden');
+          }
+        }
+
+        birthInput.addEventListener('change', function () {
+          computeAndRender();
+        });
+
+        var interval = null;
+        function startLiveUpdates() {
+          if (interval) clearInterval(interval);
+          computeAndRender();
+          interval = setInterval(function () {
+            computeAndRender();
+          }, 1000);
+        }
+        startLiveUpdates();
+
+        window.addEventListener('beforeunload', function () {
+          if (interval) clearInterval(interval);
+        });
+
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          var r = document.getElementById('results');
+          if (!r || r.classList.contains('hidden')) {
+            alert('Lütfen önce doğum tarihi girin.');
+            return;
+          }
+          parent.postMessage({ type: 'print' }, '*');
+        });
+
+        document.getElementById('btnHesapla').addEventListener('click', function () {
+          computeAndRender();
+          var r = document.getElementById('results');
+          if (r && !r.classList.contains('hidden')) {
+            r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+
+        document.getElementById('btnReset').addEventListener('click', function () {
+          birthInput.value = '';
+          computeAndRender();
+          birthInput.focus();
+        });
+
+        document.getElementById('calcForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+        });
+      })();
+    </script>
+  </body>
+</html>

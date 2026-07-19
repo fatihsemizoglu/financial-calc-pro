@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gelismis Yakit Tuketimi Hesaplayici</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+        min-height: 100vh;
+        padding: 24px 16px 32px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 24px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -20px -40px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 42, 84, 0.08) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          rgba(15, 42, 84, 0.08) 100%
+        );
+        border-radius: 24px;
+        filter: blur(40px);
+        opacity: 0.9;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #1e3a5f;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        margin-bottom: 8px;
+      }
+      .pill .dot {
+        width: 8px;
+        height: 8px;
+        background: #1e3a5f;
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 11px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        font-size: clamp(1.7rem, 3.5vw, 2.2rem);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.92rem;
+        max-width: 580px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+
+      .card {
+        position: relative;
+        z-index: 1;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 16px;
+        overflow: hidden;
+      }
+      .card-head {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        padding: 12px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #14532d;
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card-body {
+        padding: 18px;
+      }
+
+      .tab-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin-bottom: 10px;
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        border: 1px solid #0a1f3d;
+        border-radius: 6px;
+        padding: 3px;
+        box-shadow: 0 2px 6px rgba(15, 42, 84, 0.12);
+        max-width: 780px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .tab-btn {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 10px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.55);
+        border: none;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.68rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+        line-height: 1.2;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        transition: all 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1px;
+      }
+      .tab-btn small {
+        font-weight: 400;
+        font-size: 0.58rem;
+        color: rgba(255, 255, 255, 0.45);
+        letter-spacing: 0.2px;
+        text-transform: none;
+      }
+      .tab-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+      .tab-btn:hover small {
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .tab-btn.active {
+        background: linear-gradient(180deg, #fff, #f1f5f9);
+        color: #0f2a54;
+        font-weight: 800;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+      }
+      .tab-btn.active small {
+        color: #14532d;
+      }
+
+      .mode-desc {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        background: #f1f5f9;
+        border-left: 3px solid #14532d;
+        padding: 8px 12px;
+        margin-bottom: 14px;
+        font-size: 0.82rem;
+        color: #334155;
+        border-radius: 0 4px 4px 0;
+      }
+      .mode-desc strong {
+        color: #0f2a54;
+      }
+      .mode-desc .mode-desc-icon {
+        width: 22px;
+        height: 22px;
+        min-width: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 42, 84, 0.08);
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #0f2a54;
+        margin-top: 1px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .card-body > .form-grid:last-child {
+        margin-top: 18px;
+      }
+      @media (max-width: 600px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .form-field {
+        margin-bottom: 0;
+      }
+      .form-field.full {
+        grid-column: 1/-1;
+      }
+      .form-field label,
+      .form-field .field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .form-field label .ico,
+      .form-field .field .ico {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 42, 84, 0.08);
+        border-radius: 4px;
+        font-size: 0.7rem;
+      }
+      .form-field .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .form-field input,
+      .form-field select {
+        width: 100%;
+        padding: 10px 36px 10px 12px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #000 !important;
+        transition: all 0.2s;
+      }
+      .form-field input:focus,
+      .form-field select:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      .form-field input::-webkit-outer-spin-button,
+      .form-field input::-webkit-inner-spin-button {
+        -webkit-appearance: auto;
+        appearance: auto;
+        margin: 0;
+        cursor: pointer;
+        opacity: 1;
+      }
+
+      .btn-corp {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 3px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .btn-corp.green {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        border-color: #0d3d22;
+        box-shadow:
+          0 3px 0 #072615,
+          0 6px 14px rgba(20, 83, 45, 0.25);
+      }
+      .btn-corp.green:hover {
+        box-shadow:
+          0 4px 0 #072615,
+          0 8px 18px rgba(20, 83, 45, 0.35);
+      }
+      .btn-corp.green:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #072615;
+      }
+      .btn-corp-outline {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 3px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp-outline:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp-outline:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+
+      .empty-state {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 32px 20px;
+        background: #fef9e7;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        text-align: center;
+      }
+      .empty-state.hidden {
+        display: none !important;
+      }
+      .empty-state .ic {
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 10px;
+        border: 2px solid #f59e0b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        opacity: 0.6;
+      }
+      .empty-state .t {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        color: #78350f;
+        font-size: 1rem;
+        margin-bottom: 4px;
+      }
+      .empty-state .s {
+        color: #92400e;
+        font-size: 0.85rem;
+      }
+
+      @keyframes resultFade {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .results {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin: 0 auto;
+        animation: resultFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      }
+      .results.hidden {
+        display: none !important;
+      }
+      .result-head {
+        background: linear-gradient(135deg, #0d3d22 0%, #14532d 50%, #0f2a54 100%);
+        color: #fff;
+        padding: 16px 20px 14px;
+        text-align: center;
+        border-radius: 8px 8px 0 0;
+        border-bottom: 3px solid #14532d;
+        position: relative;
+        overflow: hidden;
+      }
+      .result-head::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at 30% 50%,
+          rgba(255, 255, 255, 0.08) 0%,
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+      .result-head h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        position: relative;
+      }
+      .result-head .result-icon {
+        display: block;
+        font-size: 1.6rem;
+        margin-bottom: 4px;
+        position: relative;
+      }
+
+      .headline {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        padding: 22px 20px 20px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .headline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #0f2a54, #14532d, #0f2a54);
+      }
+      .headline::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 50% 0%, rgba(15, 42, 84, 0.03) 0%, transparent 60%);
+        pointer-events: none;
+      }
+      .headline-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1.8px;
+        margin-bottom: 6px;
+        position: relative;
+      }
+      .headline-value {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        font-weight: 900;
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.1;
+        position: relative;
+        letter-spacing: -0.5px;
+      }
+      .headline-sub {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-top: 8px;
+        position: relative;
+      }
+
+      .section-label {
+        background: #f1f5f9;
+        padding: 7px 18px;
+        border-left: 1px solid #cbd5e1;
+        border-right: 1px solid #cbd5e1;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: #e2e8f0;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+      }
+      .result-grid:last-of-type {
+        border-bottom: 1px solid #cbd5e1;
+      }
+
+      .result-card {
+        background: #fff;
+        padding: 16px 14px 14px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 88px;
+        position: relative;
+        transition: background 0.2s;
+      }
+      .result-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 30%;
+        right: 30%;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+        opacity: 0.5;
+      }
+      .result-card:hover {
+        background: #fafbfc;
+        z-index: 1;
+      }
+      .result-card .rlabel {
+        font-size: 0.6rem;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .result-card .rlabel .r-icon {
+        font-size: 0.75rem;
+        line-height: 1;
+      }
+      .result-card .rvalue {
+        font-family: 'JetBrains Mono', 'Inter', monospace;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.3;
+      }
+
+      .print-area {
+        text-align: center;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        padding: 12px 18px;
+        border-radius: 0 0 6px 6px;
+      }
+      .print-area .btn-corp {
+        margin-top: 0;
+        display: inline-flex;
+        width: auto;
+        padding: 10px 28px;
+        font-size: 0.9rem;
+      }
+      .no-print {
+        display: block;
+      }
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+      }
+
+      .info-box {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin-top: 10px;
+        margin-left: auto;
+        margin-right: auto;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 12px 16px;
+        color: #1e3a5f;
+        font-size: 0.85rem;
+        line-height: 1.5;
+      }
+      .info-box strong {
+        color: #0f2a54;
+      }
+
+      input {
+        color: #000 !important;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 16px 10px 24px !important;
+        }
+        h1 {
+          font-size: 1.3rem;
+        }
+        .tab-btn {
+          font-size: 0.62rem;
+          padding: 6px 6px;
+        }
+        .tab-btn small {
+          font-size: 0.55rem;
+        }
+        .headline-value {
+          font-size: 1.8rem;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .page-header {
+          display: none !important;
+        }
+        #emptyState {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+        .card,
+        .result-head,
+        .headline,
+        .result-grid,
+        .print-area {
+          break-inside: avoid;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ccc;
+        }
+        .print-area,
+        .no-print {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-header">
+      <div class="pill"><span class="dot"></span><span class="text">Yakit</span></div>
+      <h1><span class="brand">Gelismis</span> Yakit Hesaplayici</h1>
+      <p class="subtitle">
+        3 farkli hesaplama modu ile yakit tuketimi, mesafe ve maliyet hesaplamalari yapin
+      </p>
+    </div>
+
+    <div class="tab-bar">
+      <button class="mode-btn tab-btn active" data-mode="1">
+        Mod 1<br /><small>Tuketim</small>
+      </button>
+      <button class="mode-btn tab-btn" data-mode="2">Mod 2<br /><small>Mesafe</small></button>
+      <button class="mode-btn tab-btn" data-mode="3">Mod 3<br /><small>Maliyet</small></button>
+    </div>
+
+    <section id="mode1" class="calculator-section card">
+      <div class="card-head">
+        <span class="head-title">Mod 1: Ortalama Yakit Tuketimi Hesaplama</span>
+      </div>
+      <div class="card-body">
+        <div class="mode-desc">
+          <span class="mode-desc-icon">i</span>
+          <div>
+            <strong>Ne Hesaplanir?</strong><br />Odenen toplam yakit tutari ve gidilen mesafeyi
+            girerek, aracinizin ortalama yakit tuketimini (L/100km) hesaplayabilirsiniz.
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="field" for="mode1-paid"
+              ><span class="ico">TL</span> Odenen Tutar (TL)</label
+            >
+            <div class="input-wrap">
+              <input type="text" inputmode="decimal" id="mode1-paid" placeholder="Orn: 350" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="field" for="mode1-distance"
+              ><span class="ico">km</span> Mesafe (km)</label
+            >
+            <div class="input-wrap">
+              <input type="text" inputmode="decimal" id="mode1-distance" placeholder="Orn: 450" />
+            </div>
+          </div>
+          <div class="form-field full">
+            <label class="field" for="mode1-price"
+              ><span class="ico">TL/L</span> Yakit Fiyati (TL/L)</label
+            >
+            <div class="input-wrap">
+              <input type="text" inputmode="decimal" id="mode1-price" placeholder="Orn: 35,50" />
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <button type="button" class="btn-corp green" id="calculateMode1">
+            <span>🧮</span><span>Tüketimi Hesapla</span>
+          </button>
+          <button type="button" class="btn-corp-outline" id="resetMode1">🔄 Yeniden Hesapla</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="mode2" class="calculator-section card hidden">
+      <div class="card-head">
+        <span class="head-title">Mod 2: Gidilebilecek Mesafe Hesaplama</span>
+      </div>
+      <div class="card-body">
+        <div class="mode-desc">
+          <span class="mode-desc-icon">i</span>
+          <div>
+            <strong>Ne Hesaplanir?</strong><br />Odenen toplam yakit tutari ve aracinizin ortalama
+            yakit tuketimini girerek, bu tutarla ne kadar mesafe gidebileceginizi
+            hesaplayabilirsiniz.
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="field" for="mode2-paid"
+              ><span class="ico">TL</span> Odenen Tutar (TL)</label
+            >
+            <div class="input-wrap">
+              <input type="text" inputmode="decimal" id="mode2-paid" placeholder="Orn: 500" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="field" for="mode2-consumption"
+              ><span class="ico">L</span> Tuketim (L/100km)</label
+            >
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="mode2-consumption"
+                min="0"
+                step="0.1"
+                placeholder="Orn: 7.5"
+              />
+            </div>
+          </div>
+          <div class="form-field full">
+            <label class="field" for="mode2-price"
+              ><span class="ico">TL/L</span> Yakit Fiyati (TL/L)</label
+            >
+            <div class="input-wrap">
+              <input type="text" inputmode="decimal" id="mode2-price" placeholder="Orn: 35.50" />
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <button type="button" class="btn-corp green" id="calculateMode2">
+            <span>🧮</span><span>Mesafeyi Hesapla</span>
+          </button>
+          <button type="button" class="btn-corp-outline" id="resetMode2">🔄 Yeniden Hesapla</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="mode3" class="calculator-section card hidden">
+      <div class="card-head"><span class="head-title">Mod 3: Yakit Maliyeti Hesaplama</span></div>
+      <div class="card-body">
+        <div class="mode-desc">
+          <span class="mode-desc-icon">i</span>
+          <div>
+            <strong>Ne Hesaplanir?</strong><br />Gidilecek mesafeyi ve aracinizin ortalama yakit
+            tuketimini girerek, bu yolculuk icin odemeniz gereken yakit maliyetini
+            hesaplayabilirsiniz.
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="field" for="mode3-distance"
+              ><span class="ico">km</span> Mesafe (km)</label
+            >
+            <div class="input-wrap">
+              <input type="text" inputmode="decimal" id="mode3-distance" placeholder="Orn: 300" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="field" for="mode3-consumption"
+              ><span class="ico">L</span> Tuketim (L/100km)</label
+            >
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="mode3-consumption"
+                min="0"
+                step="0.1"
+                placeholder="Orn: 7.5"
+              />
+            </div>
+          </div>
+          <div class="form-field full">
+            <label class="field" for="mode3-price"
+              ><span class="ico">TL/L</span> Yakit Fiyati (TL/L)</label
+            >
+            <div class="input-wrap">
+              <input type="text" inputmode="decimal" id="mode3-price" placeholder="Orn: 35.50" />
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <button type="button" class="btn-corp green" id="calculateMode3">
+            <span>🧮</span><span>Maliyeti Hesapla</span>
+          </button>
+          <button type="button" class="btn-corp-outline" id="resetMode3">🔄 Yeniden Hesapla</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="empty-state" id="emptyState">
+      <div class="ic">i</div>
+      <p class="t">Henuz Hesaplama Yapilmadi</p>
+      <p class="s">
+        Yukaridaki hesaplama modlarindan birini secin ve "Hesapla" butonuna tiklayarak sonuclari
+        gorun.
+      </p>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div class="result-head">
+        <span class="result-icon">YH</span>
+        <h2>Yakit Hesaplama Sonucu</h2>
+      </div>
+      <div class="headline">
+        <div class="headline-label" id="resHeadlineLabel">Ortalama Yakit Tuketimi</div>
+        <div class="headline-value" id="resHeadlineValue">0.00</div>
+        <div class="headline-sub" id="resHeadlineSub">L/100km</div>
+      </div>
+      <div class="section-label">Hesaplama Detaylari</div>
+      <div class="result-grid">
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">M</span> Hesaplama Modu</div>
+          <div class="rvalue" id="resMode">-</div>
+        </div>
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">D</span> Kullanilan Veriler</div>
+          <div class="rvalue" id="resData">-</div>
+        </div>
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">F</span> Yakit Fiyati</div>
+          <div class="rvalue" id="resPrice">-</div>
+        </div>
+        <div class="result-card">
+          <div class="rlabel"><span class="r-icon">T</span> Hesaplama Tarihi</div>
+          <div class="rvalue" id="resDate">-</div>
+        </div>
+      </div>
+      <div class="print-area">
+        <button class="btn-corp sm no-print" id="pdfBtn" type="button">PDF Olarak Kaydet</button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>Bilgi:</strong> Bu arac sadece tahmini degerler sunar. Gercek yakit tuketimi arac ve
+      surus kosullarina gore degisiklik gosterebilir.
+    </div>
+
+    <script>
+      (function () {
+        var modeButtons = document.querySelectorAll('.mode-btn');
+        var modeSections = document.querySelectorAll('.calculator-section');
+        var results = document.getElementById('results');
+        var emptyState = document.getElementById('emptyState');
+        var resHeadlineLabel = document.getElementById('resHeadlineLabel');
+        var resHeadlineValue = document.getElementById('resHeadlineValue');
+        var resHeadlineSub = document.getElementById('resHeadlineSub');
+        var resMode = document.getElementById('resMode');
+        var resData = document.getElementById('resData');
+        var resPrice = document.getElementById('resPrice');
+        var resDate = document.getElementById('resDate');
+
+        modeButtons.forEach(function (button) {
+          button.addEventListener('click', function () {
+            var mode = this.getAttribute('data-mode');
+            modeButtons.forEach(function (btn) {
+              btn.classList.remove('active');
+            });
+            this.classList.add('active');
+            modeSections.forEach(function (section) {
+              section.classList.add('hidden');
+            });
+            document.getElementById('mode' + mode).classList.remove('hidden');
+          });
+        });
+
+        function parseTurkishNumber(str) {
+          if (!str) return 0;
+          var s = String(str).trim();
+          if (s.indexOf(',') !== -1) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            var lastDot = s.lastIndexOf('.');
+            if (lastDot !== -1) {
+              s = s.substring(0, lastDot).replace(/\./g, '') + '.' + s.substring(lastDot + 1);
+            }
+          }
+          return parseFloat(s) || 0;
+        }
+
+        function calculateMode1() {
+          var paid = parseTurkishNumber(document.getElementById('mode1-paid').value);
+          var distance = parseTurkishNumber(document.getElementById('mode1-distance').value);
+          var price = parseTurkishNumber(document.getElementById('mode1-price').value);
+          var result = 0;
+          if (price > 0 && distance > 0) {
+            var fuelAmount = paid / price;
+            result = (fuelAmount / distance) * 100;
+          }
+          displayResult(
+            'Ortalama Yakit Tuketimi',
+            result.toFixed(2),
+            'L/100km',
+            'Mod 1: Tuketim Hesaplama',
+            'Odenen: ' + formatNumber(paid) + ' TL, Mesafe: ' + formatNumber(distance) + ' km',
+            formatNumber(price) + ' TL/L',
+          );
+        }
+
+        function calculateMode2() {
+          var paid = parseTurkishNumber(document.getElementById('mode2-paid').value);
+          var consumption = parseTurkishNumber(document.getElementById('mode2-consumption').value);
+          var price = parseTurkishNumber(document.getElementById('mode2-price').value);
+          var result = 0;
+          if (price > 0 && consumption > 0) {
+            var fuelAmount = paid / price;
+            result = fuelAmount / (consumption / 100);
+          }
+          displayResult(
+            'Gidilebilecek Mesafe',
+            result.toFixed(1),
+            'km',
+            'Mod 2: Mesafe Hesaplama',
+            'Odenen: ' +
+              formatNumber(paid) +
+              ' TL, Tuketim: ' +
+              formatNumber(consumption) +
+              ' L/100km',
+            formatNumber(price) + ' TL/L',
+          );
+        }
+
+        function calculateMode3() {
+          var distance = parseTurkishNumber(document.getElementById('mode3-distance').value);
+          var consumption = parseTurkishNumber(document.getElementById('mode3-consumption').value);
+          var price = parseTurkishNumber(document.getElementById('mode3-price').value);
+          var result = 0;
+          if (consumption > 0 && price > 0) {
+            result = (distance / 100) * consumption * price;
+          }
+          displayResult(
+            'Toplam Yakit Maliyeti',
+            result.toFixed(2),
+            'TL',
+            'Mod 3: Maliyet Hesaplama',
+            'Mesafe: ' +
+              formatNumber(distance) +
+              ' km, Tuketim: ' +
+              formatNumber(consumption) +
+              ' L/100km',
+            formatNumber(price) + ' TL/L',
+          );
+        }
+
+        function displayResult(label, value, unit, mode, data, price) {
+          emptyState.classList.add('hidden');
+          results.classList.remove('hidden');
+          resHeadlineLabel.textContent = label;
+          resHeadlineValue.textContent = value;
+          resHeadlineSub.textContent = unit;
+          resMode.textContent = mode;
+          resData.textContent = data;
+          resPrice.textContent = price;
+          var now = new Date();
+          var formattedDate =
+            now.getDate().toString().padStart(2, '0') +
+            '.' +
+            (now.getMonth() + 1).toString().padStart(2, '0') +
+            '.' +
+            now.getFullYear() +
+            ' ' +
+            now.getHours().toString().padStart(2, '0') +
+            ':' +
+            now.getMinutes().toString().padStart(2, '0');
+          resDate.textContent = formattedDate;
+          results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function formatNumber(num) {
+          return num.toLocaleString('tr-TR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+        }
+
+        document.getElementById('resetMode1').addEventListener('click', function () {
+          document.getElementById('mode1-paid').value = '';
+          document.getElementById('mode1-distance').value = '';
+          document.getElementById('mode1-price').value = '';
+          results.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+        });
+
+        document.getElementById('resetMode2').addEventListener('click', function () {
+          document.getElementById('mode2-paid').value = '';
+          document.getElementById('mode2-consumption').value = '';
+          document.getElementById('mode2-price').value = '';
+          results.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+        });
+
+        document.getElementById('resetMode3').addEventListener('click', function () {
+          document.getElementById('mode3-distance').value = '';
+          document.getElementById('mode3-consumption').value = '';
+          document.getElementById('mode3-price').value = '';
+          results.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+        });
+
+        document.getElementById('calculateMode1').addEventListener('click', calculateMode1);
+        document.getElementById('calculateMode2').addEventListener('click', calculateMode2);
+        document.getElementById('calculateMode3').addEventListener('click', calculateMode3);
+
+        var allInputs = document.querySelectorAll('.calculator-section input');
+        allInputs.forEach(function (input) {
+          input.addEventListener('input', function () {
+            results.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+          });
+        });
+
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          var r = document.getElementById('results');
+          if (!r || r.classList.contains('hidden')) {
+            alert('Lutfen once hesaplama yapin.');
+            return;
+          }
+          parent.postMessage({ type: 'print' }, '*');
+        });
+
+        document.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+            var section = e.target.closest('.calculator-section');
+            if (section) {
+              var btn = section.querySelector('.btn-corp.green');
+              if (btn) btn.click();
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

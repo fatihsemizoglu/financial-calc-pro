@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sigara İçme Maliyeti Hesaplama 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent !important;
+      }
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+        min-height: 100vh;
+        padding: 24px 16px 32px !important;
+        color: #0f172a;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .page-header {
+        text-align: center;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 2;
+      }
+      .page-header::after {
+        content: '';
+        position: absolute;
+        inset: -16px -32px;
+        z-index: -1;
+        background: linear-gradient(
+          135deg,
+          rgba(15, 42, 84, 0.08) 0%,
+          rgba(20, 83, 45, 0.06) 50%,
+          rgba(15, 42, 84, 0.08) 100%
+        );
+        border-radius: 24px;
+        filter: blur(40px);
+        opacity: 0.9;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 4px;
+        background: #fff;
+        border: 1px solid #1e3a5f;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        margin-bottom: 8px;
+      }
+      .pill .dot {
+        width: 7px;
+        height: 7px;
+        background: #14532d;
+        flex-shrink: 0;
+      }
+      .pill .text {
+        font-size: 10px;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      h1 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        color: #0f172a;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        font-size: clamp(1.5rem, 3.5vw, 2rem);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      h1 .brand {
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+      }
+      .subtitle {
+        color: #475569;
+        font-size: 0.84rem;
+        max-width: 580px;
+        margin: 0 auto;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(15, 42, 84, 0.06);
+        max-width: 780px;
+        margin: 0 auto 8px;
+        overflow: hidden;
+      }
+      .card-head {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        padding: 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 3px solid #14532d;
+      }
+      .card-head .head-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.3px;
+      }
+      .card-body {
+        padding: 14px 16px;
+      }
+      .card-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1.5px solid #e2e8f0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 8px;
+      }
+      @media (max-width: 600px) {
+        .grid-2,
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .form-field {
+        margin-bottom: 0;
+      }
+      .form-field label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .form-field .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .form-field input {
+        width: 100%;
+        padding: 8px 36px 8px 10px;
+        background: #fff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 4px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #000 !important;
+        transition: all 0.2s;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+      .form-field input::-webkit-outer-spin-button,
+      .form-field input::-webkit-inner-spin-button {
+        -webkit-appearance: auto;
+        appearance: auto;
+        margin: 0;
+        cursor: pointer;
+        opacity: 1;
+      }
+      .form-field input:focus {
+        outline: none;
+        border-color: #0f2a54;
+        box-shadow: 0 0 0 3px rgba(15, 42, 84, 0.12);
+      }
+      .form-field .unit {
+        position: absolute;
+        right: 10px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        pointer-events: none;
+      }
+      .btn-corp {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(180deg, #0f2a54 0%, #0a1f3d 100%);
+        color: #fff;
+        border: 1px solid #0a1f3d;
+        border-radius: 4px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.12s;
+        box-shadow:
+          0 4px 0 #050d1f,
+          0 6px 14px rgba(15, 42, 84, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-corp:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 5px 0 #050d1f,
+          0 8px 18px rgba(15, 42, 84, 0.35);
+      }
+      .btn-corp:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #050d1f;
+      }
+      .btn-corp.green {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        border-color: #0d3d22;
+        box-shadow: 0 3px 0 #072615;
+        gap: 8px;
+      }
+      .btn-corp.green:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 4px 0 #072615,
+          0 6px 14px rgba(20, 83, 45, 0.25);
+      }
+      .btn-corp.green:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #072615;
+      }
+      .btn-corp.sm {
+        display: inline-flex;
+        width: auto;
+        padding: 10px 24px;
+        font-size: 0.85rem;
+      }
+      .mode-toggle {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin: 0 auto 10px;
+        flex-wrap: wrap;
+        max-width: 780px;
+      }
+      .mode-btn {
+        padding: 9px 20px;
+        border: 1.5px solid #cbd5e1;
+        background: #fff;
+        color: #475569;
+        font-size: 0.82rem;
+        font-weight: 700;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        flex: 1;
+        justify-content: center;
+      }
+      .mode-btn:hover:not(.active) {
+        border-color: #94a3b8;
+        color: #0f172a;
+      }
+      .mode-btn.active {
+        background: linear-gradient(180deg, #0f2a54, #1e3a5f);
+        color: #fff;
+        border-color: #0a1f3d;
+        box-shadow:
+          0 2px 0 #050d1f,
+          0 4px 10px rgba(15, 42, 84, 0.2);
+      }
+      .empty-state {
+        max-width: 780px;
+        margin: 8px auto 0;
+        padding: 28px 16px;
+        background: #fef9e7;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        text-align: center;
+      }
+      .empty-state.hidden {
+        display: none;
+      }
+      .empty-state .ic {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 8px;
+        border: 2px solid #f59e0b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        opacity: 0.6;
+      }
+      .empty-state .t {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        color: #78350f;
+        font-size: 0.95rem;
+        margin-bottom: 3px;
+      }
+      .empty-state .s {
+        color: #92400e;
+        font-size: 0.82rem;
+      }
+      .results {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+      .results.hidden {
+        display: none;
+      }
+      .result-head {
+        background: linear-gradient(180deg, #14532d, #0d3d22);
+        color: #fff;
+        padding: 10px 16px;
+        text-align: center;
+        border-radius: 6px 6px 0 0;
+        border-bottom: 3px solid #0a1f3d;
+      }
+      .result-head h2 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      .result-section {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        padding: 0;
+        margin-bottom: 6px;
+      }
+      .result-section h3 {
+        background: repeating-linear-gradient(
+          45deg,
+          #f1f5f9,
+          #f1f5f9 6px,
+          #e2e8f0 6px,
+          #e2e8f0 12px
+        );
+        padding: 8px 16px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #0f2a54;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 1px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .headline {
+        text-align: center;
+        background: linear-gradient(135deg, rgba(15, 42, 84, 0.05) 0%, rgba(20, 83, 45, 0.03) 100%);
+        border: 1px solid #cbd5e1;
+        border-radius: 0;
+        padding: 24px 20px;
+        position: relative;
+        overflow: hidden;
+      }
+      .headline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #0f2a54, #14532d);
+      }
+      .headline-label {
+        color: #64748b;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .headline-value {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        font-weight: 900;
+        background: linear-gradient(135deg, #0f2a54 0%, #14532d 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.05;
+        margin-bottom: 6px;
+        letter-spacing: -0.02em;
+      }
+      .headline-sub {
+        color: #475569;
+        font-size: 0.85rem;
+      }
+      .headline-sub b {
+        color: #0f172a;
+      }
+      .period-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        padding: 12px 16px;
+      }
+      @media (max-width: 600px) {
+        .period-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .period-card {
+        background: #f8fafc;
+        padding: 12px 8px;
+        border-radius: 4px;
+        border: 1px solid #e2e8f0;
+        text-align: center;
+      }
+      .period-card .p-label {
+        color: #94a3b8;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 4px;
+      }
+      .period-card .p-value {
+        font-family: 'JetBrains Mono', monospace;
+        color: #0f172a;
+        font-size: 1rem;
+        font-weight: 800;
+      }
+      .period-card.highlight {
+        background: linear-gradient(135deg, rgba(15, 42, 84, 0.06) 0%, rgba(20, 83, 45, 0.04) 100%);
+        border-color: rgba(15, 42, 84, 0.2);
+      }
+      .period-card.highlight .p-value {
+        background: linear-gradient(135deg, #0f2a54, #14532d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .stat-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 0 16px 12px;
+      }
+      @media (max-width: 600px) {
+        .stat-row {
+          grid-template-columns: 1fr;
+        }
+      }
+      .stat-tile {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 14px 12px;
+        text-align: center;
+      }
+      .stat-tile .s-emoji {
+        font-size: 1.3rem;
+        margin-bottom: 4px;
+      }
+      .stat-tile .s-value {
+        font-family: 'JetBrains Mono', monospace;
+        color: #0f172a;
+        font-size: 1.1rem;
+        font-weight: 800;
+      }
+      .stat-tile .s-label {
+        color: #64748b;
+        font-size: 0.72rem;
+        margin-top: 2px;
+      }
+      .section-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #0f172a;
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .alt-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      @media (max-width: 600px) {
+        .alt-list {
+          grid-template-columns: 1fr;
+        }
+      }
+      .alt-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .alt-emoji {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(15, 42, 84, 0.08), rgba(20, 83, 45, 0.08));
+        border-radius: 4px;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+      .alt-text .a-name {
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+      .alt-text .a-detail {
+        color: #64748b;
+        font-size: 0.75rem;
+        margin-top: 1px;
+      }
+      .milestone {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .milestone:last-child {
+        border-bottom: none;
+      }
+      .milestone-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 4px;
+        background: linear-gradient(135deg, rgba(20, 83, 45, 0.1), rgba(15, 42, 84, 0.08));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+      .milestone-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .milestone-text .m-title {
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+      .milestone-text .m-detail {
+        color: #64748b;
+        font-size: 0.75rem;
+        margin-top: 1px;
+      }
+      .milestone-time {
+        background: linear-gradient(135deg, rgba(20, 83, 45, 0.1), rgba(15, 42, 84, 0.08));
+        color: #14532d;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        white-space: nowrap;
+        border: 1px solid rgba(20, 83, 45, 0.15);
+      }
+      .sep {
+        border: none;
+        border-top: 1px dashed #e2e8f0;
+        margin: 10px 0;
+      }
+      .footer-note {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.78rem;
+        margin-top: 12px;
+        font-style: italic;
+        padding-bottom: 4px;
+      }
+      .print-area {
+        text-align: center;
+        padding: 8px 16px 12px;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        border-radius: 0 0 6px 6px;
+      }
+      .info-box {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-left: 3px solid #14532d;
+        border-radius: 6px;
+        padding: 10px 14px;
+        color: #1e3a5f;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        max-width: 780px;
+        margin: 10px auto 0;
+      }
+      .info-box strong {
+        color: #0f2a54;
+      }
+      .section-label {
+        background: repeating-linear-gradient(
+          45deg,
+          #f1f5f9,
+          #f1f5f9 6px,
+          #e2e8f0 6px,
+          #e2e8f0 12px
+        );
+        padding: 8px 16px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f2a54;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .results {
+        animation: resultFade 0.35s ease-out;
+      }
+      @keyframes resultFade {
+        0% {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .form-grid .btn-corp,
+      .form-grid .btn-corp.green,
+      .form-grid .btn-corp-outline {
+        margin-top: 0;
+      }
+      @media print {
+        body {
+          background: #fff !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .card,
+        .result-section,
+        .result-head,
+        .btn-corp,
+        #pdfBtn {
+          break-inside: avoid;
+        }
+        .page-header {
+          display: none !important;
+        }
+        #emptyState {
+          display: none !important;
+        }
+        .info-box {
+          display: none !important;
+        }
+        .print-area,
+        #pdfBtn,
+        .no-print {
+          display: none !important;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #ccc;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-header">
+      <div class="pill"><span class="dot"></span><span class="text">Sağlık · Maliyet</span></div>
+      <h1>🚬 Sigara <span class="brand">Maliyet Hesaplayıcı</span></h1>
+      <p class="subtitle">
+        Günlük tiryaki misin? Cebinden çıkan parayı ve sağlığını saniyeler içinde gör.
+      </p>
+    </div>
+
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="cost" type="button">💸 Sigara Maliyeti</button>
+      <button class="mode-btn" data-mode="quit" type="button">💚 Bıraksam Ne Olur?</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="head-title">💰 Sigara Tüketim Bilgileri</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Tüketim Değerleri</div>
+        <div class="grid-2">
+          <div class="form-field">
+            <label for="pricePerPack">🏷️ Paket Fiyatı</label>
+            <div class="input-wrap">
+              <input type="number" id="pricePerPack" step="0.5" min="0" /><span class="unit"
+                >₺</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="cigsPerPack">📦 Paketteki Adet</label>
+            <div class="input-wrap">
+              <input type="number" id="cigsPerPack" step="1" min="1" /><span class="unit"
+                >adet</span
+              >
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="cigsPerDay">🚬 Günde Kaç Adet</label>
+            <div class="input-wrap">
+              <input type="number" id="cigsPerDay" step="1" min="1" /><span class="unit">adet</span>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="years">📅 Kaç Yıldır</label>
+            <div class="input-wrap">
+              <input type="number" id="years" step="1" min="0" /><span class="unit">yıl</span>
+            </div>
+          </div>
+        </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+            <button class="btn-corp green" id="calculateBtn" type="button" style="margin-top: 0;">💸 MALİYETİ HESAPLA</button>
+            <button class="btn-corp green" id="resetBtn" type="button" style="margin-top: 0; background: linear-gradient(180deg, #1e3a5f, #0f2a54); box-shadow: 0 3px 0 #0a1f3d; border-color: #0a1f3d;">🔄 YENİDEN HESAPLA</button>
+          </div>
+      </div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="ic">💡</div>
+      <p class="t">Değerleri girin, sonuçlar burada görünsün</p>
+      <p class="s">Paket fiyatı, günde içilen adet ve kaç yıldır içtiğinizi yazmanız yeterli.</p>
+    </div>
+
+    <div class="results hidden" id="results">
+      <div class="result-head">
+        <h2 id="resultHeadTitle">Sigara Maliyet Analizi</h2>
+      </div>
+      <div class="result-section">
+        <div class="headline" id="headline">
+          <div class="headline-label" id="headlineLabel">Toplam Harcama</div>
+          <div class="headline-value" id="headlineValue">₺0</div>
+          <div class="headline-sub" id="headlineSub">—</div>
+        </div>
+        <div class="period-grid" id="periodGrid"></div>
+        <div class="stat-row" id="statRow"></div>
+      </div>
+      <div class="result-section" id="altSection">
+        <div class="section-label">✨ Bu parayla ne alabilirdin?</div>
+        <div style="padding: 12px 16px">
+          <div class="alt-list" id="altList"></div>
+        </div>
+      </div>
+      <div class="result-section" id="healthSection" style="display: none">
+        <div class="section-label">💚 Bırakırsan vücudunda olacaklar</div>
+        <div style="padding: 0 16px" id="milestoneList"></div>
+      </div>
+      <div class="print-area">
+        <button class="btn-corp sm no-print" id="pdfBtn" type="button">🖨️ PDF Olarak Kaydet</button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      💡 <strong>Bilgi:</strong> Bu hesaplama bilinçlendirme amaçlıdır. Profesyonel sağlık tavsiyesi
+      yerine geçmez.
+    </div>
+
+    <script>
+      (function () {
+        var currentMode = 'cost';
+
+        function __parseTR(v) {
+          if (!v && v !== 0) return 0;
+          var s = String(v).trim();
+          if (s.indexOf(',') !== -1) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            var ld = s.lastIndexOf('.');
+            if (ld !== -1) {
+              s = s.substring(0, ld).replace(/\./g, '') + '.' + s.substring(ld + 1);
+            }
+          }
+          return parseFloat(s) || 0;
+        }
+
+        function fmtTL(n) {
+          return (
+            '₺' + n.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+          );
+        }
+
+        function fmtN(n) {
+          return n.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        var priceEl = document.getElementById('pricePerPack');
+        var packEl = document.getElementById('cigsPerPack');
+        var cigsEl = document.getElementById('cigsPerDay');
+        var yearsEl = document.getElementById('years');
+
+        var calcBtn = document.getElementById('calculateBtn');
+        var emptyState = document.getElementById('emptyState');
+        var results = document.getElementById('results');
+        var resultHeadTitle = document.getElementById('resultHeadTitle');
+        var headline = document.getElementById('headline');
+        var headlineLabel = document.getElementById('headlineLabel');
+        var headlineValue = document.getElementById('headlineValue');
+        var headlineSub = document.getElementById('headlineSub');
+        var periodGrid = document.getElementById('periodGrid');
+        var statRow = document.getElementById('statRow');
+        var altSection = document.getElementById('altSection');
+        var altList = document.getElementById('altList');
+        var healthSection = document.getElementById('healthSection');
+        var milestoneList = document.getElementById('milestoneList');
+
+        document.querySelectorAll('.mode-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('.mode-btn').forEach(function (b) {
+              b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            currentMode = btn.dataset.mode;
+            var price = __parseTR(priceEl.value);
+            var cigsPerDay = __parseTR(cigsEl.value);
+            if (price <= 0 || cigsPerDay <= 0) {
+              results.classList.add('hidden');
+              emptyState.classList.remove('hidden');
+              return;
+            }
+            emptyState.classList.add('hidden');
+            calc();
+          });
+        });
+
+        function calc() {
+          var price = Math.max(0, __parseTR(priceEl.value) || 0);
+          var packSize = Math.max(1, __parseTR(packEl.value) || 1);
+          var cigsPerDay = Math.max(0, __parseTR(cigsEl.value) || 0);
+          var years = Math.max(0, __parseTR(yearsEl.value) || 0);
+
+          if (price <= 0 || cigsPerDay <= 0) {
+            results.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+            return;
+          }
+          emptyState.classList.add('hidden');
+
+          var pricePerCig = price / packSize;
+          var dailyCost = pricePerCig * cigsPerDay;
+          var weeklyCost = dailyCost * 7;
+          var monthlyCost = dailyCost * 30;
+          var yearlyCost = dailyCost * 365;
+          var totalCost = dailyCost * 365 * years;
+          var totalCigs = cigsPerDay * 365 * years;
+
+          if (currentMode === 'cost') {
+            resultHeadTitle.textContent = 'Sigara Maliyet Analizi';
+            headlineLabel.textContent =
+              years > 0 ? years + ' Yılda Toplam Harcama' : 'Yıllık Harcama';
+            headlineValue.textContent = fmtTL(years > 0 ? totalCost : yearlyCost);
+            headlineSub.innerHTML =
+              years > 0
+                ? 'Günde <b>' +
+                  cigsPerDay +
+                  '</b> adet × <b>' +
+                  years +
+                  '</b> yıl = <b>' +
+                  fmtN(totalCigs) +
+                  '</b> adet sigara'
+                : 'Günde <b>' + cigsPerDay + '</b> adet × 365 gün';
+
+            var periods =
+              years > 0
+                ? [
+                    { l: 'Günlük', v: fmtTL(dailyCost) },
+                    { l: 'Haftalık', v: fmtTL(weeklyCost), h: true },
+                    { l: 'Aylık', v: fmtTL(monthlyCost) },
+                    { l: 'Yıllık', v: fmtTL(yearlyCost), h: true },
+                  ]
+                : [
+                    { l: 'Günlük', v: fmtTL(dailyCost) },
+                    { l: 'Haftalık', v: fmtTL(weeklyCost) },
+                    { l: 'Aylık', v: fmtTL(monthlyCost) },
+                    { l: '5 Yıllık', v: fmtTL(yearlyCost * 5), h: true },
+                  ];
+            renderPeriods(periods);
+
+            renderStats([
+              {
+                e: '🚬',
+                v: fmtN(totalCigs || cigsPerDay * 365),
+                l: years > 0 ? 'Toplam Adet' : 'Yıllık Adet',
+              },
+              {
+                e: '☠️',
+                v: fmtN(Math.round((totalCigs || cigsPerDay * 365) * 12)),
+                l: 'Yakılan mg Nikotin*',
+              },
+              {
+                e: '💨',
+                v: fmtN(Math.round((totalCigs || cigsPerDay * 365) * 700)),
+                l: 'Solunan ml Duman*',
+              },
+            ]);
+
+            altSection.style.display = '';
+            renderAlternatives(yearlyCost * 30);
+            healthSection.style.display = 'none';
+          } else {
+            resultHeadTitle.textContent = 'Sigara Bırakma Analizi';
+            headlineLabel.textContent =
+              years > 0 ? years + ' Yıl Bırakırsan Tasarruf' : '1 Yıl Bırakırsan Tasarruf';
+            headlineValue.textContent = fmtTL(years > 0 ? totalCost : yearlyCost);
+            headlineSub.innerHTML =
+              years > 0
+                ? 'Bırakırsan <b>' + fmtN(totalCigs) + '</b> sigara içmemiş olursun'
+                : 'Bırakırsan <b>' + fmtN(cigsPerDay * 365) + '</b> sigara içmemiş olursun';
+
+            var periods =
+              years > 0
+                ? [
+                    { l: 'Günlük', v: fmtTL(dailyCost) },
+                    { l: 'Aylık', v: fmtTL(monthlyCost) },
+                    { l: '1 Yıl', v: fmtTL(yearlyCost), h: true },
+                    { l: years + ' Yıl', v: fmtTL(totalCost), h: true },
+                  ]
+                : [
+                    { l: '1 Ay', v: fmtTL(monthlyCost) },
+                    { l: '6 Ay', v: fmtTL(yearlyCost / 2) },
+                    { l: '1 Yıl', v: fmtTL(yearlyCost), h: true },
+                    { l: '5 Yıl', v: fmtTL(yearlyCost * 5), h: true },
+                  ];
+            renderPeriods(periods);
+
+            renderStats([
+              {
+                e: '❤️',
+                v: fmtN(Math.round((totalCigs || cigsPerDay * 365) * 11)),
+                l: 'Kurtarılan Dakika*',
+              },
+              {
+                e: '🌅',
+                v: fmtN(Math.round((totalCigs || cigsPerDay * 365) * 0.18)),
+                l: 'Geri Kazanılan Gün',
+              },
+              { e: '👃', v: '%100', l: 'Koku Tat Duyusu' },
+            ]);
+
+            altSection.style.display = '';
+            renderAlternatives(yearlyCost);
+            renderMilestones();
+            healthSection.style.display = '';
+          }
+
+          results.classList.remove('hidden');
+          setTimeout(function () {
+            results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 100);
+        }
+
+        function renderPeriods(periods) {
+          periodGrid.innerHTML = '';
+          for (var i = 0; i < periods.length; i++) {
+            var p = periods[i];
+            var div = document.createElement('div');
+            div.className = 'period-card' + (p.h ? ' highlight' : '');
+            div.innerHTML =
+              '<div class="p-label">' + p.l + '</div><div class="p-value">' + p.v + '</div>';
+            periodGrid.appendChild(div);
+          }
+        }
+
+        function renderStats(stats) {
+          statRow.innerHTML = '';
+          for (var i = 0; i < stats.length; i++) {
+            var s = stats[i];
+            var div = document.createElement('div');
+            div.className = 'stat-tile';
+            div.innerHTML =
+              '<div class="s-emoji">' +
+              s.e +
+              '</div><div class="s-value">' +
+              s.v +
+              '</div><div class="s-label">' +
+              s.l +
+              '</div>';
+            statRow.appendChild(div);
+          }
+        }
+
+        function renderAlternatives(amount) {
+          var items = [
+            { e: '☕', name: 'Kahve Keyfi', detail: fmtN(amount / 120) + ' fincan özel kahve' },
+            {
+              e: '✈️',
+              name: 'Yurt Dışı Tatil',
+              detail: fmtN(amount / 35000) + ' kişilik Avrupa turu',
+            },
+            { e: '📱', name: 'Yeni iPhone', detail: fmtN(amount / 80000) + ' adet iPhone 15' },
+            { e: '🚗', name: 'Taksitli Araba', detail: fmtN(amount / 600000) + ' araba peşinatı' },
+            { e: '🏠', name: 'Ev Peşinatı', detail: fmtN(amount / 1500000) + ' evin %5 peşinatı' },
+            {
+              e: '🎓',
+              name: 'Üniversite Eğitimi',
+              detail: '~' + fmtN(amount / 250000) + ' yıllık harç',
+            },
+            { e: '💍', name: 'Altın / Yatırım', detail: '~' + fmtN(amount / 3000) + ' gram altın' },
+            {
+              e: '🍽️',
+              name: 'Restoranda Yemek',
+              detail: fmtN(amount / 850) + ' kişilik akşam yemeği',
+            },
+          ];
+          altList.innerHTML = '';
+          for (var i = 0; i < 4; i++) {
+            var it = items[i];
+            var div = document.createElement('div');
+            div.className = 'alt-item';
+            div.innerHTML =
+              '<div class="alt-emoji">' +
+              it.e +
+              '</div><div class="alt-text"><div class="a-name">' +
+              it.name +
+              '</div><div class="a-detail">' +
+              it.detail +
+              '</div></div>';
+            altList.appendChild(div);
+          }
+        }
+
+        function renderMilestones() {
+          var m = [
+            {
+              i: '⏱️',
+              t: '20 dakika',
+              title: 'Kalp atış hızı düşer',
+              detail: 'Nabzın ve tansiyonun normale döner.',
+            },
+            {
+              i: '🩸',
+              t: '12 saat',
+              title: 'Karbonmonoksit azalır',
+              detail: 'Vücuttaki oksijen seviyesi normale döner.',
+            },
+            {
+              i: '👃',
+              t: '48 saat',
+              title: 'Koku ve tat duyusu artar',
+              detail: 'Sinir uçları yenilenmeye başlar.',
+            },
+            {
+              i: '🫁',
+              t: '1 hafta',
+              title: 'Akciğer temizlenir',
+              detail: 'Bronşlardaki balgam azalır.',
+            },
+            {
+              i: '❤️',
+              t: '2-12 hafta',
+              title: 'Dolaşım iyileşir',
+              detail: 'Yürürken, koşarken çabuk yorulmazsın.',
+            },
+            {
+              i: '🏃',
+              t: '1-9 ay',
+              title: 'Öksürük ve nefes darlığı azalır',
+              detail: 'Akciğer kapasiten %10 artar.',
+            },
+            {
+              i: '💪',
+              t: '1 yıl',
+              title: 'Kalp hastalığı riski yarıya düşer',
+              detail: 'Koroner kalp hastalığı riski %50 azalır.',
+            },
+            {
+              i: '🧠',
+              t: '2-5 yıl',
+              title: 'Felç riski düşer',
+              detail: 'Beyin damar hastalığı riski içmeyenlerle eşitlenir.',
+            },
+            {
+              i: '🌟',
+              t: '10 yıl',
+              title: 'Akciğer kanseri riski yarıya iner',
+              detail: 'Ağız, gırtlak kanseri riski belirgin şekilde düşer.',
+            },
+            {
+              i: '🎉',
+              t: '15 yıl',
+              title: 'Hiç içmemiş gibi olursun',
+              detail: 'Koroner kalp hastalığı riski içmeyenlerle aynı.',
+            },
+          ];
+          milestoneList.innerHTML = '';
+          for (var i = 0; i < m.length; i++) {
+            var x = m[i];
+            var div = document.createElement('div');
+            div.className = 'milestone';
+            div.innerHTML =
+              '<div class="milestone-icon">' +
+              x.i +
+              '</div>' +
+              '<div class="milestone-text"><div class="m-title">' +
+              x.title +
+              '</div><div class="m-detail">' +
+              x.detail +
+              '</div></div>' +
+              '<div class="milestone-time">' +
+              x.t +
+              '</div>';
+            milestoneList.appendChild(div);
+          }
+        }
+
+        calcBtn.addEventListener('click', calc);
+
+        document.getElementById('resetBtn').addEventListener('click', function () {
+          document.getElementById('pricePerPack').value = '';
+          document.getElementById('cigsPerPack').value = '';
+          document.getElementById('cigsPerDay').value = '';
+          document.getElementById('years').value = '';
+          results.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+        });
+
+        document.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter') document.getElementById('calculateBtn').click();
+        });
+
+        document.getElementById('pdfBtn').addEventListener('click', function () {
+          var r = document.getElementById('results');
+          if (!r || r.classList.contains('hidden')) {
+            alert('Lütfen önce hesaplama yapın.');
+            return;
+          }
+          parent.postMessage({ type: 'print' }, '*');
+        });
+
+        document.querySelectorAll('input[type="number"]').forEach(function (el) {
+          el.addEventListener('focus', function () {
+            if (parseFloat(this.value) === 0) this.value = '';
+            this.select();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

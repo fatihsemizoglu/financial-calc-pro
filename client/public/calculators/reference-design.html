@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sigara İçme Maliyeti Hesaplama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: transparent !important; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 50%, #f5f3ff 100%);
+    min-height: 100vh;
+    padding: 20px 16px;
+    color: #1e293b;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* === Brand: animated gradient orbs (matches HomeHero) === */
+  .orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.45;
+  }
+  .orb-1 { width: 420px; height: 420px; background: #c4b5fd; top: -120px; left: -100px; animation: float 14s ease-in-out infinite; }
+  .orb-2 { width: 380px; height: 380px; background: #f0abfc; top: 30%; right: -120px; animation: float 16s ease-in-out infinite reverse; animation-delay: -3s; }
+  .orb-3 { width: 460px; height: 460px; background: #a5b4fc; bottom: -180px; left: 30%; animation: float 18s ease-in-out infinite; animation-delay: -6s; }
+  .orb-4 { width: 280px; height: 280px; background: #ddd6fe; top: 55%; left: 8%; animation: float 12s ease-in-out infinite reverse; animation-delay: -2s; opacity: 0.35; }
+  @keyframes float {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33%     { transform: translate(40px,-30px) scale(1.08); }
+    66%     { transform: translate(-30px,40px) scale(0.95); }
+  }
+
+  /* === Dot grid pattern (matches HomeHero) === */
+  .dot-grid {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    opacity: 0.4;
+    background-image: radial-gradient(circle, #a78bfa 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 70% 55% at 50% 40%, black 25%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 40%, black 25%, transparent 75%);
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* === Header pill (matches HomeHero "Popüler Aramalar" pill) === */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    margin-bottom: 18px;
+  }
+  .pill .dot {
+    position: relative;
+    width: 8px; height: 8px;
+    flex-shrink: 0;
+  }
+  .pill .dot::before {
+    content: ''; position: absolute; inset: 0;
+    border-radius: 50%;
+    background: #8b5cf6;
+    animation: ping 1.8s cubic-bezier(0,0,0.2,1) infinite;
+  }
+  .pill .dot::after {
+    content: ''; position: absolute; inset: 0;
+    border-radius: 50%;
+    background: #8b5cf6;
+  }
+  @keyframes ping { 75%,100% { transform: scale(2); opacity: 0; } }
+  .pill .icon { width: 14px; height: 14px; color: #8b5cf6; }
+  .pill .text { font-size: 12px; font-weight: 700; color: #6d28d9; text-transform: uppercase; letter-spacing: 0.6px; }
+
+  /* === Header === */
+  .header { text-align: center; margin-bottom: 28px; padding: 8px 0; }
+  h1 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 800;
+    color: #1e293b;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  h1 .brand {
+    background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 50%, #6366f1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle { color: #64748b; font-size: 1rem; max-width: 600px; margin: 0 auto; }
+
+  /* === Mode toggle (two centered pill buttons with gap) === */
+  .mode-toggle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 0 auto 24px;
+    flex-wrap: wrap;
+  }
+  .mode-btn {
+    padding: 12px 22px;
+    border: 1.5px solid rgba(167, 139, 250, 0.25);
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #475569;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    box-shadow: 0 2px 8px rgba(139, 92, 246, 0.05);
+    white-space: nowrap;
+  }
+  .mode-btn:hover:not(.active) {
+    border-color: rgba(139, 92, 246, 0.5);
+    color: #1e293b;
+    background: white;
+    transform: translateY(-1px);
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.4);
+  }
+
+  /* === Input card (glassmorphism, matches site) === */
+  .card {
+    background: rgba(255,255,255,0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(167, 139, 250, 0.18);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 8px 32px rgba(139, 92, 246, 0.08), 0 0 0 1px rgba(255,255,255,0.5) inset;
+    margin-bottom: 20px;
+  }
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .input-grid { grid-template-columns: 1fr; } }
+  .input-group {
+    background: rgba(255,255,255,0.6);
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(167, 139, 250, 0.15);
+    transition: all 0.3s;
+  }
+  .input-group:hover { border-color: rgba(167, 139, 250, 0.35); }
+  .input-group:focus-within {
+    border-color: #8b5cf6;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #475569;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  label .ico {
+    width: 28px; height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(217, 70, 239, 0.12));
+    color: #8b5cf6;
+    font-size: 0.95rem;
+  }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  input[type="number"] {
+    width: 100%;
+    padding: 11px 52px 11px 14px;
+    background: white;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    color: #0f172a;
+    font-size: 1.05rem;
+    font-weight: 700;
+    transition: all 0.25s;
+    -moz-appearance: textfield;
+    font-family: inherit;
+  }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+  }
+  .unit {
+    position: absolute;
+    right: 14px;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  /* === Calculate button (brand gradient) === */
+  .calc-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 50%, #6366f1 100%);
+    background-size: 200% 200%;
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 10px 28px rgba(139, 92, 246, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    letter-spacing: 0.2px;
+    font-family: inherit;
+    animation: gradShift 6s ease infinite;
+  }
+  .calc-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(139, 92, 246, 0.5); }
+  .calc-btn:active { transform: translateY(0); }
+  .calc-btn.alt { background: linear-gradient(135deg, #10b981 0%, #14b8a6 50%, #06b6d4 100%); background-size: 200% 200%; box-shadow: 0 10px 28px rgba(16, 185, 129, 0.35); }
+  .calc-btn.alt:hover { box-shadow: 0 14px 32px rgba(16, 185, 129, 0.5); }
+  @keyframes gradShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+  /* === Empty state === */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px dashed rgba(167, 139, 250, 0.35);
+    border-radius: 20px;
+    margin-top: 24px;
+    animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .empty-state.hidden { display: none; }
+  .empty-icon {
+    font-size: 2.4rem;
+    margin-bottom: 10px;
+    display: inline-block;
+    animation: bobble 2.4s ease-in-out infinite;
+  }
+  @keyframes bobble { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .empty-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    color: #1e293b;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .empty-sub { color: #64748b; font-size: 0.88rem; max-width: 420px; margin: 0 auto; }
+
+  /* === Results === */
+  .results { margin-top: 24px; }
+  .results.hidden { display: none; }
+
+  /* === Headline (matches brand gradient text) === */
+  .headline {
+    text-align: center;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.06) 0%, rgba(217, 70, 239, 0.04) 100%);
+    border: 1.5px solid rgba(139, 92, 246, 0.25);
+    border-radius: 20px;
+    padding: 28px 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .headline::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #8b5cf6, #d946ef, #6366f1);
+  }
+  .headline.health-mode {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, rgba(6, 182, 212, 0.04) 100%);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+  .headline.health-mode::before { background: linear-gradient(90deg, #10b981, #14b8a6, #06b6d4); }
+  .headline-label {
+    color: #64748b;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .headline-value {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: clamp(2.2rem, 6vw, 3.2rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 50%, #6366f1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.05;
+    margin-bottom: 8px;
+    word-break: break-word;
+    letter-spacing: -0.02em;
+  }
+  .health-mode .headline-value { background: linear-gradient(135deg, #10b981 0%, #14b8a6 50%, #06b6d4 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .headline-sub { color: #475569; font-size: 0.9rem; }
+  .headline-sub b { color: #1e293b; }
+
+  /* === Period cards === */
+  .period-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 600px) { .period-grid { grid-template-columns: repeat(2, 1fr); } }
+  .period-card {
+    background: white;
+    padding: 16px 10px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(167, 139, 250, 0.15);
+    text-align: center;
+    transition: all 0.3s;
+    box-shadow: 0 2px 8px rgba(139, 92, 246, 0.04);
+  }
+  .period-card:hover { transform: translateY(-3px); border-color: rgba(139, 92, 246, 0.4); box-shadow: 0 8px 20px rgba(139, 92, 246, 0.12); }
+  .period-card .p-label { color: #94a3b8; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .period-card .p-value { color: #1e293b; font-size: 1.05rem; font-weight: 800; }
+  .period-card.highlight {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(217, 70, 239, 0.06) 100%);
+    border-color: rgba(139, 92, 246, 0.4);
+  }
+  .period-card.highlight .p-value { background: linear-gradient(135deg, #8b5cf6, #d946ef); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+  /* === Alt section (what could you buy) === */
+  .section-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    color: #1e293b;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .ico {
+    width: 32px; height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(217, 70, 239, 0.15));
+    font-size: 1rem;
+  }
+  .alt-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .alt-list { grid-template-columns: 1fr; } }
+  .alt-item {
+    background: white;
+    border: 1.5px solid rgba(167, 139, 250, 0.15);
+    padding: 14px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s;
+  }
+  .alt-item:hover { border-color: rgba(139, 92, 246, 0.4); transform: translateX(3px); box-shadow: 0 4px 14px rgba(139, 92, 246, 0.1); }
+  .alt-emoji {
+    width: 42px; height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(217, 70, 239, 0.1));
+    border-radius: 10px;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .alt-text { flex: 1; }
+  .alt-text .a-name { color: #1e293b; font-weight: 700; font-size: 0.92rem; }
+  .alt-text .a-detail { color: #64748b; font-size: 0.8rem; margin-top: 1px; }
+
+  /* === Health milestones === */
+  .milestone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+  }
+  .milestone:last-child { border-bottom: none; }
+  .milestone-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(20, 184, 166, 0.12));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
+  .milestone-text { flex: 1; }
+  .milestone-text .m-title { color: #1e293b; font-weight: 700; font-size: 0.92rem; }
+  .milestone-text .m-detail { color: #64748b; font-size: 0.8rem; margin-top: 1px; }
+  .milestone-time {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1));
+    color: #047857;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+
+  /* === Stat tiles === */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 600px) { .stat-row { grid-template-columns: 1fr; } }
+  .stat-tile {
+    background: white;
+    border: 1.5px solid rgba(167, 139, 250, 0.15);
+    padding: 16px 12px;
+    border-radius: 14px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .stat-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(139, 92, 246, 0.1); }
+  .stat-tile .s-emoji {
+    width: 44px; height: 44px; margin: 0 auto 8px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(217, 70, 239, 0.12));
+    border-radius: 12px;
+    font-size: 1.4rem;
+  }
+  .stat-tile .s-value {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    color: #1e293b;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+  .stat-tile .s-label { color: #64748b; font-size: 0.78rem; margin-top: 2px; }
+
+  /* === Footer note === */
+  .footer-note {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.8rem;
+    margin-top: 18px;
+    font-style: italic;
+  }
+
+  /* === Slide-up reveal === */
+  @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .results > * { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .results > *:nth-child(1) { animation-delay: 0.05s; }
+  .results > *:nth-child(2) { animation-delay: 0.12s; }
+  .results > *:nth-child(3) { animation-delay: 0.19s; }
+  .results > *:nth-child(4) { animation-delay: 0.26s; }
+  .results > *:nth-child(5) { animation-delay: 0.33s; }
+
+
+/* === TITLE GRADIENT KOYU ARKA PLAN === */
+.header,.page-header,.page-title-area{position:relative;z-index:2}
+.header::after,.page-header::after,.page-title-area::after{
+  content:'';position:absolute;inset:-20px -40px;z-index:-1;
+  background:linear-gradient(135deg,rgba(139,92,246,.12) 0%,rgba(217,70,239,.08) 50%,rgba(99,102,241,.10) 100%);
+  border-radius:32px;filter:blur(40px);opacity:.9
+}
+h1,h1.brand-title,h1 .brand{
+  text-shadow:0 2px 20px rgba(139,92,246,.15)!important;
+}
+h1 .brand,h1 span.brand,h1 b.brand{
+  background:linear-gradient(135deg,#7c3aed 0%,#c026d3 35%,#4f46e5 70%,#7c3aed 100%)!important;
+  background-size:200% 200%!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  animation:gradShift 8s ease infinite;
+  filter:drop-shadow(0 4px 12px rgba(139,92,246,.25));
+  font-weight:900!important
+}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* === EMPTY STATE BAŞLANGIÇTA GİZLİ === */
+.empty-state[id^="fcalcEmpty"]{display:none!important}
+
+/* === NUMBER INPUT FOCUS OTOMATİK SEÇ === */
+input[type="number"]{transition:all .25s}
+
+</style>
+</head>
+<body>
+
+<div class="orbs" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+<div class="dot-grid" aria-hidden="true"></div>
+
+<div class="container">
+  <div class="header">
+    <div class="pill">
+      <span class="dot"></span>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span class="text">Sağlık · Farkındalık</span>
+    </div>
+    <h1>🚬 Sigara <span class="brand">Maliyet Hesaplayıcı</span></h1>
+    <p class="subtitle">Günlük tiryaki misin? Cebinden çıkan parayı ve sağlığını saniyeler içinde gör.</p>
+  </div>
+
+  <div class="mode-toggle" role="tablist">
+    <button class="mode-btn active" data-mode="cost" type="button">
+      💸 Sigara Maliyeti
+    </button>
+    <button class="mode-btn" data-mode="quit" type="button">
+      💚 Bıraksam Ne Olur?
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="input-grid">
+      <div class="input-group">
+        <label for="pricePerPack">
+          <span class="ico">🏷️</span> Paket Fiyatı
+        </label>
+        <div class="input-wrap">
+          <input type="number" id="pricePerPack" value="" min="0" step="0.5" placeholder="Örn: 120" />
+          <span class="unit">₺</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label for="cigsPerPack">
+          <span class="ico">📦</span> Paketteki Adet
+        </label>
+        <div class="input-wrap">
+          <input type="number" id="cigsPerPack" value="" min="1" step="1" placeholder="Örn: 20" />
+          <span class="unit">adet</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label for="cigsPerDay">
+          <span class="ico">🚬</span> Günde Kaç Adet
+        </label>
+        <div class="input-wrap">
+          <input type="number" id="cigsPerDay" value="" min="1" step="1" placeholder="Örn: 20" />
+          <span class="unit">adet</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label for="years">
+          <span class="ico">📅</span> Kaç Yıldır
+        </label>
+        <div class="input-wrap">
+          <input type="number" id="years" value="" min="0" step="1" placeholder="Örn: 10" />
+          <span class="unit">yıl</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="calc-btn" id="calcBtn" type="button">
+    <span>💸</span> <span id="calcBtnText">Maliyeti Hesapla</span>
+  </button>
+
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">💡</div>
+    <p class="empty-title">Değerleri girin, sonuçlar burada görünsün</p>
+    <p class="empty-sub">Paket fiyatı, günde içilen adet ve kaç yıldır içtiğinizi yazmanız yeterli.</p>
+  </div>
+
+  <div class="results hidden" id="results">
+    <div class="headline" id="headline">
+      <div class="headline-label" id="headlineLabel">Toplam Harcama</div>
+      <div class="headline-value" id="headlineValue">₺0</div>
+      <div class="headline-sub" id="headlineSub">—</div>
+    </div>
+
+    <div class="period-grid" id="periodGrid"></div>
+
+    <div class="stat-row" id="statRow"></div>
+
+    <div class="card" id="altSection">
+      <div class="section-title" id="altTitle"><span class="ico">✨</span> Bu parayla ne alabilirdin?</div>
+      <div class="alt-list" id="altList"></div>
+    </div>
+
+    <div class="card" id="healthSection" style="display:none;">
+      <div class="section-title"><span class="ico">💚</span> Bırakırsan vücudunda olacaklar</div>
+      <div id="milestoneList"></div>
+    </div>
+
+    <p class="footer-note">
+      ⚕️ Bu hesaplama bilinçlendirme amaçlıdır. Profesyonel sağlık tavsiyesi yerine geçmez.
+    </p>
+  </div>
+</div>
+
+<script>
+(function() {
+  const fmt = (n) => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(Math.round(n));
+  const fmtTL = (n) => '₺' + fmt(n);
+  const fmtN  = (n) => fmt(n);
+
+  let currentMode = 'cost';
+
+  const priceEl  = document.getElementById('pricePerPack');
+  const packEl   = document.getElementById('cigsPerPack');
+  const cigsEl   = document.getElementById('cigsPerDay');
+  const yearsEl  = document.getElementById('years');
+
+  const calcBtn     = document.getElementById('calcBtn');
+  const calcBtnText = document.getElementById('calcBtnText');
+  const emptyState  = document.getElementById('emptyState');
+  const results     = document.getElementById('results');
+  const headline    = document.getElementById('headline');
+  const headlineLabel = document.getElementById('headlineLabel');
+  const headlineValue = document.getElementById('headlineValue');
+  const headlineSub   = document.getElementById('headlineSub');
+  const periodGrid    = document.getElementById('periodGrid');
+  const statRow       = document.getElementById('statRow');
+  const altSection    = document.getElementById('altSection');
+  const altTitle      = document.getElementById('altTitle');
+  const altList       = document.getElementById('altList');
+  const healthSection = document.getElementById('healthSection');
+  const milestoneList = document.getElementById('milestoneList');
+
+  // Mode toggle
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMode = btn.dataset.mode;
+      if (currentMode === 'quit') {
+        calcBtn.classList.add('alt');
+        calcBtnText.textContent = 'Bırakırsam Ne Olur?';
+      } else {
+        calcBtn.classList.remove('alt');
+        calcBtnText.textContent = 'Maliyeti Hesapla';
+      }
+      // Eğer değerler boşsa empty state göster, doluysa yeniden hesapla
+      const price = parseFloat(priceEl.value) || 0;
+      const cigsPerDay = parseFloat(cigsEl.value) || 0;
+      if (price <= 0 || cigsPerDay <= 0) {
+        results.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        calc();
+      }
+    });
+  });
+
+  function calc() {
+    const price = Math.max(0, parseFloat(priceEl.value) || 0);
+    const packSize = Math.max(1, parseFloat(packEl.value) || 1);
+    const cigsPerDay = Math.max(0, parseFloat(cigsEl.value) || 0);
+    const years = Math.max(0, parseFloat(yearsEl.value) || 0);
+
+    // En az paket fiyatı ve gündeki adet girilmiş olmalı
+    if (price <= 0 || cigsPerDay <= 0) {
+      results.classList.add('hidden');
+      emptyState.classList.remove('hidden');
+      return;
+    }
+    emptyState.classList.add('hidden');
+
+    const pricePerCig = price / packSize;
+    const dailyCost = pricePerCig * cigsPerDay;
+    const weeklyCost = dailyCost * 7;
+    const monthlyCost = dailyCost * 30;
+    const yearlyCost = dailyCost * 365;
+    const totalCost = dailyCost * 365 * years;
+
+    const totalCigs = cigsPerDay * 365 * years;
+
+    headline.classList.remove('health-mode');
+
+    if (currentMode === 'cost') {
+      headlineLabel.textContent = years > 0 ? `${years} Yılda Toplam Harcama` : 'Yıllık Harcama';
+      headlineValue.textContent = fmtTL(years > 0 ? totalCost : yearlyCost);
+      headlineSub.innerHTML = years > 0
+        ? `Günde <b>${cigsPerDay}</b> adet × <b>${years}</b> yıl = <b>${fmtN(totalCigs)}</b> adet sigara`
+        : `Günde <b>${cigsPerDay}</b> adet × 365 gün`;
+
+      const periods = years > 0 ? [
+        { l: 'Günlük', v: fmtTL(dailyCost) },
+        { l: 'Haftalık', v: fmtTL(weeklyCost), h: true },
+        { l: 'Aylık', v: fmtTL(monthlyCost) },
+        { l: 'Yıllık', v: fmtTL(yearlyCost), h: true },
+      ] : [
+        { l: 'Günlük', v: fmtTL(dailyCost) },
+        { l: 'Haftalık', v: fmtTL(weeklyCost) },
+        { l: 'Aylık', v: fmtTL(monthlyCost) },
+        { l: '5 Yıllık', v: fmtTL(yearlyCost * 5), h: true },
+      ];
+      renderPeriods(periods);
+
+      renderStats([
+        { e: '🚬', v: fmtN(totalCigs || cigsPerDay * 365), l: years > 0 ? 'Toplam Adet' : 'Yıllık Adet' },
+        { e: '☠️', v: fmtN((totalCigs || cigsPerDay * 365) * 12), l: 'Yakılan mg Nikotin*' },
+        { e: '💨', v: fmtN((totalCigs || cigsPerDay * 365) * 700), l: 'Solunan ml Duman*' },
+      ]);
+
+      altTitle.innerHTML = `<span class="ico">✨</span> 30 yıl daha içersen bu parayla şunları alabilirdin`;
+      renderAlternatives(yearlyCost * 30);
+      healthSection.style.display = 'none';
+    } else {
+      headlineLabel.textContent = years > 0 ? `${years} Yıl Bırakırsan Tasarruf` : '1 Yıl Bırakırsan Tasarruf';
+      headlineValue.textContent = fmtTL(years > 0 ? totalCost : yearlyCost);
+      headlineSub.innerHTML = years > 0
+        ? `Bırakırsan <b>${fmtN(totalCigs)}</b> sigara içmemiş olursun`
+        : `Bırakırsan <b>${fmtN(cigsPerDay * 365)}</b> sigara içmemiş olursun`;
+      headline.classList.add('health-mode');
+
+      const periods = years > 0 ? [
+        { l: 'Günlük', v: fmtTL(dailyCost) },
+        { l: 'Aylık', v: fmtTL(monthlyCost) },
+        { l: '1 Yıl', v: fmtTL(yearlyCost), h: true },
+        { l: `${years} Yıl`, v: fmtTL(totalCost), h: true },
+      ] : [
+        { l: '1 Ay', v: fmtTL(monthlyCost) },
+        { l: '6 Ay', v: fmtTL(yearlyCost / 2) },
+        { l: '1 Yıl', v: fmtTL(yearlyCost), h: true },
+        { l: '5 Yıl', v: fmtTL(yearlyCost * 5), h: true },
+      ];
+      renderPeriods(periods);
+
+      renderStats([
+        { e: '❤️', v: fmtN(Math.round((totalCigs || cigsPerDay * 365) * 11)), l: 'Kurtarılan Dakika*' },
+        { e: '🌅', v: fmtN(Math.round((totalCigs || cigsPerDay * 365) * 0.18)), l: 'Geri Kazanılan Gün' },
+        { e: '👃', v: '%100', l: 'Koku Tat Duyusu' },
+      ]);
+
+      altTitle.innerHTML = `<span class="ico">🎯</span> Bu parayla şu harika şeyleri yapabilirsin`;
+      renderAlternatives(yearlyCost);
+      renderMilestones();
+      healthSection.style.display = 'block';
+    }
+
+    results.classList.remove('hidden');
+    results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function renderPeriods(periods) {
+    periodGrid.innerHTML = periods.map(p =>
+      `<div class="period-card ${p.h ? 'highlight' : ''}">
+        <div class="p-label">${p.l}</div>
+        <div class="p-value">${p.v}</div>
+      </div>`
+    ).join('');
+  }
+
+  function renderStats(stats) {
+    statRow.innerHTML = stats.map(s =>
+      `<div class="stat-tile">
+        <div class="s-emoji">${s.e}</div>
+        <div class="s-value">${s.v}</div>
+        <div class="s-label">${s.l}</div>
+      </div>`
+    ).join('');
+  }
+
+  function renderAlternatives(amount) {
+    const items = [
+      { e: '☕', name: 'Kahve Keyfi',         detail: () => `${fmtN(amount / 120)} fincan özel kahve` },
+      { e: '✈️', name: 'Yurt Dışı Tatil',     detail: () => `${fmtN(amount / 35000)} kişilik Avrupa turu` },
+      { e: '📱', name: 'Yeni iPhone',         detail: () => `${fmtN(amount / 80000)} adet iPhone 15` },
+      { e: '🚗', name: 'Taksitli Araba',      detail: () => `${fmtN(amount / 600000)} araba peşinatı` },
+      { e: '🏠', name: 'Ev Peşinatı',         detail: () => `${fmtN(amount / 1500000)} evin %5 peşinatı` },
+      { e: '🎓', name: 'Üniversite Eğitimi',  detail: () => `~ ${fmtN(amount / 250000)} yıllık harç` },
+      { e: '💍', name: 'Altın / Yatırım',     detail: () => `~ ${fmtN(amount / 3000)} gram altın` },
+      { e: '🍽️', name: 'Restoranda Yemek',   detail: () => `${fmtN(amount / 850)} kişilik akşam yemeği` },
+    ];
+    altList.innerHTML = items.slice(0, 4).map(it =>
+      `<div class="alt-item">
+        <div class="alt-emoji">${it.e}</div>
+        <div class="alt-text">
+          <div class="a-name">${it.name}</div>
+          <div class="a-detail">${it.detail()}</div>
+        </div>
+      </div>`
+    ).join('');
+  }
+
+  function renderMilestones() {
+    const m = [
+      { i: '⏱️', t: '20 dakika',   title: 'Kalp atış hızı düşer',     detail: 'Nabzın ve tansiyonun normale döner.' },
+      { i: '🩸', t: '12 saat',     title: 'Karbonmonoksit azalır',     detail: 'Vücuttaki oksijen seviyesi normale döner.' },
+      { i: '👃', t: '48 saat',     title: 'Koku ve tat duyusu artar',  detail: 'Sinir uçları yenilenmeye başlar.' },
+      { i: '🫁', t: '1 hafta',     title: 'Akciğer temizlenir',        detail: 'Bronşlardaki balgam azalır, nefes alman kolaylaşır.' },
+      { i: '❤️', t: '2-12 hafta', title: 'Dolaşım iyileşir',          detail: 'Yürürken, koşarken çabuk yorulmazsın.' },
+      { i: '🏃', t: '1-9 ay',     title: 'Öksürük ve nefes darlığı azalır', detail: 'Akciğer kapasiten %10 artar.' },
+      { i: '💪', t: '1 yıl',       title: 'Kalp hastalığı riski yarıya düşer', detail: 'Koroner kalp hastalığı riski %50 azalır.' },
+      { i: '🧠', t: '2-5 yıl',    title: 'Felç riski düşer',          detail: 'Beyin damar hastalığı riski içmeyenlerle eşitlenir.' },
+      { i: '🌟', t: '10 yıl',      title: 'Akciğer kanseri riski yarıya iner', detail: 'Ağız, gırtlak kanseri riski belirgin şekilde düşer.' },
+      { i: '🎉', t: '15 yıl',     title: 'Hiç içmemiş gibi olursun',  detail: 'Koroner kalp hastalığı riski içmeyenlerle aynı.' },
+    ];
+    milestoneList.innerHTML = m.map(x =>
+      `<div class="milestone">
+        <div class="milestone-icon">${x.i}</div>
+        <div class="milestone-text">
+          <div class="m-title">${x.title}</div>
+          <div class="m-detail">${x.detail}</div>
+        </div>
+        <div class="milestone-time">${x.t}</div>
+      </div>`
+    ).join('');
+  }
+
+  calcBtn.addEventListener('click', calc);
+  setTimeout(calc, 250);
+})();
+</script>
+
+<script>
+(function(){
+  // Number inputlarda "0" değerini focus'ta otomatik seç
+  document.querySelectorAll('input[type="number"]').forEach(function(el){
+    el.addEventListener('focus', function(){
+      if (this.value === '0' || this.value === 0) { this.select(); }
+    });
+    el.addEventListener('blur', function(){
+      if (this.value === '' || this.value === null) { this.value = '0'; }
+    });
+  });
+  // Text inputlar için de (currency formatted): içi boşsa seç
+  document.querySelectorAll('input[type="text"]').forEach(function(el){
+    el.addEventListener('focus', function(){ if (this.value) this.select(); });
+  });
+})();
+</script>
+
+</body>
+</html>

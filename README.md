@@ -1,6 +1,6 @@
 # FinancialCalcPro
 
-> Türkçe, profesyonel muhasebe ve finansal hesaplama platformu — kapsamlı admin panel, blog sistemi ve fatura/bordro tarayıcı (OCR) özellikleri ile.
+> Türkçe, profesyonel muhasebe ve finansal hesaplama platformu — kapsamlı admin panel ve blog sistemi ile.
 
 ## Genel Bakış
 

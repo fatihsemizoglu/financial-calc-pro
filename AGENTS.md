@@ -90,7 +90,7 @@ supabase/            # Supabase config and migrations
 
 ## Feature Roadmap
 
-### ✅ Phase 1 — Completed (8 items)
+### ✅ Phase 1 — Completed (7 items)
 
 1. ✅ Redis zorunlu yap — `profiles: ["with-redis"]` kaldırıldı, Redis her zaman başlıyor
 2. ✅ Admin paneli 2FA (TOTP) — speakeasy + qrcode ile 5 endpoint, yönetim UI'ı
@@ -98,8 +98,7 @@ supabase/            # Supabase config and migrations
 4. ✅ Swagger/OpenAPI — swagger-jsdoc, `/api-docs` dokümantasyon
 5. ✅ GitHub Actions CI/CD — quality → test → build pipeline
 6. ✅ PWA/Service Worker — production SW registration, dev cleanup
-7. ✅ Tesseract.js OCR — lazy-load ile çalışıyor, değişiklik gerekmedi
-8. ✅ Legacy HTML — 127 standalone HTML dosyası `archive/` klasörüne taşındı
+7. ✅ Legacy HTML — 127 standalone HTML dosyası `archive/` klasörüne taşındı
 
 ### ✅ Phase 2 — TCMB EVDS Entegrasyonu (Completed)
 

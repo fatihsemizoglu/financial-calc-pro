@@ -1,13 +1,15 @@
 import { useRoute, Link } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
-import { Calculator } from 'lucide-react';
+import { useMemo } from 'react';
+import { Calculator, TrendingUp, ArrowRight, LayoutGrid } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { CalculatorSEO, Breadcrumb } from '@/components/EnhancedSEO';
 import { CategoryHero, CategoryCalculatorList } from '@/components/Category';
+import { useCategories } from '@/lib/apiQueries';
 import type { Category, Calculation } from '@shared/schema';
 
-// Icon mapping for categories
 const categoryIcons: Record<string, any> = {
   kredi: Calculator,
   yatirim: Calculator,
@@ -16,7 +18,6 @@ const categoryIcons: Record<string, any> = {
   genel: Calculator,
 };
 
-// Color mapping for categories
 const categoryColors: Record<string, string> = {
   kredi: 'from-blue-500 to-cyan-500',
   yatirim: 'from-green-500 to-emerald-500',
@@ -40,9 +41,20 @@ export default function CategoryPage() {
     enabled: !!slug,
   });
 
-  // Get category icon and color
+  const { data: allCategories } = useCategories();
+
   const categoryIcon = categoryIcons[slug || ''] || Calculator;
   const categoryColor = categoryColors[slug || ''] || 'from-indigo-500 to-blue-500';
+
+  const popularCalcs = useMemo(() => {
+    if (!calculations) return [];
+    return [...calculations].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0)).slice(0, 5);
+  }, [calculations]);
+
+  const otherCategories = useMemo(() => {
+    if (!allCategories) return [];
+    return allCategories.filter((c) => c.slug !== slug).slice(0, 5);
+  }, [allCategories, slug]);
 
   if (categoryLoading) {
     return (
@@ -103,7 +115,6 @@ export default function CategoryPage() {
           className="container mx-auto px-4 pt-6"
         />
 
-        {/* Hero Section */}
         <CategoryHero
           name={category.name}
           description={category.description}
@@ -111,35 +122,126 @@ export default function CategoryPage() {
           slug={slug || ''}
         />
 
-        {/* Calculations Grid */}
         <section className="py-12 pb-24">
           <div className="container mx-auto px-4">
-            <div className="flex items-center gap-3 mb-8">
-              <div className={`p-3 bg-gradient-to-r ${categoryColor} rounded-xl shadow-lg`}>
-                <Calculator className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900">
-                  {category.name} Hesaplama Araçları
-                </h2>
-                <p className="text-sm text-slate-500 mt-0.5">
-                  İhtiyacınıza uygun hesaplama aracını seçerek hemen başlayın
-                </p>
-              </div>
-              <Badge
-                className={`ml-auto bg-gradient-to-r ${categoryColor} text-white border-0 shadow-sm`}
-              >
-                {calculations?.length || 0} Araç
-              </Badge>
-            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+              {/* Main Content */}
+              <div className="lg:col-span-3">
+                <div className="flex items-center gap-3 mb-8">
+                  <div className={`p-3 bg-gradient-to-r ${categoryColor} rounded-xl shadow-lg`}>
+                    <Calculator className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-slate-900">
+                      {category.name} Hesaplama Araçları
+                    </h2>
+                    <p className="text-sm text-slate-500 mt-0.5">
+                      İhtiyacınıza uygun hesaplama aracını seçerek hemen başlayın
+                    </p>
+                  </div>
+                  <Badge
+                    className={`ml-auto bg-gradient-to-r ${categoryColor} text-white border-0 shadow-sm`}
+                  >
+                    {calculations?.length || 0} Araç
+                  </Badge>
+                </div>
 
-            <CategoryCalculatorList
-              calculations={calculations}
-              isLoading={calculationsLoading}
-              categoryName={category.name}
-              color={categoryColor}
-              icon={categoryIcon}
-            />
+                <CategoryCalculatorList
+                  calculations={calculations}
+                  isLoading={calculationsLoading}
+                  categoryName={category.name}
+                  color={categoryColor}
+                  icon={categoryIcon}
+                />
+              </div>
+
+              {/* Sidebar */}
+              <div className="lg:col-span-1 space-y-6">
+                {/* Popular Calculations */}
+                <Card className="bg-white/90 backdrop-blur-xl border-slate-200 shadow-lg overflow-hidden">
+                  <div className="bg-gradient-to-r from-amber-500 to-orange-500 p-4">
+                    <h3 className="text-white font-bold flex items-center gap-2">
+                      <TrendingUp className="h-5 w-5" />
+                      Popüler Hesaplamalar
+                    </h3>
+                  </div>
+                  <CardContent className="p-4 space-y-2">
+                    {popularCalcs.length > 0 ? (
+                      popularCalcs.map((calc, index) => (
+                        <Link key={calc.id} href={`/hesaplama/${calc.slug}`}>
+                          <div className="group flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                            <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow text-white font-bold">
+                              {index + 1}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h4 className="text-sm font-medium text-slate-900 line-clamp-2 leading-snug group-hover:text-violet-600 transition-colors">
+                                {calc.title}
+                              </h4>
+                            </div>
+                          </div>
+                        </Link>
+                      ))
+                    ) : (
+                      <p className="text-sm text-slate-500 text-center py-4">Henüz hesaplama yok</p>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Other Categories */}
+                <Card className="bg-white/90 backdrop-blur-xl border-slate-200 shadow-lg overflow-hidden">
+                  <div className="bg-gradient-to-r from-emerald-500 to-teal-500 p-4">
+                    <h3 className="text-white font-bold flex items-center gap-2">
+                      <LayoutGrid className="h-5 w-5" />
+                      Kategoriler
+                    </h3>
+                  </div>
+                  <CardContent className="p-4 space-y-2">
+                    {otherCategories.length > 0 ? (
+                      otherCategories.map((cat) => {
+                        const catColor = categoryColors[cat.slug] || 'from-indigo-500 to-blue-500';
+                        return (
+                          <Link key={cat.id} href={`/kategori/${cat.slug}`}>
+                            <div className="group flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
+                              <div
+                                className={`flex-shrink-0 w-10 h-10 rounded-lg bg-gradient-to-br ${catColor} flex items-center justify-center shadow`}
+                              >
+                                <Calculator className="h-5 w-5 text-white" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <h4 className="text-sm font-medium text-slate-900 leading-snug group-hover:text-violet-600 transition-colors">
+                                  {cat.name}
+                                </h4>
+                              </div>
+                            </div>
+                          </Link>
+                        );
+                      })
+                    ) : (
+                      <p className="text-sm text-slate-500 text-center py-4">Kategori bulunamadı</p>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* CTA */}
+                <Card className="bg-gradient-to-br from-violet-600 to-purple-600 border-0 shadow-xl text-white overflow-hidden">
+                  <CardContent className="p-5 relative">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
+                    <div className="relative">
+                      <h3 className="font-bold text-lg mb-2">Tüm Hesaplamalar</h3>
+                      <p className="text-sm text-white/80 mb-4">
+                        Diğer kategorilerdeki hesaplama araçlarını keşfedin.
+                      </p>
+                      <Link href="/hesaplamalar">
+                        <span className="inline-flex items-center justify-center w-full px-4 py-2.5 bg-white text-violet-600 rounded-xl font-medium text-sm hover:bg-violet-50 transition-colors cursor-pointer shadow-lg">
+                          Tümünü Gör
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </span>
+                      </Link>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
           </div>
         </section>
       </div>

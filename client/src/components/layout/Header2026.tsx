@@ -29,7 +29,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DarkModeToggle } from '@/components/DarkModeToggle';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { useEnhancedSearch } from '@/hooks/useEnhancedSearch';
@@ -628,9 +627,6 @@ export function Header2026({ settings, categories }: HeaderProps) {
 
               {/* Actions */}
               <div className="flex items-center gap-2">
-                {/* Language Switcher */}
-                <LanguageSwitcher />
-
                 {/* Dark Mode Toggle */}
                 <DarkModeToggle />
 

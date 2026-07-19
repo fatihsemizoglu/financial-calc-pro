@@ -20,7 +20,9 @@ export async function serveStatic(app: Express) {
   const htmlTemplatePath = path.resolve(distPath, 'index.html');
   const htmlTemplate = fs.readFileSync(htmlTemplatePath, 'utf-8');
 
-  // Serve index.html with CSP nonce injection for production security
+  // Serve index.html with production security headers.
+  // Custom HTML calculators are rendered through srcDoc iframes and rely on inline scripts.
+  // Keeping the app script self-hosted while allowing inline scripts avoids blocking those calculators.
   app.use('*', (req: Request, res: Response) => {
     const nonce = crypto.randomBytes(16).toString('base64');
 
@@ -34,9 +36,10 @@ export async function serveStatic(app: Express) {
       'Content-Security-Policy',
       [
         "default-src 'self'",
-        `script-src 'self' 'nonce-${nonce}' www.google.com www.gstatic.com`,
+        "script-src 'self' 'unsafe-inline' www.google.com www.gstatic.com https://cdn.jsdelivr.net",
         "connect-src 'self' https://www.gstatic.com/ https://*.supabase.co",
         "frame-src 'self'",
+        "frame-ancestors 'self'",
         "img-src 'self' data: https:",
         "font-src 'self' data: https:",
         "style-src 'self' 'unsafe-inline'",

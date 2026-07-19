@@ -19,9 +19,6 @@ import { AdminLayout } from '@/components/AdminLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PwaInstallBanner } from '@/components/PwaInstallBanner';
 
-// Initialize i18n (side-effect import)
-import '@/lib/i18n';
-
 // Lazy loaded pages
 const Home = React.lazy(() => import('@/pages/Home'));
 const CategoryPage = React.lazy(() => import('@/pages/CategoryPage'));

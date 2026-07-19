@@ -345,6 +345,16 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       document.addEventListener('input', function() { debouncedSend(150); });
       document.addEventListener('click', function() { scheduleSend(0); scheduleSend(80); scheduleSend(200); scheduleSend(500); });
       document.addEventListener('change', function() { debouncedSend(100); });
+
+      // Forward resize messages from nested iframes to the top-level React app
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'resize' && typeof event.data.height === 'number') {
+          var h = Math.ceil(event.data.height);
+          if (h > 30 && h < 60000) {
+            parent.postMessage({ type: 'resize', height: h }, '*');
+          }
+        }
+      });
     })();
   </script>`;
 

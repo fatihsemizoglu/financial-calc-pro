@@ -368,6 +368,95 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       max-width: 100% !important;
       overflow: hidden !important;
     }
+    img,
+    video,
+    canvas,
+    svg {
+      max-width: 100% !important;
+      height: auto !important;
+    }
+    table {
+      max-width: 100% !important;
+    }
+    input,
+    select,
+    textarea,
+    button {
+      max-width: 100% !important;
+    }
+    @media (max-width: 640px) {
+      html,
+      body {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      body {
+        padding-left: min(12px, 3vw) !important;
+        padding-right: min(12px, 3vw) !important;
+      }
+      .container,
+      .wrapper,
+      .wrap,
+      .page,
+      .card,
+      .content,
+      .calculator,
+      .calc-container,
+      .form-container,
+      .results,
+      .result,
+      .result-card,
+      .info,
+      .info-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
+      .grid,
+      .form-grid,
+      .input-grid,
+      .fields,
+      .summary,
+      .result-grid,
+      .info-grid,
+      .kpi-grid,
+      #kpiGrid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+      }
+      .row,
+      .actions,
+      .button-group,
+      .btn-group,
+      .result-actions {
+        flex-wrap: wrap !important;
+      }
+      input,
+      select,
+      textarea,
+      button {
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 16px !important;
+      }
+      .table-wrap,
+      .table-container,
+      .responsive-table,
+      [class*="table"]:has(table) {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+      }
+      table {
+        width: max-content !important;
+        min-width: 100% !important;
+      }
+      th,
+      td {
+        white-space: nowrap;
+      }
+    }
   </style>`;
 
     if (isCompleteDoc) {
@@ -451,6 +540,7 @@ ${autoResizeScript}
         className="custom-html-calculator w-full border-0 rounded-lg"
         style={{
           height: `${iframeHeight}px`,
+          width: '100%',
           minHeight: '100px',
           backgroundColor: 'white',
           overflow: 'hidden',

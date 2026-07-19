@@ -12,6 +12,69 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
   const [key, setKey] = useState(0);
   const isInitializedRef = useRef(false);
 
+  const applyIframeHeight = useCallback((height: number) => {
+    if (height > 30 && height < 15000) {
+      setIframeHeight(Math.ceil(height));
+    }
+  }, []);
+
+  const getVisibleContentHeight = useCallback((doc: Document): number => {
+    const body = doc.body;
+    const html = doc.documentElement;
+    if (!body || !html) return 0;
+
+    const bodyRect = body.getBoundingClientRect();
+    let maxBottom = 0;
+
+    const elements = Array.from(
+      body.querySelectorAll<HTMLElement>('body > *, main, section, article'),
+    );
+    for (const element of elements) {
+      const style = doc.defaultView?.getComputedStyle(element);
+      if (!style || style.display === 'none' || style.visibility === 'hidden') continue;
+
+      const rect = element.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+
+      const marginBottom = parseFloat(style.marginBottom || '0') || 0;
+      maxBottom = Math.max(maxBottom, rect.bottom - bodyRect.top + marginBottom);
+    }
+
+    return Math.max(maxBottom, body.offsetHeight, html.offsetHeight);
+  }, []);
+
+  const measureIframeHeight = useCallback(
+    (iframe: HTMLIFrameElement): number | null => {
+      const doc = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!doc?.body || !doc.documentElement) return null;
+
+      const nestedIframes = Array.from(doc.querySelectorAll('iframe'));
+
+      for (const nestedIframe of nestedIframes) {
+        try {
+          const nestedDoc = nestedIframe.contentDocument || nestedIframe.contentWindow?.document;
+          if (!nestedDoc?.body || !nestedDoc.documentElement) continue;
+
+          const nestedHeight = Math.max(
+            getVisibleContentHeight(nestedDoc),
+            nestedDoc.body.offsetHeight,
+            nestedDoc.documentElement.offsetHeight,
+          );
+
+          if (nestedHeight > 30 && nestedHeight < 15000) {
+            nestedIframe.style.height = `${Math.ceil(nestedHeight)}px`;
+            nestedIframe.setAttribute('scrolling', 'no');
+          }
+        } catch {
+          // Cross-origin nested iframe, ignore.
+        }
+      }
+
+      return getVisibleContentHeight(doc);
+    },
+    [getVisibleContentHeight],
+  );
+
   useEffect(() => {
     setKey((prev) => prev + 1);
     setIframeHeight(600);
@@ -80,18 +143,9 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
 
     const updateHeight = () => {
       try {
-        if (iframe.contentDocument?.body) {
-          const body = iframe.contentDocument.body;
-          const html = iframe.contentDocument.documentElement;
-          const height = Math.max(
-            body.scrollHeight,
-            body.offsetHeight,
-            html.scrollHeight,
-            html.offsetHeight,
-          );
-          if (height > 30 && height < 15000) {
-            setIframeHeight(height);
-          }
+        const height = measureIframeHeight(iframe);
+        if (height !== null) {
+          applyIframeHeight(height);
         }
       } catch {
         // Cross-origin access denied, ignore
@@ -120,6 +174,11 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
           });
           resizeObserver.observe(iframe.contentDocument.body);
 
+          const nestedIframes = Array.from(iframe.contentDocument.querySelectorAll('iframe'));
+          nestedIframes.forEach((nestedIframe) => {
+            nestedIframe.addEventListener('load', updateHeight);
+          });
+
           updateHeight();
         } else {
           animationFrameId = requestAnimationFrame(checkAndObserve);
@@ -136,7 +195,7 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       resizeObserver?.disconnect();
       cancelAnimationFrame(animationFrameId);
     };
-  }, [key]);
+  }, [key, measureIframeHeight, applyIframeHeight]);
 
   // Prepare full HTML content
   const fullHtml = useMemo(() => {
@@ -186,23 +245,76 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
           }
         }
       }
+      function expandNestedIframes() {
+        var frames = Array.prototype.slice.call(document.querySelectorAll('iframe'));
+        frames.forEach(function(frame) {
+          frame.style.width = '100%';
+          frame.style.border = '0';
+          frame.style.overflow = 'hidden';
+          frame.setAttribute('scrolling', 'no');
+
+          function resizeFrame() {
+            try {
+              var doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+              if (!doc || !doc.body || !doc.documentElement) return;
+              doc.documentElement.style.overflow = 'visible';
+              doc.body.style.overflow = 'visible';
+              doc.body.style.height = 'auto';
+              var bodyRect = doc.body.getBoundingClientRect();
+              var maxBottom = 0;
+              var nodes = Array.prototype.slice.call(doc.body.querySelectorAll('body > *, main, section, article'));
+              nodes.forEach(function(node) {
+                var style = doc.defaultView && doc.defaultView.getComputedStyle(node);
+                if (!style || style.display === 'none' || style.visibility === 'hidden') return;
+                var rect = node.getBoundingClientRect();
+                if (rect.width === 0 && rect.height === 0) return;
+                var marginBottom = parseFloat(style.marginBottom || '0') || 0;
+                maxBottom = Math.max(maxBottom, rect.bottom - bodyRect.top + marginBottom);
+              });
+              var height = Math.max(maxBottom, doc.body.offsetHeight, doc.documentElement.offsetHeight);
+              if (height > 30 && height < 15000) {
+                frame.style.height = Math.ceil(height) + 'px';
+              }
+            } catch (e) {}
+          }
+
+          frame.addEventListener('load', function() {
+            resizeFrame();
+            scheduleSend(50);
+            scheduleSend(150);
+            scheduleSend(300);
+          });
+          resizeFrame();
+        });
+      }
+      function getVisibleContentHeight() {
+        var body = document.body;
+        var html = document.documentElement;
+        var bodyRect = body.getBoundingClientRect();
+        var maxBottom = 0;
+        var nodes = Array.prototype.slice.call(body.querySelectorAll('body > *, main, section, article'));
+        nodes.forEach(function(node) {
+          var style = window.getComputedStyle(node);
+          if (!style || style.display === 'none' || style.visibility === 'hidden') return;
+          var rect = node.getBoundingClientRect();
+          if (rect.width === 0 && rect.height === 0) return;
+          var marginBottom = parseFloat(style.marginBottom || '0') || 0;
+          maxBottom = Math.max(maxBottom, rect.bottom - bodyRect.top + marginBottom);
+        });
+        return Math.max(maxBottom, body.offsetHeight, html.offsetHeight);
+      }
       if (document.readyState === 'complete' || document.readyState === 'interactive') {
         addRecalcButtons();
         fixLayout();
+        expandNestedIframes();
       } else {
-        document.addEventListener('DOMContentLoaded', function(){addRecalcButtons();fixLayout();});
+        document.addEventListener('DOMContentLoaded', function(){addRecalcButtons();fixLayout();expandNestedIframes();});
       }
       function sendHeight() {
-        const body = document.body;
-        const html = document.documentElement;
-        const height = Math.max(
-          body.scrollHeight,
-          body.offsetHeight,
-          html.scrollHeight,
-          html.offsetHeight
-        );
+        expandNestedIframes();
+        const height = getVisibleContentHeight();
         if (height > 30 && height < 15000) {
-          parent.postMessage({ type: 'resize', height: height }, '*');
+          parent.postMessage({ type: 'resize', height: Math.ceil(height) }, '*');
         }
       }
 
@@ -252,7 +364,7 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
         debounceTimer = setTimeout(sendHeight, delay);
       }
       document.addEventListener('input', function() { debouncedSend(150); });
-      document.addEventListener('click', function() { debouncedSend(200); });
+      document.addEventListener('click', function() { scheduleSend(0); scheduleSend(80); scheduleSend(200); scheduleSend(500); });
       document.addEventListener('change', function() { debouncedSend(100); });
     })();
   </script>`;
@@ -261,9 +373,21 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
     // (table, input, label, button styles are handled by the custom HTML itself)
     const ourStyles = `
   <style>
+    html {
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+    }
     body {
       margin: 0 !important;
       overflow-x: hidden !important;
+      overflow-y: visible !important;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+    iframe {
+      max-width: 100% !important;
+      overflow: hidden !important;
     }
   </style>`;
 
@@ -300,25 +424,15 @@ ${autoResizeScript}
 
     try {
       const iframe = iframeRef.current;
-      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+      const height = measureIframeHeight(iframe);
 
-      if (iframeDoc?.body) {
-        const body = iframeDoc.body;
-        const html = iframeDoc.documentElement;
-        const height = Math.max(
-          body.scrollHeight,
-          body.offsetHeight,
-          html.scrollHeight,
-          html.offsetHeight,
-        );
-        if (height > 30 && height < 15000) {
-          setIframeHeight(height);
-        }
+      if (height !== null) {
+        applyIframeHeight(height);
       }
     } catch (err) {
       console.error('Error accessing iframe:', err);
     }
-  }, []);
+  }, [measureIframeHeight, applyIframeHeight]);
 
   // Otomatik kaydırmayı önle
   const preventAutoScroll = useCallback(() => {
@@ -360,7 +474,9 @@ ${autoResizeScript}
           height: `${iframeHeight}px`,
           minHeight: '100px',
           backgroundColor: 'white',
+          overflow: 'hidden',
         }}
+        scrolling="no"
         title="Hesaplama Aracı"
         tabIndex={-1}
         sandbox="allow-scripts allow-forms allow-popups allow-same-origin"

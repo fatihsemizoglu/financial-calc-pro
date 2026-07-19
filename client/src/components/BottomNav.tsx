@@ -26,7 +26,7 @@ export function BottomNav() {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden" aria-label="Mobil navigasyon">
       <div
-        className="bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] mx-2 mb-2 rounded-2xl"
+        className="bg-white/70 backdrop-blur-2xl border-t border-white/20 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] mx-2 mb-2 rounded-2xl"
         style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.5rem)' }}
       >
         <div className="flex items-center justify-around px-1 py-2 gap-1 sm:gap-2">

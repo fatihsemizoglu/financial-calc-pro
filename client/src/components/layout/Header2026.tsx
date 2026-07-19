@@ -164,10 +164,10 @@ function CategoryMegaMenu({
     >
       {/* Arrow */}
       <div
-        className={`absolute -top-2 ${arrowClasses[align]} w-4 h-4 bg-white rotate-45 border-l border-t border-slate-200`}
+        className={`absolute -top-2 ${arrowClasses[align]} w-4 h-4 bg-white/80 backdrop-blur-2xl rotate-45 border-l border-t border-white/20`}
       />
 
-      <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div className="relative bg-white/80 backdrop-blur-2xl rounded-2xl shadow-2xl shadow-black/5 border border-white/20 overflow-hidden">
         {/* Header with category color */}
         <div className={`bg-gradient-to-r ${gradient} p-4`}>
           <div className="flex items-center gap-3">
@@ -263,10 +263,10 @@ function BlogMegaMenu({ align = 'center' }: { align?: 'left' | 'center' | 'right
     >
       {/* Arrow */}
       <div
-        className={`absolute -top-2 ${arrowClasses[align]} w-4 h-4 bg-white rotate-45 border-l border-t border-slate-200`}
+        className={`absolute -top-2 ${arrowClasses[align]} w-4 h-4 bg-white/80 backdrop-blur-2xl rotate-45 border-l border-t border-white/20`}
       />
 
-      <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div className="relative bg-white/80 backdrop-blur-2xl rounded-2xl shadow-2xl shadow-black/5 border border-white/20 overflow-hidden">
         {/* Header */}
         <div className="bg-gradient-to-r from-violet-500 to-purple-500 p-4">
           <div className="flex items-center gap-3">
@@ -514,7 +514,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
           initial={{ y: -100 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm"
+          className="bg-white/70 backdrop-blur-2xl border-b border-white/20 shadow-lg shadow-black/[0.03]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between h-16 lg:h-20">
@@ -661,7 +661,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="xl:hidden border-t border-slate-200 bg-white"
+                className="xl:hidden border-t border-white/20 bg-white/70 backdrop-blur-2xl"
               >
                 <div className="max-w-7xl mx-auto px-4">
                   <MobileAccordionMenu
@@ -692,7 +692,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -20, scale: 0.95 }}
                 onClick={(e) => e.stopPropagation()}
-                className="max-w-2xl mx-auto mt-20 p-4 bg-white rounded-2xl shadow-2xl"
+                className="max-w-2xl mx-auto mt-20 p-4 bg-white/80 backdrop-blur-2xl rounded-2xl shadow-2xl shadow-black/5 border border-white/20"
               >
                 <div className="relative">
                   <Search

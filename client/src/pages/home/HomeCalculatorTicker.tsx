@@ -12,9 +12,9 @@ export function HomeCalculatorTicker() {
   const tickerItems = latestCalculations.slice(0, 8);
 
   return (
-    <div className="bg-gradient-to-r from-blue-600 via-violet-600 to-purple-600 overflow-hidden">
+    <div className="bg-white/70 backdrop-blur-2xl border-y border-white/20 shadow-sm overflow-hidden">
       <div className="flex items-center">
-        <div className="shrink-0 bg-white/20 px-4 py-3 flex items-center gap-2 z-10">
+        <div className="shrink-0 bg-gradient-to-r from-blue-500 to-cyan-500 px-4 py-3 flex items-center gap-2 z-10 shadow-sm">
           <Calculator className="h-4 w-4 text-white" />
           <span className="text-white font-bold text-sm whitespace-nowrap">Yeni Hesaplamalar</span>
         </div>
@@ -25,10 +25,10 @@ export function HomeCalculatorTicker() {
               <Link
                 key={`${calc.id}-${index}`}
                 href={`/hesaplama/${calc.slug}`}
-                className="flex items-center gap-2 px-6 py-3 text-white/90 hover:text-white whitespace-nowrap transition-colors shrink-0"
+                className="flex items-center gap-2 px-6 py-3 text-slate-600 hover:text-blue-600 whitespace-nowrap transition-colors shrink-0"
               >
                 <span className="text-sm font-medium">{calc.title}</span>
-                <ArrowRight className="h-3 w-3 opacity-60" />
+                <ArrowRight className="h-3 w-3 text-slate-300" />
               </Link>
             ))}
           </div>

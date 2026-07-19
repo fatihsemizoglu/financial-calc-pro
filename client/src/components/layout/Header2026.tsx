@@ -476,7 +476,6 @@ export function Header2026({ settings, categories }: HeaderProps) {
       isMegaMenu: true,
       menuAlign: 'right' as 'left' | 'center' | 'right',
     },
-    { href: '/tcmb-evds', label: 'EVDS Verileri', icon: TrendingUp },
     { href: '/iletisim', label: 'İletişim', icon: Mail },
   ];
 

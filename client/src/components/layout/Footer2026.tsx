@@ -42,7 +42,6 @@ const COMPANY_LINKS = [
   { href: '/hakkimizda', label: 'Hakkımızda' },
   { href: '/hesaplamalar', label: 'Hesaplamalar' },
   { href: '/vergi-takvimi', label: 'Vergi Takvimi' },
-  { href: '/tcmb-evds', label: 'EVDS Verileri' },
   { href: '/isveren-maliyeti', label: 'İşveren Maliyeti' },
   { href: '/blog', label: 'Blog' },
   { href: '/iletisim', label: 'İletişim' },

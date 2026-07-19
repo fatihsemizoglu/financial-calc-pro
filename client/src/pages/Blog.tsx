@@ -8,10 +8,12 @@ import { Link } from 'wouter';
 import { useBlogPosts, useCategories } from '@/lib/apiQueries';
 import { BlogGrid } from './blog/index';
 import { AdvancedSearch } from '@/components/Search';
+import { NewsletterDialog } from '@/components/NewsletterDialog';
 
 export default function Blog() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [newsletterOpen, setNewsletterOpen] = useState(false);
 
   const { data: blogs, isLoading } = useBlogPosts();
   const { data: categories } = useCategories();
@@ -285,15 +287,21 @@ export default function Blog() {
                     <p className="text-sm text-white/80 mb-4">
                       Yeni yazılardan anında haberdar ol.
                     </p>
-                    <Link href="/#haber-bulteni">
-                      <span className="inline-flex items-center justify-center w-full px-4 py-2.5 bg-white text-violet-600 rounded-xl font-medium text-sm hover:bg-violet-50 transition-colors cursor-pointer shadow-lg">
-                        Abone Ol
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </span>
-                    </Link>
+                    <button
+                      onClick={() => setNewsletterOpen(true)}
+                      className="inline-flex items-center justify-center w-full px-4 py-2.5 bg-white text-violet-600 rounded-xl font-medium text-sm hover:bg-violet-50 transition-colors cursor-pointer shadow-lg"
+                    >
+                      Abone Ol
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </button>
                   </div>
                 </CardContent>
               </Card>
+              <NewsletterDialog
+                open={newsletterOpen}
+                onOpenChange={setNewsletterOpen}
+                source="blog"
+              />
             </div>
           </div>
         </div>

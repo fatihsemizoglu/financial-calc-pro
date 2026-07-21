@@ -58,20 +58,19 @@ export function CalcDetailHeader({
             </Badge>
           )}
         </div>
-        <div className="flex items-center justify-center sm:justify-start gap-5 text-sm">
+        <div className="flex items-center justify-center gap-6 text-sm">
           {createdDate && (
-            <div className="flex items-center gap-1.5 text-slate-500">
-              <Calendar className="h-4 w-4 text-slate-400" />
-              <span>
+            <div className="flex items-center gap-2 text-slate-500 bg-white/70 px-3 py-1.5 rounded-full shadow-sm border border-slate-200/50">
+              <Calendar className="h-3.5 w-3.5 text-slate-400" />
+              <span className="text-xs">
                 Eklenme: <strong className="text-slate-700 font-semibold">{createdDate}</strong>
               </span>
             </div>
           )}
           {updatedDate && (
-            <div className="flex items-center gap-1.5">
-              <div className="w-px h-4 bg-slate-300" />
-              <Clock className="h-4 w-4 text-slate-400" />
-              <span className="text-slate-500">
+            <div className="flex items-center gap-2 text-slate-500 bg-white/70 px-3 py-1.5 rounded-full shadow-sm border border-slate-200/50">
+              <Clock className="h-3.5 w-3.5 text-slate-400" />
+              <span className="text-xs">
                 Güncellenme: <strong className="text-slate-700 font-semibold">{updatedDate}</strong>
               </span>
             </div>

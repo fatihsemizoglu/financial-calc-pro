@@ -127,7 +127,7 @@ export function HomeHero() {
     .slice(0, 3);
 
   return (
-    <section className="relative min-h-[calc(100vh-5rem)] flex overflow-hidden bg-gradient-to-b from-[#0d2236] via-[#132a3e] to-[#1a3d5c]">
+    <section className="relative min-h-[calc(100vh-5rem)] flex overflow-visible bg-gradient-to-b from-[#0d2236] via-[#132a3e] to-[#1a3d5c]">
       {/* 3D constellation canvas */}
       <ConstellationCanvas className="absolute inset-0 z-0 opacity-70" />
 

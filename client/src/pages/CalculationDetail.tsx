@@ -17,9 +17,8 @@ import {
   Send,
   CheckCircle2,
   X,
-  Terminal,
 } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
@@ -785,18 +784,7 @@ export default function CalculationDetail() {
               {calculation.calculationType === 'python' && (
                 <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
                   <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500" />
-                  <CardHeader className="pb-4 p-4 sm:p-6">
-                    <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-                      <Terminal className="h-5 w-5 text-emerald-600 flex-shrink-0" />
-                      <span>{calculation.title}</span>
-                    </CardTitle>
-                    {calculation.description && (
-                      <CardDescription className="text-xs sm:text-sm">
-                        {calculation.description}
-                      </CardDescription>
-                    )}
-                  </CardHeader>
-                  <CardContent className="p-3 sm:p-6 pt-0">
+                  <CardContent className="p-3 sm:p-6">
                     <PythonCalculator calculation={calculation as any} />
                   </CardContent>
                 </Card>

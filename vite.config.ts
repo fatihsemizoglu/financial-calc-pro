@@ -151,6 +151,14 @@ export default defineConfig({
     target: 'esnext',
     minify: 'esbuild',
     cssMinify: true,
+    // Strip noisy console calls from production bundles.
+    // Keep console.warn / console.error for runtime diagnostics.
+    esbuildOptions:
+      process.env.NODE_ENV === 'production'
+        ? {
+            pure: ['console.log', 'console.debug', 'console.info'],
+          }
+        : undefined,
     sourcemap: process.env.NODE_ENV === 'development',
     rollupOptions: {
       plugins: [

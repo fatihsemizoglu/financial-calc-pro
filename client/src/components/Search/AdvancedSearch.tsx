@@ -14,6 +14,7 @@ import { useVoiceSearch } from '@/hooks/useVoiceSearch';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Calculation, BlogPost } from '@shared/schema';
 import { Link, useLocation } from 'wouter';
@@ -65,6 +66,8 @@ export function AdvancedSearch({
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
   const [, setLocation] = useLocation();
 
   // Fetch calculations and blogs
@@ -305,6 +308,31 @@ export function AdvancedSearch({
   // Show dropdown condition
   const showDropdown = isDropdownOpen && (query.length > 0 || searchHistory.length > 0);
 
+  // Calculate dropdown position when open (for portal)
+  const updateDropdownPosition = useCallback(() => {
+    if (!searchContainerRef.current) return;
+    const rect = searchContainerRef.current.getBoundingClientRect();
+    setDropdownStyle({
+      position: 'fixed',
+      top: rect.bottom + 8,
+      left: rect.left,
+      width: rect.width,
+      zIndex: 9999,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (showDropdown) {
+      updateDropdownPosition();
+      window.addEventListener('scroll', updateDropdownPosition, true);
+      window.addEventListener('resize', updateDropdownPosition);
+    }
+    return () => {
+      window.removeEventListener('scroll', updateDropdownPosition, true);
+      window.removeEventListener('resize', updateDropdownPosition);
+    };
+  }, [showDropdown, updateDropdownPosition]);
+
   // Animation variants
   const dropdownVariants = {
     hidden: { opacity: 0, y: -10, scale: 0.95 },
@@ -337,6 +365,7 @@ export function AdvancedSearch({
     <div className={`relative w-full max-w-3xl mx-auto ${className}`} ref={dropdownRef}>
       {/* Search Input Container */}
       <motion.div
+        ref={searchContainerRef}
         className="relative"
         animate={query ? { scale: 1.02 } : { scale: 1 }}
         transition={{ duration: 0.2 }}
@@ -455,236 +484,260 @@ export function AdvancedSearch({
         </motion.div>
       )}
 
-      {/* Dropdown Results */}
-      <AnimatePresence>
-        {showDropdown && (
-          <motion.div
-            variants={dropdownVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-[9999] max-h-[350px] overflow-y-auto"
-          >
-            {/* Loading State */}
-            {isLoading && (
-              <div className="p-8 text-center">
-                <Loader2 className="h-8 w-8 mx-auto mb-3 text-violet-500 animate-spin" />
-                <p className="text-slate-500">Yükleniyor...</p>
-              </div>
-            )}
+      {/* Dropdown Results - Portal to escape stacking contexts */}
+      {createPortal(
+        <AnimatePresence>
+          {showDropdown && (
+            <>
+              {/* Backdrop overlay */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black/30 z-[9998]"
+                onClick={() => setIsDropdownOpen(false)}
+              />
 
-            {/* Search Results */}
-            {!isLoading && query.length > 0 && searchResults.length > 0 && (
-              <div className="p-3">
-                {/* Calculations section */}
-                {calculationResults.length > 0 && (
-                  <div className="mb-2">
-                    <div className="flex items-center gap-2 mb-1.5 px-2">
-                      <Calculator className="h-4 w-4 text-blue-500" />
-                      <span className="text-xs font-semibold text-blue-600">
-                        Hesaplamalar ({calculationResults.length})
-                      </span>
-                    </div>
-                    <div className="space-y-1">
-                      {calculationResults.map((result, idx) => {
-                        const globalIdx = searchResults.indexOf(result);
-                        return (
-                          <motion.button
-                            key={`${result.type}-${result.id}`}
-                            custom={idx}
-                            variants={resultItemVariants}
-                            initial="hidden"
-                            animate="visible"
-                            className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${
-                              focusedIndex === globalIdx
-                                ? 'bg-blue-100 shadow-sm'
-                                : 'hover:bg-blue-50'
-                            }`}
-                            onClick={() => handleResultSelect(result)}
-                            onMouseEnter={() => setFocusedIndex(globalIdx)}
-                          >
-                            <div
-                              className={`p-2 rounded-lg ${
-                                focusedIndex === globalIdx
-                                  ? 'bg-blue-500 text-white'
-                                  : 'bg-blue-100 text-blue-600'
-                              }`}
-                            >
-                              <Calculator className="h-4 w-4" />
-                            </div>
-                            <div className="flex-1 text-left min-w-0">
-                              <p
-                                className={`font-medium text-sm truncate ${
-                                  focusedIndex === globalIdx ? 'text-blue-700' : 'text-slate-700'
+              {/* Dropdown */}
+              <motion.div
+                variants={dropdownVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                style={dropdownStyle}
+                className="bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[350px] overflow-y-auto"
+              >
+                {/* Loading State */}
+                {isLoading && (
+                  <div className="p-8 text-center">
+                    <Loader2 className="h-8 w-8 mx-auto mb-3 text-violet-500 animate-spin" />
+                    <p className="text-slate-500">Yükleniyor...</p>
+                  </div>
+                )}
+
+                {/* Search Results */}
+                {!isLoading && query.length > 0 && searchResults.length > 0 && (
+                  <div className="p-3">
+                    {/* Calculations section */}
+                    {calculationResults.length > 0 && (
+                      <div className="mb-2">
+                        <div className="flex items-center gap-2 mb-1.5 px-2">
+                          <Calculator className="h-4 w-4 text-blue-500" />
+                          <span className="text-xs font-semibold text-blue-600">
+                            Hesaplamalar ({calculationResults.length})
+                          </span>
+                        </div>
+                        <div className="space-y-1">
+                          {calculationResults.map((result, idx) => {
+                            const globalIdx = searchResults.indexOf(result);
+                            return (
+                              <motion.button
+                                key={`${result.type}-${result.id}`}
+                                custom={idx}
+                                variants={resultItemVariants}
+                                initial="hidden"
+                                animate="visible"
+                                className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${
+                                  focusedIndex === globalIdx
+                                    ? 'bg-blue-100 shadow-sm'
+                                    : 'hover:bg-blue-50'
                                 }`}
+                                onClick={() => handleResultSelect(result)}
+                                onMouseEnter={() => setFocusedIndex(globalIdx)}
                               >
-                                {result.title}
-                              </p>
-                              <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-xs text-slate-500">{result.category}</span>
-                                <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-600">
-                                  Hesaplama
-                                </span>
-                              </div>
-                            </div>
-                            {focusedIndex === globalIdx && (
-                              <motion.div
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
+                                <div
+                                  className={`p-2 rounded-lg ${
+                                    focusedIndex === globalIdx
+                                      ? 'bg-blue-500 text-white'
+                                      : 'bg-blue-100 text-blue-600'
+                                  }`}
+                                >
+                                  <Calculator className="h-4 w-4" />
+                                </div>
+                                <div className="flex-1 text-left min-w-0">
+                                  <p
+                                    className={`font-medium text-sm truncate ${
+                                      focusedIndex === globalIdx
+                                        ? 'text-blue-700'
+                                        : 'text-slate-700'
+                                    }`}
+                                  >
+                                    {result.title}
+                                  </p>
+                                  <div className="flex items-center gap-2 mt-0.5">
+                                    <span className="text-xs text-slate-500">
+                                      {result.category}
+                                    </span>
+                                    <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-600">
+                                      Hesaplama
+                                    </span>
+                                  </div>
+                                </div>
+                                {focusedIndex === globalIdx && (
+                                  <motion.div
+                                    initial={{ opacity: 0, x: -10 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                  >
+                                    <ArrowRight className="h-4 w-4 text-blue-500" />
+                                  </motion.div>
+                                )}
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Blog section */}
+                    {blogResults.length > 0 && (
+                      <div>
+                        <div className="flex items-center gap-2 mb-1.5 px-2">
+                          <FileText className="h-4 w-4 text-cyan-500" />
+                          <span className="text-xs font-semibold text-cyan-600">
+                            Blog ({blogResults.length})
+                          </span>
+                        </div>
+                        <div className="space-y-1">
+                          {blogResults.map((result, idx) => {
+                            const globalIdx = searchResults.indexOf(result);
+                            return (
+                              <motion.button
+                                key={`${result.type}-${result.id}`}
+                                custom={idx}
+                                variants={resultItemVariants}
+                                initial="hidden"
+                                animate="visible"
+                                className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${
+                                  focusedIndex === globalIdx
+                                    ? 'bg-cyan-100 shadow-sm'
+                                    : 'hover:bg-cyan-50'
+                                }`}
+                                onClick={() => handleResultSelect(result)}
+                                onMouseEnter={() => setFocusedIndex(globalIdx)}
                               >
-                                <ArrowRight className="h-4 w-4 text-blue-500" />
-                              </motion.div>
-                            )}
-                          </motion.button>
-                        );
-                      })}
+                                <div
+                                  className={`p-2 rounded-lg ${
+                                    focusedIndex === globalIdx
+                                      ? 'bg-cyan-500 text-white'
+                                      : 'bg-cyan-100 text-cyan-600'
+                                  }`}
+                                >
+                                  <FileText className="h-4 w-4" />
+                                </div>
+                                <div className="flex-1 text-left min-w-0">
+                                  <p
+                                    className={`font-medium text-sm truncate ${
+                                      focusedIndex === globalIdx
+                                        ? 'text-cyan-700'
+                                        : 'text-slate-700'
+                                    }`}
+                                  >
+                                    {result.title}
+                                  </p>
+                                  <div className="flex items-center gap-2 mt-0.5">
+                                    <span className="text-xs text-slate-500">
+                                      {result.category}
+                                    </span>
+                                    <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-600">
+                                      Blog
+                                    </span>
+                                  </div>
+                                </div>
+                                {focusedIndex === globalIdx && (
+                                  <motion.div
+                                    initial={{ opacity: 0, x: -10 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                  >
+                                    <ArrowRight className="h-4 w-4 text-cyan-500" />
+                                  </motion.div>
+                                )}
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* No Results */}
+                {!isLoading && query.length > 0 && searchResults.length === 0 && (
+                  <div className="p-8 text-center">
+                    <div className="w-16 h-16 mx-auto mb-3 bg-slate-100 rounded-full flex items-center justify-center">
+                      <Search className="h-8 w-8 text-slate-400" />
+                    </div>
+                    <p className="font-medium text-slate-700">Sonuç bulunamadı</p>
+                    <p className="text-sm mt-1 text-slate-500">Farklı anahtar kelimeler deneyin</p>
+                  </div>
+                )}
+
+                {/* Search History */}
+                {!isLoading && !query && searchHistory.length > 0 && (
+                  <div className="p-3 border-b border-slate-100">
+                    <div className="flex items-center justify-between mb-2 px-2">
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-slate-400" />
+                        <span className="text-xs font-semibold text-slate-500">Son Aramalar</span>
+                      </div>
+                      <button
+                        onClick={clearHistory}
+                        className="text-xs text-slate-400 hover:text-red-500 transition-colors"
+                      >
+                        Temizle
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {searchHistory.map((item, idx) => (
+                        <motion.button
+                          key={item}
+                          className={`px-3 py-1.5 text-sm rounded-full border transition-all ${
+                            focusedIndex === searchResults.length + idx
+                              ? 'bg-blue-100 border-blue-300 text-blue-700'
+                              : 'bg-slate-50 border-slate-200 hover:bg-blue-50 hover:border-blue-200'
+                          }`}
+                          onClick={() => handleHistoryClick(item)}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                        >
+                          {item}
+                        </motion.button>
+                      ))}
                     </div>
                   </div>
                 )}
 
-                {/* Blog section */}
-                {blogResults.length > 0 && (
-                  <div>
-                    <div className="flex items-center gap-2 mb-1.5 px-2">
-                      <FileText className="h-4 w-4 text-cyan-500" />
-                      <span className="text-xs font-semibold text-cyan-600">
-                        Blog ({blogResults.length})
-                      </span>
-                    </div>
-                    <div className="space-y-1">
-                      {blogResults.map((result, idx) => {
-                        const globalIdx = searchResults.indexOf(result);
-                        return (
-                          <motion.button
-                            key={`${result.type}-${result.id}`}
-                            custom={idx}
-                            variants={resultItemVariants}
-                            initial="hidden"
-                            animate="visible"
-                            className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all ${
-                              focusedIndex === globalIdx
-                                ? 'bg-cyan-100 shadow-sm'
-                                : 'hover:bg-cyan-50'
-                            }`}
-                            onClick={() => handleResultSelect(result)}
-                            onMouseEnter={() => setFocusedIndex(globalIdx)}
-                          >
-                            <div
-                              className={`p-2 rounded-lg ${
-                                focusedIndex === globalIdx
-                                  ? 'bg-cyan-500 text-white'
-                                  : 'bg-cyan-100 text-cyan-600'
-                              }`}
-                            >
-                              <FileText className="h-4 w-4" />
-                            </div>
-                            <div className="flex-1 text-left min-w-0">
-                              <p
-                                className={`font-medium text-sm truncate ${
-                                  focusedIndex === globalIdx ? 'text-cyan-700' : 'text-slate-700'
-                                }`}
-                              >
-                                {result.title}
-                              </p>
-                              <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-xs text-slate-500">{result.category}</span>
-                                <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-600">
-                                  Blog
-                                </span>
-                              </div>
-                            </div>
-                            {focusedIndex === globalIdx && (
-                              <motion.div
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                              >
-                                <ArrowRight className="h-4 w-4 text-cyan-500" />
-                              </motion.div>
-                            )}
-                          </motion.button>
-                        );
-                      })}
-                    </div>
+                {/* Keyboard Shortcuts Hint */}
+                <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 text-xs text-slate-400 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="flex items-center gap-1">
+                      <kbd className="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-sans">
+                        ↑
+                      </kbd>
+                      <kbd className="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-sans">
+                        ↓
+                      </kbd>
+                      <span>Gezin</span>
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <kbd className="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-sans">
+                        ↵
+                      </kbd>
+                      <span>Seç</span>
+                    </span>
                   </div>
-                )}
-              </div>
-            )}
-
-            {/* No Results */}
-            {!isLoading && query.length > 0 && searchResults.length === 0 && (
-              <div className="p-8 text-center">
-                <div className="w-16 h-16 mx-auto mb-3 bg-slate-100 rounded-full flex items-center justify-center">
-                  <Search className="h-8 w-8 text-slate-400" />
+                  <span className="flex items-center gap-1">
+                    <kbd className="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-sans">
+                      Esc
+                    </kbd>
+                    <span>Kapat</span>
+                  </span>
                 </div>
-                <p className="font-medium text-slate-700">Sonuç bulunamadı</p>
-                <p className="text-sm mt-1 text-slate-500">Farklı anahtar kelimeler deneyin</p>
-              </div>
-            )}
-
-            {/* Search History */}
-            {!isLoading && !query && searchHistory.length > 0 && (
-              <div className="p-3 border-b border-slate-100">
-                <div className="flex items-center justify-between mb-2 px-2">
-                  <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-slate-400" />
-                    <span className="text-xs font-semibold text-slate-500">Son Aramalar</span>
-                  </div>
-                  <button
-                    onClick={clearHistory}
-                    className="text-xs text-slate-400 hover:text-red-500 transition-colors"
-                  >
-                    Temizle
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {searchHistory.map((item, idx) => (
-                    <motion.button
-                      key={item}
-                      className={`px-3 py-1.5 text-sm rounded-full border transition-all ${
-                        focusedIndex === searchResults.length + idx
-                          ? 'bg-blue-100 border-blue-300 text-blue-700'
-                          : 'bg-slate-50 border-slate-200 hover:bg-blue-50 hover:border-blue-200'
-                      }`}
-                      onClick={() => handleHistoryClick(item)}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      {item}
-                    </motion.button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Keyboard Shortcuts Hint */}
-            <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 text-xs text-slate-400 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-sans">
-                    ↑
-                  </kbd>
-                  <kbd className="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-sans">
-                    ↓
-                  </kbd>
-                  <span>Gezin</span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-sans">
-                    ↵
-                  </kbd>
-                  <span>Seç</span>
-                </span>
-              </div>
-              <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-sans">
-                  Esc
-                </kbd>
-                <span>Kapat</span>
-              </span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   );
 }

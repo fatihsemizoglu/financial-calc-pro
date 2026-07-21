@@ -17,6 +17,7 @@ import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { Calculation, BlogPost } from '@shared/schema';
 import { Link, useLocation } from 'wouter';
+import { fuzzySearch } from '@/lib/search/fuzzySearch';
 
 interface SearchResult {
   id: string;
@@ -28,6 +29,15 @@ interface SearchResult {
   image?: string;
   createdAt?: Date | string | null;
   author?: string | null;
+}
+
+interface SearchableItem {
+  id: string;
+  title: string;
+  description?: string | null;
+  category?: string | null;
+  slug?: string;
+  keywords?: string | null | undefined;
 }
 
 interface AdvancedSearchProps {
@@ -47,12 +57,14 @@ export function AdvancedSearch({
   maxResults = 8,
   hidePopularCalculations = false,
 }: AdvancedSearchProps) {
-  const [, setIsDropdownOpen] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
   const [, setLocation] = useLocation();
 
   // Fetch calculations and blogs
@@ -65,6 +77,17 @@ export function AdvancedSearch({
     queryKey: ['/api/blog'],
     staleTime: 5 * 60 * 1000,
   });
+
+  // Debounce query input (120ms)
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 120);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [query]);
 
   // Load search history from localStorage
   useEffect(() => {
@@ -115,69 +138,70 @@ export function AdvancedSearch({
     },
   });
 
-  // Combine and search through data
+  // Fuzzy search through data with Turkish support
   const searchResults = useMemo((): SearchResult[] => {
-    if (!query.trim() || (!calculations && !blogs)) return [];
+    if (!debouncedQuery.trim() || (!calculations && !blogs)) return [];
 
-    const searchTerm = query.toLowerCase().trim();
-    const results: SearchResult[] = [];
+    const items: (SearchableItem & {
+      _type: 'calculation' | 'blog';
+      _image?: string;
+      _createdAt?: Date | string | null;
+      _author?: string | null;
+    })[] = [];
 
-    // Search calculations
     if (calculations) {
       calculations.forEach((calc) => {
-        const titleMatch = calc.title.toLowerCase().includes(searchTerm);
-        const descMatch = calc.description?.toLowerCase().includes(searchTerm);
-        const catMatch = calc.category?.toLowerCase().includes(searchTerm);
-        const keywordsMatch = calc.keywords?.toLowerCase().includes(searchTerm);
-
-        if (titleMatch || descMatch || catMatch || keywordsMatch) {
-          results.push({
-            id: calc.id,
-            title: calc.title,
-            description: calc.description || '',
-            category: calc.category || '',
-            slug: calc.slug,
-            type: 'calculation',
-          });
-        }
+        items.push({
+          id: calc.id,
+          title: calc.title,
+          description: calc.description,
+          category: calc.category,
+          slug: calc.slug,
+          keywords: calc.keywords,
+          _type: 'calculation',
+        });
       });
     }
 
-    // Search blogs
     if (blogs) {
       blogs.forEach((blog) => {
-        const titleMatch = blog.title.toLowerCase().includes(searchTerm);
-        const excerptMatch = blog.excerpt?.toLowerCase().includes(searchTerm);
-        const catMatch = blog.category?.toLowerCase().includes(searchTerm);
-        const contentMatch = blog.content?.toLowerCase().includes(searchTerm);
-
-        if (titleMatch || excerptMatch || catMatch || contentMatch) {
-          results.push({
-            id: blog.id,
-            title: blog.title,
-            description: blog.excerpt || '',
-            category: blog.category || '',
-            slug: blog.slug,
-            type: 'blog',
-            image: blog.featuredImage || '',
-            createdAt: blog.createdAt,
-            author: blog.author,
-          });
-        }
+        items.push({
+          id: blog.id,
+          title: blog.title,
+          description: blog.excerpt,
+          category: blog.category,
+          slug: blog.slug,
+          keywords: undefined,
+          _type: 'blog',
+          _image: blog.featuredImage || '',
+          _createdAt: blog.createdAt,
+          _author: blog.author,
+        });
       });
     }
 
-    // Sort by relevance (title matches first)
-    return results
-      .sort((a, b) => {
-        const aTitleMatch = a.title.toLowerCase().includes(searchTerm);
-        const bTitleMatch = b.title.toLowerCase().includes(searchTerm);
-        if (aTitleMatch && !bTitleMatch) return -1;
-        if (!aTitleMatch && bTitleMatch) return 1;
-        return 0;
-      })
-      .slice(0, maxResults);
-  }, [query, calculations, blogs, maxResults]);
+    const results = fuzzySearch(debouncedQuery, items, { maxResults });
+
+    return results.map((r) => {
+      const item = r.item as SearchableItem & {
+        _type: 'calculation' | 'blog';
+        _image?: string;
+        _createdAt?: Date | string | null;
+        _author?: string | null;
+      };
+      return {
+        id: item.id,
+        title: item.title,
+        description: item.description || '',
+        category: item.category || '',
+        slug: item.slug || '',
+        type: item._type,
+        image: item._image,
+        createdAt: item._createdAt,
+        author: item._author,
+      };
+    });
+  }, [debouncedQuery, calculations, blogs, maxResults]);
 
   // Split results by type for categorized display
   const calculationResults = useMemo(() => {
@@ -275,25 +299,11 @@ export function AdvancedSearch({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // ESC key to close dropdown
-  useEffect(() => {
-    const handleEscKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsDropdownOpen(false);
-        setFocusedIndex(-1);
-        inputRef.current?.blur();
-      }
-    };
-
-    document.addEventListener('keydown', handleEscKey);
-    return () => document.removeEventListener('keydown', handleEscKey);
-  }, []);
-
   // Display query (including interim voice transcript)
   const displayQuery = isListening && interimTranscript ? interimTranscript : query;
 
-  // Show dropdown condition - only when there's a query
-  const showDropdown = query.length > 0;
+  // Show dropdown condition
+  const showDropdown = isDropdownOpen && (query.length > 0 || searchHistory.length > 0);
 
   // Animation variants
   const dropdownVariants = {

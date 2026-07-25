@@ -1,5 +1,25 @@
 import { QueryClient, QueryFunction } from '@tanstack/react-query';
 import { getAccessToken } from './api';
+import { NetworkError } from './error-handler';
+
+/**
+ * Normalize raw fetch rejections (TypeError: Failed to fetch, AbortError,
+ * DNS failures, CORS) into a typed NetworkError so callers and React Query's
+ * retry logic can distinguish recoverable network issues from server errors.
+ * HTTP error responses (res.ok === false) are left for the caller to handle.
+ */
+async function fetchOrNetworkError(input: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch (err: unknown) {
+    // AbortError is intentional (e.g. React Query cancellation) — rethrow as-is
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err;
+    }
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new NetworkError(`Ağ hatası: sunucuya ulaşılamadı${detail ? ` (${detail})` : ''}`);
+  }
+}
 
 async function checkResOk(res: Response): Promise<Response> {
   if (!res.ok) {
@@ -54,7 +74,7 @@ export async function apiRequest(
     headers['X-CSRF-Token'] = csrfToken;
   }
 
-  const res = await fetch(constructedUrl, {
+  const res = await fetchOrNetworkError(constructedUrl, {
     method,
     headers,
     body: data ? (data instanceof FormData ? data : JSON.stringify(data)) : undefined,
@@ -111,7 +131,7 @@ export const getQueryFn =
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const res = await fetch(url, {
+    const res = await fetchOrNetworkError(url, {
       credentials: 'include',
       headers,
     });
@@ -137,12 +157,32 @@ export const queryClient = new QueryClient({
       refetchOnWindowFocus: true,
       refetchOnReconnect: true,
       refetchInterval: false,
-      retry: 3,
-      retryDelay: 1000,
+      // Retry only recoverable errors (network failures, 5xx) and skip
+      // client errors (4xx) which won't succeed by repeating.
+      retry: (failureCount, error) => {
+        if (error instanceof NetworkError) return failureCount < 3;
+        const msg = error instanceof Error ? error.message : '';
+        // HTTP error messages are formatted as "<status>: ..."
+        const match = msg.match(/^(\d{3}):/);
+        if (match && match[1]) {
+          const status = parseInt(match[1], 10);
+          // 4xx: do not retry; 5xx: retry up to 3 times
+          if (status >= 400 && status < 500) return false;
+          return failureCount < 3;
+        }
+        return failureCount < 3;
+      },
+      // Exponential backoff: 1s, 2s, 4s (capped)
+      retryDelay: (attempt) => Math.min(1000 * Math.pow(2, attempt), 4000),
       networkMode: 'online',
       structuralSharing: true,
     },
     mutations: {
+      // Mutations are non-idempotent (comment create, blog create, user delete,
+      // settings update). Retrying on a network error risks duplicating a
+      // write if the request actually reached the server but the response was
+      // lost. Keep retry off for safety; idempotency-key dedup would be
+      // required to retry safely.
       retry: false,
       networkMode: 'online',
     },

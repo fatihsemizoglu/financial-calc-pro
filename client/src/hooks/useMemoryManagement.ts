@@ -107,11 +107,15 @@ export function useIntersectionObserver(
   options: IntersectionObserverInit = {},
 ) {
   const observerRef = useRef<IntersectionObserver>();
+  // Stabilize callback via ref so the observer is not torn down/rebuilt on
+  // every parent render (avoids a leak when callers pass inline callbacks).
+  const callbackRef = useRef(callback);
+  callbackRef.current = callback;
 
   useEffect(() => {
     if (!elementRef.current) return;
 
-    observerRef.current = new IntersectionObserver(callback, {
+    observerRef.current = new IntersectionObserver((entries) => callbackRef.current(entries), {
       threshold: 0.1,
       rootMargin: '0px',
       ...options,
@@ -124,7 +128,7 @@ export function useIntersectionObserver(
         observerRef.current.disconnect();
       }
     };
-  }, [callback, options]);
+  }, [elementRef, options]);
 
   return observerRef.current;
 }
@@ -136,11 +140,15 @@ export function useMutationObserver(
   options: MutationObserverInit = {},
 ) {
   const observerRef = useRef<MutationObserver>();
+  // Stabilize callback via ref so the observer is not torn down/rebuilt on
+  // every parent render (avoids a leak when callers pass inline callbacks).
+  const callbackRef = useRef(callback);
+  callbackRef.current = callback;
 
   useEffect(() => {
     if (!elementRef.current) return;
 
-    observerRef.current = new MutationObserver(callback);
+    observerRef.current = new MutationObserver((mutations) => callbackRef.current(mutations));
     observerRef.current.observe(elementRef.current, {
       childList: true,
       subtree: true,
@@ -152,7 +160,7 @@ export function useMutationObserver(
         observerRef.current.disconnect();
       }
     };
-  }, [callback, options]);
+  }, [elementRef, options]);
 
   return observerRef.current;
 }
@@ -206,6 +214,12 @@ export function usePreloadResources(
   }>,
 ) {
   const linksRef = useRef<HTMLLinkElement[]>([]);
+  // Stabilize the resources array so inline literals don't trigger teardown
+  // and rebuild of <link> elements on every parent render, while still
+  // rebuilding when the actual resource set changes.
+  const resourcesKey = JSON.stringify(resources);
+  const resourcesRef = useRef(resources);
+  resourcesRef.current = resources;
 
   useEffect(() => {
     // Clear existing preload links
@@ -217,7 +231,7 @@ export function usePreloadResources(
     linksRef.current = [];
 
     // Add new preload links
-    resources.forEach((resource) => {
+    resourcesRef.current.forEach((resource) => {
       if (resource.condition !== false) {
         const link = document.createElement('link');
         link.rel = 'preload';
@@ -239,7 +253,7 @@ export function usePreloadResources(
       });
       linksRef.current = [];
     };
-  }, [resources]);
+  }, [resourcesKey]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 // Component mount/unmount tracking
@@ -340,10 +354,14 @@ export function usePerformanceObserver(
   callback: (entries: PerformanceObserverEntryList) => void,
 ) {
   const observerRef = useRef<PerformanceObserver>();
+  // Stabilize callback via ref so the observer is not torn down/rebuilt on
+  // every parent render (avoids a leak when callers pass inline callbacks).
+  const callbackRef = useRef(callback);
+  callbackRef.current = callback;
 
   useEffect(() => {
     if ('PerformanceObserver' in window) {
-      observerRef.current = new PerformanceObserver(callback);
+      observerRef.current = new PerformanceObserver((entries) => callbackRef.current(entries));
 
       try {
         observerRef.current.observe({ entryTypes });
@@ -357,7 +375,8 @@ export function usePerformanceObserver(
         observerRef.current.disconnect();
       }
     };
-  }, [entryTypes, callback]);
+    // entryTypes intentionally captured once; updates require a new mount.
+  }, [entryTypes]);
 
   return observerRef.current;
 }

@@ -33,6 +33,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const authCheckPromise = useRef<Promise<void> | null>(null);
+  // Guard against concurrent login attempts (e.g. double-click on submit).
+  const loginPromiseRef = useRef<Promise<unknown> | null>(null);
 
   const mapApiUser = useCallback((apiUser: UserData | null): User | null => {
     if (!apiUser) return null;
@@ -76,27 +78,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (username: string, password: string) => {
+      // Reuse in-flight login to avoid race conditions on double submission.
+      if (loginPromiseRef.current) {
+        return loginPromiseRef.current;
+      }
+
       setError(null);
       setIsLoading(true);
 
-      try {
-        const result = await auth.login(username, password);
+      const loginPromise = (async () => {
+        try {
+          const result = await auth.login(username, password);
 
-        if (result.requires2FA) {
+          if (result.requires2FA) {
+            return result;
+          }
+
+          if (result.user) {
+            setUser(mapApiUser(result.user));
+          }
           return result;
+        } catch (err: unknown) {
+          const message = err instanceof Error ? err.message : 'Giriş başarısız';
+          setError(message);
+          throw err;
+        } finally {
+          setIsLoading(false);
+          loginPromiseRef.current = null;
         }
+      })();
 
-        if (result.user) {
-          setUser(mapApiUser(result.user));
-        }
-        return result;
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Giriş başarısız';
-        setError(message);
-        throw err;
-      } finally {
-        setIsLoading(false);
-      }
+      loginPromiseRef.current = loginPromise;
+      return loginPromise;
     },
     [mapApiUser],
   );

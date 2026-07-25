@@ -144,6 +144,12 @@ export default defineConfig({
   optimizeDeps: {
     include: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
   },
+  // Strip noisy console calls from production bundles (tree-shaken as pure).
+  // console.warn / console.error are kept for runtime diagnostics.
+  esbuild:
+    process.env.NODE_ENV === 'production'
+      ? { pure: ['console.log', 'console.debug', 'console.info'] }
+      : undefined,
   build: {
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
@@ -151,14 +157,6 @@ export default defineConfig({
     target: 'esnext',
     minify: 'esbuild',
     cssMinify: true,
-    // Strip noisy console calls from production bundles.
-    // Keep console.warn / console.error for runtime diagnostics.
-    esbuildOptions:
-      process.env.NODE_ENV === 'production'
-        ? {
-            pure: ['console.log', 'console.debug', 'console.info'],
-          }
-        : undefined,
     sourcemap: process.env.NODE_ENV === 'development',
     rollupOptions: {
       plugins: [

@@ -53,6 +53,15 @@
   }
 }
 
+/* Search highlight — marks matched query terms in search results */
+mark.search-highlight {
+  background-color: rgb(254 240 138);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
 /* =============================================
    TIPTAP TABLE STYLES - Modern & Clean (GLOBAL)
    ============================================= */

@@ -21,6 +21,7 @@ import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Calculation, BlogPost } from '@shared/schema';
 import { Link, useLocation } from 'wouter';
+import { fuzzySearch } from '@/lib/search/fuzzySearch';
 
 // Types
 export interface HeroSearchResult {
@@ -181,69 +182,56 @@ export function HeroSearch({
     },
   });
 
-  // Filter and search through data
+  // Filter and search through data using fuzzy search (consistent with header)
   const searchResults = useMemo((): HeroSearchResult[] => {
     if (!debouncedQuery.trim() || (!calculations && !blogs)) return [];
 
-    const searchTerm = debouncedQuery.toLowerCase().trim();
     const results: HeroSearchResult[] = [];
 
     // Search calculations (only if 'all' or 'calculations' category)
     if ((activeCategory === 'all' || activeCategory === 'calculations') && calculations) {
-      calculations.forEach((calc) => {
-        const titleMatch = calc.title.toLowerCase().includes(searchTerm);
-        const descMatch = calc.description?.toLowerCase().includes(searchTerm);
-        const catMatch = calc.category?.toLowerCase().includes(searchTerm);
-        const keywordsMatch = calc.keywords?.toLowerCase().includes(searchTerm);
-
-        if (titleMatch || descMatch || catMatch || keywordsMatch) {
-          results.push({
-            id: calc.id,
-            title: calc.title,
-            description: calc.description || '',
-            category: calc.category || '',
-            slug: calc.slug,
-            type: 'calculation',
-          });
-        }
+      const fuzzyResults = fuzzySearch(debouncedQuery, calculations, {
+        maxResults,
+        threshold: 0.2,
+        weights: { title: 5, description: 1.5, category: 3, keywords: 2 },
+      });
+      fuzzyResults.forEach(({ item }) => {
+        const calc = item as Calculation;
+        results.push({
+          id: calc.id,
+          title: calc.title,
+          description: calc.description || '',
+          category: calc.category || '',
+          slug: calc.slug,
+          type: 'calculation',
+        });
       });
     }
 
     // Search blogs (only if 'all' or 'blog' category)
     if ((activeCategory === 'all' || activeCategory === 'blog') && blogs) {
-      blogs.forEach((blog) => {
-        const titleMatch = blog.title.toLowerCase().includes(searchTerm);
-        const excerptMatch = blog.excerpt?.toLowerCase().includes(searchTerm);
-        const catMatch = blog.category?.toLowerCase().includes(searchTerm);
-        const contentMatch = blog.content?.toLowerCase().includes(searchTerm);
-        const tagsMatch = blog.tags?.toLowerCase().includes(searchTerm);
-
-        if (titleMatch || excerptMatch || catMatch || contentMatch || tagsMatch) {
-          results.push({
-            id: blog.id,
-            title: blog.title,
-            description: blog.excerpt || '',
-            category: blog.category || '',
-            slug: blog.slug,
-            type: 'blog',
-            image: blog.featuredImage || '',
-            createdAt: blog.createdAt,
-            author: blog.author,
-          });
-        }
+      const fuzzyResults = fuzzySearch(debouncedQuery, blogs, {
+        maxResults,
+        threshold: 0.2,
+        weights: { title: 5, description: 1.5, category: 3, keywords: 2 },
+      });
+      fuzzyResults.forEach(({ item }) => {
+        const blog = item as BlogPost;
+        results.push({
+          id: blog.id,
+          title: blog.title,
+          description: blog.excerpt || '',
+          category: blog.category || '',
+          slug: blog.slug,
+          type: 'blog',
+          image: blog.featuredImage || '',
+          createdAt: blog.createdAt,
+          author: blog.author,
+        });
       });
     }
 
-    // Sort by relevance (title matches first)
-    return results
-      .sort((a, b) => {
-        const aTitleMatch = a.title.toLowerCase().includes(searchTerm);
-        const bTitleMatch = b.title.toLowerCase().includes(searchTerm);
-        if (aTitleMatch && !bTitleMatch) return -1;
-        if (!aTitleMatch && bTitleMatch) return 1;
-        return 0;
-      })
-      .slice(0, maxResults);
+    return results.slice(0, maxResults);
   }, [debouncedQuery, calculations, blogs, activeCategory, maxResults]);
 
   // Handle result selection

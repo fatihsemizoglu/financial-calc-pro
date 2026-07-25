@@ -1,8 +1,10 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import {
   fuzzySearch,
   getSuggestions,
+  didYouMean,
   type SearchResult as FuzzySearchResult,
 } from '@/lib/search/fuzzySearch';
 import logger from '@/lib/logger';
@@ -19,6 +21,7 @@ interface UseEnhancedSearchOptions {
 interface SearchHistoryItem {
   query: string;
   timestamp: number;
+  count: number;
   resultCount?: number;
 }
 
@@ -50,6 +53,7 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
   const [history, setHistory] = useState<SearchHistoryItem[]>([]);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [, setLocation] = useLocation();
 
   const { data: calculations } = useQuery<Calculation[]>({
     queryKey: ['/api/calculations'],
@@ -78,7 +82,13 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
       const saved = localStorage.getItem('searchHistory');
       if (saved) {
         try {
-          setHistory(JSON.parse(saved));
+          const parsed = JSON.parse(saved) as SearchHistoryItem[];
+          // Backward-compat: ensure count exists for older entries.
+          const migrated = parsed.map((h) => ({
+            ...h,
+            count: h.count ?? 1,
+          }));
+          setHistory(migrated);
         } catch (e) {
           logger.error('Failed to parse search history:', e);
         }
@@ -94,7 +104,7 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
     if (enableFuzzy) {
       const searchResults = fuzzySearch(debouncedQuery, calculations, {
         maxResults,
-        threshold: 0.1,
+        threshold: 0.2,
       });
       return searchResults.map((r: FuzzySearchResult) => ({
         item: r.item as Calculation,
@@ -131,7 +141,7 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
     if (enableFuzzy) {
       const searchResults = fuzzySearch(debouncedQuery, blogPosts, {
         maxResults,
-        threshold: 0.1,
+        threshold: 0.2,
       });
       return searchResults.map((r: FuzzySearchResult) => ({
         item: r.item as BlogPost,
@@ -174,17 +184,54 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
 
   const hasAnyResults = calcResults.length > 0 || blogResults.length > 0;
 
+  // "Bunu mu demek istediniz?" — only computed when there are no results.
+  const didYouMeanSuggestions = useMemo((): string[] => {
+    if (!debouncedQuery.trim() || debouncedQuery.length < 3 || hasAnyResults) {
+      return [];
+    }
+    const items: Array<{
+      id: string;
+      title: string;
+      description?: string | null;
+      category?: string | null;
+      keywords?: string | null;
+    }> = [];
+    if (calculations) items.push(...calculations);
+    if (blogPosts) items.push(...blogPosts);
+    return didYouMean(debouncedQuery, items, 3);
+  }, [debouncedQuery, calculations, blogPosts, hasAnyResults]);
+
   const saveToHistory = useCallback(
     (searchQuery: string, resultCount: number = 0) => {
       if (!enableHistory || !searchQuery.trim()) return;
 
-      const updated = [
-        { query: searchQuery, timestamp: Date.now(), resultCount },
+      const now = Date.now();
+      const existing = history.find((h) => h.query === searchQuery);
+      const updated: SearchHistoryItem[] = [
+        {
+          query: searchQuery,
+          timestamp: now,
+          count: (existing?.count || 0) + 1,
+          resultCount,
+        },
         ...history.filter((h) => h.query !== searchQuery),
-      ].slice(0, 10);
+      ];
 
-      setHistory(updated);
-      localStorage.setItem('searchHistory', JSON.stringify(updated));
+      // Rank by recency-weighted frequency: frequent recent searches float
+      // to the top. Score = count * 0.7 + recencyDecay * 0.3, where recency
+      // decays exponentially after 7 days.
+      const WEEK = 7 * 24 * 60 * 60 * 1000;
+      const ranked = updated
+        .map((h) => ({
+          ...h,
+          _score: h.count * 0.7 + Math.exp(-(now - h.timestamp) / WEEK) * 0.3,
+        }))
+        .sort((a, b) => b._score - a._score)
+        .slice(0, 10)
+        .map(({ _score, ...rest }) => rest);
+
+      setHistory(ranked);
+      localStorage.setItem('searchHistory', JSON.stringify(ranked));
     },
     [history, enableHistory],
   );
@@ -199,25 +246,25 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
       const q = searchQuery || query;
       if (!q.trim()) return;
       saveToHistory(q, calcResults.length);
-      window.location.href = `/arama?q=${encodeURIComponent(q)}`;
+      setLocation(`/arama?q=${encodeURIComponent(q)}`);
     },
-    [query, calcResults.length, saveToHistory],
+    [query, calcResults.length, saveToHistory, setLocation],
   );
 
   const navigateToCalc = useCallback(
     (result: SearchResult) => {
       saveToHistory(query, 1);
-      window.location.href = `/hesaplama/${result.item.slug}`;
+      setLocation(`/hesaplama/${result.item.slug}`);
     },
-    [query, saveToHistory],
+    [query, saveToHistory, setLocation],
   );
 
   const navigateToBlog = useCallback(
     (result: BlogSearchResult) => {
       saveToHistory(query, 1);
-      window.location.href = `/blog/${result.item.slug}`;
+      setLocation(`/blog/${result.item.slug}`);
     },
-    [query, saveToHistory],
+    [query, saveToHistory, setLocation],
   );
 
   const handleKeyDown = useCallback(
@@ -291,6 +338,7 @@ export function useEnhancedSearch(options: UseEnhancedSearchOptions = {}) {
     calcResults,
     blogResults,
     suggestions,
+    didYouMeanSuggestions,
     history,
     focusedIndex,
     setFocusedIndex,

@@ -4,6 +4,7 @@ import {
   levenshteinDistance,
   tokenizeQuery,
 } from './turkishNormalize';
+import { expandSynonyms } from './synonyms';
 
 interface SearchableItem {
   id: string;
@@ -38,23 +39,21 @@ export function fuzzySearch<T extends SearchableItem>(
   options: FuzzySearchOptions = {},
 ): SearchResult[] {
   const {
-    threshold = 0.15,
+    threshold = 0.2,
     maxResults = 8,
-    weights = { title: 3, description: 1.5, category: 2.5, keywords: 1 },
+    weights = { title: 5, description: 1.5, category: 3, keywords: 2 },
   } = options;
 
-  console.log('FuzzySearch: Starting search for:', query, 'items count:', items?.length);
-
   if (!query.trim() || !items || items.length === 0) {
-    console.log('FuzzySearch: Empty query or no items');
     return [];
   }
 
   const normalizedQuery = normalizeTurkish(query);
   const queryTokens = tokenizeQuery(normalizedQuery);
+  // Expand each token with finance synonyms/abbreviations so that "KDV
+  // hesaplama" also matches "Katma Değer Vergisi hesaplama".
+  const expandedTokens = queryTokens.flatMap((token) => expandSynonyms(token));
   const queryRoots = getWordRoots(normalizedQuery);
-
-  console.log('FuzzySearch: Normalized query:', normalizedQuery, 'tokens:', queryTokens);
 
   const scoredResults = items.map((item) => {
     let totalScore = 0;
@@ -66,7 +65,7 @@ export function fuzzySearch<T extends SearchableItem>(
     const titleResult = calculateFieldScore(
       normalizedTitle,
       normalizedQuery,
-      queryTokens,
+      expandedTokens,
       queryRoots,
       weights.title!,
     );
@@ -82,7 +81,7 @@ export function fuzzySearch<T extends SearchableItem>(
       const descResult = calculateFieldScore(
         normalizedDesc,
         normalizedQuery,
-        queryTokens,
+        expandedTokens,
         queryRoots,
         weights.description!,
       );
@@ -99,7 +98,7 @@ export function fuzzySearch<T extends SearchableItem>(
       const catResult = calculateFieldScore(
         normalizedCat,
         normalizedQuery,
-        queryTokens,
+        expandedTokens,
         queryRoots,
         weights.category!,
       );
@@ -121,7 +120,7 @@ export function fuzzySearch<T extends SearchableItem>(
         const keywordResult = calculateFieldScore(
           normalizedKeyword,
           normalizedQuery,
-          queryTokens,
+          expandedTokens,
           queryRoots,
           weights.keywords!,
         );
@@ -170,7 +169,6 @@ export function fuzzySearch<T extends SearchableItem>(
     })
     .slice(0, maxResults);
 
-  console.log('FuzzySearch: Returning', filteredResults.length, 'results');
   return filteredResults;
 }
 
@@ -256,6 +254,43 @@ export function quickSearch<T extends SearchableItem>(
     maxResults,
     weights: { title: 3, description: 1, category: 2, keywords: 0.5 },
   });
+}
+
+/**
+ * "Bunu mu demek istediniz?" — when a search returns no results, find the
+ * closest matches by lowering the threshold. Returns suggested query strings
+ * (titles/keywords) that are most similar to the user's input.
+ *
+ * @param query  The user's (unsuccessful) search query
+ * @param items  The full searchable dataset
+ * @param maxSuggestions  Max number of suggestions to return
+ */
+export function didYouMean<T extends SearchableItem>(
+  query: string,
+  items: T[],
+  maxSuggestions: number = 3,
+): string[] {
+  if (!query.trim() || !items || items.length === 0) return [];
+
+  // Second pass with a very low threshold to catch near-misses.
+  const loose = fuzzySearch(query, items, {
+    threshold: 0.03,
+    maxResults: maxSuggestions * 3,
+    weights: { title: 5, description: 0.5, category: 1, keywords: 1.5 },
+  });
+
+  // Deduplicate by title, prefer title-based matches.
+  const seen = new Set<string>();
+  const suggestions: string[] = [];
+  for (const result of loose) {
+    const title = result.item.title;
+    if (!seen.has(title)) {
+      seen.add(title);
+      suggestions.push(title);
+    }
+    if (suggestions.length >= maxSuggestions) break;
+  }
+  return suggestions;
 }
 
 // Kategori bazlı arama

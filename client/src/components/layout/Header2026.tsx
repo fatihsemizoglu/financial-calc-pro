@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
+import DOMPurify from 'dompurify';
 import type { SiteSettings, Category } from '@shared/schema';
 import {
   Calculator,
@@ -32,10 +33,21 @@ import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { useEnhancedSearch } from '@/hooks/useEnhancedSearch';
+import { highlightMatches } from '@/lib/search/turkishNormalize';
 
 interface HeaderProps {
   settings?: SiteSettings;
   categories?: Category[];
+}
+
+/** Renders text with matched query terms highlighted (safe HTML). */
+function HighlightedText({ text, query }: { text: string; query: string }) {
+  const html = DOMPurify.sanitize(highlightMatches(text, query), {
+    ALLOWED_TAGS: ['mark'],
+    ALLOWED_ATTR: ['class'],
+    ALLOW_DATA_ATTR: false,
+  });
+  return <span dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 interface NavItem {
@@ -445,6 +457,17 @@ export function Header2026({ settings, categories }: HeaderProps) {
         e.preventDefault();
         search.openSearch();
       }
+      // "/" opens search unless typing in an input/textarea/contenteditable.
+      if (e.key === '/' && !search.isSearchOpen) {
+        const target = e.target as HTMLElement;
+        const tag = target?.tagName;
+        const isEditable =
+          tag === 'INPUT' || tag === 'TEXTAREA' || target?.isContentEditable === true;
+        if (!isEditable) {
+          e.preventDefault();
+          search.openSearch();
+        }
+      }
       if (e.key === 'Escape') {
         search.closeSearch();
       }
@@ -636,9 +659,12 @@ export function Header2026({ settings, categories }: HeaderProps) {
                   whileTap={{ scale: 0.95 }}
                   onClick={search.openSearch}
                   aria-label="Arama"
-                  className="p-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
+                  className="relative p-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
                 >
                   <Search className="h-5 w-5" />
+                  <kbd className="hidden xl:inline-block absolute -bottom-1 -right-1 px-1 py-0.5 text-[9px] font-medium bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300 rounded shadow-sm pointer-events-none">
+                    /
+                  </kbd>
                 </motion.button>
 
                 {/* Mobile Menu Toggle */}
@@ -730,11 +756,14 @@ export function Header2026({ settings, categories }: HeaderProps) {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <span className="text-sm font-medium text-slate-900">
-                                  {result.item.title}
+                                  <HighlightedText text={result.item.title} query={search.query} />
                                 </span>
                                 {result.item.description && (
                                   <p className="text-xs text-slate-500 truncate">
-                                    {result.item.description}
+                                    <HighlightedText
+                                      text={result.item.description}
+                                      query={search.query}
+                                    />
                                   </p>
                                 )}
                               </div>
@@ -762,11 +791,14 @@ export function Header2026({ settings, categories }: HeaderProps) {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <span className="text-sm font-medium text-slate-900">
-                                  {result.item.title}
+                                  <HighlightedText text={result.item.title} query={search.query} />
                                 </span>
                                 {result.item.excerpt && (
                                   <p className="text-xs text-slate-500 truncate">
-                                    {result.item.excerpt}
+                                    <HighlightedText
+                                      text={result.item.excerpt}
+                                      query={search.query}
+                                    />
                                   </p>
                                 )}
                               </div>
@@ -783,6 +815,22 @@ export function Header2026({ settings, categories }: HeaderProps) {
                   <div className="mt-4 text-center py-8 text-slate-500">
                     <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">Sonuç bulunamadı</p>
+                    {search.didYouMeanSuggestions && search.didYouMeanSuggestions.length > 0 && (
+                      <div className="mt-3 flex flex-col items-center gap-1.5">
+                        <p className="text-xs text-slate-400">Bunu mu demek istediniz?</p>
+                        <div className="flex flex-wrap justify-center gap-1.5">
+                          {search.didYouMeanSuggestions.map((term) => (
+                            <button
+                              key={term}
+                              onClick={() => search.setQuery(term)}
+                              className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-blue-600 text-xs text-slate-600 transition-colors"
+                            >
+                              {term}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 

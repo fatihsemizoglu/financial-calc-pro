@@ -168,13 +168,17 @@ export default function CategoryPage() {
                   <CardContent className="p-4 space-y-2">
                     {popularCalcs.length > 0 ? (
                       popularCalcs.map((calc, index) => (
-                        <Link key={calc.id} href={`/hesaplama/${calc.slug}`}>
+                        <Link
+                          key={calc.id}
+                          href={`/hesaplama/${calc.slug}`}
+                          className="no-underline"
+                        >
                           <div className="group flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
                             <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow text-white font-bold">
                               {index + 1}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h4 className="text-sm font-medium text-slate-900 line-clamp-2 leading-snug group-hover:text-violet-600 transition-colors">
+                              <h4 className="text-sm font-medium text-slate-900 line-clamp-2 leading-snug group-hover:text-violet-600 transition-colors no-underline">
                                 {calc.title}
                               </h4>
                             </div>
@@ -200,7 +204,11 @@ export default function CategoryPage() {
                       otherCategories.map((cat) => {
                         const catColor = categoryColors[cat.slug] || 'from-indigo-500 to-blue-500';
                         return (
-                          <Link key={cat.id} href={`/kategori/${cat.slug}`}>
+                          <Link
+                            key={cat.id}
+                            href={`/kategori/${cat.slug}`}
+                            className="no-underline"
+                          >
                             <div className="group flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
                               <div
                                 className={`flex-shrink-0 w-10 h-10 rounded-lg bg-gradient-to-br ${catColor} flex items-center justify-center shadow`}
@@ -208,7 +216,7 @@ export default function CategoryPage() {
                                 <Calculator className="h-5 w-5 text-white" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <h4 className="text-sm font-medium text-slate-900 leading-snug group-hover:text-violet-600 transition-colors">
+                                <h4 className="text-sm font-medium text-slate-900 leading-snug group-hover:text-violet-600 transition-colors no-underline">
                                   {cat.name}
                                 </h4>
                               </div>
@@ -231,7 +239,7 @@ export default function CategoryPage() {
                       <p className="text-sm text-white/80 mb-4">
                         Diğer kategorilerdeki hesaplama araçlarını keşfedin.
                       </p>
-                      <Link href="/hesaplamalar">
+                      <Link href="/hesaplamalar" className="no-underline">
                         <span className="inline-flex items-center justify-center w-full px-4 py-2.5 bg-white text-violet-600 rounded-xl font-medium text-sm hover:bg-violet-50 transition-colors cursor-pointer shadow-lg">
                           Tümünü Gör
                           <ArrowRight className="ml-2 h-4 w-4" />

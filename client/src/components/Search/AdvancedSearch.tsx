@@ -131,6 +131,8 @@ export function AdvancedSearch({
     onResult: (transcript, isFinal) => {
       if (transcript) {
         setQuery(transcript);
+        setIsDropdownOpen(true);
+        setFocusedIndex(-1);
         if (isFinal) {
           saveToHistory(transcript);
         }
@@ -138,6 +140,12 @@ export function AdvancedSearch({
     },
     onError: (error) => {
       console.error('Voice search error:', error);
+      setIsDropdownOpen(true);
+    },
+    onStart: () => {
+      setIsDropdownOpen(true);
+      setFocusedIndex(-1);
+      inputRef.current?.focus({ preventScroll: true });
     },
   });
 
@@ -306,7 +314,8 @@ export function AdvancedSearch({
   const displayQuery = isListening && interimTranscript ? interimTranscript : query;
 
   // Show dropdown condition
-  const showDropdown = isDropdownOpen && (query.length > 0 || searchHistory.length > 0);
+  const showDropdown =
+    isDropdownOpen && (query.length > 0 || searchHistory.length > 0 || isListening || !!voiceError);
 
   // Calculate dropdown position when open (for portal)
   const updateDropdownPosition = useCallback(() => {
@@ -512,6 +521,27 @@ export function AdvancedSearch({
                 style={dropdownStyle}
                 className="bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-y-auto overscroll-contain"
               >
+                {/* Voice Listening State */}
+                {isListening && !query && (
+                  <div className="p-6 text-center border-b border-slate-100">
+                    <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-red-50 text-red-500 flex items-center justify-center animate-pulse">
+                      <Mic className="h-6 w-6" />
+                    </div>
+                    <p className="font-medium text-slate-700">Dinliyorum...</p>
+                    <p className="text-sm mt-1 text-slate-500">
+                      Aramak istediğiniz hesaplamayı söyleyin
+                    </p>
+                  </div>
+                )}
+
+                {/* Voice Error State */}
+                {!isListening && voiceError && !query && (
+                  <div className="p-5 text-center border-b border-slate-100 bg-red-50/60">
+                    <p className="font-medium text-red-600">Sesli arama başlatılamadı</p>
+                    <p className="text-sm mt-1 text-red-500">{voiceError}</p>
+                  </div>
+                )}
+
                 {/* Loading State */}
                 {isLoading && (
                   <div className="p-8 text-center">

@@ -312,12 +312,17 @@ export function AdvancedSearch({
   const updateDropdownPosition = useCallback(() => {
     if (!searchContainerRef.current) return;
     const rect = searchContainerRef.current.getBoundingClientRect();
+    const viewportPadding = 16;
+    const top = rect.bottom + 8;
+    const availableHeight = Math.max(220, window.innerHeight - top - viewportPadding);
+
     setDropdownStyle({
       position: 'fixed',
-      top: rect.bottom + 8,
+      top,
       left: rect.left,
       width: rect.width,
-      zIndex: 9999,
+      maxHeight: Math.min(520, availableHeight),
+      zIndex: 10000,
     });
   }, []);
 
@@ -505,7 +510,7 @@ export function AdvancedSearch({
                 animate="visible"
                 exit="exit"
                 style={dropdownStyle}
-                className="bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[350px] overflow-y-auto"
+                className="bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-y-auto overscroll-contain"
               >
                 {/* Loading State */}
                 {isLoading && (

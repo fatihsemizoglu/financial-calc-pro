@@ -1,3 +1,5 @@
+import { captureClientException } from './sentry';
+
 /**
  * Error types for the application
  */
@@ -111,7 +113,7 @@ export function createErrorReport(error: Error, context?: Record<string, unknown
 }
 
 /**
- * Log error to console in development, send to server in production
+ * Log error to console in development, send to Sentry in production
  */
 export function logError(error: Error, context?: Record<string, unknown>): string {
   const report = createErrorReport(error, context);
@@ -124,11 +126,14 @@ export function logError(error: Error, context?: Record<string, unknown>): strin
     context: report.context,
   });
 
-  // In production, you would send to monitoring service
-  // For example: Sentry, LogRocket, etc.
-  if (!import.meta.env.DEV) {
-    // sendToMonitoring(report);
-    console.info(`[${report.id}] Error logged to monitoring service`);
+  // Send to Sentry in production (or if DSN is configured)
+  if (import.meta.env.VITE_SENTRY_DSN) {
+    captureClientException(error, {
+      ...context,
+      errorId: report.id,
+      severity: report.severity,
+      code: report.code,
+    });
   }
 
   return report.id;

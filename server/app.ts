@@ -10,6 +10,8 @@ import { csrfProtection } from './lib/csrf.js';
 import { autoCache } from './lib/http-cache.js';
 import { bindSupabaseClient } from './lib/authMiddleware.js';
 import { logger } from './lib/logger.js';
+import * as Sentry from '@sentry/node';
+import { initSentry, sentryErrorHandler } from './lib/sentry.js';
 
 import { registerRoutes } from './routes';
 
@@ -26,6 +28,12 @@ export function log(message: string, source = 'express') {
 }
 
 export const app = express();
+
+// Initialize Sentry (only if SENTRY_DSN is set)
+initSentry();
+
+// Sentry Express error handler setup (must be before other middleware)
+Sentry.setupExpressErrorHandler(app);
 
 // Trust proxy hops so req.ip reflects the real client IP behind reverse proxies
 // (e.g. Vercel, Cloudflare). Configure TRUST_PROXY_HOPS for your infra.

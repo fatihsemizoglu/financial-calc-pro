@@ -16,26 +16,38 @@ select::placeholder {
 }
 
 /* Accessible link colors - WCAG AA compliant */
-a:not([class]) {
+/* Only applies to bare anchor tags inside prose/blog content */
+article p a:not([class]),
+article li a:not([class]),
+.blog-content a:not([class]),
+.prose a:not([class]),
+.post-content a:not([class]),
+main p a:not([class]),
+main li a:not([class]) {
   color: hsl(210 100% 45%); /* 5.9:1 contrast */
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
-a:not([class]):hover {
+article p a:not([class]):hover,
+article li a:not([class]):hover,
+.blog-content a:not([class]):hover,
+.prose a:not([class]):hover,
+.post-content a:not([class]):hover,
+main p a:not([class]):hover,
+main li a:not([class]):hover {
   color: hsl(210 100% 40%); /* 7.5:1 contrast */
 }
 
-a:not([class]):visited {
+article p a:not([class]):visited,
+article li a:not([class]):visited,
+.blog-content a:not([class]):visited,
+.prose a:not([class]):visited,
+.post-content a:not([class]):visited,
+main p a:not([class]):visited,
+main li a:not([class]):visited {
   color: hsl(270 70% 40%); /* 5.5:1 contrast */
-}
-
-/* Nav/header/sidebar links should not have underline (component-based styling) */
-nav a:not([class]),
-aside a:not([class]),
-header a:not([class]) {
-  text-decoration: none;
 }
 
 /* Enhanced focus indicators - 3:1 contrast minimum */

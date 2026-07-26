@@ -49,6 +49,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
 
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const isInitialized = useRef(false);
+  const isStartingRef = useRef(false);
   const restartTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Check for browser support
@@ -92,6 +93,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
+        isStartingRef.current = false;
         setState((prev) => ({ ...prev, isListening: true, error: null }));
         onStart?.();
       };
@@ -133,6 +135,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
       };
 
       recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+        isStartingRef.current = false;
         let errorMessage = 'Bilinmeyen bir hata oluştu';
 
         switch (event.error) {
@@ -168,6 +171,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
       };
 
       recognition.onend = () => {
+        isStartingRef.current = false;
         setState((prev) => ({
           ...prev,
           isListening: false,
@@ -190,6 +194,8 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
 
   // Start listening
   const startListening = useCallback(() => {
+    if (state.isListening || isStartingRef.current) return;
+
     // Reset state first
     setState((prev) => ({
       ...prev,
@@ -202,28 +208,33 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
       initializeRecognition();
     }
 
-    // Small delay to ensure initialization
-    restartTimeoutRef.current = setTimeout(() => {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.start();
-        } catch (e) {
-          logger.error('Failed to start speech recognition:', e);
-          setState((prev) => ({
-            ...prev,
-            error: 'Mikrofon başlatılamadı. Lütfen mikrofon iznini kontrol edin.',
-            isListening: false,
-          }));
-        }
-      } else {
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current);
+      restartTimeoutRef.current = null;
+    }
+
+    if (recognitionRef.current) {
+      try {
+        isStartingRef.current = true;
+        recognitionRef.current.start();
+      } catch (e) {
+        isStartingRef.current = false;
+        logger.error('Failed to start speech recognition:', e);
         setState((prev) => ({
           ...prev,
-          error: 'Tarayıcınız sesli aramayı desteklemiyor.',
+          error: 'Mikrofon başlatılamadı. Lütfen mikrofon iznini kontrol edin.',
           isListening: false,
         }));
       }
-    }, 100);
-  }, [initializeRecognition]);
+    } else {
+      isStartingRef.current = false;
+      setState((prev) => ({
+        ...prev,
+        error: 'Tarayıcınız sesli aramayı desteklemiyor.',
+        isListening: false,
+      }));
+    }
+  }, [initializeRecognition, state.isListening]);
 
   // Stop listening
   const stopListening = useCallback(() => {
@@ -236,6 +247,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
     }
     if (restartTimeoutRef.current) {
       clearTimeout(restartTimeoutRef.current);
+      restartTimeoutRef.current = null;
     }
   }, []);
 

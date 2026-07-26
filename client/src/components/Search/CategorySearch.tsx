@@ -4,7 +4,7 @@ import { useVoiceSearch } from '@/hooks/useVoiceSearch';
 import { VoiceWaveform, GradientVoiceButton } from './VoiceWaveform';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { Calculation } from '@shared/schema';
@@ -45,6 +45,8 @@ export function CategorySearch({
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const [dropdownStyle, setDropdownStyle] = useState<CSSProperties>({});
 
   // Debounced query for search
   const debouncedQuery = useDebounce(query, 120);
@@ -227,6 +229,37 @@ export function CategorySearch({
   // Show dropdown condition
   const showDropdown = isDropdownOpen && (query.length > 0 || searchHistory.length > 0);
 
+  // Position dropdown directly under the category search input, matching homepage/blog search behavior
+  const updateDropdownPosition = useCallback(() => {
+    if (!searchContainerRef.current) return;
+    const rect = searchContainerRef.current.getBoundingClientRect();
+    const viewportPadding = 16;
+    const top = rect.bottom + 8;
+    const availableHeight = Math.max(220, window.innerHeight - top - viewportPadding);
+
+    setDropdownStyle({
+      position: 'fixed',
+      top,
+      left: rect.left,
+      width: rect.width,
+      maxHeight: Math.min(520, availableHeight),
+      zIndex: 10000,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (showDropdown) {
+      updateDropdownPosition();
+      window.addEventListener('scroll', updateDropdownPosition, true);
+      window.addEventListener('resize', updateDropdownPosition);
+    }
+
+    return () => {
+      window.removeEventListener('scroll', updateDropdownPosition, true);
+      window.removeEventListener('resize', updateDropdownPosition);
+    };
+  }, [showDropdown, updateDropdownPosition]);
+
   // Get badge icon and color
   const getBadgeConfig = (badge?: string) => {
     switch (badge) {
@@ -244,7 +277,7 @@ export function CategorySearch({
   return (
     <div className={`relative w-full max-w-2xl mx-auto ${className}`} ref={dropdownRef}>
       {/* Main Search Container */}
-      <motion.div className="relative">
+      <motion.div className="relative" ref={searchContainerRef}>
         {/* Search Input Wrapper */}
         <motion.div
           animate={query ? { scale: 1.005 } : { scale: 1 }}
@@ -386,14 +419,8 @@ export function CategorySearch({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.95 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="fixed z-[9999] left-1/2 -translate-x-1/2 w-full max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[500px] overflow-y-auto"
-                style={{
-                  zIndex: 9999,
-                  position: 'fixed',
-                  top: '25%',
-                  left: '50%',
-                  transform: 'translateX(-50%)',
-                }}
+                className="bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-y-auto overscroll-contain"
+                style={dropdownStyle}
               >
                 {/* Loading State */}
                 {isLoading && (

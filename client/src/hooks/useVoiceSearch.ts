@@ -50,6 +50,8 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const isInitialized = useRef(false);
   const isStartingRef = useRef(false);
+  const noSpeechRetryCountRef = useRef(0);
+  const restartOnEndRef = useRef(false);
   const restartTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Check for browser support
@@ -99,6 +101,8 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
       };
 
       recognition.onresult = (event: SpeechRecognitionEvent) => {
+        noSpeechRetryCountRef.current = 0;
+        restartOnEndRef.current = false;
         let interimTranscript = '';
         let finalTranscript = '';
         let confidence = 0;
@@ -136,6 +140,20 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
 
       recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
         isStartingRef.current = false;
+        const shouldRetryNoSpeech =
+          event.error === 'no-speech' && noSpeechRetryCountRef.current < 1;
+
+        if (shouldRetryNoSpeech) {
+          noSpeechRetryCountRef.current += 1;
+          restartOnEndRef.current = true;
+          setState((prev) => ({
+            ...prev,
+            error: null,
+          }));
+          return;
+        }
+
+        restartOnEndRef.current = false;
         let errorMessage = 'Bilinmeyen bir hata oluştu';
 
         switch (event.error) {
@@ -172,12 +190,33 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
 
       recognition.onend = () => {
         isStartingRef.current = false;
+        const shouldRestart = restartOnEndRef.current;
+        restartOnEndRef.current = false;
+
         setState((prev) => ({
           ...prev,
           isListening: false,
           interimTranscript: '',
         }));
         onEnd?.();
+
+        if (shouldRestart) {
+          restartTimeoutRef.current = setTimeout(() => {
+            if (!recognitionRef.current || isStartingRef.current) return;
+
+            try {
+              isStartingRef.current = true;
+              recognitionRef.current.start();
+            } catch (error) {
+              isStartingRef.current = false;
+              logger.error('Failed to restart speech recognition after no-speech:', error);
+              setState((prev) => ({
+                ...prev,
+                error: 'Konuşma algılanamadı. Lütfen tekrar deneyin.',
+              }));
+            }
+          }, 250);
+        }
       };
 
       recognitionRef.current = recognition;
@@ -195,6 +234,9 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
   // Start listening
   const startListening = useCallback(() => {
     if (state.isListening || isStartingRef.current) return;
+
+    noSpeechRetryCountRef.current = 0;
+    restartOnEndRef.current = false;
 
     // Reset state first
     setState((prev) => ({
@@ -238,6 +280,9 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
 
   // Stop listening
   const stopListening = useCallback(() => {
+    restartOnEndRef.current = false;
+    noSpeechRetryCountRef.current = 0;
+
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();

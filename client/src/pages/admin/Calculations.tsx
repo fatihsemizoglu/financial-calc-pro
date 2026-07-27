@@ -8,6 +8,19 @@ import { CalcStats } from './calculation-components/CalcStats';
 import { CalcList } from './calculation-components/CalcList';
 import { CalcForm } from './calculation-components/CalcForm';
 
+export type AdminSortOption =
+  | 'title-asc'
+  | 'title-desc'
+  | 'created-desc'
+  | 'updated-desc'
+  | 'views-desc';
+
+const getDateTime = (value: Date | string | null | undefined) => {
+  if (!value) return 0;
+  const time = new Date(value).getTime();
+  return Number.isNaN(time) ? 0 : time;
+};
+
 export default function AdminCalculations() {
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -17,6 +30,7 @@ export default function AdminCalculations() {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [featuredFilter, setFeaturedFilter] = useState<'all' | 'featured' | 'standard'>('all');
+  const [sortOption, setSortOption] = useState<AdminSortOption>('updated-desc');
 
   // Selection States
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -160,7 +174,7 @@ export default function AdminCalculations() {
   const filteredCalculations = useMemo(() => {
     if (!calculations) return [];
 
-    return calculations.filter((calc) => {
+    const filtered = calculations.filter((calc) => {
       const matchesSearch =
         calc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (calc.description?.toLowerCase() || '').includes(searchTerm.toLowerCase());
@@ -172,7 +186,24 @@ export default function AdminCalculations() {
 
       return matchesSearch && matchesCategory && matchesFeatured;
     });
-  }, [calculations, searchTerm, categoryFilter, featuredFilter]);
+
+    return [...filtered].sort((a, b) => {
+      switch (sortOption) {
+        case 'title-asc':
+          return a.title.localeCompare(b.title, 'tr', { sensitivity: 'base' });
+        case 'title-desc':
+          return b.title.localeCompare(a.title, 'tr', { sensitivity: 'base' });
+        case 'created-desc':
+          return getDateTime(b.createdAt) - getDateTime(a.createdAt);
+        case 'updated-desc':
+          return getDateTime(b.updatedAt) - getDateTime(a.updatedAt);
+        case 'views-desc':
+          return (b.viewCount || 0) - (a.viewCount || 0);
+        default:
+          return 0;
+      }
+    });
+  }, [calculations, searchTerm, categoryFilter, featuredFilter, sortOption]);
 
   const toggleSelectAll = () => {
     if (selectedIds.length === filteredCalculations.length) {
@@ -441,14 +472,17 @@ export default function AdminCalculations() {
         searchTerm={searchTerm}
         categoryFilter={categoryFilter}
         featuredFilter={featuredFilter}
+        sortOption={sortOption}
         selectedIds={selectedIds}
         onSearchChange={setSearchTerm}
         onCategoryFilterChange={setCategoryFilter}
         onFeaturedFilterChange={setFeaturedFilter}
+        onSortOptionChange={setSortOption}
         onResetFilters={() => {
           setSearchTerm('');
           setCategoryFilter('all');
           setFeaturedFilter('all');
+          setSortOption('updated-desc');
         }}
         onToggleSelectAll={toggleSelectAll}
         onToggleSelect={toggleSelect}

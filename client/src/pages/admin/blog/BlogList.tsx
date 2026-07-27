@@ -12,6 +12,7 @@ import {
   Clock,
   Search,
   ChevronDown,
+  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -28,15 +29,32 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { BlogPost } from '@shared/schema';
+import type { BlogSortOption } from '../BlogManagement';
+
+const SORT_LABELS: Record<BlogSortOption, string> = {
+  'title-asc': 'A’dan Z’ye',
+  'title-desc': 'Z’den A’ya',
+  'created-desc': 'Yayınlanma Tarihi',
+  'updated-desc': 'Güncellenme Tarihi',
+  'views-desc': 'En Çok Görüntülenen',
+};
+
+const getDateTime = (value: Date | string | null | undefined) => {
+  if (!value) return 0;
+  const time = new Date(value).getTime();
+  return Number.isNaN(time) ? 0 : time;
+};
 
 interface BlogListProps {
   blogs: BlogPost[] | undefined;
   isLoading: boolean;
   searchTerm: string;
   statusFilter: 'all' | 'published' | 'draft';
+  sortOption: BlogSortOption;
   selectedIds: string[];
   onSearchChange: (value: string) => void;
   onStatusFilterChange: (value: 'all' | 'published' | 'draft') => void;
+  onSortOptionChange: (value: BlogSortOption) => void;
   onResetFilters: () => void;
   onSelectAll: () => void;
   onSelect: (id: string) => void;
@@ -53,9 +71,11 @@ export function BlogList({
   isLoading,
   searchTerm,
   statusFilter,
+  sortOption,
   selectedIds,
   onSearchChange,
   onStatusFilterChange,
+  onSortOptionChange,
   onResetFilters,
   onSelectAll,
   onSelect,
@@ -71,16 +91,33 @@ export function BlogList({
 
   // Filter and paginate blogs
   const filteredBlogs =
-    blogs?.filter((blog) => {
-      const matchesSearch =
-        blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (blog.excerpt?.toLowerCase() || '').includes(searchTerm.toLowerCase());
-      const matchesStatus =
-        statusFilter === 'all' ||
-        (statusFilter === 'published' && blog.published) ||
-        (statusFilter === 'draft' && !blog.published);
-      return matchesSearch && matchesStatus;
-    }) || [];
+    blogs
+      ?.filter((blog) => {
+        const matchesSearch =
+          blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (blog.excerpt?.toLowerCase() || '').includes(searchTerm.toLowerCase());
+        const matchesStatus =
+          statusFilter === 'all' ||
+          (statusFilter === 'published' && blog.published) ||
+          (statusFilter === 'draft' && !blog.published);
+        return matchesSearch && matchesStatus;
+      })
+      .sort((a, b) => {
+        switch (sortOption) {
+          case 'title-asc':
+            return a.title.localeCompare(b.title, 'tr', { sensitivity: 'base' });
+          case 'title-desc':
+            return b.title.localeCompare(a.title, 'tr', { sensitivity: 'base' });
+          case 'created-desc':
+            return getDateTime(b.createdAt) - getDateTime(a.createdAt);
+          case 'updated-desc':
+            return getDateTime(b.updatedAt) - getDateTime(a.updatedAt);
+          case 'views-desc':
+            return (b.viewCount || 0) - (a.viewCount || 0);
+          default:
+            return 0;
+        }
+      }) || [];
 
   const displayBlogs = filteredBlogs.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
@@ -191,7 +228,24 @@ export function BlogList({
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                {searchTerm || statusFilter !== 'all' ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" className="h-11 gap-2 border-slate-200">
+                      <ArrowUpDown className="h-4 w-4" />
+                      {SORT_LABELS[sortOption]}
+                      <ChevronDown className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {(Object.keys(SORT_LABELS) as BlogSortOption[]).map((option) => (
+                      <DropdownMenuItem key={option} onClick={() => onSortOptionChange(option)}>
+                        {SORT_LABELS[option]}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {searchTerm || statusFilter !== 'all' || sortOption !== 'updated-desc' ? (
                   <Button
                     variant="ghost"
                     onClick={onResetFilters}

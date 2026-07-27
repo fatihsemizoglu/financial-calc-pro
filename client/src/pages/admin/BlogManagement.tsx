@@ -5,6 +5,13 @@ import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { BlogHeader, BlogStats, BlogList, BlogForm } from './blog';
 
+export type BlogSortOption =
+  | 'title-asc'
+  | 'title-desc'
+  | 'created-desc'
+  | 'updated-desc'
+  | 'views-desc';
+
 export default function BlogManagement() {
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -12,6 +19,7 @@ export default function BlogManagement() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
+  const [sortOption, setSortOption] = useState<BlogSortOption>('updated-desc');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const [formData, setFormData] = useState<Partial<InsertBlogPost>>({
@@ -323,12 +331,15 @@ export default function BlogManagement() {
         isLoading={isLoading}
         searchTerm={searchTerm}
         statusFilter={statusFilter}
+        sortOption={sortOption}
         selectedIds={selectedIds}
         onSearchChange={setSearchTerm}
         onStatusFilterChange={setStatusFilter}
+        onSortOptionChange={setSortOption}
         onResetFilters={() => {
           setSearchTerm('');
           setStatusFilter('all');
+          setSortOption('updated-desc');
         }}
         onSelectAll={toggleSelectAll}
         onSelect={toggleSelect}

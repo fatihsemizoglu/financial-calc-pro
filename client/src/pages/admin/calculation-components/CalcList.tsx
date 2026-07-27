@@ -12,6 +12,7 @@ import {
   ChevronDown,
   X,
   Star,
+  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -35,6 +36,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { Calculation, Category } from '@shared/schema';
+import type { AdminSortOption } from '../Calculations';
+
+const SORT_LABELS: Record<AdminSortOption, string> = {
+  'title-asc': 'A’dan Z’ye',
+  'title-desc': 'Z’den A’ya',
+  'created-desc': 'Yayınlanma Tarihi',
+  'updated-desc': 'Güncellenme Tarihi',
+  'views-desc': 'En Çok Görüntülenen',
+};
 
 interface CalcListProps {
   calculations: Calculation[] | undefined;
@@ -44,10 +54,12 @@ interface CalcListProps {
   searchTerm: string;
   categoryFilter: string;
   featuredFilter: 'all' | 'featured' | 'standard';
+  sortOption: AdminSortOption;
   selectedIds: string[];
   onSearchChange: (value: string) => void;
   onCategoryFilterChange: (value: string) => void;
   onFeaturedFilterChange: (value: 'all' | 'featured' | 'standard') => void;
+  onSortOptionChange: (value: AdminSortOption) => void;
   onResetFilters: () => void;
   onToggleSelectAll: () => void;
   onToggleSelect: (id: string) => void;
@@ -66,10 +78,12 @@ export function CalcList({
   searchTerm,
   categoryFilter,
   featuredFilter,
+  sortOption,
   selectedIds,
   onSearchChange,
   onCategoryFilterChange,
   onFeaturedFilterChange,
+  onSortOptionChange,
   onResetFilters,
   onToggleSelectAll,
   onToggleSelect,
@@ -208,7 +222,27 @@ export function CalcList({
                   </SelectContent>
                 </Select>
 
-                {searchTerm || categoryFilter !== 'all' || featuredFilter !== 'all' ? (
+                <Select
+                  value={sortOption}
+                  onValueChange={(v: AdminSortOption) => onSortOptionChange(v)}
+                >
+                  <SelectTrigger className="w-[190px] h-11 border-slate-200">
+                    <ArrowUpDown className="mr-2 h-4 w-4 text-slate-500" />
+                    <SelectValue placeholder="Sırala" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(SORT_LABELS) as AdminSortOption[]).map((option) => (
+                      <SelectItem key={option} value={option}>
+                        {SORT_LABELS[option]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                {searchTerm ||
+                categoryFilter !== 'all' ||
+                featuredFilter !== 'all' ||
+                sortOption !== 'updated-desc' ? (
                   <Button
                     variant="ghost"
                     onClick={onResetFilters}

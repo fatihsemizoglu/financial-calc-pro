@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowDown } from 'lucide-react';
+import { Calculator } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { CategorySearch } from '@/components/Search/CategorySearch';
 
@@ -12,142 +12,65 @@ interface CategoryHeroProps {
 
 export function CategoryHero({ name, description, color, slug }: CategoryHeroProps) {
   return (
-    <section className="relative py-24 lg:py-32 overflow-hidden">
-      {/* Modern Gradient Background with Mesh */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-white to-slate-100" />
+    <section className="relative overflow-hidden py-8 sm:py-10 lg:py-12">
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-white to-slate-50" />
       <div
-        className="absolute inset-0 opacity-[0.03]"
+        className="absolute inset-0 opacity-[0.025]"
         style={{
           backgroundImage: 'radial-gradient(circle at 1px 1px, gray 1px, transparent 0)',
           backgroundSize: '40px 40px',
         }}
       />
 
-      {/* Animated Gradient Orbs */}
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.5, ease: 'easeOut' }}
-          className={`absolute -top-40 -right-40 w-[600px] h-[600px] bg-gradient-to-br ${color} opacity-10 rounded-full blur-3xl`}
-        />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.5, delay: 0.2, ease: 'easeOut' }}
-          className={`absolute -bottom-40 -left-40 w-[500px] h-[500px] bg-gradient-to-tr ${color} opacity-10 rounded-full blur-3xl`}
-        />
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 2, delay: 0.5 }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-blue-500/5 rounded-full blur-3xl"
-        />
-      </div>
-
-      {/* Floating Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0 }}
-            animate={{
-              opacity: [0.3, 0.6, 0.3],
-              y: [0, -20, 0],
-              x: [0, 10, 0],
-            }}
-            transition={{
-              duration: 4 + i,
-              repeat: Infinity,
-              delay: i * 0.5,
-            }}
-            className={`absolute w-2 h-2 bg-gradient-to-r ${color} rounded-full`}
-            style={{
-              top: `${20 + Math.random() * 60}%`,
-              left: `${10 + Math.random() * 80}%`,
-            }}
-          />
-        ))}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.9, ease: 'easeOut' }}
+          className={`absolute -top-32 right-[-12%] h-72 w-72 rounded-full bg-gradient-to-br ${color} opacity-10 blur-3xl`}
+        />
       </div>
 
       <div className="relative container mx-auto px-4">
-        <div className="flex flex-col items-center">
-          {/* Left Content */}
+        <div className="mx-auto max-w-6xl">
           <motion.div
-            initial={{ opacity: 0, y: -30 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center max-w-4xl"
+            transition={{ duration: 0.55 }}
+            className="rounded-3xl border border-white/70 bg-white/75 p-4 shadow-sm shadow-slate-200/70 backdrop-blur-xl sm:p-5 lg:p-6"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="mb-6"
-            >
-              <Badge
-                className={`px-5 py-2 bg-gradient-to-r ${color} text-white text-sm font-semibold rounded-full shadow-lg inline-flex items-center gap-2`}
-              >
-                <Sparkles className="h-4 w-4" />
-                {name} Hesaplamaları
-              </Badge>
-            </motion.div>
+            <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(360px,480px)] lg:gap-8">
+              <div className="min-w-0">
+                <Badge
+                  className={`mb-3 inline-flex items-center gap-1.5 rounded-full border-0 bg-gradient-to-r ${color} px-3 py-1 text-xs font-semibold text-white shadow-sm`}
+                >
+                  <Calculator className="h-3.5 w-3.5" />
+                  Kategori
+                </Badge>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.1 }}
-              className="text-4xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight"
-            >
-              <span className={`bg-gradient-to-r ${color} bg-clip-text text-transparent`}>
-                {name}
-              </span>
-              <br />
-              <span className="text-slate-900">Hesaplama Araçları</span>
-            </motion.h1>
+                <h1 className="text-2xl font-black leading-tight tracking-tight text-slate-950 sm:text-3xl lg:text-4xl">
+                  <span className={`bg-gradient-to-r ${color} bg-clip-text text-transparent`}>
+                    {name}
+                  </span>{' '}
+                  Hesaplama Araçları
+                </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-lg md:text-xl text-slate-600 leading-relaxed mb-8 max-w-2xl mx-auto"
-            >
-              {description ||
-                `${name} kategorisindeki profesyonel finansal hesaplama araçları ile doğru ve güvenilir sonuçlar alın.`}
-            </motion.p>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+                  {description ||
+                    `${name} kategorisindeki profesyonel finansal hesaplama araçları ile doğru ve güvenilir sonuçlar alın.`}
+                </p>
+              </div>
 
-            {/* Category Search */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="max-w-2xl mx-auto"
-            >
-              <CategorySearch
-                category={slug}
-                categoryName={name}
-                placeholder={`${name} kategorisinde ara...`}
-              />
-            </motion.div>
+              <div className="lg:justify-self-end">
+                <CategorySearch
+                  category={slug}
+                  categoryName={name}
+                  placeholder={`${name} içinde ara...`}
+                />
+              </div>
+            </div>
           </motion.div>
         </div>
-
-        {/* Scroll Indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden md:block"
-        >
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="flex flex-col items-center gap-2"
-          >
-            <span className="text-xs text-slate-400">Aşağı Kaydır</span>
-            <ArrowDown className="h-4 w-4 text-slate-400" />
-          </motion.div>
-        </motion.div>
       </div>
     </section>
   );

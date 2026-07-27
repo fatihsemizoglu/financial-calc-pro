@@ -122,7 +122,7 @@ export default function CategoryPage() {
           slug={slug || ''}
         />
 
-        <section className="py-12 pb-24">
+        <section className="pt-6 pb-24 sm:pt-8">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
               {/* Main Content */}

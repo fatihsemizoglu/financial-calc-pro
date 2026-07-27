@@ -275,14 +275,14 @@ export function CategorySearch({
   };
 
   return (
-    <div className={`relative w-full max-w-2xl mx-auto ${className}`} ref={dropdownRef}>
+    <div className={`relative w-full max-w-xl ${className}`} ref={dropdownRef}>
       {/* Main Search Container */}
       <motion.div className="relative" ref={searchContainerRef}>
         {/* Search Input Wrapper */}
         <motion.div
           animate={query ? { scale: 1.005 } : { scale: 1 }}
           transition={{ duration: 0.2 }}
-          className="relative bg-white rounded-2xl p-3 shadow-lg border border-slate-100"
+          className="relative rounded-2xl border border-slate-200/80 bg-white/90 p-1.5 shadow-sm shadow-slate-200/70"
         >
           {/* Input Row */}
           <div className="relative flex items-center gap-2">
@@ -290,9 +290,9 @@ export function CategorySearch({
             <motion.div
               animate={{ scale: isListening ? [1, 1.2, 1] : 1 }}
               transition={{ duration: 1, repeat: Infinity }}
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-10"
+              className="absolute left-3.5 top-1/2 z-10 -translate-y-1/2"
             >
-              <Search className="h-5 w-5 text-slate-400" />
+              <Search className="h-4 w-4 text-slate-400" />
             </motion.div>
 
             {/* Input */}
@@ -308,12 +308,12 @@ export function CategorySearch({
               }}
               onFocus={() => setIsDropdownOpen(true)}
               onKeyDown={handleKeyDown}
-              className="pl-12 pr-36 py-4 text-base bg-transparent border-0 focus:ring-0 placeholder:text-slate-400 rounded-xl shadow-none"
+              className="h-11 rounded-xl border-0 bg-transparent py-2 pl-10 pr-28 text-sm shadow-none placeholder:text-slate-400 focus:ring-0 sm:pr-32"
               autoComplete="off"
             />
 
             {/* Right Side Actions */}
-            <div className="absolute right-2 flex items-center gap-1">
+            <div className="absolute right-1.5 flex items-center gap-1">
               {/* Clear Button */}
               {query && (
                 <motion.button
@@ -324,7 +324,7 @@ export function CategorySearch({
                     setQuery('');
                     inputRef.current?.focus();
                   }}
-                  className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+                  className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
                 >
                   <X className="h-4 w-4" />
                 </motion.button>
@@ -342,7 +342,7 @@ export function CategorySearch({
               {/* Search Button */}
               <Button
                 size="sm"
-                className="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl font-medium text-sm shadow transition-all"
+                className="h-9 rounded-xl bg-slate-900 px-3 text-xs font-semibold text-white shadow-sm transition-all hover:bg-slate-800 sm:px-4 sm:text-sm"
                 onClick={() => {
                   if (query.trim()) {
                     saveToHistory(query);
@@ -350,8 +350,8 @@ export function CategorySearch({
                   }
                 }}
               >
-                <Search className="h-4 w-4 mr-2" />
-                Ara
+                <Search className="mr-0 h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Ara</span>
               </Button>
             </div>
           </div>

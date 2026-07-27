@@ -93,7 +93,7 @@ const extractKeywords = (text: string): string => {
   const words = cleanText
     .replace(/[^\w\söçşığüÖÇŞİĞÜ]/g, ' ')
     .split(/\s+/)
-    .filter((word) => word.length > 3 && !stopWords.has(word));
+    .filter((word) => word.length >= 3 && !stopWords.has(word));
 
   const wordCount: Record<string, number> = {};
   words.forEach((word) => {
@@ -114,18 +114,42 @@ const generateExcerpt = (content: string, maxLength: number = 160): string => {
   return cleanText.substring(0, maxLength).trim() + '...';
 };
 
+const truncateText = (text: string, maxLength: number): string => {
+  const cleanText = stripHtmlTags(text).replace(/\s+/g, ' ').trim();
+  if (cleanText.length <= maxLength) return cleanText;
+  return cleanText.substring(0, maxLength).trim();
+};
+
+const buildSeoDescriptionFallback = (title: string): string => {
+  const cleanTitle = truncateText(title, 120);
+  if (!cleanTitle) return '';
+  return `${cleanTitle} hakkında güncel bilgiler, pratik açıklamalar ve finansal ipuçları.`;
+};
+
+const buildKeywordFallback = (title: string, content: string): string => {
+  const extracted = extractKeywords(`${title} ${content}`);
+  if (extracted) return extracted;
+
+  const cleanTitle = stripHtmlTags(title).replace(/\s+/g, ' ').trim();
+  if (!cleanTitle) return '';
+
+  return Array.from(new Set([cleanTitle, `${cleanTitle} rehberi`, 'finans', 'blog']))
+    .slice(0, 8)
+    .join(', ');
+};
+
 // Helper: İçerikten SEO alanlarını otomatik oluştur
 const generateSeoFromContent = (
   content: string,
   title: string,
-  existingSeoTitle?: string,
   existingSeoDescription?: string,
   existingSeoKeywords?: string,
 ): { seoTitle: string; seoDescription: string; seoKeywords: string } => {
   const cleanContent = stripHtmlTags(content);
-  const seoTitle = existingSeoTitle || title || cleanContent.substring(0, 60).trim();
-  const seoDescription = existingSeoDescription || generateExcerpt(content, 155);
-  const seoKeywords = existingSeoKeywords || extractKeywords(content);
+  const seoTitle = truncateText(title || cleanContent, 60);
+  const generatedDescription = generateExcerpt(content, 155) || buildSeoDescriptionFallback(title);
+  const seoDescription = existingSeoDescription || generatedDescription;
+  const seoKeywords = existingSeoKeywords || buildKeywordFallback(title, content);
   return { seoTitle, seoDescription, seoKeywords };
 };
 
@@ -212,13 +236,12 @@ export function BlogForm({
     onReset();
   };
 
-  // Başlık değiştiğinde slug ve SEO'yu otomatik güncelle
+  // Başlık değiştiğinde slug ve tüm SEO alanlarını otomatik güncelle
   const handleTitleChange = useCallback(
     (title: string) => {
       const seoData = generateSeoFromContent(
         formData.content || '',
         title,
-        formData.seoTitle || undefined,
         formData.seoDescription || undefined,
         formData.seoKeywords || undefined,
       );
@@ -227,38 +250,37 @@ export function BlogForm({
         ...formData,
         title,
         slug: slugify(title),
+        tags: formData.tags || seoData.seoKeywords,
         seoTitle: seoData.seoTitle,
+        seoDescription: seoData.seoDescription,
+        seoKeywords: seoData.seoKeywords,
       });
     },
     [formData, onFormDataChange],
   );
 
-  // İçerik değiştiğinde özet ve SEO'yu otomatik güncelle (sadece boşsa)
+  // İçerik değiştiğinde özet ve SEO'yu otomatik güncelle
   const handleContentChange = useCallback(
     (content: string) => {
       // Özeti içerikten otomatik oluştur
       const newExcerpt = generateExcerpt(content, 200);
 
-      // SEO verilerini sadece boşsa içerikten oluştur
-      const updates: Partial<InsertBlogPost> = {
+      // SEO verilerini içerikten ve başlıktan oluştur (boş/kısa alanlar için)
+      const seoData = generateSeoFromContent(
         content,
-        excerpt: newExcerpt,
-      };
-
-      // SEO alanlarını sadece boşsa otomatik oluştur
-      if (!formData.seoTitle && formData.title) {
-        updates.seoTitle = formData.title.substring(0, 60);
-      }
-      if (!formData.seoDescription) {
-        updates.seoDescription = newExcerpt.substring(0, 155);
-      }
-      if (!formData.seoKeywords) {
-        updates.seoKeywords = extractKeywords(content);
-      }
+        formData.title || '',
+        formData.seoDescription || undefined,
+        formData.seoKeywords || undefined,
+      );
 
       onFormDataChange({
         ...formData,
-        ...updates,
+        content,
+        excerpt: newExcerpt,
+        tags: formData.tags || seoData.seoKeywords,
+        seoTitle: seoData.seoTitle,
+        seoDescription: seoData.seoDescription,
+        seoKeywords: seoData.seoKeywords,
       });
     },
     [formData, onFormDataChange],

@@ -106,7 +106,7 @@ const extractKeywords = (text: string): string => {
   const words = cleanText
     .replace(/[^\w\söçşığüÖÇŞİĞÜ]/g, ' ')
     .split(/\s+/)
-    .filter((word) => word.length > 3 && !stopWords.has(word));
+    .filter((word) => word.length >= 3 && !stopWords.has(word));
 
   // En sık geçen kelimeleri bul
   const wordCount: Record<string, number> = {};
@@ -128,25 +128,42 @@ const generateExcerpt = (content: string, maxLength: number = 160): string => {
   return cleanText.substring(0, maxLength).trim() + '...';
 };
 
+const truncateText = (text: string, maxLength: number): string => {
+  const cleanText = stripHtmlTags(text).replace(/\s+/g, ' ').trim();
+  if (cleanText.length <= maxLength) return cleanText;
+  return cleanText.substring(0, maxLength).trim();
+};
+
+const buildSeoDescriptionFallback = (title: string): string => {
+  const cleanTitle = truncateText(title, 120);
+  if (!cleanTitle) return '';
+  return `${cleanTitle} için ücretsiz ve hızlı hesaplama aracı. FinansalCalcPro ile güvenilir sonuçlar alın.`;
+};
+
+const buildKeywordFallback = (title: string, content: string): string => {
+  const extracted = extractKeywords(`${title} ${content}`);
+  if (extracted) return extracted;
+
+  const cleanTitle = stripHtmlTags(title).replace(/\s+/g, ' ').trim();
+  if (!cleanTitle) return '';
+
+  return Array.from(new Set([cleanTitle, `${cleanTitle} hesaplama`, 'hesaplama aracı', 'finans']))
+    .slice(0, 8)
+    .join(', ');
+};
+
 // Helper: İçerikten SEO alanlarını otomatik oluştur
 const generateSeoFromContent = (
   content: string,
   title: string,
-  existingMetaTitle?: string,
   existingMetaDescription?: string,
   existingKeywords?: string,
 ): { metaTitle: string; metaDescription: string; keywords: string } => {
   const cleanContent = stripHtmlTags(content);
-
-  // SEO Başlık: Başlık varsa kullan, yoksa içerikten ilk cümle
-  const metaTitle = existingMetaTitle || title || cleanContent.substring(0, 60).trim();
-
-  // SEO Açıklama: Mevcut açıklama varsa kullan, yoksa içerikten özet
-  const metaDescription = existingMetaDescription || generateExcerpt(content, 155);
-
-  // Anahtar Kelimeler: Mevcut varsa kullan, yoksa içerikten çıkar
-  const keywords = existingKeywords || extractKeywords(content);
-
+  const metaTitle = truncateText(title || cleanContent, 60);
+  const generatedDescription = generateExcerpt(content, 155) || buildSeoDescriptionFallback(title);
+  const metaDescription = existingMetaDescription || generatedDescription;
+  const keywords = existingKeywords || buildKeywordFallback(title, content);
   return { metaTitle, metaDescription, keywords };
 };
 
@@ -239,7 +256,6 @@ export function CalcForm({
       const seoData = generateSeoFromContent(
         value,
         formData.title,
-        formData.metaTitle ?? undefined,
         formData.metaDescription ?? undefined,
         formData.keywords ?? undefined,
       );
@@ -261,12 +277,11 @@ export function CalcForm({
     [formData, onFormDataChange],
   );
 
-  // Başlık değiştiğinde SEO başlığını güncelle
+  // Başlık değiştiğinde SEO başlığını ve diğer SEO alanlarını güncelle
   const handleTitleChange = (title: string) => {
     const seoData = generateSeoFromContent(
       formData.explanation || '',
       title,
-      formData.metaTitle ?? undefined,
       formData.metaDescription ?? undefined,
       formData.keywords ?? undefined,
     );
@@ -276,6 +291,8 @@ export function CalcForm({
       title,
       slug: slugify(title),
       metaTitle: seoData.metaTitle,
+      metaDescription: seoData.metaDescription,
+      keywords: seoData.keywords,
     });
   };
 
@@ -552,7 +569,12 @@ export function CalcForm({
                 </div>
                 <div className="flex items-center gap-2 text-xs text-slate-500">
                   <FileCode className="h-4 w-4" />
-                  <span>HTML içinde tüm stil ve script kodlarınızı inline olarak ekleyin</span>
+                  <span>
+                    HTML içinde tüm stil ve script kodlarınızı inline olarak ekleyin. Mobil uyum
+                    için genişliklerde mümkünse <code>width: 100%</code>, <code>max-width</code> ve
+                    grid/flex responsive kurallarını kullanın; sistem ayrıca taşan tablo ve sabit
+                    genişlikleri otomatik sarmalar.
+                  </span>
                 </div>
               </div>
             )}

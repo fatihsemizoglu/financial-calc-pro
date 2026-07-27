@@ -225,6 +225,43 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
           }
         }
       }
+
+      function applyResponsiveFixes() {
+        document.documentElement.style.setProperty('--fcp-viewport-width', window.innerWidth + 'px');
+
+        var tables = Array.prototype.slice.call(document.querySelectorAll('table'));
+        tables.forEach(function(table) {
+          if (!table.parentElement || !table.parentElement.classList.contains('fcp-responsive-table')) {
+            var wrapper = document.createElement('div');
+            wrapper.className = 'fcp-responsive-table';
+            table.parentNode.insertBefore(wrapper, table);
+            wrapper.appendChild(table);
+          }
+        });
+
+        var nodes = Array.prototype.slice.call(document.body.querySelectorAll('*'));
+        nodes.forEach(function(node) {
+          var style = window.getComputedStyle(node);
+          var rect = node.getBoundingClientRect();
+          var hasFixedOverflow = rect.width > window.innerWidth - 8;
+          var inlineWidth = node.style && node.style.width;
+          var inlineMinWidth = node.style && node.style.minWidth;
+
+          if (hasFixedOverflow && style.position !== 'fixed' && style.position !== 'absolute') {
+            node.style.maxWidth = '100%';
+            node.style.boxSizing = 'border-box';
+          }
+
+          if (window.innerWidth <= 640 && inlineWidth && /px$/.test(inlineWidth)) {
+            node.style.width = '100%';
+          }
+
+          if (window.innerWidth <= 640 && inlineMinWidth && /px$/.test(inlineMinWidth)) {
+            node.style.minWidth = '0';
+          }
+        });
+      }
+
       function expandNestedIframes() {
         var frames = Array.prototype.slice.call(document.querySelectorAll('iframe'));
         frames.forEach(function(frame) {
@@ -285,11 +322,13 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       }
       if (document.readyState === 'complete' || document.readyState === 'interactive') {
         fixLayout();
+        applyResponsiveFixes();
         expandNestedIframes();
       } else {
-        document.addEventListener('DOMContentLoaded', function(){fixLayout();expandNestedIframes();});
+        document.addEventListener('DOMContentLoaded', function(){fixLayout();applyResponsiveFixes();expandNestedIframes();});
       }
       function sendHeight() {
+        applyResponsiveFixes();
         expandNestedIframes();
         const height = getVisibleContentHeight();
         if (height > 30 && height < 60000) {
@@ -345,6 +384,7 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       document.addEventListener('input', function() { debouncedSend(150); });
       document.addEventListener('click', function() { scheduleSend(0); scheduleSend(80); scheduleSend(200); scheduleSend(500); });
       document.addEventListener('change', function() { debouncedSend(100); });
+      window.addEventListener('resize', function() { debouncedSend(100); });
 
       // Forward resize messages from nested iframes to the top-level React app
       window.addEventListener('message', function(event) {
@@ -358,14 +398,21 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
     })();
   </script>`;
 
-    // Minimal wrapper styles - do NOT override the custom HTML's own design
-    // (table, input, label, button styles are handled by the custom HTML itself)
+    // Responsive safety net for legacy/custom HTML calculators.
+    // It keeps the original design as much as possible while preventing mobile overflow.
     const ourStyles = `
   <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box !important;
+    }
     html {
       height: auto !important;
       min-height: 0 !important;
-      overflow: visible !important;
+      overflow-x: hidden !important;
+      overflow-y: visible !important;
+      width: 100% !important;
     }
     body {
       margin: 0 !important;
@@ -373,6 +420,14 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       overflow-y: visible !important;
       height: auto !important;
       min-height: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .fcp-custom-html-root {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      overflow-x: hidden !important;
     }
     iframe {
       max-width: 100% !important;
@@ -388,6 +443,12 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
     table {
       max-width: 100% !important;
     }
+    .fcp-responsive-table {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
     input,
     select,
     textarea,
@@ -401,8 +462,12 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
         max-width: 100% !important;
       }
       body {
-        padding-left: min(12px, 3vw) !important;
-        padding-right: min(12px, 3vw) !important;
+        padding-left: min(10px, 3vw) !important;
+        padding-right: min(10px, 3vw) !important;
+      }
+      [style*="width"],
+      [style*="min-width"] {
+        max-width: 100% !important;
       }
       .container,
       .wrapper,
@@ -421,6 +486,8 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
       }
       .grid,
       .form-grid,
@@ -433,13 +500,16 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       #kpiGrid {
         display: grid !important;
         grid-template-columns: 1fr !important;
+        gap: 12px !important;
       }
       .row,
       .actions,
       .button-group,
       .btn-group,
       .result-actions {
+        display: flex !important;
         flex-wrap: wrap !important;
+        gap: 10px !important;
       }
       input,
       select,
@@ -449,9 +519,13 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
         min-width: 0 !important;
         font-size: 16px !important;
       }
+      label {
+        max-width: 100% !important;
+      }
       .table-wrap,
       .table-container,
       .responsive-table,
+      .fcp-responsive-table,
       [class*="table"]:has(table) {
         width: 100% !important;
         max-width: 100% !important;
@@ -470,9 +544,23 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
   </style>`;
 
     if (isCompleteDoc) {
-      // Inject our styles and script before the closing head and body tags
-      let html = customHtml.replace('</head>', `${ourStyles}</head>`);
-      html = html.replace('</body>', `${autoResizeScript}</body>`);
+      // Inject our styles and script into full HTML documents, case-insensitively.
+      let html = customHtml;
+      if (/<head[\s>]/i.test(html) && /<\/head>/i.test(html)) {
+        html = html.replace(/<\/head>/i, `${ourStyles}</head>`);
+      } else {
+        html = html.replace(/<html[^>]*>/i, (match) => `${match}<head>${ourStyles}</head>`);
+      }
+
+      if (/<body[\s>]/i.test(html)) {
+        html = html.replace(/<body([^>]*)>/i, '<body$1><div class="fcp-custom-html-root">');
+      }
+
+      if (/<\/body>/i.test(html)) {
+        html = html.replace(/<\/body>/i, `</div>${autoResizeScript}</body>`);
+      } else {
+        html += `${autoResizeScript}`;
+      }
       return html;
     }
 
@@ -487,7 +575,9 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
 ${ourStyles}
 </head>
 <body>
+<div class="fcp-custom-html-root">
 ${customHtml}
+</div>
 ${autoResizeScript}
 </body>
 </html>`;

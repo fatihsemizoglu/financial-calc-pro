@@ -1,9 +1,10 @@
 import * as crypto from 'crypto';
-import jwt from 'jsonwebtoken';
+import jwt, { type JwtPayload } from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import { getSupabase, runWithServiceRole } from '../database';
 import type { User } from '@shared/schema';
 import { logger } from './logger.js';
+import { isTokenRevoked } from './tokenBlacklist.js';
 
 const BCRYPT_ROUNDS = 12;
 const PEPPER = process.env.PASSWORD_PEPPER || '';
@@ -87,11 +88,17 @@ export function createSessionToken(): string {
   return crypto.randomBytes(64).toString('hex');
 }
 
-export interface TokenPayload {
+export interface TokenPayload extends JwtPayload {
   userId: string;
   role: string;
   type: 'access' | 'refresh';
 }
+
+/**
+ * JWT algorithm is pinned to HS256 to prevent algorithm confusion
+ * attacks (e.g. "none" algorithm or RS→HS key confusion).
+ */
+const JWT_ALGORITHM = 'HS256';
 
 export function createAccessToken(userId: string, role: string): string {
   const payload: TokenPayload = {
@@ -101,6 +108,7 @@ export function createAccessToken(userId: string, role: string): string {
   };
 
   return jwt.sign(payload, JWT_SECRET, {
+    algorithm: JWT_ALGORITHM,
     expiresIn: '15m',
     issuer: 'financialcalcpro',
     audience: 'financialcalcpro-users',
@@ -108,13 +116,65 @@ export function createAccessToken(userId: string, role: string): string {
   });
 }
 
-export function verifyAccessToken(token: string): { userId: string; role: string } | null {
+/**
+ * Verify an access token.
+ *
+ * - Pins the expected algorithm to HS256 (rejects tokens signed with
+ *   any other algorithm, including "none").
+ * - Checks the token blacklist so that revoked (logged-out) tokens
+ *   are rejected immediately.
+ */
+export async function verifyAccessToken(
+  token: string,
+): Promise<{ userId: string; role: string; jti?: string } | null> {
   try {
     if (!token || typeof token !== 'string') {
       return null;
     }
 
     const decoded = jwt.verify(token, JWT_SECRET, {
+      algorithms: [JWT_ALGORITHM],
+      issuer: 'financialcalcpro',
+      audience: 'financialcalcpro-users',
+    }) as TokenPayload;
+
+    if (decoded.type !== 'access') {
+      return null;
+    }
+
+    // Blacklist check: reject revoked tokens
+    if (decoded.jti) {
+      const revoked = await isTokenRevoked(decoded.jti);
+      if (revoked) {
+        logger.warn(`[Auth] Rejected revoked token jti=${decoded.jti}`);
+        return null;
+      }
+    }
+
+    return {
+      userId: decoded.userId,
+      role: decoded.role,
+      jti: decoded.jti,
+    };
+  } catch (error) {
+    logger.warn('JWT verification error:', error);
+    return null;
+  }
+}
+
+/**
+ * Synchronous variant that does NOT check the blacklist.
+ * Prefer `verifyAccessToken` (async) for full revocation support.
+ * Kept for backward compatibility with code paths that cannot await.
+ */
+export function verifyAccessTokenSync(token: string): { userId: string; role: string } | null {
+  try {
+    if (!token || typeof token !== 'string') {
+      return null;
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET, {
+      algorithms: [JWT_ALGORITHM],
       issuer: 'financialcalcpro',
       audience: 'financialcalcpro-users',
     }) as TokenPayload;
@@ -128,7 +188,19 @@ export function verifyAccessToken(token: string): { userId: string; role: string
       role: decoded.role,
     };
   } catch (error) {
-    logger.warn('JWT verification error:', error);
+    logger.warn('JWT verification error (sync):', error);
+    return null;
+  }
+}
+
+/**
+ * Decode a token's payload without verification (for extracting jti/exp
+ * during logout so we can blacklist it). Returns null if malformed.
+ */
+export function decodeTokenPayload(token: string): TokenPayload | null {
+  try {
+    return jwt.decode(token) as TokenPayload | null;
+  } catch {
     return null;
   }
 }

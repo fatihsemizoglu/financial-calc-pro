@@ -2,6 +2,7 @@ import { type Express, type Request, type Response } from 'express';
 import { asyncHandler } from '../lib/error-handler';
 import { logger } from '../lib/logger.js';
 import { apiCache } from '../lib/cache-manager.js';
+import { assertSafeUrl } from '../lib/ssrfGuard.js';
 
 const EVDS_BASE_URL = 'https://evds2.tcmb.gov.tr/service/evds';
 const EVDS_CACHE_TTL = 60 * 60 * 1000;

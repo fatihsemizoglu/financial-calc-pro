@@ -15,6 +15,7 @@ import {
   verifyRefreshToken,
   updateUserPassword as authUpdateUserPassword,
   getUserByUsernameWithPassword,
+  decodeTokenPayload,
 } from '../lib/auth';
 import {
   signInWithSupabaseAuth,
@@ -22,6 +23,7 @@ import {
   signOutSupabaseAuth,
 } from '../lib/supabaseAuth.js';
 import { setup2FA, enable2FA, disable2FA, is2FAEnabled, verify2FACode } from '../lib/twoFactorAuth';
+import { revokeToken } from '../lib/tokenBlacklist.js';
 import { randomBytes } from 'crypto';
 import { getSupabase } from '../database';
 import { sendPasswordResetEmail } from '../lib/email';
@@ -40,6 +42,25 @@ async function revokeRefreshToken(token?: string): Promise<void> {
   } catch (e) {
     logger.warn(
       'Failed to revoke refresh token on logout:',
+      e instanceof Error ? e.message : String(e),
+    );
+  }
+}
+
+/**
+ * Blacklist an access token so it is immediately invalid after logout,
+ * even though its short expiry (15m) has not elapsed yet.
+ */
+async function revokeAccessToken(token?: string): Promise<void> {
+  if (!token) return;
+  try {
+    const payload = decodeTokenPayload(token);
+    if (payload?.jti && payload.exp) {
+      await revokeToken(payload.jti, payload.exp * 1000);
+    }
+  } catch (e) {
+    logger.warn(
+      'Failed to blacklist access token on logout:',
       e instanceof Error ? e.message : String(e),
     );
   }
@@ -356,8 +377,19 @@ export function registerAuthRoutes(app: Express) {
     requireAuth,
     asyncHandler(async (req: Request, res: Response) => {
       try {
-        await revokeRefreshToken(req.cookies?.refreshToken || req.body?.refreshToken);
+        const authHeader = req.headers.authorization;
+        const accessToken = authHeader?.startsWith('Bearer ')
+          ? authHeader.substring(7)
+          : req.cookies?.accessToken || req.cookies?.access_token;
+
+        // Revoke both refresh token (DB) and access token (blacklist)
+        await Promise.all([
+          revokeRefreshToken(req.cookies?.refreshToken || req.body?.refreshToken),
+          revokeAccessToken(accessToken),
+        ]);
         res.clearCookie('refreshToken');
+        res.clearCookie('accessToken');
+        res.clearCookie('access_token');
         return res.json({ success: true });
       } catch {
         return res.status(500).json({ error: 'Logout failed' });
@@ -439,9 +471,16 @@ export function registerAuthRoutes(app: Express) {
       const accessToken = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : undefined;
       const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
 
-      await Promise.all([revokeRefreshToken(refreshToken), signOutSupabaseAuth(accessToken)]);
+      // Revoke refresh token, blacklist access token, and sign out Supabase session
+      await Promise.all([
+        revokeRefreshToken(refreshToken),
+        revokeAccessToken(accessToken),
+        signOutSupabaseAuth(accessToken),
+      ]);
 
       res.clearCookie('refreshToken');
+      res.clearCookie('accessToken');
+      res.clearCookie('access_token');
       return res.json({ success: true });
     }),
   );

@@ -692,9 +692,6 @@ export function Header2026({ settings, categories }: HeaderProps) {
                   className="relative p-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800"
                 >
                   <Search className="h-5 w-5" />
-                  <kbd className="hidden xl:inline-block absolute -bottom-1 -right-1 px-1 py-0.5 text-[9px] font-medium bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300 rounded shadow-sm pointer-events-none">
-                    /
-                  </kbd>
                 </motion.button>
 
                 {/* Mobile Menu Toggle */}

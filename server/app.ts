@@ -103,7 +103,12 @@ app.use(
             defaultSrc: ["'self'"],
             scriptSrc: [
               "'self'",
-              "'unsafe-inline'",
+              'https://www.google.com',
+              'https://www.gstatic.com',
+              'https://cdn.jsdelivr.net',
+            ],
+            scriptSrcElem: [
+              "'self'",
               'https://www.google.com',
               'https://www.gstatic.com',
               'https://cdn.jsdelivr.net',
@@ -114,6 +119,10 @@ app.use(
             imgSrc: ["'self'", 'data:', 'https:'],
             fontSrc: ["'self'", 'data:', 'https:'],
             styleSrc: ["'self'", "'unsafe-inline'"],
+            objectSrc: ["'none'"],
+            baseUri: ["'self'"],
+            formAction: ["'self'"],
+            upgradeInsecureRequests: [],
           },
         }
       : {
@@ -131,6 +140,8 @@ app.use(
             imgSrc: ["'self'", 'data:', 'https:'],
             fontSrc: ["'self'", 'data:', 'https:'],
             styleSrc: ["'self'", "'unsafe-inline'"],
+            objectSrc: ["'none'"],
+            baseUri: ["'self'"],
           },
         },
     crossOriginEmbedderPolicy: isProduction,

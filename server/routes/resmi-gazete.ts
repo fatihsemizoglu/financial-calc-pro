@@ -1,6 +1,7 @@
 import { type Express, type Request, type Response } from 'express';
 import { asyncHandler } from '../lib/error-handler';
 import { logger } from '../lib/logger.js';
+import { assertSafeUrl } from '../lib/ssrfGuard.js';
 
 const FETCH_TIMEOUT_MS = 8000;
 const RESMI_GAZETE_HOSTS = ['https://resmigazete.gov.tr', 'https://www.resmigazete.gov.tr'];
@@ -49,6 +50,10 @@ export function registerResmiGazeteRoutes(app: Express): void {
       for (const baseUrl of RESMI_GAZETE_HOSTS) {
         try {
           const url = `${baseUrl}${requestPath}`;
+
+          // SSRF guard: validate URL before fetching
+          await assertSafeUrl(url);
+
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 

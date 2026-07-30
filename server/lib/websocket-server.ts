@@ -1,7 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { Server } from 'http';
 import cookie from 'cookie';
-import { verifyAccessToken } from './auth.js';
+import { verifyAccessTokenSync } from './auth.js';
 import { nanoid } from 'nanoid';
 
 // Types for WebSocket connections
@@ -162,12 +162,12 @@ export class WebSocketServerManager {
         const accessToken = cookies['accessToken'];
 
         if (accessToken) {
-          const decoded = verifyAccessToken(accessToken);
+          // Use sync variant for WebSocket connection handler
+          const decoded = verifyAccessTokenSync(accessToken);
           if (decoded) {
             userInfo = {
               userId: decoded.userId,
               role: decoded.role,
-              // Additional user info can be fetched here if needed
             };
           }
         }

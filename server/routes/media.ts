@@ -10,6 +10,8 @@ import { randomUUID } from 'crypto';
 import { logger } from '../lib/logger.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 import { errorResponse } from '../lib/error-handler';
+import { verifyUploadedFile } from '../lib/fileMagicBytes.js';
+import { assertSafeUrl } from '../lib/ssrfGuard.js';
 
 const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
 
@@ -118,12 +120,27 @@ export function registerMediaRoutes(app: Express) {
           return res.status(400).json(errorResponse('NO_FILE_UPLOADED', 'No file uploaded'));
         }
 
+        // Magic bytes validation: verify true file content
+        const validation = verifyUploadedFile(req.file);
+        if (!validation.valid) {
+          try {
+            await fsPromises.unlink(req.file.path);
+          } catch {
+            // ignore
+          }
+          return res
+            .status(400)
+            .json(
+              errorResponse('INVALID_FILE_CONTENT', validation.reason || 'File content mismatch'),
+            );
+        }
+
         const mediaData = {
           filename: req.file.filename,
           path: req.file.path,
           url: `/uploads/${req.file.filename}`,
           size: req.file.size,
-          mimetype: req.file.mimetype,
+          mimetype: validation.detectedMimeType || req.file.mimetype,
         };
 
         const newMedia = await storage.createMedia(mediaData);
@@ -185,12 +202,27 @@ export function registerMediaRoutes(app: Express) {
           return res.status(400).json(errorResponse('NO_FILE_UPLOADED', 'No file uploaded'));
         }
 
+        // Magic bytes validation: verify true file content
+        const validation = verifyUploadedFile(req.file);
+        if (!validation.valid) {
+          try {
+            await fsPromises.unlink(req.file.path);
+          } catch {
+            // ignore
+          }
+          return res
+            .status(400)
+            .json(
+              errorResponse('INVALID_FILE_CONTENT', validation.reason || 'File content mismatch'),
+            );
+        }
+
         const mediaData = {
           filename: req.file.filename,
           path: req.file.path,
           url: `/uploads/${req.file.filename}`,
           size: req.file.size,
-          mimetype: req.file.mimetype,
+          mimetype: validation.detectedMimeType || req.file.mimetype,
         };
 
         const newMedia = await storage.createMedia(mediaData);
@@ -234,6 +266,21 @@ export function registerMediaRoutes(app: Express) {
           return res
             .status(400)
             .json(errorResponse('CALCULATION_ID_REQUIRED', 'Hesaplama ID gerekli'));
+        }
+
+        // Magic bytes validation for calculation image upload
+        const validation = verifyUploadedFile(req.file);
+        if (!validation.valid) {
+          try {
+            await fsPromises.unlink(req.file.path);
+          } catch {
+            // ignore
+          }
+          return res
+            .status(400)
+            .json(
+              errorResponse('INVALID_FILE_CONTENT', validation.reason || 'File content mismatch'),
+            );
         }
 
         const baseUrl = process.env.BASE_URL || `https://financialcalcpro.vercel.app`;
@@ -295,6 +342,20 @@ export function registerMediaRoutes(app: Express) {
           return res
             .status(400)
             .json(errorResponse('MISSING_CALCULATION_ID_OR_URL', 'Hesaplama ID ve URL gerekli'));
+        }
+
+        // SSRF guard: validate the user-supplied URL before storing it
+        try {
+          await assertSafeUrl(url);
+        } catch (err) {
+          return res
+            .status(400)
+            .json(
+              errorResponse(
+                'INVALID_IMAGE_URL',
+                err instanceof Error ? err.message : 'Invalid image URL',
+              ),
+            );
         }
 
         const sb = getSupabase();

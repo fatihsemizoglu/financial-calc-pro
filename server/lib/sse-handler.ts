@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { nanoid } from 'nanoid';
 import cookie from 'cookie';
-import { verifyAccessToken } from './auth.js';
+import { verifyAccessTokenSync } from './auth.js';
 
 // Whitelist of allowed origins for CORS
 const ALLOWED_ORIGINS = ['https://financialcalcpro.vercel.app'];
@@ -10,17 +10,14 @@ const ALLOWED_ORIGINS = ['https://financialcalcpro.vercel.app'];
 function getAllowedOrigin(origin: string | undefined): string {
   if (!origin) return ALLOWED_ORIGINS[0] || '*';
 
-  // Check if origin is in whitelist
   if (ALLOWED_ORIGINS.includes(origin)) {
     return origin;
   }
 
-  // Reject unknown origins - return first allowed origin instead of wildcard
   console.warn(`⚠️ Rejected unknown CORS origin: ${origin}`);
   return ALLOWED_ORIGINS[0] || '';
 }
 
-// Types for SSE connections
 export interface SSEConnection {
   id: string;
   response: Response;
@@ -64,23 +61,21 @@ export class SSEHandler {
       if (this.isShuttingDown) return;
 
       const now = Date.now();
-      const timeout = 5 * 60 * 1000; // 5 minutes timeout
+      const timeout = 5 * 60 * 1000;
 
-      // Check for stale connections
       Array.from(this.connections.entries()).forEach(([id, connection]) => {
         if (now - connection.lastActivity > timeout) {
           console.log(`🕐 Closing stale SSE connection: ${id}`);
           this.closeConnection(id);
         }
       });
-    }, 60000); // Check every minute
+    }, 60000);
   }
 
   public handleConnection(request: Request, response: Response) {
     const connectionId = nanoid();
 
     try {
-      // Parse cookies for authentication
       let userInfo: { userId: string; role: string } | null = null;
       const ipAddress = request.ip || request.connection.remoteAddress || 'unknown';
       const userAgent = request.headers['user-agent'] || 'unknown';
@@ -90,7 +85,8 @@ export class SSEHandler {
         const accessToken = cookies['accessToken'];
 
         if (accessToken) {
-          const decoded = verifyAccessToken(accessToken);
+          // Use sync variant — SSE handler is synchronous and cannot await
+          const decoded = verifyAccessTokenSync(accessToken);
           if (decoded) {
             userInfo = {
               userId: decoded.userId,
@@ -102,7 +98,6 @@ export class SSEHandler {
         console.warn('⚠️ Cookie parsing error for SSE:', cookieError);
       }
 
-      // Set SSE headers with secure CORS
       const allowedOrigin = getAllowedOrigin(request.headers.origin as string | undefined);
       response.writeHead(200, {
         'Content-Type': 'text/event-stream',
@@ -113,7 +108,6 @@ export class SSEHandler {
         'Access-Control-Allow-Headers': 'Cache-Control',
       });
 
-      // Create connection object
       const connection: SSEConnection = {
         id: connectionId,
         response,
@@ -126,12 +120,10 @@ export class SSEHandler {
         userAgent,
       };
 
-      // Store connection
       this.connections.set(connectionId, connection);
       this.connectionStats.totalConnections++;
       this.connectionStats.activeConnections++;
 
-      // Send initial connection message
       this.sendMessage(connectionId, {
         type: 'connection_ack',
         data: {
@@ -149,7 +141,6 @@ export class SSEHandler {
         id: nanoid(),
       });
 
-      // Handle client disconnect
       request.on('close', () => {
         this.handleDisconnection(connectionId);
       });
@@ -158,14 +149,12 @@ export class SSEHandler {
         this.handleDisconnection(connectionId);
       });
 
-      // Log connection
       console.log(`📡 SSE connection established: ${connectionId}`, {
         userId: userInfo?.userId || 'anonymous',
         role: userInfo?.role || 'guest',
         ipAddress: connection.ipAddress,
       });
 
-      // Send periodic heartbeats to keep connection alive
       this.sendHeartbeat(connectionId);
     } catch (error) {
       console.error('❌ Error handling SSE connection:', error);
@@ -246,7 +235,6 @@ export class SSEHandler {
     });
   }
 
-  // Public methods for broadcasting messages
   public broadcast(message: SSEMessage): number {
     let sentCount = 0;
     this.connections.forEach((connection) => {
@@ -300,7 +288,6 @@ export class SSEHandler {
     });
   }
 
-  // Utility methods
   public getConnectionStats() {
     return {
       ...this.connectionStats,
@@ -327,7 +314,6 @@ export class SSEHandler {
       this.heartbeatInterval = null;
     }
 
-    // Close all connections
     Array.from(this.connections.keys()).forEach((connectionId) => {
       this.closeConnection(connectionId);
     });
@@ -339,7 +325,6 @@ export class SSEHandler {
   }
 }
 
-// Export singleton instance
 let sseHandler: SSEHandler | null = null;
 
 export function initializeSSEHandler(): SSEHandler {

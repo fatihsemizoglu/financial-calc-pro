@@ -144,13 +144,68 @@ jobs:
           retention-days: 7
 
   # ----------------------------------------------------------------
-  # 5. Docker Image (sadece main + tag push)
+  # 5. Security Audit (npm audit + leak guard)
+  # ----------------------------------------------------------------
+  security-audit:
+    name: Security Audit & Leak Guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: static-analysis
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: npm audit (production deps)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+
+      - name: npm audit (all deps)
+        run: npm audit --audit-level=critical
+
+      - name: Secret leak guard
+        run: |
+          # Check for common secret patterns in tracked files
+          SECRETS_FOUND=0
+          PATTERNS=(
+            'SUPABASE_SERVICE_ROLE_KEY=[A-Za-z0-9]'
+            'JWT_SECRET=[A-Za-z0-9]'
+            'PASSWORD_PEPPER=[A-Za-z0-9]'
+            'SENDGRID_API_KEY=SG\.'
+            'STRIPE_SECRET_KEY=sk_'
+            '-----BEGIN RSA PRIVATE KEY-----'
+            '-----BEGIN OPENSSH PRIVATE KEY-----'
+          )
+          for pattern in "${PATTERNS[@]}"; do
+            if grep -rE "$pattern" --include='*.ts' --include='*.js' --include='*.json' --include='*.env*' --include='*.yml' --include='*.yaml' . 2>/dev/null | grep -v node_modules | grep -v '.env.example'; then
+              echo "::error::Potential secret detected matching: $pattern"
+              SECRETS_FOUND=1
+            fi
+          done
+          if [ $SECRETS_FOUND -eq 1 ]; then
+            echo "::error::Secrets detected in repository! Remove them immediately."
+            exit 1
+          fi
+          echo "No secrets detected."
+
+  # ----------------------------------------------------------------
+  # 6. Docker Image (sadece main + tag push)
   # ----------------------------------------------------------------
   docker:
     name: Docker Image
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [test, build]
+    needs: [test, build, security-audit]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
     steps:
       - name: Checkout

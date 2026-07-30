@@ -84,7 +84,8 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
   try {
     // Try legacy custom JWT first for backward compatibility
-    const decodedToken = verifyAccessToken(token);
+    // verifyAccessToken is now async (checks token blacklist for revoked tokens)
+    const decodedToken = await verifyAccessToken(token);
     if (decodedToken) {
       (req as AuthenticatedRequest).user = {
         userId: decodedToken.userId,
@@ -209,7 +210,7 @@ export async function optionalAuth(req: Request, res: Response, next: NextFuncti
   if (token) {
     try {
       // Try legacy custom JWT first for backward compatibility
-      const decodedToken = verifyAccessToken(token);
+      const decodedToken = await verifyAccessToken(token);
       if (decodedToken) {
         authReq.user = {
           userId: decodedToken.userId,

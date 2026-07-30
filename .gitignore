@@ -155,3 +155,5 @@ Dockerfile.local
 /RESTART_*.md
 /NEXT_STEPS.md
 /REFACTORING_*.md
+
+.env*

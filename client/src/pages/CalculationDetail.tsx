@@ -986,13 +986,13 @@ export default function CalculationDetail() {
                 </CardHeader>
                 <CardContent className="p-4 sm:p-6 pt-0">
                   {relatedLoading ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {[...Array(6)].map((_, i) => (
                         <Skeleton key={i} className="h-14 w-full rounded-xl" />
                       ))}
                     </div>
                   ) : relatedCalculations && relatedCalculations.length > 0 ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {relatedCalculations
                         .filter((calc) => calc.slug !== calculation?.slug)
                         .slice(0, 12)

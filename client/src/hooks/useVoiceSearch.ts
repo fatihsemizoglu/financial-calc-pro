@@ -54,6 +54,20 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
   const restartOnEndRef = useRef(false);
   const restartTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Store callbacks in refs so recognition handlers always use the latest
+  // versions without needing to reinitialize the SpeechRecognition object.
+  const onResultRef = useRef(onResult);
+  const onErrorRef = useRef(onError);
+  const onStartRef = useRef(onStart);
+  const onEndRef = useRef(onEnd);
+
+  useEffect(() => {
+    onResultRef.current = onResult;
+    onErrorRef.current = onError;
+    onStartRef.current = onStart;
+    onEndRef.current = onEnd;
+  });
+
   // Check for browser support
   useEffect(() => {
     const checkSupport = () => {
@@ -97,7 +111,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
       recognition.onstart = () => {
         isStartingRef.current = false;
         setState((prev) => ({ ...prev, isListening: true, error: null }));
-        onStart?.();
+        onStartRef.current?.();
       };
 
       recognition.onresult = (event: SpeechRecognitionEvent) => {
@@ -132,9 +146,9 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
         }));
 
         if (finalTranscript) {
-          onResult?.(finalTranscript, true);
+          onResultRef.current?.(finalTranscript, true);
         } else if (interimTranscript) {
-          onResult?.(interimTranscript, false);
+          onResultRef.current?.(interimTranscript, false);
         }
       };
 
@@ -185,7 +199,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
           isListening: false,
           error: errorMessage,
         }));
-        onError?.(errorMessage);
+        onErrorRef.current?.(errorMessage);
       };
 
       recognition.onend = () => {
@@ -198,7 +212,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
           isListening: false,
           interimTranscript: '',
         }));
-        onEnd?.();
+        onEndRef.current?.();
 
         if (shouldRestart) {
           restartTimeoutRef.current = setTimeout(() => {
@@ -229,7 +243,7 @@ export function useVoiceSearch(options: UseVoiceSearchOptions = {}) {
         error: 'Ses tanıma başlatılamadı',
       }));
     }
-  }, [language, continuous, interimResults, onResult, onError, onStart, onEnd]);
+  }, [language, continuous, interimResults]);
 
   // Start listening
   const startListening = useCallback(() => {

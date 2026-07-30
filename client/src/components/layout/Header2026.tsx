@@ -26,6 +26,7 @@ import {
   BookOpen,
   Home,
   CalendarDays,
+  Mic,
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { useEnhancedSearch } from '@/hooks/useEnhancedSearch';
+import { useVoiceSearch } from '@/hooks/useVoiceSearch';
 import { highlightMatches } from '@/lib/search/turkishNormalize';
 
 interface HeaderProps {
@@ -445,11 +447,39 @@ export function Header2026({ settings, categories }: HeaderProps) {
 
   const search = useEnhancedSearch({ maxResults: 6, debounceMs: 100 });
 
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    interimTranscript,
+    isSupported: isVoiceSupported,
+  } = useVoiceSearch({
+    language: 'tr-TR',
+    onResult: (transcript, isFinal) => {
+      if (transcript) {
+        search.setQuery(transcript);
+        if (isFinal) {
+          search.saveToHistory(transcript);
+        }
+      }
+    },
+    onError: (error) => {
+      console.error('Voice search error:', error);
+    },
+  });
+
   useEffect(() => {
     if (search.isSearchOpen && inputRef.current) {
       inputRef.current.focus();
     }
   }, [search.isSearchOpen]);
+
+  // Update input when voice transcript changes
+  useEffect(() => {
+    if (isListening && interimTranscript) {
+      search.setQuery(interimTranscript);
+    }
+  }, [interimTranscript, isListening]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -720,7 +750,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                 onClick={(e) => e.stopPropagation()}
                 className="max-w-2xl mx-auto mt-20 p-4 bg-white/80 backdrop-blur-2xl rounded-2xl shadow-2xl shadow-black/5 border border-white/20"
               >
-                <div className="relative">
+                <div className="relative flex items-center">
                   <Search
                     className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400"
                     aria-hidden="true"
@@ -733,8 +763,31 @@ export function Header2026({ settings, categories }: HeaderProps) {
                     onChange={(e) => search.setQuery(e.target.value)}
                     onKeyDown={search.handleKeyDown as any}
                     autoFocus
-                    className="w-full pl-12 pr-4 py-4 bg-slate-100 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full pl-12 pr-14 py-4 bg-slate-100 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                   />
+                  {/* Voice Search Button */}
+                  {isVoiceSupported && (
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (isListening) {
+                          stopListening();
+                        } else {
+                          startListening();
+                        }
+                      }}
+                      className={`absolute right-2 p-2 rounded-lg transition-all ${
+                        isListening
+                          ? 'bg-red-500 text-white shadow-lg animate-pulse'
+                          : 'text-slate-400 hover:text-violet-600 hover:bg-slate-100'
+                      }`}
+                      title={isListening ? 'Dinlemeyi durdur' : 'Sesli arama'}
+                    >
+                      <Mic className={`h-5 w-5 ${isListening ? 'animate-pulse' : ''}`} />
+                    </motion.button>
+                  )}
                 </div>
 
                 {search.query && search.hasResults && (

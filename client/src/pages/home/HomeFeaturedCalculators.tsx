@@ -43,7 +43,7 @@ export function HomeFeaturedCalculators({
             titleGradientClass="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent"
           />
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {isLoading
               ? Array.from({ length: 3 }).map((_, index) => <CalculatorCardSkeleton key={index} />)
               : displayCalculations

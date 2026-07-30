@@ -120,6 +120,7 @@ export default function CategoryPage() {
           description={category.description}
           color={categoryColor}
           slug={slug || ''}
+          calculationCount={calculations?.length || 0}
         />
 
         <section className="pt-6 pb-24 sm:pt-8">

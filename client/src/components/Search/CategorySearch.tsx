@@ -71,6 +71,8 @@ export function CategorySearch({
     onResult: (transcript, isFinal) => {
       if (transcript) {
         setQuery(transcript);
+        setIsDropdownOpen(true);
+        setFocusedIndex(-1);
         if (isFinal) {
           saveToHistory(transcript);
         }
@@ -275,14 +277,14 @@ export function CategorySearch({
   };
 
   return (
-    <div className={`relative w-full max-w-xl ${className}`} ref={dropdownRef}>
+    <div className={`relative w-full max-w-2xl ${className}`} ref={dropdownRef}>
       {/* Main Search Container */}
       <motion.div className="relative" ref={searchContainerRef}>
-        {/* Search Input Wrapper */}
+        {/* Search Input Wrapper - glass-morphism for dark hero */}
         <motion.div
           animate={query ? { scale: 1.005 } : { scale: 1 }}
           transition={{ duration: 0.2 }}
-          className="relative rounded-2xl border border-slate-200/80 bg-white/90 p-1.5 shadow-sm shadow-slate-200/70"
+          className="relative rounded-2xl border border-white/15 bg-white/10 p-1.5 shadow-xl shadow-black/20 backdrop-blur-xl"
         >
           {/* Input Row */}
           <div className="relative flex items-center gap-2">

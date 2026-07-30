@@ -13,6 +13,7 @@ import {
   CalendarDays,
   FileText,
   TrendingUp,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 import { AdvancedSearch } from '@/components/Search';
@@ -321,6 +322,23 @@ export function HomeHero() {
                   TÜFE Endeks
                 </p>
                 <p className="text-xs text-slate-400 truncate">Tüketici fiyat endeksi</p>
+              </div>
+            </Link>
+
+            <Link
+              href="/kategori/sgk"
+              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-rose-400/30 hover:shadow-lg transition-all text-left"
+            >
+              <div className="flex-shrink-0 p-2 rounded-lg bg-rose-500/15 text-rose-300 group-hover:bg-rose-500/25 group-hover:scale-110 transition-all">
+                <Users className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm text-white group-hover:text-rose-200 truncate transition-colors">
+                  İşçi & İşveren Rehberi
+                </p>
+                <p className="text-xs text-slate-400 truncate">
+                  SGK, ücret ve maliyet hesaplamaları
+                </p>
               </div>
             </Link>
           </div>

@@ -30,7 +30,7 @@ export function HomeEditorPicks({ editorPicks }: HomeEditorPicksProps) {
             titleGradientClass="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 bg-clip-text text-transparent"
           />
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {displayCalculations.map((calc, index) => (
               <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
             ))}

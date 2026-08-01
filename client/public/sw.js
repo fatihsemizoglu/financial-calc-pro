@@ -1,6 +1,6 @@
 // FinancialCalcPro Service Worker - Offline Cache
-// Version: 2.0
-const CACHE_VERSION = 'fcp-v2';
+// Version: 2.1
+const CACHE_VERSION = 'fcp-v3';
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `dynamic-${CACHE_VERSION}`;
 const API_CACHE = `api-${CACHE_VERSION}`;

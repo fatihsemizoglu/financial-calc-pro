@@ -3,14 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Calculator, ArrowRight } from 'lucide-react';
 import type { Calculation } from '@shared/schema';
+import { parseFields, parseFormula, safeEval, type CalcField } from '@/lib/formulaEngine';
 import '@/index.css';
-
-interface CalcField {
-  name: string;
-  label: string;
-  type: string;
-  placeholder?: string;
-}
 
 /**
  * Lightweight embeddable calculator widget.
@@ -31,69 +25,9 @@ export default function EmbedWidget() {
     staleTime: 10 * 60 * 1000,
   });
 
-  const fields: CalcField[] = (() => {
-    if (!calculation?.fields) return [];
-    if (Array.isArray(calculation.fields)) return calculation.fields as CalcField[];
-    try {
-      const parsed = JSON.parse(calculation.fields as string);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  })();
+  const fields: CalcField[] = parseFields(calculation?.fields);
 
-  const formula: Record<string, string> = (() => {
-    if (!calculation?.formula) return {};
-    try {
-      const trimmed = calculation.formula.trim();
-      return trimmed && trimmed !== '{}' ? JSON.parse(trimmed) : {};
-    } catch {
-      return {};
-    }
-  })();
-
-  const safeEval = (expr: string): number => {
-    const sanitized = expr.replace(/[^0-9+\-*/().\s]/g, '');
-    if (!sanitized.trim()) throw new Error('Invalid');
-    const tokens = sanitized.match(/(\d+\.?\d*|[+\-*/()])/g);
-    if (!tokens || tokens.join('') !== sanitized.replace(/\s/g, '')) throw new Error('Invalid');
-    let pos = 0;
-    const parseExpr = (): number => {
-      let left = parseTerm();
-      while (pos < tokens.length && (tokens[pos] === '+' || tokens[pos] === '-')) {
-        const op = tokens[pos++];
-        left = op === '+' ? left + parseTerm() : left - parseTerm();
-      }
-      return left;
-    };
-    const parseTerm = (): number => {
-      let left = parseFactor();
-      while (pos < tokens.length && (tokens[pos] === '*' || tokens[pos] === '/')) {
-        const op = tokens[pos++];
-        left = op === '*' ? left * parseFactor() : left / parseFactor();
-      }
-      return left;
-    };
-    const parseFactor = (): number => {
-      if (tokens[pos] === '-') {
-        pos++;
-        return -parseFactor();
-      }
-      if (tokens[pos] === '(') {
-        pos++;
-        const val = parseExpr();
-        if (tokens[pos] !== ')') throw new Error('Paren');
-        pos++;
-        return val;
-      }
-      const num = parseFloat(tokens[pos++] ?? '');
-      if (isNaN(num)) throw new Error('Num');
-      return num;
-    };
-    const result = parseExpr();
-    if (pos !== tokens.length) throw new Error('Extra');
-    return result;
-  };
+  const formula: Record<string, string> = parseFormula(calculation?.formula);
 
   const calculate = useCallback(() => {
     try {

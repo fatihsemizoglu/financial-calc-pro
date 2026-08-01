@@ -97,6 +97,37 @@ export interface FileValidationResult {
 }
 
 /**
+ * Scan full SVG content for executable/dangerous constructs.
+ * SVG is XML/HTML text; a script or event handler inside it can execute when
+ * the file is opened directly in a browser (stored XSS vector).
+ */
+export function isSafeSvgContent(buf: Buffer): { valid: boolean; reason?: string } {
+  const content = buf.toString('utf8');
+  const dangerousPatterns: RegExp[] = [
+    /<script\b/i,
+    /<\s*foreignobject\b/i,
+    /<\s*iframe\b/i,
+    /<\s*embed\b/i,
+    /<\s*object\b/i,
+    /(^|\s)on\w+\s*=\s*["']?/i,
+    /javascript\s*:/i,
+    /vbscript\s*:/i,
+    /data:\s*text\/html/i,
+  ];
+
+  for (const pattern of dangerousPatterns) {
+    if (pattern.test(content)) {
+      return {
+        valid: false,
+        reason: 'SVG contains disallowed content (script/event handler/embed)',
+      };
+    }
+  }
+
+  return { valid: true };
+}
+
+/**
  * Validate a file buffer against the magic-byte registry.
  *
  * @param buf The file content (or at least the first ~512 bytes).

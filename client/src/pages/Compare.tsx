@@ -10,49 +10,10 @@ import { Label } from '@/components/ui/label';
 import { Link } from 'wouter';
 import { useCalculationsPaginated } from '@/lib/apiQueries';
 import { useComparisonBasket } from '@/contexts/ComparisonBasketContext';
+import { parseFields, parseFormula, safeEval } from '@/lib/formulaEngine';
 import type { CalculationData } from '@/lib/api';
 
 const MAX_COMPARE = 3;
-
-interface CalculationField {
-  name: string;
-  label: string;
-  type: string;
-  placeholder?: string;
-}
-
-function parseFields(fields: unknown): CalculationField[] {
-  if (Array.isArray(fields)) return fields as CalculationField[];
-  if (typeof fields === 'string') {
-    try {
-      const parsed = JSON.parse(fields);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-  return [];
-}
-
-function parseFormula(formula: string | null | undefined): Record<string, string> {
-  if (!formula) return {};
-  try {
-    return JSON.parse(formula);
-  } catch {
-    return {};
-  }
-}
-
-function safeEval(expression: string): number {
-  const sanitized = expression.replace(/[^0-9+\-*/().\s]/g, '');
-  if (!sanitized.trim()) return 0;
-  try {
-    // eslint-disable-next-line no-new-func
-    return Function(`"use strict"; return (${sanitized})`)() as number;
-  } catch {
-    return 0;
-  }
-}
 
 export default function Compare() {
   const [selectedCalcs, setSelectedCalcs] = useState<CalculationData[]>([]);

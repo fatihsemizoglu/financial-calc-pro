@@ -136,11 +136,14 @@ export class RelatedArticlesStorage implements IRelatedArticlesStorage {
 
   async getBlogPostsByCategory(categoryId: string): Promise<BlogPostForSelection[]> {
     const sb = getSupabase();
+    // SECURITY: strip PostgREST .or() special characters to prevent filter injection
+    const safeCategoryId = categoryId.replace(/[,.()\\*]/g, ' ').trim();
+    if (!safeCategoryId) return [];
     const { data, error } = await sb
       .from('blog_posts')
       .select('id, title, slug, category_slug, category_id')
       .eq('published', true)
-      .or(`category_id.eq.${categoryId},category_slug.eq.${categoryId}`)
+      .or(`category_id.eq.${safeCategoryId},category_slug.eq.${safeCategoryId}`)
       .order('title', { ascending: true });
 
     if (error || !data) return [];
@@ -148,11 +151,15 @@ export class RelatedArticlesStorage implements IRelatedArticlesStorage {
   }
 
   async getBlogPostsByCategories(categoryIdentifiers: string[]): Promise<BlogPostForSelection[]> {
-    if (categoryIdentifiers.length === 0) return [];
+    // SECURITY: strip PostgREST .or() special characters to prevent filter injection
+    const safeIdentifiers = categoryIdentifiers
+      .map((id) => id.replace(/[,.()\\*]/g, ' ').trim())
+      .filter(Boolean);
+    if (safeIdentifiers.length === 0) return [];
     const sb = getSupabase();
 
     // Filter by category_id, category_slug, AND category (text field)
-    const orFilters = categoryIdentifiers.flatMap((id) => [
+    const orFilters = safeIdentifiers.flatMap((id) => [
       `category_id.eq.${id}`,
       `category_slug.eq.${id}`,
       `category.eq.${id}`,

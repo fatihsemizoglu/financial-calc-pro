@@ -34,6 +34,16 @@ export interface SearchResponse {
   timing: number;
 }
 
+// SECURITY: PostgREST .or() filter string'inde özel karakterler (, . ( ) *)
+// filtre sözdizimini bozabilir / ek filtre enjekte edebilir.
+// Bu karakterleri kaldırarak injection önlenir.
+function sanitizeSearchTerm(term: string): string {
+  return term
+    .replace(/[,.()\\*]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function calculateMatchScore(
   query: string,
   text: string,
@@ -124,7 +134,9 @@ async function searchCalculations(
   offset: number = 0,
 ): Promise<SearchResult[]> {
   const sb = getSupabase();
-  const searchPattern = `%${query}%`;
+  const safeQuery = sanitizeSearchTerm(query);
+  if (!safeQuery) return [];
+  const searchPattern = `%${safeQuery}%`;
 
   const { data: rows } = await sb
     .from('calculations')
@@ -195,7 +207,9 @@ async function searchBlogPosts(
   offset: number = 0,
 ): Promise<SearchResult[]> {
   const sb = getSupabase();
-  const searchPattern = `%${query}%`;
+  const safeQuery = sanitizeSearchTerm(query);
+  if (!safeQuery) return [];
+  const searchPattern = `%${safeQuery}%`;
 
   const { data: rows } = await sb
     .from('blog_posts')

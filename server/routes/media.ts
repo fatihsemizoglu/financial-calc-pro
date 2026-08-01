@@ -10,12 +10,38 @@ import { randomUUID } from 'crypto';
 import { logger } from '../lib/logger.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 import { errorResponse } from '../lib/error-handler';
-import { verifyUploadedFile } from '../lib/fileMagicBytes.js';
+import { verifyUploadedFile, isSafeSvgContent } from '../lib/fileMagicBytes.js';
 import { assertSafeUrl } from '../lib/ssrfGuard.js';
 
 const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
 
 const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
+
+// Magic-bytes + (SVG için) tam içerik taraması
+async function validateUploadedFile(
+  file: Express.Multer.File,
+): Promise<{ valid: boolean; detectedMimeType?: string | null; reason?: string }> {
+  const validation = verifyUploadedFile(file);
+  if (!validation.valid) {
+    return { valid: false, reason: validation.reason || 'File content mismatch' };
+  }
+
+  const detectedMime = validation.detectedMimeType || file.mimetype;
+  if (detectedMime === 'image/svg+xml') {
+    let fullBuf: Buffer;
+    try {
+      fullBuf = await fsPromises.readFile(file.path);
+    } catch {
+      return { valid: false, reason: 'Cannot read uploaded file' };
+    }
+    const svgCheck = isSafeSvgContent(fullBuf);
+    if (!svgCheck.valid) {
+      return { valid: false, reason: svgCheck.reason };
+    }
+  }
+
+  return { valid: true, detectedMimeType: validation.detectedMimeType };
+}
 
 const fileFilter = (
   _req: Express.Request,
@@ -91,8 +117,22 @@ export function registerMediaRoutes(app: Express) {
   // without authentication. To restrict access, serve files through an authenticated
   // /api/media/file/:filename endpoint instead of express.static, or wrap this
   // middleware with requireAuth (may require frontend updates).
-  app.use('/uploads', express.static(uploadDir));
-  app.use('/uploads/calculations', express.static(calculationsUploadDir));
+  // SVG files can contain scripts; a strict CSP + nosniff header neutralizes
+  // script execution when a malicious SVG is opened directly in a browser.
+  const svgSecurityHeaders = (
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+  ) => {
+    const ext = path.extname(req.path || '').toLowerCase();
+    if (ext === '.svg') {
+      res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'");
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    }
+    next();
+  };
+  app.use('/uploads', svgSecurityHeaders, express.static(uploadDir));
+  app.use('/uploads/calculations', svgSecurityHeaders, express.static(calculationsUploadDir));
 
   // Admin media routes
   app.get(
@@ -121,7 +161,7 @@ export function registerMediaRoutes(app: Express) {
         }
 
         // Magic bytes validation: verify true file content
-        const validation = verifyUploadedFile(req.file);
+        const validation = await validateUploadedFile(req.file);
         if (!validation.valid) {
           try {
             await fsPromises.unlink(req.file.path);
@@ -203,7 +243,7 @@ export function registerMediaRoutes(app: Express) {
         }
 
         // Magic bytes validation: verify true file content
-        const validation = verifyUploadedFile(req.file);
+        const validation = await validateUploadedFile(req.file);
         if (!validation.valid) {
           try {
             await fsPromises.unlink(req.file.path);
@@ -269,7 +309,7 @@ export function registerMediaRoutes(app: Express) {
         }
 
         // Magic bytes validation for calculation image upload
-        const validation = verifyUploadedFile(req.file);
+        const validation = await validateUploadedFile(req.file);
         if (!validation.valid) {
           try {
             await fsPromises.unlink(req.file.path);

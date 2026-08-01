@@ -3,23 +3,18 @@ import { getSupabase } from '../database';
 import type { BlogPost, InsertBlogPost } from '@shared/schema';
 import type { IBlogStorage } from './types';
 import { logger } from '../lib/logger.js';
+import { sanitizeHtml } from '../lib/sanitize.js';
 
 export class BlogStorage implements IBlogStorage {
   private sanitizeText(text: string | null | undefined): string | null {
     if (!text) return null;
-    // Sadece trimming yap, HTML encode etme - içerik zaten güvenli
+    // Düz metin alanlar: sadece trimming yap, HTML encode etme (çift escape'i önler)
     return text.trim();
   }
 
-  // HTML içeriği güvenli hale getir (XSS koruması)
+  // HTML içeriği güvenli hale getir (XSS koruması - DOMPurify whitelist)
   private sanitizeHtmlContent(content: string): string {
-    return content
-      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-      .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '')
-      .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
-      .replace(/javascript\s*:/gi, '')
-      .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-      .trim();
+    return sanitizeHtml(content);
   }
 
   async getAllBlogPosts(): Promise<BlogPost[]> {

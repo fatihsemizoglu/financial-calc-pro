@@ -158,8 +158,9 @@ export function getClientIP(req: Request): string {
 
 async function consumeRedisPoints(
   key: string,
-  points: number,
+  pointsConsumed: number,
   duration: number,
+  limit: number,
 ): Promise<{ remainingPoints: number; msBeforeNext: number }> {
   if (!redisClient || !useRedis) {
     throw new Error('Redis not available');
@@ -167,8 +168,9 @@ async function consumeRedisPoints(
 
   const luaScript = `
     local key = KEYS[1]
-    local points = tonumber(ARGV[1])
+    local consumed = tonumber(ARGV[1])
     local window = tonumber(ARGV[2])
+    local limit = tonumber(ARGV[3])
     local current = redis.call('GET', key)
     local now = redis.call('TIME')
     local nowSec = tonumber(string.sub(now[1], 1, 10))
@@ -178,7 +180,7 @@ async function consumeRedisPoints(
       local expireAt = data.expireAt
       
       if nowSec * 1000 < expireAt then
-        local remaining = data.points - points
+        local remaining = data.points - consumed
         if remaining < 0 then
           return {remaining, expireAt - nowSec * 1000}
         end
@@ -188,15 +190,20 @@ async function consumeRedisPoints(
       end
     end
     
-    redis.call('SETEX', key, window, cjson.encode({points = tonumber(ARGV[2]) - points, expireAt = nowSec * 1000 + window * 1000}))
-    return {tonumber(ARGV[2]) - points, 0}
+    local remaining = limit - consumed
+    redis.call('SETEX', key, window, cjson.encode({points = remaining, expireAt = nowSec * 1000 + window * 1000}))
+    return {remaining, 0}
   `;
 
   try {
-    const result = (await redisClient.eval(luaScript, 1, `rl:${key}`, points, duration)) as [
-      number,
-      number,
-    ];
+    const result = (await redisClient.eval(
+      luaScript,
+      1,
+      `rl:${key}`,
+      pointsConsumed,
+      duration,
+      limit,
+    )) as [number, number];
     return { remainingPoints: result[0], msBeforeNext: result[1] };
   } catch {
     throw new Error('Redis eval failed');
@@ -215,7 +222,7 @@ export function rateLimiter(type: keyof RateLimitConfigs = 'general') {
 
       if (useRedis && redisClient) {
         try {
-          const result = await consumeRedisPoints(key, 1, config.windowMs / 1000);
+          const result = await consumeRedisPoints(key, 1, config.windowMs / 1000, config.points);
           remainingPoints = result.remainingPoints;
           msBeforeNext = result.msBeforeNext;
         } catch {
@@ -308,8 +315,37 @@ export function resetRateLimit(type: keyof RateLimitConfigs = 'general'): void {
   }
 }
 
-export async function getRateLimitStatus(type: keyof RateLimitConfigs = 'general', _ip: string) {
+export async function getRateLimitStatus(type: keyof RateLimitConfigs = 'general', ip: string) {
   const config = rateLimitConfig[type];
+
+  if (useRedis && redisClient) {
+    try {
+      const current = await redisClient.get(`rl:${ip}`);
+      if (current) {
+        const data = JSON.parse(current) as { points: number; expireAt: number };
+        return {
+          remaining: Math.max(0, data.points),
+          total: config.points,
+          msBeforeNext: Math.max(0, data.expireAt - Date.now()),
+        };
+      }
+    } catch {
+      // Redis durumu okunamadı, memory limiter'a düş
+    }
+  }
+
+  try {
+    const res = await memoryLimiters[type].get(ip);
+    if (res) {
+      return {
+        remaining: Math.max(0, res.remainingPoints),
+        total: config.points,
+        msBeforeNext: res.msBeforeNext,
+      };
+    }
+  } catch {
+    // ignore
+  }
 
   return {
     remaining: config.points,

@@ -13,6 +13,7 @@ import {
   createAccessToken,
   createRefreshToken,
   verifyRefreshToken,
+  verifyAccessToken,
   updateUserPassword as authUpdateUserPassword,
   getUserByUsernameWithPassword,
   decodeTokenPayload,
@@ -196,10 +197,7 @@ export function registerAuthRoutes(app: Express) {
           return res.status(400).json({ error: 'Token and verification code required' });
         }
 
-        const decoded = require('jsonwebtoken').verify(
-          tempToken,
-          process.env.JWT_SECRET || 'fallback-secret',
-        );
+        const decoded = await verifyAccessToken(tempToken);
         if (!decoded || decoded.role !== 'pending_2fa') {
           return res.status(401).json({ error: 'Invalid or expired verification token' });
         }

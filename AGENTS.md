@@ -94,7 +94,7 @@ supabase/            # Supabase config and migrations
 
 1. ✅ Redis zorunlu yap — `profiles: ["with-redis"]` kaldırıldı, Redis her zaman başlıyor
 2. ✅ Admin paneli 2FA (TOTP) — speakeasy + qrcode ile 5 endpoint, yönetim UI'ı
-3. ✅ Çoklu dil (i18n) — react-i18next, TR/EN çeviriler, LanguageSwitcher
+3. ❌ Çoklu dil (i18n) — yalnızca 0-byte stub dosyalar vardı (react-i18next import edilmiyor, çeviri yok); ölü dosyalar kaldırıldı, yeniden uygulanmalı — _Beklemede_
 4. ✅ Swagger/OpenAPI — swagger-jsdoc, `/api-docs` dokümantasyon
 5. ✅ GitHub Actions CI/CD — quality → test → build pipeline
 6. ✅ PWA/Service Worker — production SW registration, dev cleanup
@@ -112,19 +112,19 @@ supabase/            # Supabase config and migrations
 - [x] Navigasyon → Header2026, Footer2026 eklendi
 - [x] Route → /tcmb-evds (App.tsx PublicRouter)
 
-### 📋 Phase 3 — Sıradaki Özellikler (Öncelik Sırası)
+### ✅ Phase 3 — Tamamlanan Özellikler (10/14)
 
-1. AI Destekli Akıllı Yorum — Hesaplama sonuçlarına yapay zeka yorumu (Türkiye'de ilk)
-2. PDF/Excel Çıktı — Profesyonel rapor çıktısı
-3. URL ile Paylaşma — Hesaplama durumunu URL'de kodlayıp paylaşma
-4. Yan Yana Karşılaştırma — İki farklı senaryoyu aynı ekranda karşılaştırma
-5. Monte Carlo Simülasyonu — Binlerce rastgele senaryo ile olasılık dağılımı
-6. İlgili Hesaplamalar Akışı
-7. Gömülebilir Widget (iframe)
-8. Otomatik Yasal Güncelleme Bildirimi
-9. Excel/CSV Toplu Veri Girişi
-10. Scroll-Based Wizard UI
-11. Kamuya Açık API
-12. TÜİK/Resmi İstatistik Görselleştirme
-13. BES Simülasyonu (derinleştirilmiş)
+1. AI Destekli Akıllı Yorum — Hesaplama sonuçlarına yapay zeka yorumu (Türkiye'de ilk) — _Beklemede_
+2. ✅ PDF/Excel Çıktı — `excelExport.ts` + `pdfExport.ts` + ShareCard "Excel/PDF" butonları
+3. ✅ URL ile Paylaşma — `shareState.ts` (base64url encode/decode) + `?d=` param + ShareCard "Bağlantı" butonu
+4. Yan Yana Karşılaştırma — İki farklı senaryoyu aynı ekranda karşılaştırma — _Beklemede_
+5. Monte Carlo Simülasyonu — Binlerce rastgele senaryo ile olasılık dağılımı — _Beklemede_
+6. ✅ İlgili Hesaplamalar Akışı — `RelatedCalculations.tsx` + CalculationDetail "Diğer Hesaplama Araçları" bölümü
+7. ✅ Gömülebilir Widget (iframe) — `EmbedWidget.tsx` (/embed/:slug) + `EmbedCodeDialog.tsx` (iframe/script kod üretici)
+8. ✅ Otomatik Yasal Güncelleme Bildirimi — `LegalUpdateBanner.tsx` + `server/routes/legal-updates.ts` (/api/legal-updates)
+9. ✅ Excel/CSV Toplu Veri Girişi — `BulkInputDialog.tsx` (CSV ayrıştırıcı + şablon) + CalcDetailForm entegrasyonu
+10. ✅ Scroll-Based Wizard UI — `ScrollWizard.tsx` (IntersectionObserver tabanlı adım sihirbazı)
+11. ✅ Kamuya Açık API — `server/routes/public.ts` (X-API-Key + GET/POST calculate endpoints) + routes.ts kaydı
+12. ✅ TÜİK/Resmi İstatistik Görselleştirme — `server/routes/tuik.ts` + `TUIKIstatistikPage.tsx` (recharts) + /tuik-istatistik
+13. ✅ BES Simülasyonu (derinleştirilmiş) — `BESSimulasyonPage.tsx` (devlet katkısı, vergi avantajı, fon projeksiyonu) + /bes-simulasyon
 14. Çoklu Dil (EN/AZ/DE) — mevcut

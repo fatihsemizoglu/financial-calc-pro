@@ -16,7 +16,15 @@ export class SearchStorage implements ISearchStorage {
     query: string,
   ): Promise<{ calculations: Calculation[]; blogs: BlogPost[] }> {
     const sb = getSupabase();
-    const searchPattern = `%${query}%`;
+
+    // SECURITY: PostgREST .or() filter string'inde özel karakterler (, . ( ))
+    // filtre sözdizimini bozabilir / ek filtre enjekte edebilir.
+    // Bu karakterleri kaldırarak injection önlenir.
+    const sanitizedQuery = query.replace(/[,.()\\*]/g, ' ').trim();
+    if (!sanitizedQuery) {
+      return { calculations: [], blogs: [] };
+    }
+    const searchPattern = `%${sanitizedQuery}%`;
 
     // Search calculations using ilike for case-insensitive matching
     const { data: calcRows } = await sb

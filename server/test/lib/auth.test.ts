@@ -117,44 +117,44 @@ describe('auth.ts - core security functions', () => {
   });
 
   describe('createAccessToken / verifyAccessToken', () => {
-    it('should create and verify a valid token', () => {
+    it('should create and verify a valid token', async () => {
       const token = createAccessToken('user-1', 'admin');
-      const result = verifyAccessToken(token);
+      const result = await verifyAccessToken(token);
       expect(result).not.toBeNull();
       expect(result?.userId).toBe('user-1');
       expect(result?.role).toBe('admin');
     });
 
-    it('should return null for invalid token', () => {
-      const result = verifyAccessToken('invalid.token.here');
+    it('should return null for invalid token', async () => {
+      const result = await verifyAccessToken('invalid.token.here');
       expect(result).toBeNull();
     });
 
-    it('should return null for empty token', () => {
-      expect(verifyAccessToken('')).toBeNull();
+    it('should return null for empty token', async () => {
+      expect(await verifyAccessToken('')).toBeNull();
     });
 
-    it('should return null for non-string token', () => {
-      expect(verifyAccessToken(null as any)).toBeNull();
-      expect(verifyAccessToken(undefined as any)).toBeNull();
+    it('should return null for non-string token', async () => {
+      expect(await verifyAccessToken(null as any)).toBeNull();
+      expect(await verifyAccessToken(undefined as any)).toBeNull();
     });
 
-    it('should return null for token signed with different secret', () => {
+    it('should return null for token signed with different secret', async () => {
       const token = createAccessToken('user-1', 'admin');
       // Manipulate JWT to change signature
       const parts = token.split('.');
       const fakeToken = `${parts[0]}.${parts[1]}.fake-signature`;
-      expect(verifyAccessToken(fakeToken)).toBeNull();
+      expect(await verifyAccessToken(fakeToken)).toBeNull();
     });
 
     it('should reject refresh tokens (wrong type)', async () => {
       const refreshToken = await createRefreshToken('user-1', 'admin');
-      expect(verifyAccessToken(refreshToken)).toBeNull();
+      expect(await verifyAccessToken(refreshToken)).toBeNull();
     });
 
-    it('should include userId and role in token', () => {
+    it('should include userId and role in token', async () => {
       const token = createAccessToken('user-42', 'editor');
-      const result = verifyAccessToken(token);
+      const result = await verifyAccessToken(token);
       expect(result?.userId).toBe('user-42');
       expect(result?.role).toBe('editor');
     });

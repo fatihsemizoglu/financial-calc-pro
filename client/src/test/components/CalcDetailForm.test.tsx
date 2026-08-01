@@ -18,6 +18,11 @@ vi.mock('@/components/CustomHtmlCalculator', () => ({
   ),
 }));
 
+// Mock BulkInputDialog to avoid framer-motion AnimatePresence issues in jsdom
+vi.mock('@/components/BulkInputDialog', () => ({
+  BulkInputDialog: () => null,
+}));
+
 // Filter out non-DOM props from framer-motion
 function filterDomProps(props: Record<string, any>) {
   const {

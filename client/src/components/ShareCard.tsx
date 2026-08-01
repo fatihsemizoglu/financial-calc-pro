@@ -31,6 +31,8 @@ interface ShareCardProps {
   onEmail?: () => void;
   onFeedback?: () => void;
   onPdfExport?: () => void;
+  onExcelExport?: () => void;
+  onShareUrl?: () => void;
   className?: string;
   slug?: string;
 }
@@ -42,6 +44,8 @@ export function ShareCard({
   onEmail,
   onFeedback,
   onPdfExport,
+  onExcelExport,
+  onShareUrl,
   className = '',
   slug,
 }: ShareCardProps) {
@@ -595,6 +599,62 @@ export function ShareCard({
                     </TooltipTrigger>
                     <TooltipContent>
                       <p className="text-xs">PDF olarak indir</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </motion.div>
+              )}
+
+              {onExcelExport && (
+                <motion.div whileHover={{ scale: 1.1, y: -2 }} whileTap={{ scale: 0.95 }}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="sm"
+                        onClick={onExcelExport}
+                        className="
+                          bg-gradient-to-br from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600
+                          hover:shadow-[0_6px_20px_rgba(16,185,129,0.4)]
+                          text-white h-10 flex items-center gap-2 px-3
+                          rounded-lg shadow-lg border border-white/20
+                          transition-all duration-300 relative overflow-hidden group
+                        "
+                      >
+                        <FileDown className="h-5 w-5 relative z-10" />
+                        <span className="relative z-10 font-medium text-xs whitespace-nowrap">
+                          Excel
+                        </span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p className="text-xs">Excel olarak indir</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </motion.div>
+              )}
+
+              {onShareUrl && (
+                <motion.div whileHover={{ scale: 1.1, y: -2 }} whileTap={{ scale: 0.95 }}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="sm"
+                        onClick={onShareUrl}
+                        className="
+                          bg-gradient-to-br from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700
+                          hover:shadow-[0_6px_20px_rgba(139,92,246,0.4)]
+                          text-white h-10 flex items-center gap-2 px-3
+                          rounded-lg shadow-lg border border-white/20
+                          transition-all duration-300 relative overflow-hidden group
+                        "
+                      >
+                        <Link2 className="h-5 w-5 relative z-10" />
+                        <span className="relative z-10 font-medium text-xs whitespace-nowrap">
+                          Bağlantı
+                        </span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p className="text-xs">Durumu URL ile paylaş</p>
                     </TooltipContent>
                   </Tooltip>
                 </motion.div>

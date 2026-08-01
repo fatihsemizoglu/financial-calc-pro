@@ -285,15 +285,6 @@ export default function TCMBEvdsPage() {
                 <Input
                   type="date"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <Label>Başlangıç Tarihi</Label>
-                <Input
-                  type="date"
-                  value={startDate}
                   onChange={(e) => setStartDate(e.target.value || '')}
                 />
               </div>

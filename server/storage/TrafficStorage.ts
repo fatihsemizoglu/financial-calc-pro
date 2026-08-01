@@ -265,6 +265,7 @@ export class TrafficStorage implements ITrafficStorage {
         }
       },
       'TrafficStorage',
+      2,
     );
   }
 

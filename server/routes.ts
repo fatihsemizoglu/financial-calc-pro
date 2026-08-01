@@ -36,6 +36,9 @@ import { registerNotificationRoutes } from './routes/notifications.js';
 import { registerCalculationResultsRoutes } from './routes/calculation-results.js';
 import { registerResmiGazeteRoutes } from './routes/resmi-gazete.js';
 import { registerTcmbEvdsRoutes } from './routes/tcmb-evds.js';
+import { registerPublicRoutes } from './routes/public.js';
+import { registerLegalUpdateRoutes } from './routes/legal-updates.js';
+import { registerTuikRoutes } from './routes/tuik.js';
 import { setupSwagger } from './lib/swagger.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -62,6 +65,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerCalculationResultsRoutes(app);
   registerResmiGazeteRoutes(app);
   registerTcmbEvdsRoutes(app);
+  registerPublicRoutes(app);
+  registerLegalUpdateRoutes(app);
+  registerTuikRoutes(app);
 
   // Global admin auth middleware - protects all /api/admin/* routes
   // requireAuth verifies the token and sets req.user; requireRole('admin')

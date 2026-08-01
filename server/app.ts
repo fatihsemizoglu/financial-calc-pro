@@ -11,7 +11,7 @@ import { autoCache } from './lib/http-cache.js';
 import { bindSupabaseClient } from './lib/authMiddleware.js';
 import { logger } from './lib/logger.js';
 import * as Sentry from '@sentry/node';
-import { initSentry, sentryErrorHandler } from './lib/sentry.js';
+import { initSentry } from './lib/sentry.js';
 
 import { registerRoutes } from './routes';
 

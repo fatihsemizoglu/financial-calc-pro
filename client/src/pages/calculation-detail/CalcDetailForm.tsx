@@ -1,12 +1,13 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, RotateCcw, Info } from 'lucide-react';
+import { Sparkles, RotateCcw, Info, Upload, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { CustomHtmlCalculator } from '@/components/CustomHtmlCalculator';
+import { BulkInputDialog, type BulkFieldSpec } from '@/components/BulkInputDialog';
 import type { Calculation } from '@shared/schema';
 
 interface CalculationField {
@@ -47,6 +48,27 @@ export function CalcDetailForm({
     },
     [onCalculate],
   );
+
+  // Toplu veri girişi (Feature #9)
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkRows, setBulkRows] = useState<Record<string, string>[]>([]);
+  const [bulkIndex, setBulkIndex] = useState(0);
+
+  const applyBulkRows = (rows: Record<string, string>[]) => {
+    setBulkRows(rows);
+    setBulkIndex(0);
+    if (rows[0]) {
+      setFormData({ ...rows[0] });
+      onCalculate();
+    }
+  };
+
+  const goScenario = (dir: 1 | -1) => {
+    if (bulkRows.length === 0) return;
+    const next = (bulkIndex + dir + bulkRows.length) % bulkRows.length;
+    setBulkIndex(next);
+    setFormData({ ...bulkRows[next] });
+  };
 
   return (
     <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
@@ -153,10 +175,47 @@ export function CalcDetailForm({
                   Yeniden Hesapla
                 </Button>
               )}
+              <Button
+                onClick={() => setBulkOpen(true)}
+                variant="outline"
+                size="lg"
+                className="h-12 px-4 rounded-xl border-slate-300 hover:border-slate-400 gap-2"
+                title="CSV ile toplu veri girişi"
+              >
+                <Upload className="h-4 w-4" />
+                <span className="hidden sm:inline">Toplu Giriş</span>
+              </Button>
             </motion.div>
+
+            {bulkRows.length > 0 && (
+              <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                <button
+                  onClick={() => goScenario(-1)}
+                  className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900"
+                >
+                  <ChevronLeft className="h-4 w-4" /> Önceki
+                </button>
+                <span className="text-xs text-slate-500">
+                  Senaryo {bulkIndex + 1} / {bulkRows.length}
+                </span>
+                <button
+                  onClick={() => goScenario(1)}
+                  className="inline-flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900"
+                >
+                  Sonraki <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
           </>
         )}
       </CardContent>
+
+      <BulkInputDialog
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        fields={fields.map((f): BulkFieldSpec => ({ name: f.name, label: f.label }))}
+        onLoadRows={applyBulkRows}
+      />
     </Card>
   );
 }

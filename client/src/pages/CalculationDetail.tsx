@@ -29,9 +29,12 @@ import { useToast } from '@/hooks/use-toast';
 import { CalculatorSEO } from '@/components/EnhancedSEO';
 import { ShareCard } from '@/components/ShareCard';
 import { sanitizeInput, validateEmail } from '@/lib/sanitize';
+import { parseFields, safeEval } from '@/lib/formulaEngine';
 import { apiRequest } from '@/lib/queryClient';
 import PythonCalculator from '@/components/PythonCalculator';
 import { exportCalculationPdf } from '@/lib/pdfExport';
+import { exportCalculationExcel } from '@/lib/excelExport';
+import { buildShareUrl, readShareStateFromUrl } from '@/lib/shareState';
 import { useCalculationHistory } from '@/hooks/useCalculationHistory';
 import { useOfflineCalculationSync } from '@/hooks/useOfflineCalculationSync';
 import { motion } from 'framer-motion';
@@ -144,74 +147,7 @@ export default function CalculationDetail() {
   const categoryColor = categoryColors[categorySlug] || 'from-indigo-500 to-blue-500';
 
   // Safely parse fields - handle empty strings, arrays, and invalid JSON
-  const fields: CalculationField[] = (() => {
-    if (!calculation?.fields) return [];
-    if (Array.isArray(calculation.fields)) return calculation.fields;
-    if (typeof calculation.fields === 'string') {
-      const trimmed = calculation.fields.trim();
-      if (!trimmed || trimmed === '[]' || trimmed === '') return [];
-      try {
-        const parsed = JSON.parse(trimmed);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    }
-    return [];
-  })();
-
-  const safeEval = (expression: string): number => {
-    const sanitized = expression.replace(/[^0-9+\-*/().\s]/g, '');
-    if (!sanitized.trim()) {
-      throw new Error('Invalid expression');
-    }
-    try {
-      const tokens = sanitized.match(/(\d+\.?\d*|[+\-*/()])/g);
-      if (!tokens || tokens.join('') !== sanitized.replace(/\s/g, '')) {
-        throw new Error('Invalid expression');
-      }
-      let pos = 0;
-      const parseExpression = (): number => {
-        let left = parseTerm();
-        while (pos < tokens.length && (tokens[pos] === '+' || tokens[pos] === '-')) {
-          const op = tokens[pos++];
-          const right = parseTerm();
-          left = op === '+' ? left + right : left - right;
-        }
-        return left;
-      };
-      const parseTerm = (): number => {
-        let left = parseFactor();
-        while (pos < tokens.length && (tokens[pos] === '*' || tokens[pos] === '/')) {
-          const op = tokens[pos++];
-          const right = parseFactor();
-          left = op === '*' ? left * right : left / right;
-        }
-        return left;
-      };
-      const parseFactor = (): number => {
-        if (tokens[pos] === '-') {
-          pos++;
-          return -parseFactor();
-        }
-        if (tokens[pos] === '(') {
-          pos++;
-          const val = parseExpression();
-          if (tokens[pos] !== ')') throw new Error('Mismatched parentheses');
-          pos++;
-          return val;
-        }
-        const num = parseFloat(tokens[pos++] ?? '');
-        if (isNaN(num)) throw new Error('Invalid number');
-        return num;
-      };
-      const result = parseExpression();
-      if (pos !== tokens.length) throw new Error('Unexpected tokens');
-      return result;
-    } catch {
-      throw new Error('Invalid expression');
-    }
-  };
+  const fields: CalculationField[] = parseFields(calculation?.fields) as CalculationField[];
 
   const handleCalculate = (isAuto: boolean = false) => {
     try {
@@ -333,6 +269,17 @@ export default function CalculationDetail() {
       });
       setFormData(merged);
       // Mark as already auto-calculated so the existing effect doesn't override
+      hasAutoCalculated.current = true;
+    }
+
+    // Share-state prefill: ?d=<base64url> (Feature #3 - URL ile Paylaşma)
+    const shared = readShareStateFromUrl();
+    if (shared?.fields) {
+      const merged: Record<string, string> = {};
+      fields.forEach((f) => {
+        merged[f.name] = shared.fields?.[f.name] ?? '';
+      });
+      setFormData(merged);
       hasAutoCalculated.current = true;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -574,6 +521,55 @@ export default function CalculationDetail() {
     }
   };
 
+  const handleExcelExport = async () => {
+    if (!calculation) return;
+    try {
+      const sections = fields.map((f) => ({
+        label: f.label,
+        value: formData[f.name] || '-',
+      }));
+      await exportCalculationExcel({
+        title: calculation.title,
+        description: calculation.description || undefined,
+        sections,
+        results: results || undefined,
+        fileName: calculation.slug || calculation.title,
+      });
+      toast({
+        title: 'Excel İndirildi',
+        description: 'Hesaplama sonucu Excel (.xlsx) olarak kaydedildi.',
+      });
+    } catch {
+      toast({
+        title: 'Hata',
+        description: 'Excel oluşturulamadı. Lütfen tekrar deneyin.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleShareUrl = async () => {
+    if (!calculation) return;
+    const state = {
+      v: 1 as const,
+      fields: { ...formData },
+      results: results || undefined,
+    };
+    const url = buildShareUrl(`/hesaplama/${calculation.slug}`, state);
+    try {
+      await navigator.clipboard.writeText(url);
+      toast({
+        title: 'Bağlantı Kopyalandı',
+        description: 'Hesap durumunuzu içeren bağlantı panoya kopyalandı.',
+      });
+    } catch {
+      toast({
+        title: 'Bilgi',
+        description: url,
+      });
+    }
+  };
+
   const openFeedbackForm = () => {
     setFeedbackDialogOpen(true);
   };
@@ -801,6 +797,8 @@ export default function CalculationDetail() {
                   onPrint={handlePrint}
                   onEmail={handleEmail}
                   onPdfExport={results ? handlePdfExport : undefined}
+                  onExcelExport={results ? handleExcelExport : undefined}
+                  onShareUrl={() => handleShareUrl()}
                   onFeedback={openFeedbackForm}
                   slug={calculation.slug}
                 />

@@ -47,6 +47,7 @@ export class CalculationStorage implements ICalculationStorage {
         return newCount;
       },
       'CalculationStorage',
+      2,
     );
   }
 
@@ -77,12 +78,23 @@ export class CalculationStorage implements ICalculationStorage {
 
     // Filter by category (slug or name match via join)
     if (filters?.category && filters.category !== 'all') {
-      query = query.or(`category.eq.${filters.category},category_id.eq.${filters.category}`);
+      // SECURITY: strip PostgREST .or() special characters to prevent filter injection
+      const safeCategory = filters.category.replace(/[,.()\\*]/g, ' ').trim();
+      if (safeCategory) {
+        query = query.or(`category.eq.${safeCategory},category_id.eq.${safeCategory}`);
+      }
     }
 
     // Filter by search term (title or description)
     if (filters?.search) {
-      query = query.or(`title.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+      // SECURITY: strip PostgREST .or() special characters to prevent filter injection
+      const safeSearch = filters.search
+        .replace(/[,.()\\*]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (safeSearch) {
+        query = query.or(`title.ilike.%${safeSearch}%,description.ilike.%${safeSearch}%`);
+      }
     }
 
     const { data, error, count } = await query;

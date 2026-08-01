@@ -1,4 +1,4 @@
-import { getSupabase } from '../database';
+import { getSupabase, runWithServiceRole } from '../database';
 import { getActiveSubscribers } from './campaign-manager';
 import { sendTaxReminderEmail } from './email';
 import { BEYANNAMELER, getOccurrencesInYear } from '../../shared/tax-calendar-data';
@@ -247,83 +247,86 @@ export async function processTaxReminders(): Promise<ReminderResult> {
   const result: ReminderResult = { sent: 0, skipped: 0, failed: 0 };
 
   try {
-    // Get all active subscribers
-    const subscribers = await getActiveSubscribers();
-    if (!subscribers.length) {
-      logger.info('[TaxReminders] No active subscribers found');
-      return result;
-    }
+    // Cron bağlamında request-scoped RLS client yok; service-role context ile çalıştır
+    await runWithServiceRole(async () => {
+      // Get all active subscribers
+      const subscribers = await getActiveSubscribers();
+      if (!subscribers.length) {
+        logger.info('[TaxReminders] No active subscribers found');
+        return;
+      }
 
-    // Get upcoming reminders
-    const upcoming = await getUpcomingReminders(30);
-    if (!upcoming.length) {
-      logger.info('[TaxReminders] No upcoming reminders found');
-      return result;
-    }
+      // Get upcoming reminders
+      const upcoming = await getUpcomingReminders(30);
+      if (!upcoming.length) {
+        logger.info('[TaxReminders] No upcoming reminders found');
+        return;
+      }
 
-    // Get already sent reminders to avoid duplicates
-    const sb = getSupabase();
-    const { data: sentReminders } = await sb
-      .from('tax_reminders')
-      .select('email, tax_type, sent_at')
-      .gte('sent_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()); // Last 24h
+      // Get already sent reminders to avoid duplicates
+      const sb = getSupabase();
+      const { data: sentReminders } = await sb
+        .from('tax_reminders')
+        .select('email, tax_type, sent_at')
+        .gte('sent_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()); // Last 24h
 
-    const sentKeys = new Set((sentReminders || []).map((r) => `${r.email}:${r.tax_type}`));
+      const sentKeys = new Set((sentReminders || []).map((r) => `${r.email}:${r.tax_type}`));
 
-    for (const subscriber of subscribers) {
-      for (const reminder of upcoming) {
-        const key = `${subscriber.email}:${reminder.tax_type}`;
-        if (sentKeys.has(key)) {
-          result.skipped++;
-          continue;
-        }
+      for (const subscriber of subscribers) {
+        for (const reminder of upcoming) {
+          const key = `${subscriber.email}:${reminder.tax_type}`;
+          if (sentKeys.has(key)) {
+            result.skipped++;
+            continue;
+          }
 
-        try {
-          await sendTaxReminderEmail(
-            subscriber.email,
-            reminder.tax_type,
-            reminder.display_name,
-            reminder.days_until_deadline,
-            reminder.deadline_label,
-            reminder.link,
-          );
+          try {
+            await sendTaxReminderEmail(
+              subscriber.email,
+              reminder.tax_type,
+              reminder.display_name,
+              reminder.days_until_deadline,
+              reminder.deadline_label,
+              reminder.link,
+            );
 
-          // Log the sent reminder
-          await sb.from('tax_reminders').insert({
-            email: subscriber.email,
-            subscriber_id: subscriber.id,
-            tax_type: reminder.tax_type,
-            display_name: reminder.display_name,
-            days_until_deadline: reminder.days_until_deadline,
-            deadline_label: reminder.deadline_label,
-            sent_at: new Date().toISOString(),
-            status: 'sent',
-          });
+            // Log the sent reminder
+            await sb.from('tax_reminders').insert({
+              email: subscriber.email,
+              subscriber_id: subscriber.id,
+              tax_type: reminder.tax_type,
+              display_name: reminder.display_name,
+              days_until_deadline: reminder.days_until_deadline,
+              deadline_label: reminder.deadline_label,
+              sent_at: new Date().toISOString(),
+              status: 'sent',
+            });
 
-          result.sent++;
-          sentKeys.add(key);
-        } catch (error) {
-          logger.error('[TaxReminders] Send error:', {
-            email: subscriber.email,
-            taxType: reminder.tax_type,
-            error,
-          });
+            result.sent++;
+            sentKeys.add(key);
+          } catch (error) {
+            logger.error('[TaxReminders] Send error:', {
+              email: subscriber.email,
+              taxType: reminder.tax_type,
+              error,
+            });
 
-          await sb.from('tax_reminders').insert({
-            email: subscriber.email,
-            subscriber_id: subscriber.id,
-            tax_type: reminder.tax_type,
-            display_name: reminder.display_name,
-            days_until_deadline: reminder.days_until_deadline,
-            deadline_label: reminder.deadline_label,
-            sent_at: new Date().toISOString(),
-            status: 'failed',
-          });
+            await sb.from('tax_reminders').insert({
+              email: subscriber.email,
+              subscriber_id: subscriber.id,
+              tax_type: reminder.tax_type,
+              display_name: reminder.display_name,
+              days_until_deadline: reminder.days_until_deadline,
+              deadline_label: reminder.deadline_label,
+              sent_at: new Date().toISOString(),
+              status: 'failed',
+            });
 
-          result.failed++;
+            result.failed++;
+          }
         }
       }
-    }
+    });
 
     logger.info('[TaxReminders] Process completed:', result);
   } catch (error) {

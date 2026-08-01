@@ -115,31 +115,43 @@ export function runWithServiceRole<T>(callback: () => T): T {
 
 /**
  * Execute a Supabase RPC call atomically via a service-role client.
- * If the RPC fails (e.g. migration not yet applied), falls back to the
- * provided fallback function, also running with service-role privileges.
+ * If the RPC fails (e.g. migration not yet applied or transient network
+ * error), the call is retried up to `retries` times before falling back to
+ * the provided fallback function (also running with service-role privileges).
  */
 export async function runRpcWithFallback<T>(
   rpcName: string,
   rpcArgs: Record<string, unknown>,
   fallback: () => Promise<T>,
   logTag: string,
+  retries = 0,
 ): Promise<T> {
-  try {
-    return await runWithServiceRole(async () => {
-      const sb = getSupabase();
-      const { data, error } = await sb.rpc(rpcName, rpcArgs);
-      if (error) throw error;
-      return data as T;
-    });
-  } catch (rpcError) {
-    logger.debug(`[${logTag}] RPC ${rpcName} failed, using fallback`, {
-      error: rpcError instanceof Error ? rpcError.message : String(rpcError),
-    });
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      return await runWithServiceRole(fallback);
-    } catch {
-      return undefined as unknown as T;
+      return await runWithServiceRole(async () => {
+        const sb = getSupabase();
+        const { data, error } = await sb.rpc(rpcName, rpcArgs);
+        if (error) throw error;
+        return data as T;
+      });
+    } catch (rpcError) {
+      lastError = rpcError;
+      if (attempt < retries) {
+        logger.debug(`[${logTag}] RPC ${rpcName} failed (attempt ${attempt + 1}), retrying`, {
+          error: rpcError instanceof Error ? rpcError.message : String(rpcError),
+        });
+      }
     }
+  }
+
+  logger.debug(`[${logTag}] RPC ${rpcName} failed, using fallback`, {
+    error: lastError instanceof Error ? lastError.message : String(lastError),
+  });
+  try {
+    return await runWithServiceRole(fallback);
+  } catch {
+    return undefined as unknown as T;
   }
 }
 

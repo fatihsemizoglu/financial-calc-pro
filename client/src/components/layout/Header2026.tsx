@@ -479,7 +479,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
     if (isListening && interimTranscript) {
       search.setQuery(interimTranscript);
     }
-  }, [interimTranscript, isListening]);
+  }, [interimTranscript, isListening, search]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

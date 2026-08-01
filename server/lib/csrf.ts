@@ -60,6 +60,7 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
     '/api/newsletter',
     '/api/analytics/track',
     '/api/traffic/increment',
+    '/api/public', // Kamuya açık API (X-API-Key ile)
     '/health',
     '/ready',
   ];

@@ -730,8 +730,8 @@ export default function CalculationDetail() {
         ]}
       />
 
-      <div className="bg-white">
-        <div className="container mx-auto px-4 pt-4 sm:pt-6">
+      <div className="bg-white overflow-x-hidden">
+        <div className="container mx-auto max-w-full px-3 pt-4 sm:px-4 sm:pt-6">
           <Breadcrumb
             items={[
               {
@@ -750,11 +750,11 @@ export default function CalculationDetail() {
           categorySlug={categorySlug}
         />
 
-        <div className="container mx-auto px-4 pb-12">
+        <div className="container mx-auto max-w-full px-3 pb-12 sm:px-4">
           {/* Centered layout - similar to BlogDetail */}
-          <div className="max-w-4xl mx-auto space-y-8">
+          <div className="mx-auto w-full max-w-4xl min-w-0 space-y-6 sm:space-y-8">
             {/* Main Calculation Content */}
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               {/* Standard Calculation Form - Hide for Python */}
               {calculation.calculationType !== 'python' && (
                 <>
@@ -778,7 +778,7 @@ export default function CalculationDetail() {
 
               {/* Python Calculator */}
               {calculation.calculationType === 'python' && (
-                <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
+                <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl max-w-full">
                   <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500" />
                   <CardContent className="p-3 sm:p-6">
                     <PythonCalculator calculation={calculation as any} />
@@ -806,18 +806,18 @@ export default function CalculationDetail() {
 
               {/* Detaylı Açıklama - from calculation.explanation */}
               {calculation.explanation && calculation.explanation.trim() && (
-                <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
+                <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl max-w-full">
                   <div className="h-1.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500" />
                   <CardHeader className="pb-3">
-                    <CardTitle className="flex items-center gap-3 text-xl">
+                    <CardTitle className="flex min-w-0 items-start gap-3 text-lg sm:items-center sm:text-xl">
                       <motion.div
                         whileHover={{ scale: 1.1, rotate: 5 }}
                         className="p-2.5 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-xl"
                       >
                         <BookOpen className="h-6 w-6 text-white" />
                       </motion.div>
-                      <div>
-                        <span className="text-slate-900">Detaylı Açıklama</span>
+                      <div className="min-w-0">
+                        <span className="text-slate-900 break-words">Detaylı Açıklama</span>
                         <p className="text-sm font-normal text-slate-500 mt-0.5">
                           Bu hesaplama aracı hakkında kapsamlı bilgi
                         </p>
@@ -826,7 +826,7 @@ export default function CalculationDetail() {
                   </CardHeader>
                   <CardContent className="p-4 sm:p-6 pt-0">
                     <div
-                      className="prose prose-slate max-w-none prose-headings:text-slate-900 prose-h2:text-2xl prose-h2:font-bold prose-h2:mt-6 prose-h2:mb-3 prose-h3:text-lg prose-h3:font-semibold prose-h3:mt-5 prose-h3:mb-2 prose-p:text-slate-700 prose-p:leading-relaxed prose-p:my-3 prose-ul:my-3 prose-ol:my-3 prose-li:text-slate-700 prose-li:my-1 prose-table:my-4 prose-th:bg-slate-100 prose-th:text-slate-900 prose-th:font-semibold prose-th:p-2 prose-th:border prose-th:border-slate-200 prose-td:p-2 prose-td:border prose-td:border-slate-200 prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-mono prose-code:text-violet-700 prose-strong:text-slate-900 prose-a:text-violet-600 prose-a:no-underline hover:prose-a:underline prose-hr:my-6 prose-hr:border-slate-200"
+                      className="fcp-responsive-content prose prose-slate max-w-none overflow-hidden break-words prose-headings:text-slate-900 prose-h2:text-xl prose-h2:font-bold prose-h2:mt-6 prose-h2:mb-3 sm:prose-h2:text-2xl prose-h3:text-base prose-h3:font-semibold prose-h3:mt-5 prose-h3:mb-2 sm:prose-h3:text-lg prose-p:text-slate-700 prose-p:leading-relaxed prose-p:my-3 prose-ul:my-3 prose-ol:my-3 prose-li:text-slate-700 prose-li:my-1 prose-table:my-4 prose-th:bg-slate-100 prose-th:text-slate-900 prose-th:font-semibold prose-th:p-2 prose-th:border prose-th:border-slate-200 prose-td:p-2 prose-td:border prose-td:border-slate-200 prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-mono prose-code:text-violet-700 prose-strong:text-slate-900 prose-a:text-violet-600 prose-a:no-underline hover:prose-a:underline prose-hr:my-6 prose-hr:border-slate-200"
                       dangerouslySetInnerHTML={{
                         __html: DOMPurify.sanitize(calculation.explanation, {
                           ALLOWED_TAGS: [
@@ -899,18 +899,18 @@ export default function CalculationDetail() {
 
               {/* Daha Detaylı Bilgi - Related Articles */}
               {relatedArticles && relatedArticles.length > 0 && (
-                <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
+                <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl max-w-full">
                   <div className="h-1.5 bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-500" />
                   <CardHeader className="pb-3">
-                    <CardTitle className="flex items-center gap-3 text-xl">
+                    <CardTitle className="flex min-w-0 items-start gap-3 text-lg sm:items-center sm:text-xl">
                       <motion.div
                         whileHover={{ scale: 1.1, rotate: 5 }}
                         className="p-2.5 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl"
                       >
                         <BookOpen className="h-6 w-6 text-white" />
                       </motion.div>
-                      <div>
-                        <span className="text-slate-900">Daha Detaylı Bilgi</span>
+                      <div className="min-w-0">
+                        <span className="text-slate-900 break-words">Daha Detaylı Bilgi</span>
                         <p className="text-sm font-normal text-slate-500 mt-0.5">
                           İlgili blog yazılarını keşfedin
                         </p>
@@ -964,18 +964,18 @@ export default function CalculationDetail() {
               )}
 
               {/* Diğer Hesaplama Araçları - Anasayfa kart tasarımı */}
-              <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
+              <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl max-w-full">
                 <div className={`h-1.5 bg-gradient-to-r ${categoryColor}`} />
                 <CardHeader className="pb-4 sm:pb-6">
-                  <CardTitle className="flex items-center gap-3 text-xl sm:text-2xl">
+                  <CardTitle className="flex min-w-0 items-start gap-3 text-lg sm:items-center sm:text-2xl">
                     <motion.div
                       whileHover={{ scale: 1.1, rotate: 5 }}
                       className={`p-2.5 bg-gradient-to-br ${categoryColor} rounded-xl`}
                     >
                       <Calculator className="h-6 w-6 text-white" />
                     </motion.div>
-                    <div>
-                      <span className="text-slate-900">Diğer Hesaplama Araçları</span>
+                    <div className="min-w-0">
+                      <span className="text-slate-900 break-words">Diğer Hesaplama Araçları</span>
                       <p className="text-sm font-normal text-slate-500 mt-0.5">
                         İhtiyacınıza uygun diğer araçları keşfedin
                       </p>
@@ -984,13 +984,13 @@ export default function CalculationDetail() {
                 </CardHeader>
                 <CardContent className="p-4 sm:p-6 pt-0">
                   {relatedLoading ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3">
                       {[...Array(6)].map((_, i) => (
                         <Skeleton key={i} className="h-14 w-full rounded-xl" />
                       ))}
                     </div>
                   ) : relatedCalculations && relatedCalculations.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3">
                       {relatedCalculations
                         .filter((calc) => calc.slug !== calculation?.slug)
                         .slice(0, 12)

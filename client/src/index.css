@@ -9,6 +9,21 @@
     border-color: hsl(var(--border));
   }
 
+  html,
+  body,
+  #root {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  img,
+  video,
+  canvas,
+  svg,
+  iframe {
+    max-width: 100%;
+  }
+
   body {
     font-family:
       'Manrope',
@@ -50,6 +65,48 @@
       'opsz' 144,
       'SOFT' 30;
     letter-spacing: -0.02em;
+  }
+}
+
+/* Shared responsive safety net for calculator pages and rich HTML content. */
+.fcp-responsive-content {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.fcp-responsive-content > * {
+  max-width: 100%;
+}
+
+.fcp-responsive-content img,
+.fcp-responsive-content video,
+.fcp-responsive-content canvas,
+.fcp-responsive-content svg,
+.fcp-responsive-content iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+.fcp-responsive-content pre,
+.fcp-responsive-content code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fcp-responsive-content table {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .fcp-responsive-content th,
+  .fcp-responsive-content td {
+    white-space: nowrap;
   }
 }
 

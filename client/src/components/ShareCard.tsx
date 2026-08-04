@@ -262,11 +262,11 @@ export function ShareCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className={`space-y-4 ${className}`}
+      className={`max-w-full overflow-hidden space-y-4 ${className}`}
     >
       {/* Top Action Buttons: Beğen | Kaydet | Paylaş — same row as title */}
-      <div className="flex items-center justify-between gap-3 flex-wrap bg-gradient-to-r from-violet-50/60 via-purple-50/60 to-pink-50/60 rounded-xl px-4 py-3 border border-violet-100">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-3 rounded-xl border border-violet-100 bg-gradient-to-r from-violet-50/60 via-purple-50/60 to-pink-50/60 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+        <div className="flex min-w-0 items-center gap-2">
           <motion.div
             whileHover={{ rotate: 180, scale: 1.1 }}
             transition={{ duration: 0.3 }}
@@ -293,7 +293,7 @@ export function ShareCard({
           </Badge>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -307,7 +307,7 @@ export function ShareCard({
                       : 'bg-white/90 text-slate-700 hover:bg-rose-50 border border-slate-200'
                   }
                   ${liked ? 'hover:shadow-[0_6px_20px_rgba(244,63,94,0.4)]' : ''}
-                  h-10 flex items-center gap-2 px-3 rounded-lg shadow-sm
+                  h-10 w-full flex items-center justify-center gap-2 px-2 rounded-lg shadow-sm sm:w-auto sm:px-3
                   transition-all duration-300
                 `}
                 >
@@ -340,7 +340,7 @@ export function ShareCard({
                       : 'bg-white/90 text-slate-700 hover:bg-amber-50 border border-slate-200'
                   }
                   ${saved ? 'hover:shadow-[0_6px_20px_rgba(245,158,11,0.4)]' : ''}
-                  h-10 flex items-center gap-2 px-3 rounded-lg shadow-sm
+                  h-10 w-full flex items-center justify-center gap-2 px-2 rounded-lg shadow-sm sm:w-auto sm:px-3
                   transition-all duration-300
                 `}
                 >
@@ -372,7 +372,7 @@ export function ShareCard({
                   bg-gradient-to-br from-violet-500 to-fuchsia-500
                   hover:from-violet-600 hover:to-fuchsia-600
                   hover:shadow-[0_6px_20px_rgba(139,92,246,0.4)]
-                  text-white h-10 flex items-center gap-2 px-3
+                   text-white h-10 w-full flex items-center justify-center gap-2 px-2 sm:w-auto sm:px-3
                   rounded-lg shadow-sm
                   transition-all duration-300
                 "
@@ -403,7 +403,7 @@ export function ShareCard({
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500" />
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-violet-300 to-transparent opacity-50" />
 
-        <CardContent className="relative space-y-5 px-6 pb-6 pt-6">
+        <CardContent className="relative min-w-0 space-y-5 px-4 pb-5 pt-6 sm:px-6 sm:pb-6">
           {/* Social Media Section */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -420,7 +420,7 @@ export function ShareCard({
               <div className="h-px flex-1 bg-gradient-to-r from-violet-200 to-transparent ml-2" />
             </div>
 
-            <div className="flex items-center justify-center gap-2 flex-wrap">
+            <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center">
               {socialButtons.map((social, index) => (
                 <Tooltip key={social.name}>
                   <TooltipTrigger asChild>
@@ -437,13 +437,13 @@ export function ShareCard({
                         onClick={social.onClick}
                         className={`
                           ${social.color} ${social.hoverShadow}
-                          text-white h-10 flex items-center gap-2 px-3
+                           text-white h-10 w-full flex items-center justify-center gap-2 px-2 sm:w-auto sm:px-3
                           rounded-lg shadow-lg border border-white/20
                           transition-all duration-300 relative overflow-hidden group
                         `}
                       >
                         <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors duration-300" />
-                        <social.icon className="h-8 w-8 relative z-10 flex-shrink-0" />
+                        <social.icon className="h-5 w-5 relative z-10 flex-shrink-0 sm:h-8 sm:w-8" />
                         <span className="relative z-10 font-medium text-xs whitespace-nowrap hidden sm:inline">
                           {social.name}
                         </span>
@@ -477,7 +477,7 @@ export function ShareCard({
             </div>
 
             {/* Action Tools Row */}
-            <div className="flex items-center justify-center gap-2 flex-wrap">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center">
               {/* Kopyala Button */}
               <motion.div whileHover={{ scale: 1.1, y: -2 }} whileTap={{ scale: 0.95 }}>
                 <Tooltip>
@@ -492,7 +492,7 @@ export function ShareCard({
                             : 'bg-gradient-to-br from-violet-400 to-violet-500 hover:from-violet-500 hover:to-violet-600'
                         }
                         ${copied ? 'hover:shadow-[0_6px_20px_rgba(34,197,94,0.4)]' : 'hover:shadow-[0_6px_20px_rgba(139,92,246,0.4)]'}
-                        text-white h-10 flex items-center gap-2 px-3
+                         text-white h-10 w-full flex items-center justify-center gap-2 px-2 sm:w-auto sm:px-3
                         rounded-lg shadow-lg border border-white/20
                         transition-all duration-300 relative overflow-hidden group
                       `}
@@ -528,7 +528,7 @@ export function ShareCard({
                             : 'bg-gradient-to-br from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600'
                         }
                         ${showQR ? 'hover:shadow-[0_6px_20px_rgba(34,211,238,0.4)]' : 'hover:shadow-[0_6px_20px_rgba(14,165,233,0.4)]'}
-                        text-white h-10 flex items-center gap-2 px-3
+                         text-white h-10 w-full flex items-center justify-center gap-2 px-2 sm:w-auto sm:px-3
                         rounded-lg shadow-lg border border-white/20
                         transition-all duration-300 relative overflow-hidden group
                       `}
@@ -556,7 +556,7 @@ export function ShareCard({
                       className="
                         bg-gradient-to-br from-blue-400 to-blue-500 hover:from-blue-500 hover:to-blue-600
                         hover:shadow-[0_6px_20px_rgba(59,130,246,0.4)]
-                        text-white h-10 flex items-center gap-2 px-3
+                         text-white h-10 w-full flex items-center justify-center gap-2 px-2 sm:w-auto sm:px-3
                         rounded-lg shadow-lg border border-white/20
                         transition-all duration-300 relative overflow-hidden group
                       "
@@ -585,7 +585,7 @@ export function ShareCard({
                         className="
                           bg-gradient-to-br from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600
                           hover:shadow-[0_6px_20px_rgba(16,185,129,0.4)]
-                          text-white h-10 flex items-center gap-2 px-3
+                           text-white h-10 w-full flex items-center justify-center gap-2 px-2 sm:w-auto sm:px-3
                           rounded-lg shadow-lg border border-white/20
                           transition-all duration-300 relative overflow-hidden group
                         "
@@ -614,7 +614,7 @@ export function ShareCard({
                         className="
                           bg-gradient-to-br from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600
                           hover:shadow-[0_6px_20px_rgba(16,185,129,0.4)]
-                          text-white h-10 flex items-center gap-2 px-3
+                           text-white h-10 w-full flex items-center justify-center gap-2 px-2 sm:w-auto sm:px-3
                           rounded-lg shadow-lg border border-white/20
                           transition-all duration-300 relative overflow-hidden group
                         "
@@ -642,7 +642,7 @@ export function ShareCard({
                         className="
                           bg-gradient-to-br from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700
                           hover:shadow-[0_6px_20px_rgba(139,92,246,0.4)]
-                          text-white h-10 flex items-center gap-2 px-3
+                           text-white h-10 w-full flex items-center justify-center gap-2 px-2 sm:w-auto sm:px-3
                           rounded-lg shadow-lg border border-white/20
                           transition-all duration-300 relative overflow-hidden group
                         "
@@ -670,7 +670,7 @@ export function ShareCard({
                       className="
                         bg-gradient-to-br from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600
                         hover:shadow-[0_6px_20px_rgba(245,158,11,0.4)]
-                        text-white h-10 flex items-center gap-2 px-3
+                         text-white h-10 w-full flex items-center justify-center gap-2 px-2 sm:w-auto sm:px-3
                         rounded-lg shadow-lg border border-white/20
                         transition-all duration-300 relative overflow-hidden group
                       "
@@ -698,7 +698,7 @@ export function ShareCard({
                       className="
                         bg-gradient-to-br from-red-400 to-red-500 hover:from-red-500 hover:to-red-600
                         hover:shadow-[0_6px_20px_rgba(239,68,68,0.4)]
-                        text-white h-10 flex items-center gap-2 px-3
+                         text-white h-10 w-full flex items-center justify-center gap-2 px-2 sm:w-auto sm:px-3
                         rounded-lg shadow-lg border border-white/20
                         transition-all duration-300 relative overflow-hidden group
                       "
@@ -745,7 +745,7 @@ export function ShareCard({
                         <img
                           src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentUrl)}`}
                           alt="QR Code"
-                          className="w-48 h-48 rounded-lg"
+                          className="h-40 w-40 rounded-lg sm:h-48 sm:w-48"
                           loading="lazy"
                         />
                       </div>

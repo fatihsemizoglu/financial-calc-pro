@@ -167,14 +167,14 @@ export function CalcDetailResult({
             animate={isAutoCalculated ? { opacity: 1, y: 0 } : { opacity: 1, height: 'auto', y: 0 }}
             exit={isAutoCalculated ? { opacity: 0, y: -20 } : { opacity: 0, height: 0 }}
             transition={{ duration: isAutoCalculated ? 0.3 : 0.2 }}
-            className="overflow-hidden"
+            className="max-w-full overflow-hidden"
             id="calculation-results"
             role="region"
             aria-label="Hesaplama sonuçları"
             aria-live="polite"
             style={{ overflowAnchor: 'none' }}
           >
-            <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
+            <Card className="max-w-full overflow-hidden rounded-2xl border-0 bg-white shadow-xl">
               {/* Top gradient bar with pulse animation */}
               <motion.div
                 className="h-1.5 bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500"
@@ -183,18 +183,18 @@ export function CalcDetailResult({
               />
 
               <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="flex items-center gap-3 text-lg">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <CardTitle className="flex min-w-0 items-start gap-3 text-base sm:text-lg">
                     <motion.div
                       className="p-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl"
                       whileHover={{ scale: 1.1, rotate: 5 }}
                     >
                       <CheckCircle2 className="h-5 w-5 text-white" />
                     </motion.div>
-                    <div>
-                      <span className="text-slate-900">Hesaplama Sonuçları</span>
+                    <div className="min-w-0">
+                      <span className="text-slate-900 break-words">Hesaplama Sonuçları</span>
                       {isAutoCalculated && (
-                        <span className="ml-2 text-xs font-normal text-slate-500">
+                        <span className="block text-xs font-normal text-slate-500 sm:ml-2 sm:inline">
                           (Otomatik hesaplandı)
                         </span>
                       )}
@@ -202,7 +202,7 @@ export function CalcDetailResult({
                   </CardTitle>
 
                   {/* Action buttons: Speech + Basket + Report + Scenario Save + Share */}
-                  <div className="flex items-center gap-1">
+                  <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:justify-end">
                     <CalcResultSpeech results={results} title={title} />
                     <Button
                       variant="ghost"
@@ -220,7 +220,7 @@ export function CalcDetailResult({
                           setTimeout(() => setBasketAdded(false), 2000);
                         }
                       }}
-                      className={`flex items-center gap-2 rounded-lg transition-colors ${
+                      className={`flex min-w-0 items-center gap-2 rounded-lg transition-colors ${
                         basketAdded
                           ? 'bg-emerald-50 text-emerald-700'
                           : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
@@ -232,7 +232,7 @@ export function CalcDetailResult({
                       ) : (
                         <ShoppingCart className="h-4 w-4" />
                       )}
-                      <span className="text-xs font-medium">
+                      <span className="hidden text-xs font-medium sm:inline">
                         {basketAdded ? 'Eklendi!' : 'Sepete Ekle'}
                       </span>
                     </Button>
@@ -240,7 +240,7 @@ export function CalcDetailResult({
                       variant="ghost"
                       size="sm"
                       onClick={() => setReportDialogOpen(true)}
-                      className="flex items-center gap-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors"
+                      className="flex items-center gap-2 rounded-lg bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100"
                       aria-label="Profesyonel rapor oluştur"
                     >
                       <FileText className="h-4 w-4" />
@@ -250,7 +250,7 @@ export function CalcDetailResult({
                       variant="ghost"
                       size="sm"
                       onClick={saveScenario}
-                      className="flex items-center gap-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
+                      className="flex items-center gap-2 rounded-lg bg-blue-50 text-blue-700 transition-colors hover:bg-blue-100"
                       aria-label="Senaryo kaydet"
                     >
                       <GitCompare className="h-4 w-4" />
@@ -263,7 +263,7 @@ export function CalcDetailResult({
                           variant="ghost"
                           size="sm"
                           onClick={() => setShowShareMenu((v) => !v)}
-                          className="flex items-center gap-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors"
+                          className="flex items-center gap-2 rounded-lg bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100"
                           aria-label="Sonucu paylaş"
                           aria-haspopup="menu"
                           aria-expanded={showShareMenu}
@@ -339,7 +339,7 @@ export function CalcDetailResult({
                 </div>
               </CardHeader>
 
-              <CardContent className="space-y-3 pb-6">
+              <CardContent className="min-w-0 space-y-3 px-4 pb-6 sm:px-6">
                 {Object.entries(results).map(([key, value], index) => {
                   const status = getValueStatus(value);
                   const StatusIcon = statusIcons[status];
@@ -353,18 +353,18 @@ export function CalcDetailResult({
                         delay: isAutoCalculated ? index * 0.1 : index * 0.05,
                       }}
                       whileHover={{ scale: 1.01, x: 4 }}
-                      className="group flex justify-between items-center p-3.5 sm:p-4 bg-gradient-to-r from-slate-50 to-white rounded-xl border border-slate-100 hover:border-green-200 hover:shadow-md transition-all"
+                      className="group flex min-w-0 flex-col gap-2 rounded-xl border border-slate-100 bg-gradient-to-r from-slate-50 to-white p-3.5 transition-all hover:border-green-200 hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-4"
                     >
-                      <span className="font-medium text-slate-700 capitalize text-sm sm:text-base flex items-center gap-2">
+                      <span className="flex min-w-0 items-start gap-2 text-sm font-medium capitalize text-slate-700 sm:items-center sm:text-base">
                         <span
                           className={`inline-flex items-center justify-center w-5 h-5 rounded-full border ${statusStyles[status]}`}
                         >
                           <StatusIcon className="w-3 h-3" />
                         </span>
-                        {key.replace(/_/g, ' ')}
+                        <span className="min-w-0 break-words">{key.replace(/_/g, ' ')}</span>
                       </span>
                       <span
-                        className="text-base sm:text-lg font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent"
+                        className="max-w-full break-words bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-base font-bold text-transparent sm:text-right sm:text-lg"
                         data-testid={`result-${key}`}
                       >
                         {typeof value === 'number'

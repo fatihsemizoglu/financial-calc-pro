@@ -82,25 +82,25 @@ export function ScenarioCompare({ scenarios, onRemove, onClose }: ScenarioCompar
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.3 }}
-      className="mt-4"
+      className="mt-4 max-w-full overflow-hidden"
     >
-      <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl">
+      <Card className="max-w-full overflow-hidden rounded-2xl border-0 bg-white shadow-xl">
         <div className="h-1.5 bg-gradient-to-r from-blue-500 via-violet-500 to-purple-500" />
 
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-3 text-lg">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <CardTitle className="flex min-w-0 items-start gap-3 text-base sm:text-lg">
               <div className="p-2 bg-gradient-to-br from-blue-500 to-violet-600 rounded-xl">
                 <GitCompare className="h-5 w-5 text-white" />
               </div>
-              <div>
-                <span className="text-slate-900">Senaryo Karşılaştırma</span>
-                <span className="ml-2 text-xs font-normal text-slate-500">
+              <div className="min-w-0">
+                <span className="text-slate-900 break-words">Senaryo Karşılaştırma</span>
+                <span className="block text-xs font-normal text-slate-500 sm:ml-2 sm:inline">
                   {scenarios.length} senaryo kaydedildi
                 </span>
               </div>
             </CardTitle>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <Button
                 variant="ghost"
                 size="sm"
@@ -150,8 +150,8 @@ export function ScenarioCompare({ scenarios, onRemove, onClose }: ScenarioCompar
           </div>
 
           {/* Comparison Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
+          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className="min-w-[520px] w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-slate-100">
                   <th className="text-left py-2 px-2 text-slate-500 font-medium min-w-[120px]">

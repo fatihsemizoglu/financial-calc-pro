@@ -8,6 +8,27 @@ import { logger } from '../lib/logger.js';
 import { asyncHandler, NotFoundError, ValidationError } from '../lib/error-handler';
 import { apiCache } from '../lib/cache-manager.js';
 
+function summarizeCalculation(calculation: any) {
+  return {
+    id: calculation.id,
+    categoryId: calculation.categoryId,
+    title: calculation.title,
+    slug: calculation.slug,
+    description: calculation.description,
+    featured: calculation.featured,
+    order: calculation.order,
+    createdAt: calculation.createdAt,
+    updatedAt: calculation.updatedAt,
+    metaTitle: calculation.metaTitle,
+    metaDescription: calculation.metaDescription,
+    keywords: calculation.keywords,
+    badge: calculation.badge,
+    mainImage: calculation.mainImage,
+    viewCount: calculation.viewCount,
+    category: calculation.category,
+  };
+}
+
 // Helper to clean empty strings to null/undefined
 function cleanFormData(data: any): any {
   const cleaned = { ...data };
@@ -29,10 +50,11 @@ export function registerCalculationRoutes(app: Express) {
       const offset = (page - 1) * limit;
       const editorPicks = req.query.editor_picks === 'true';
       const popular = req.query.popular === 'true';
+      const summary = req.query.summary === 'true';
       const category = (req.query.category as string) || undefined;
       const search = (req.query.search as string) || undefined;
 
-      const cacheKey = `calculations:${page}:${limit}:${editorPicks ? 'editor_picks' : popular ? 'popular' : 'all'}:${category || 'none'}:${search || 'none'}`;
+      const cacheKey = `calculations:${summary ? 'summary' : 'full'}:${page}:${limit}:${editorPicks ? 'editor_picks' : popular ? 'popular' : 'all'}:${category || 'none'}:${search || 'none'}`;
 
       const cachedData = apiCache.get(cacheKey);
       if (cachedData) {
@@ -46,19 +68,24 @@ export function registerCalculationRoutes(app: Express) {
         category,
         search,
       });
-      apiCache.set(cacheKey, result);
+      const responsePayload = summary
+        ? { ...result, data: result.data.map(summarizeCalculation) }
+        : result;
+      apiCache.set(cacheKey, responsePayload);
       logger.debug(`[Cache Set] ${cacheKey} - ${result?.data?.length || 0} items`);
 
-      return res.json(result);
+      return res.json(responsePayload);
     }),
   );
 
   // Get recent calculations
   app.get(
     '/api/calculations/recent',
-    asyncHandler(async (_req, res) => {
-      const calculations = await storage.getRecentCalculations(6);
-      return res.json(calculations);
+    asyncHandler(async (req, res) => {
+      const limit = Math.min(30, Math.max(1, parseInt(req.query.limit as string) || 6));
+      const summary = req.query.summary === 'true';
+      const calculations = await storage.getRecentCalculations(limit);
+      return res.json(summary ? calculations.map(summarizeCalculation) : calculations);
     }),
   );
 

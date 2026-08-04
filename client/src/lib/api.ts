@@ -462,7 +462,7 @@ export const db = {
   // Calculations
   calculations: {
     getAll: async () => {
-      const response = await fetch(`${API_BASE_URL}/calculations`);
+      const response = await fetch(`${API_BASE_URL}/calculations?summary=true&limit=100`);
       const result = await handleResponse<
         CalculationData[] | { data: CalculationData[]; total: number; page: number; limit: number }
       >(response);
@@ -509,7 +509,9 @@ export const db = {
     },
 
     getRecent: async (limit: number = 6) => {
-      const response = await fetch(`${API_BASE_URL}/calculations/recent?limit=${limit}`);
+      const response = await fetch(
+        `${API_BASE_URL}/calculations/recent?summary=true&limit=${limit}`,
+      );
       return handleResponse<CalculationData[]>(response);
     },
 

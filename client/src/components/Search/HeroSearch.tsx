@@ -91,7 +91,7 @@ export function HeroSearch({
 
   // Fetch calculations and blogs
   const { data: calculations, isLoading: isCalculationsLoading } = useQuery<Calculation[]>({
-    queryKey: ['/api/calculations'],
+    queryKey: ['/api/calculations?summary=true&limit=100'],
     staleTime: 5 * 60 * 1000,
   });
 

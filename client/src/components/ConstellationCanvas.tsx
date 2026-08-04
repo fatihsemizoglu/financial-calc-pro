@@ -30,6 +30,7 @@ export function ConstellationCanvas({ className }: { className?: string }) {
     if (!canvas) return;
     const parent = canvas.parentElement;
     if (!parent) return;
+    if (window.matchMedia('(max-width: 639px)').matches) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 

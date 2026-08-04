@@ -118,7 +118,7 @@ const floatingIcons: FloatingIcon[] = [
 
 export function HomeHero() {
   const { data: calculations } = useQuery<Calculation[]>({
-    queryKey: ['/api/calculations'],
+    queryKey: ['/api/calculations?summary=true&limit=20'],
     staleTime: 5 * 60 * 1000,
   });
 
@@ -129,8 +129,8 @@ export function HomeHero() {
 
   return (
     <section className="relative flex min-h-[auto] overflow-hidden bg-gradient-to-b from-[#0d2236] via-[#132a3e] to-[#1a3d5c] pb-8 sm:min-h-[calc(100vh-5rem)] sm:pb-10">
-      {/* 3D constellation canvas */}
-      <ConstellationCanvas className="absolute inset-0 z-0 opacity-70" />
+      {/* 3D constellation canvas - desktop/tablet only to keep mobile first paint fast */}
+      <ConstellationCanvas className="absolute inset-0 z-0 hidden opacity-70 sm:block" />
 
       {/* Radial blue glow overlay */}
       <div

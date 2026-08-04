@@ -57,7 +57,7 @@ export function StatCards({ statsData }: StatCardsProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.1 }}
-      className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-5 lg:gap-6"
     >
       {statsData.map((stat) => {
         const Icon = iconMap[stat.label] || Calculator;
@@ -78,11 +78,11 @@ export function StatCards({ statsData }: StatCardsProps) {
                   className={`absolute -top-12 -right-12 w-32 h-32 bg-gradient-to-br ${stat.color.color} opacity-10 rounded-full blur-2xl`}
                 ></div>
 
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 relative">
+                <CardHeader className="relative flex flex-row items-center justify-between space-y-0 pb-2 sm:pb-3">
                   <div
-                    className={`p-3 rounded-xl bg-gradient-to-br ${stat.color.color} shadow-lg shadow-purple-500/20`}
+                    className={`rounded-xl bg-gradient-to-br ${stat.color.color} p-2.5 shadow-lg shadow-purple-500/20 sm:p-3`}
                   >
-                    <Icon className="h-6 w-6 text-white" />
+                    <Icon className="h-5 w-5 text-white sm:h-6 sm:w-6" />
                   </div>
                   <div className="flex items-center gap-1">
                     {stat.trendUp ? (
@@ -98,7 +98,7 @@ export function StatCards({ statsData }: StatCardsProps) {
                   </div>
                 </CardHeader>
                 <CardContent className="relative">
-                  <div className="text-4xl font-bold bg-gradient-to-br from-slate-900 to-slate-700 bg-clip-text text-transparent mb-1">
+                  <div className="mb-1 bg-gradient-to-br from-slate-900 to-slate-700 bg-clip-text text-3xl font-bold text-transparent sm:text-4xl">
                     {stat.value}
                   </div>
                   <p className="text-sm font-medium text-slate-600">{stat.label}</p>

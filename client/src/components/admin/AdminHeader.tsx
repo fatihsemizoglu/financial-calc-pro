@@ -8,12 +8,12 @@ interface AdminHeaderProps {
 
 export function AdminHeader({ sidebarOpen, onToggleSidebar }: AdminHeaderProps) {
   return (
-    <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b bg-background/80 backdrop-blur-sm sticky top-0 z-30">
+    <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-background/95 px-3 py-2.5 shadow-sm backdrop-blur-sm lg:hidden">
       <Button
         variant="ghost"
         size="icon"
         onClick={onToggleSidebar}
-        className="hover:bg-sidebar-accent"
+        className="h-10 w-10 hover:bg-sidebar-accent"
       >
         {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </Button>
@@ -21,7 +21,7 @@ export function AdminHeader({ sidebarOpen, onToggleSidebar }: AdminHeaderProps) 
         <div className="p-1.5 rounded-lg bg-gradient-to-br from-sidebar-primary to-sidebar-primary/60">
           <Calculator className="h-4 w-4 text-sidebar-primary-foreground" />
         </div>
-        <span className="font-semibold">Yönetim</span>
+        <span className="font-semibold text-sm">Yönetim Paneli</span>
       </div>
       <div className="w-10" />
     </header>

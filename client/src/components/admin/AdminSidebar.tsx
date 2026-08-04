@@ -302,19 +302,21 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
     <aside
       className={cn(
         sidebarOpen ? 'translate-x-0' : '-translate-x-full',
-        'lg:translate-x-0 fixed lg:static inset-y-0 left-0 z-50 w-72 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 border-r border-slate-700 shadow-xl lg:shadow-none transition-transform duration-300 ease-in-out lg:flex lg:flex-col relative',
+        'fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(18rem,86vw)] flex-col bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 shadow-2xl transition-transform duration-300 ease-in-out lg:static lg:h-screen lg:w-72 lg:translate-x-0 lg:border-r lg:border-slate-700 lg:shadow-none',
       )}
       role="navigation"
       aria-label="Ana yönetim menüsü"
     >
       {/* Logo Header */}
-      <div className="relative px-6 py-5 border-b border-slate-700/50 bg-gradient-to-r from-slate-800/50 to-transparent">
+      <div className="relative border-b border-slate-700/50 bg-gradient-to-r from-slate-800/50 to-transparent px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/20">
             <Calculator className="h-6 w-6 text-white" />
           </div>
           <div>
-            <span className="font-bold text-lg text-white block">FinancialCalcPro</span>
+            <span className="block text-base font-bold text-white sm:text-lg">
+              FinancialCalcPro
+            </span>
             <span className="text-xs text-blue-400 font-medium flex items-center gap-1">
               <Shield className="h-3 w-3" />
               Yönetim Paneli
@@ -326,7 +328,7 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto pb-36">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 py-3 sm:px-3 sm:py-4">
         <div className="mb-4 px-3">
           <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
             Menü
@@ -341,7 +343,7 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
             <Link key={item.href} href={item.href} onClick={onCloseSidebar}>
               <div
                 className={cn(
-                  'group flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer',
+                  'group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-all duration-200 cursor-pointer sm:px-4 sm:py-3',
                   isActive
                     ? `bg-gradient-to-r ${scheme.gradientFrom} ${scheme.gradientTo} text-white shadow-lg`
                     : 'hover:bg-slate-700/50 text-slate-300 hover:text-white hover:translate-x-1',
@@ -389,7 +391,7 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
       </nav>
 
       {/* Footer - Fixed at bottom */}
-      <div className="sticky bottom-0 left-0 right-0 px-3 py-4 border-t border-slate-700/50 bg-gradient-to-t from-slate-900 via-slate-900 to-slate-800/98 space-y-2 backdrop-blur-sm z-10">
+      <div className="shrink-0 space-y-2 border-t border-slate-700/50 bg-gradient-to-t from-slate-900 via-slate-900 to-slate-800/98 px-2 py-3 backdrop-blur-sm sm:px-3 sm:py-4">
         <Link href="/">
           <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition-all cursor-pointer group">
             <div className="p-2 rounded-lg bg-slate-700/50 group-hover:bg-slate-700 transition-colors">

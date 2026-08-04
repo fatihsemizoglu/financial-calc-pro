@@ -128,7 +128,7 @@ export function HomeHero() {
     .slice(0, 3);
 
   return (
-    <section className="relative min-h-[calc(100vh-5rem)] flex overflow-visible bg-gradient-to-b from-[#0d2236] via-[#132a3e] to-[#1a3d5c]">
+    <section className="relative flex min-h-[auto] overflow-hidden bg-gradient-to-b from-[#0d2236] via-[#132a3e] to-[#1a3d5c] pb-8 sm:min-h-[calc(100vh-5rem)] sm:pb-10">
       {/* 3D constellation canvas */}
       <ConstellationCanvas className="absolute inset-0 z-0 opacity-70" />
 
@@ -143,7 +143,7 @@ export function HomeHero() {
       />
 
       {/* Floating decorative icons */}
-      <div className="absolute inset-0 z-[3] overflow-hidden pointer-events-none">
+      <div className="absolute inset-0 z-[3] hidden overflow-hidden pointer-events-none sm:block">
         {floatingIcons.map(({ Icon, top, left, right, size, color, delay, duration }, i) => (
           <motion.div
             key={i}
@@ -173,9 +173,9 @@ export function HomeHero() {
         ))}
       </div>
 
-      <div className="relative z-[4] container mx-auto px-4 sm:px-6 lg:px-10 w-full flex flex-col items-center">
+      <div className="relative z-[4] container mx-auto flex w-full flex-col items-center px-3 sm:px-6 lg:px-10">
         {/* Instagram-style stories tray at the very top */}
-        <div className="w-full pt-3 pb-2">
+        <div className="w-full pt-2 pb-1 sm:pt-3 sm:pb-2">
           <HomeStories />
         </div>
 
@@ -183,10 +183,10 @@ export function HomeHero() {
           initial={{ opacity: 0, y: 20 + 14 }}
           animate={{ opacity: 1, y: 14 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col items-center text-center w-full"
+          className="flex w-full flex-col items-center text-center"
         >
           {/* Slogan — FDM-style heavy heading with gradient accent */}
-          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-black tracking-[-0.03em] text-white max-w-2xl mb-5 leading-[1.1]">
+          <h1 className="font-display mb-4 max-w-[20rem] text-[1.9rem] font-black leading-[1.05] tracking-[-0.04em] text-white sm:mb-5 sm:max-w-2xl sm:text-3xl lg:text-4xl">
             Türkiye'nin{' '}
             <span className="bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
               en kapsamlı
@@ -195,9 +195,9 @@ export function HomeHero() {
           </h1>
 
           {/* Search with multi-layer glow */}
-          <div className="w-full max-w-3xl relative">
-            <div className="absolute -inset-6 -z-10 bg-gradient-to-r from-sky-500/20 via-indigo-500/20 to-sky-500/20 rounded-[2rem] blur-2xl animate-pulse-glow" />
-            <div className="absolute -inset-2 -z-10 bg-gradient-to-r from-sky-400/15 via-indigo-400/15 to-sky-400/15 rounded-3xl blur-xl" />
+          <div className="relative w-full max-w-3xl">
+            <div className="absolute -inset-3 -z-10 rounded-[1.5rem] bg-gradient-to-r from-sky-500/20 via-indigo-500/20 to-sky-500/20 blur-xl sm:-inset-6 sm:rounded-[2rem] sm:blur-2xl sm:animate-pulse-glow" />
+            <div className="absolute -inset-1 -z-10 rounded-2xl bg-gradient-to-r from-sky-400/15 via-indigo-400/15 to-sky-400/15 blur-lg sm:-inset-2 sm:rounded-3xl sm:blur-xl" />
             <AdvancedSearch
               placeholder="Hangi hesaplamayı yapmak istersiniz?"
               showVoiceSearch={true}
@@ -207,12 +207,12 @@ export function HomeHero() {
 
           {/* 3 popular calculation cards — glass-morphism on dark */}
           {popularCalcs.length > 0 && (
-            <div className="w-full max-w-3xl mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="mt-3 grid w-full max-w-3xl grid-cols-1 gap-2 sm:grid-cols-3">
               {popularCalcs.map((calc) => (
                 <Link
                   key={calc.id}
                   href={`/hesaplama/${calc.slug}`}
-                  className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-sky-400/30 hover:shadow-lg transition-all text-left"
+                  className="group flex min-h-[58px] items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-left backdrop-blur-md transition-all hover:border-sky-400/30 hover:bg-white/10 hover:shadow-lg"
                 >
                   <div className="flex-shrink-0 p-2 rounded-lg bg-sky-500/15 text-sky-300 group-hover:bg-sky-500/25 group-hover:scale-110 transition-all">
                     <Calculator className="h-4 w-4" />
@@ -233,7 +233,7 @@ export function HomeHero() {
           {/* Section divider */}
           {popularCalcs.length > 0 && (
             <>
-              <div className="w-full max-w-3xl flex items-center gap-3 mt-5">
+              <div className="mt-4 flex w-full max-w-3xl items-center gap-3 sm:mt-5">
                 <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                 <span className="text-xs font-medium text-slate-400 px-3 py-1 bg-white/5 rounded-full border border-white/10">
                   Hızlı Erişim
@@ -244,10 +244,10 @@ export function HomeHero() {
           )}
 
           {/* Quick access cards - Row 1 */}
-          <div className="w-full max-w-3xl mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="mt-3 grid w-full max-w-3xl grid-cols-1 gap-2 sm:grid-cols-3">
             <Link
               href="/mali-parametreler"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-amber-400/30 hover:shadow-lg transition-all text-left"
+              className="group flex min-h-[62px] items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-left backdrop-blur-md transition-all hover:border-amber-400/30 hover:bg-white/10 hover:shadow-lg"
             >
               <div className="flex-shrink-0 p-2 rounded-lg bg-amber-500/15 text-amber-300 group-hover:bg-amber-500/25 group-hover:scale-110 transition-all">
                 <FileText className="h-4 w-4" />
@@ -264,7 +264,7 @@ export function HomeHero() {
 
             <Link
               href="/vergi-takvimi"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-orange-400/30 hover:shadow-lg transition-all text-left"
+              className="group flex min-h-[62px] items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-left backdrop-blur-md transition-all hover:border-orange-400/30 hover:bg-white/10 hover:shadow-lg"
             >
               <div className="flex-shrink-0 p-2 rounded-lg bg-orange-500/15 text-orange-300 group-hover:bg-orange-500/25 group-hover:scale-110 transition-all">
                 <CalendarDays className="h-4 w-4" />
@@ -279,7 +279,7 @@ export function HomeHero() {
 
             <Link
               href="/tcmb-kurlar"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-cyan-400/30 hover:shadow-lg transition-all text-left"
+              className="group flex min-h-[62px] items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-left backdrop-blur-md transition-all hover:border-cyan-400/30 hover:bg-white/10 hover:shadow-lg"
             >
               <div className="flex-shrink-0 p-2 rounded-lg bg-cyan-500/15 text-cyan-300 group-hover:bg-cyan-500/25 group-hover:scale-110 transition-all">
                 <DollarSign className="h-4 w-4" />
@@ -294,10 +294,10 @@ export function HomeHero() {
           </div>
 
           {/* Quick access cards - Row 2 */}
-          <div className="w-full max-w-3xl mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="mt-2 grid w-full max-w-3xl grid-cols-1 gap-2 sm:mt-3 sm:grid-cols-3">
             <Link
               href="/yif-endeks"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-violet-400/30 hover:shadow-lg transition-all text-left"
+              className="group flex min-h-[62px] items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-left backdrop-blur-md transition-all hover:border-violet-400/30 hover:bg-white/10 hover:shadow-lg"
             >
               <div className="flex-shrink-0 p-2 rounded-lg bg-violet-500/15 text-violet-300 group-hover:bg-violet-500/25 group-hover:scale-110 transition-all">
                 <TrendingUp className="h-4 w-4" />
@@ -312,7 +312,7 @@ export function HomeHero() {
 
             <Link
               href="/tufe-endeks"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-emerald-400/30 hover:shadow-lg transition-all text-left"
+              className="group flex min-h-[62px] items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-left backdrop-blur-md transition-all hover:border-emerald-400/30 hover:bg-white/10 hover:shadow-lg"
             >
               <div className="flex-shrink-0 p-2 rounded-lg bg-emerald-500/15 text-emerald-300 group-hover:bg-emerald-500/25 group-hover:scale-110 transition-all">
                 <BarChart3 className="h-4 w-4" />
@@ -327,7 +327,7 @@ export function HomeHero() {
 
             <Link
               href="/kategori/sgk"
-              className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:border-rose-400/30 hover:shadow-lg transition-all text-left"
+              className="group flex min-h-[62px] items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-left backdrop-blur-md transition-all hover:border-rose-400/30 hover:bg-white/10 hover:shadow-lg"
             >
               <div className="flex-shrink-0 p-2 rounded-lg bg-rose-500/15 text-rose-300 group-hover:bg-rose-500/25 group-hover:scale-110 transition-all">
                 <Users className="h-4 w-4" />

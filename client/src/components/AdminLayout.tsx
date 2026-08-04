@@ -36,7 +36,7 @@ function AdminContent({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-background to-muted/20">
+    <div className="flex min-h-screen overflow-x-hidden bg-gradient-to-br from-background to-muted/20 lg:flex-row">
       <a
         href="#admin-main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:shadow-lg"
@@ -58,15 +58,19 @@ function AdminContent({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col">
         <AdminHeader
           sidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
         />
 
         {/* Page Content */}
-        <main id="admin-main-content" className="flex-1 overflow-auto" role="main">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main
+          id="admin-main-content"
+          className="flex-1 overflow-x-hidden overflow-y-auto"
+          role="main"
+        >
+          <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
             <AdminBreadcrumb />
 
             {children}

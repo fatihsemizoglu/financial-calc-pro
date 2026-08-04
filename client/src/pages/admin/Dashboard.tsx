@@ -444,7 +444,7 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6 lg:space-y-8">
       <DashboardHeader wsConnected={wsConnected} />
       {/* System Health - En Üstte */}
       <motion.div
@@ -453,7 +453,7 @@ export default function AdminDashboard() {
         transition={{ duration: 0.5, delay: 0.1 }}
       >
         <Card className="border border-slate-200 bg-white shadow-lg shadow-purple-500/10 overflow-hidden">
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <SystemHealth systemHealth={systemHealth} wsConnected={wsConnected} />
           </CardContent>
         </Card>
@@ -489,7 +489,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent className="pt-6">
             {/* Kategori Kartları */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 md:gap-4">
               {categoryStats.slice(0, 6).map((cat, idx) => (
                 <motion.div
                   key={cat.name}
@@ -507,8 +507,10 @@ export default function AdminDashboard() {
                           : 'bg-gradient-to-br from-white to-slate-50 border-slate-200'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-lg font-bold text-slate-900">{cat.name}</span>
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <span className="min-w-0 truncate text-base font-bold text-slate-900 sm:text-lg">
+                      {cat.name}
+                    </span>
                     <div
                       className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-md"
                       style={{
@@ -596,12 +598,12 @@ export default function AdminDashboard() {
                   <CardDescription>En çok görüntülenen hesaplama araçları</CardDescription>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex w-full gap-2 sm:w-auto">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={handleExportCSV}
-                  className="rounded-lg"
+                  className="flex-1 rounded-lg sm:flex-none"
                 >
                   CSV
                 </Button>
@@ -609,7 +611,7 @@ export default function AdminDashboard() {
                   variant="outline"
                   size="sm"
                   onClick={handleExportPDF}
-                  className="rounded-lg"
+                  className="flex-1 rounded-lg sm:flex-none"
                 >
                   PDF
                 </Button>
@@ -617,8 +619,8 @@ export default function AdminDashboard() {
             </div>
           </CardHeader>
           <CardContent className="pt-4">
-            <div className="overflow-x-auto">
-              <table className="w-full">
+            <div className="overflow-x-auto rounded-xl border border-slate-100 sm:border-0">
+              <table className="w-full min-w-[620px]">
                 <thead>
                   <tr className="text-left text-xs text-slate-500 uppercase tracking-wider">
                     <th className="pb-3 font-medium">#</th>
@@ -699,8 +701,8 @@ export default function AdminDashboard() {
             </div>
           </CardHeader>
           <CardContent className="pt-4">
-            <div className="overflow-x-auto">
-              <table className="w-full">
+            <div className="overflow-x-auto rounded-xl border border-slate-100 sm:border-0">
+              <table className="w-full min-w-[720px]">
                 <thead>
                   <tr className="text-left text-xs text-slate-500 uppercase tracking-wider">
                     <th className="pb-3 font-medium">#</th>

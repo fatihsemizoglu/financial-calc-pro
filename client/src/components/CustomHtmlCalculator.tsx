@@ -648,7 +648,7 @@ ${autoResizeScript}
         scrolling="no"
         title="Hesaplama Aracı"
         tabIndex={-1}
-        sandbox="allow-scripts allow-forms allow-popups allow-same-origin"
+        sandbox="allow-scripts allow-forms allow-popups allow-same-origin allow-geolocation"
       />
     </div>
   );

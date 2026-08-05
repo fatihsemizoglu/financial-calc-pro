@@ -2325,63 +2325,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     // ========================
-    // SETTINGS UPDATE
-    // ========================
-
-    // PATCH /api/settings
-    if (url === '/api/settings' && req.method === 'PATCH') {
-      if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
-      const sb = getSupabaseAdmin();
-      const body = req.body || {};
-      const updateData: Record<string, any> = {};
-      if (body.siteName !== undefined) updateData.site_name = body.siteName;
-      if (body.siteSlogan !== undefined) updateData.site_slogan = body.siteSlogan;
-      if (body.siteDescription !== undefined) updateData.site_description = body.siteDescription;
-      if (body.contactEmail !== undefined) updateData.contact_email = body.contactEmail;
-      if (body.contactPhone !== undefined) updateData.contact_phone = body.contactPhone;
-      if (body.contactAddress !== undefined) updateData.contact_address = body.contactAddress;
-      if (body.contactCity !== undefined) updateData.contact_city = body.contactCity;
-      if (body.contactCountry !== undefined) updateData.contact_country = body.contactCountry;
-      if (body.aboutText !== undefined) updateData.about_text = body.aboutText;
-      if (body.footerText !== undefined) updateData.footer_text = body.footerText;
-      if (body.metaDescription !== undefined) updateData.meta_description = body.metaDescription;
-      if (body.logo !== undefined) updateData.logo_url = body.logo;
-      if (body.logoUrl !== undefined) updateData.logo_url = body.logoUrl;
-      if (body.favicon !== undefined) updateData.favicon_url = body.favicon;
-      if (body.faviconUrl !== undefined) updateData.favicon_url = body.faviconUrl;
-      if (body.heroBadgeText !== undefined) updateData.hero_badge_text = body.heroBadgeText;
-      if (body.heroTitle1 !== undefined) updateData.hero_title1 = body.heroTitle1;
-      if (body.heroTitle2 !== undefined) updateData.hero_title2 = body.heroTitle2;
-      if (body.heroDescription !== undefined) updateData.hero_description = body.heroDescription;
-      if (body.socialFacebook !== undefined) updateData.social_facebook = body.socialFacebook;
-      if (body.socialTwitter !== undefined) updateData.social_twitter = body.socialTwitter;
-      if (body.socialLinkedin !== undefined) updateData.social_linkedin = body.socialLinkedin;
-      if (body.socialInstagram !== undefined) updateData.social_instagram = body.socialInstagram;
-      if (body.socialYoutube !== undefined) updateData.social_youtube = body.socialYoutube;
-      if (body.socialTiktok !== undefined) updateData.social_tiktok = body.socialTiktok;
-      if (body.language !== undefined) updateData.site_language = body.language;
-      if (body.timezone !== undefined) updateData.site_timezone = body.timezone;
-      if (body.maintenanceMode !== undefined) updateData.maintenance_mode = body.maintenanceMode;
-      updateData.updated_at = new Date().toISOString();
-
-      const { data: existing } = await sb.from('site_settings').select('id').limit(1).single();
-      let result;
-      if (existing) {
-        result = await sb
-          .from('site_settings')
-          .update(updateData)
-          .eq('id', existing.id)
-          .select()
-          .single();
-      } else {
-        updateData.id = generateId();
-        result = await sb.from('site_settings').insert(updateData).select().single();
-      }
-      if (result.error) return res.status(500).json({ error: 'Failed to update settings' });
-      return res.json(parseSettings(result.data));
-    }
-
-    // ========================
     // COMMENTS MANAGEMENT
     // ========================
 
@@ -2478,15 +2421,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           createdAt: m.created_at,
         })),
       );
-    }
-
-    // POST /api/admin/media — upload (metadata only, file upload requires external storage)
-    if (url === '/api/admin/media' && req.method === 'POST') {
-      if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
-      return res.status(501).json({
-        error:
-          "Dosya yükleme Vercel ortamında desteklenmiyor. Lütfen dosyayı harici bir depolama hizmetine yükleyin ve URL'yi kullanın.",
-      });
     }
 
     // DELETE /api/admin/media/:id

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Suspense, useEffect, useMemo } from 'react';
 import { Switch, Route, useLocation } from 'wouter';
+import { AnimatePresence } from 'framer-motion';
 import { queryClient } from './lib/queryClient';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { HelmetProvider } from 'react-helmet-async';
@@ -18,6 +19,8 @@ import { Layout } from '@/components/Layout';
 import { AdminLayout } from '@/components/AdminLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PwaInstallBanner } from '@/components/PwaInstallBanner';
+import { OpeningAnimation } from '@/components/OpeningAnimation';
+import { PageTransition } from '@/components/PageTransition';
 
 // Lazy loaded pages
 const Home = React.lazy(() => import('@/pages/Home'));
@@ -161,38 +164,44 @@ function AdminRouter() {
 }
 
 function PublicRouter() {
+  const [location] = useLocation();
+
   return (
     <Layout>
       <ErrorBoundary>
         <Suspense fallback={<PageLoader />}>
-          <Switch>
-            <Route path="/" component={Home} />
-            <Route path="/kategori/:slug" component={CategoryPage} />
-            <Route path="/hesaplama/:slug" component={CalculationDetail} />
-            <Route path="/blog" component={Blog} />
-            <Route path="/blog/:slug" component={BlogDetail} />
-            <Route path="/hesaplamalar" component={Calculations} />
-            <Route path="/karsilastir" component={Compare} />
-            <Route path="/editor-picks" component={EditorPicks} />
-            <Route path="/iletisim" component={Contact} />
-            <Route path="/hakkimizda" component={AboutUs} />
-            <Route path="/kvkk" component={KVKK} />
-            <Route path="/gizlilik" component={PrivacyPolicy} />
-            <Route path="/kullanim" component={TermsOfUse} />
-            <Route path="/cerez" component={CookiePolicy} />
-            <Route path="/birim-donusum" component={UnitConverter} />
-            <Route path="/test-components" component={ComponentTest} />
-            <Route path="/bildirim-ayarlari" component={NotificationSettingsPage} />
-            <Route path="/vergi-takvimi" component={TaxCalendarPage} />
-            <Route path="/mali-parametreler" component={MaliParametrelerPage} />
-            <Route path="/yif-endeks" component={YIFEndeksPage} />
-            <Route path="/tufe-endeks" component={TUFEEndeksPage} />
-            <Route path="/tcmb-kurlar" component={TCMBKurlarPage} />
-            <Route path="/tuik-istatistik" component={TUIKIstatistikPage} />
-            <Route path="/bes-simulasyon" component={BESSimulasyonPage} />
-            <Route path="/kurulum-basarili" component={AfterInstall} />
-            <Route component={NotFound} />
-          </Switch>
+          <AnimatePresence mode="wait">
+            <PageTransition key={location}>
+              <Switch location={location}>
+                <Route path="/" component={Home} />
+                <Route path="/kategori/:slug" component={CategoryPage} />
+                <Route path="/hesaplama/:slug" component={CalculationDetail} />
+                <Route path="/blog" component={Blog} />
+                <Route path="/blog/:slug" component={BlogDetail} />
+                <Route path="/hesaplamalar" component={Calculations} />
+                <Route path="/karsilastir" component={Compare} />
+                <Route path="/editor-picks" component={EditorPicks} />
+                <Route path="/iletisim" component={Contact} />
+                <Route path="/hakkimizda" component={AboutUs} />
+                <Route path="/kvkk" component={KVKK} />
+                <Route path="/gizlilik" component={PrivacyPolicy} />
+                <Route path="/kullanim" component={TermsOfUse} />
+                <Route path="/cerez" component={CookiePolicy} />
+                <Route path="/birim-donusum" component={UnitConverter} />
+                <Route path="/test-components" component={ComponentTest} />
+                <Route path="/bildirim-ayarlari" component={NotificationSettingsPage} />
+                <Route path="/vergi-takvimi" component={TaxCalendarPage} />
+                <Route path="/mali-parametreler" component={MaliParametrelerPage} />
+                <Route path="/yif-endeks" component={YIFEndeksPage} />
+                <Route path="/tufe-endeks" component={TUFEEndeksPage} />
+                <Route path="/tcmb-kurlar" component={TCMBKurlarPage} />
+                <Route path="/tuik-istatistik" component={TUIKIstatistikPage} />
+                <Route path="/bes-simulasyon" component={BESSimulasyonPage} />
+                <Route path="/kurulum-basarili" component={AfterInstall} />
+                <Route component={NotFound} />
+              </Switch>
+            </PageTransition>
+          </AnimatePresence>
         </Suspense>
       </ErrorBoundary>
     </Layout>
@@ -232,7 +241,7 @@ function App() {
                     <SEOProvider>
                       <SettingsProvider>
                         <ComparisonBasketProvider>
-                          {routerElement}
+                          <OpeningAnimation>{routerElement}</OpeningAnimation>
                           {pwaBannerElement}
                         </ComparisonBasketProvider>
                       </SettingsProvider>

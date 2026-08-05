@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import {
@@ -116,132 +116,6 @@ const floatingIcons: FloatingIcon[] = [
   },
 ];
 
-const layerCards = [
-  {
-    label: 'Kredi',
-    value: '₺',
-    transform: 'rotateY(-26deg) rotateX(58deg) rotateZ(-18deg)',
-    offset: '-translate-y-[3.6rem]',
-    glow: 'from-sky-300/70 via-cyan-300/20 to-transparent',
-    border: 'border-sky-300/35',
-  },
-  {
-    label: 'Vergi',
-    value: '%',
-    transform: 'rotateY(-26deg) rotateX(58deg) rotateZ(-18deg)',
-    offset: '-translate-y-[1.8rem]',
-    glow: 'from-indigo-300/70 via-violet-300/20 to-transparent',
-    border: 'border-indigo-300/35',
-  },
-  {
-    label: 'Endeks',
-    value: '∑',
-    transform: 'rotateY(-26deg) rotateX(58deg) rotateZ(-18deg)',
-    offset: 'translate-y-0',
-    glow: 'from-emerald-300/70 via-teal-300/20 to-transparent',
-    border: 'border-emerald-300/35',
-  },
-];
-
-function LayeredFinanceEngine() {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <div
-      className="relative mb-4 h-[156px] w-full max-w-[300px] sm:mb-5 sm:h-[190px] sm:max-w-[390px]"
-      style={{ perspective: '1100px' }}
-      aria-hidden
-    >
-      <div className="absolute inset-x-10 bottom-2 h-8 rounded-full bg-sky-950/70 blur-2xl" />
-      <motion.div
-        className="absolute inset-0"
-        style={{ transformStyle: 'preserve-3d' }}
-        animate={
-          reduceMotion
-            ? undefined
-            : {
-                rotateZ: [-0.7, 0.7, -0.7],
-                y: [0, -6, 0],
-              }
-        }
-        transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        {layerCards.map((layer, index) => (
-          <motion.div
-            key={layer.label}
-            className={`absolute left-1/2 top-1/2 h-24 w-44 -translate-x-1/2 -translate-y-1/2 sm:h-28 sm:w-56 ${layer.offset}`}
-            style={{ transformStyle: 'preserve-3d' }}
-            initial={{ opacity: 0, y: 24, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.12 + index * 0.12, duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div
-              className={`relative h-full w-full rounded-[1.55rem] border ${layer.border} bg-white/[0.075] shadow-[0_22px_70px_rgba(2,132,199,0.28)] backdrop-blur-xl`}
-              style={{ transform: layer.transform, transformStyle: 'preserve-3d' }}
-            >
-              <div
-                className={`absolute inset-0 rounded-[1.55rem] bg-gradient-to-br ${layer.glow}`}
-              />
-              <div className="absolute inset-[1px] rounded-[1.48rem] bg-gradient-to-br from-white/[0.18] via-slate-950/20 to-slate-950/55" />
-              <div className="absolute inset-x-5 top-4 flex items-center justify-between text-left">
-                <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/75">
-                  {layer.label}
-                </span>
-                <span className="text-2xl font-black text-white/85 drop-shadow-sm sm:text-3xl">
-                  {layer.value}
-                </span>
-              </div>
-              <div className="absolute bottom-4 left-5 right-5 space-y-2">
-                <div className="h-1.5 rounded-full bg-white/12">
-                  <motion.div
-                    className="h-full rounded-full bg-white/65"
-                    initial={{ width: '38%' }}
-                    animate={reduceMotion ? undefined : { width: ['38%', '78%', '52%', '38%'] }}
-                    transition={{
-                      delay: index * 0.35,
-                      duration: 5.5,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    }}
-                  />
-                </div>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {Array.from({ length: 5 }).map((_, barIndex) => (
-                    <motion.span
-                      key={barIndex}
-                      className="h-5 rounded-md bg-white/10"
-                      animate={
-                        reduceMotion
-                          ? undefined
-                          : { opacity: [0.32, 0.82, 0.42], scaleY: [0.72, 1, 0.82] }
-                      }
-                      transition={{
-                        delay: index * 0.2 + barIndex * 0.12,
-                        duration: 3.8,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        ))}
-
-        <motion.div
-          className="absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-200/30 bg-cyan-300/10 shadow-[0_0_70px_rgba(34,211,238,0.55)] backdrop-blur-md sm:h-24 sm:w-24"
-          animate={reduceMotion ? undefined : { scale: [1, 1.08, 1], opacity: [0.74, 1, 0.74] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <div className="absolute inset-3 rounded-full bg-gradient-to-br from-cyan-200/65 via-sky-400/25 to-indigo-500/20 blur-sm" />
-          <Calculator className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 text-white sm:h-9 sm:w-9" />
-        </motion.div>
-      </motion.div>
-    </div>
-  );
-}
-
 export function HomeHero() {
   const { data: calculations } = useQuery<Calculation[]>({
     queryKey: ['/api/calculations?summary=true&limit=20'],
@@ -311,8 +185,6 @@ export function HomeHero() {
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           className="flex w-full flex-col items-center text-center"
         >
-          <LayeredFinanceEngine />
-
           {/* Slogan — FDM-style heavy heading with gradient accent */}
           <h1 className="font-display mb-4 max-w-[20rem] text-[1.9rem] font-black leading-[1.05] tracking-[-0.04em] text-white sm:mb-5 sm:max-w-2xl sm:text-3xl lg:text-4xl">
             Türkiye'nin{' '}

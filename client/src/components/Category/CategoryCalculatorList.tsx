@@ -122,7 +122,7 @@ export function CategoryCalculatorList({
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
         {[...Array(6)].map((_, i) => (
           <div
             key={i}
@@ -161,7 +161,7 @@ export function CategoryCalculatorList({
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
       {calculations.map((calc, index) => (
         <motion.div
           key={calc.id}

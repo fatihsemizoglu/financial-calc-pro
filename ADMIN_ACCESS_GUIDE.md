@@ -7,7 +7,9 @@ Your FinancialCalcPro admin panel is now **100% accessible and working**! Here's
 ## 🔐 Admin Credentials
 
 **Username:** `admin`  
-**Password:** `admin123`
+**Password:** Use the strong password configured in your secret manager.
+
+> Security note: this guide intentionally does not include reusable/default passwords.
 
 ## 🌐 Access URLs
 
@@ -26,7 +28,7 @@ Your FinancialCalcPro admin panel is now **100% accessible and working**! Here's
 ### 1. **MySQL Connection Issue** ✅
 
 - **Problem:** Admin user existed but with wrong password format
-- **Solution:** Updated admin user password to plain text "admin123"
+- **Solution:** Use a properly hashed password managed by the application tooling
 - **Database:** Successfully connected to MySQL server
 
 ### 2. **Server Port Conflicts** ✅
@@ -43,8 +45,8 @@ Your FinancialCalcPro admin panel is now **100% accessible and working**! Here's
 
 ### 4. **Database Schema Mismatch** ✅
 
-- **Problem:** Password hashing inconsistency (bcrypt vs plain text)
-- **Solution:** Standardized admin login to use plain text passwords
+- **Problem:** Password hashing inconsistency
+- **Solution:** Standardized admin login to require hashed passwords
 - **Admin User:** Now properly configured for authentication
 
 ## 🚀 How to Access
@@ -64,7 +66,7 @@ npx vite --port 5173
 1. Open browser: http://localhost:5173/admin
 2. Enter credentials:
    - **Username:** admin
-   - **Password:** admin123
+   - **Password:** your configured strong admin password
 3. Click "Giriş Yap" (Login)
 
 ### Step 3: Admin Dashboard
@@ -102,7 +104,7 @@ curl http://localhost:5000/api/categories
 # Test admin login
 curl -X POST http://localhost:5000/api/admin/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"admin123"}'
+  -d '{"username":"admin","password":"<admin-password>"}'
 ```
 
 ## 🎨 Admin Panel Features

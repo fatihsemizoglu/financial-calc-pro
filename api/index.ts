@@ -205,6 +205,34 @@ function parseCalculation(row: Record<string, any>) {
     mainImage: row.image_url,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    viewCount: row.view_count ?? 0,
+  };
+}
+
+function parseCalculationSummary(row: Record<string, any>) {
+  return {
+    id: row.id,
+    categoryId: row.category_id,
+    title: row.title,
+    slug: row.slug,
+    description: row.description,
+    featured: row.featured ?? false,
+    badge: row.badge,
+    order: row.sort_order ?? 0,
+    metaTitle: row.meta_title,
+    metaDescription:
+      typeof row.meta_description === 'string'
+        ? row.meta_description
+            .replace(/__FAVICON__=[^\s]*/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        : row.meta_description,
+    keywords: row.keywords,
+    imageUrl: row.image_url,
+    mainImage: row.image_url,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    viewCount: row.view_count ?? 0,
   };
 }
 
@@ -703,7 +731,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // GET /api/calculations (with query params: limit, popular, editor_picks, category_id)
     if (url === '/api/calculations' && req.method === 'GET') {
-      let queryBuilder = sb.from('calculations').select('*');
+      const summary = query.summary === 'true';
+      const selectColumns = summary
+        ? 'id, category_id, title, slug, description, featured, badge, sort_order, meta_title, meta_description, keywords, image_url, created_at, updated_at, view_count'
+        : '*';
+      let queryBuilder = sb.from('calculations').select(selectColumns);
 
       // Filter by badge or featured
       if (query.popular === 'true' || query.editor_picks === 'true') {
@@ -739,7 +771,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { data: cats } = await sb.from('categories').select('id, name');
       const catMap = new Map((cats || []).map((c: any) => [c.id, c.name]));
 
-      const calcs = (data || []).map(parseCalculation).map((calc: any) => ({
+      const parser = summary ? parseCalculationSummary : parseCalculation;
+      const calcs = (data || []).map(parser).map((calc: any) => ({
         ...calc,
         category: calc.categoryId ? catMap.get(calc.categoryId) || null : null,
       }));
@@ -750,9 +783,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // GET /api/calculations/recent
     if (url === '/api/calculations/recent' && req.method === 'GET') {
       const limit = parseInt(query.limit as string, 10) || 6;
+      const summary = query.summary === 'true';
+      const selectColumns = summary
+        ? 'id, category_id, title, slug, description, featured, badge, sort_order, meta_title, meta_description, keywords, image_url, created_at, updated_at, view_count'
+        : '*';
       const { data, error } = await sb
         .from('calculations')
-        .select('*')
+        .select(selectColumns)
         .order('created_at', { ascending: false })
         .limit(limit);
 
@@ -761,7 +798,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { data: cats } = await sb.from('categories').select('id, name');
       const catMap = new Map((cats || []).map((c: any) => [c.id, c.name]));
 
-      const calcs = (data || []).map(parseCalculation).map((calc: any) => ({
+      const parser = summary ? parseCalculationSummary : parseCalculation;
+      const calcs = (data || []).map(parser).map((calc: any) => ({
         ...calc,
         category: calc.categoryId ? catMap.get(calc.categoryId) || null : null,
       }));
@@ -1187,14 +1225,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let passwordValid = false;
       if (user.password_hash) {
         passwordValid = verifyPasswordHash(password, user.salt, user.password_hash);
-      } else if (user.password) {
-        passwordValid = user.password === password;
-        if (passwordValid) {
-          // Migrate to hashed password using bcrypt (matching server/lib/auth.ts)
-          const salt = bcrypt.genSaltSync(12);
-          const hash = bcrypt.hashSync(password + PASSWORD_PEPPER, salt);
-          await sb.from('users').update({ salt, password_hash: hash }).eq('id', user.id);
-        }
+      } else {
+        logger.warn('Rejected login for user without password_hash', { username });
       }
 
       if (!passwordValid) {
@@ -1249,14 +1281,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let passwordValid = false;
       if (user.password_hash) {
         passwordValid = verifyPasswordHash(password, user.salt, user.password_hash);
-      } else if (user.password) {
-        passwordValid = user.password === password;
-        if (passwordValid) {
-          // Migrate to hashed password using bcrypt (matching server/lib/auth.ts)
-          const salt = bcrypt.genSaltSync(12);
-          const hash = bcrypt.hashSync(password + PASSWORD_PEPPER, salt);
-          await sb.from('users').update({ salt, password_hash: hash }).eq('id', user.id);
-        }
+      } else {
+        logger.warn('Rejected login for user without password_hash', { username });
       }
 
       if (!passwordValid) {
@@ -1971,9 +1997,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!auth) {
         console.log('[POST /api/blog] Authorization failed - checking token');
         const cookies = parseCookies(req.headers.cookie);
-        const token = cookies.accessToken;
-        console.log('[POST /api/blog] Token present:', !!token);
-        if (token) {
+        if (cookies.accessToken) {
+          const token = cookies.accessToken;
           console.log('[POST /api/blog] Token preview:', token.substring(0, 50) + '...');
         }
         return res.status(401).json({ error: 'Unauthorized - oturum açık değil' });

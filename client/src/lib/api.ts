@@ -3,42 +3,28 @@
 
 let API_BASE_URL = import.meta.env.VITE_API_URL;
 
-// In-memory access token store. Token is persisted to localStorage so it
-// survives page reloads without exposing it in a readable cookie.
+// In-memory access token store. The server also sets HttpOnly cookies for
+// session continuity; avoid localStorage persistence to reduce XSS blast radius.
 let inMemoryAccessToken: string | null = null;
 
 const ACCESS_TOKEN_KEY = 'fc_access_token';
 
-function saveTokenToStorage(token: string | null) {
+function clearLegacyStoredToken() {
   if (typeof window === 'undefined') return;
   try {
-    if (token) {
-      localStorage.setItem(ACCESS_TOKEN_KEY, token);
-    } else {
-      localStorage.removeItem(ACCESS_TOKEN_KEY);
-    }
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
   } catch {
     // Ignore storage errors (e.g. private mode)
   }
 }
 
-function loadTokenFromStorage(): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    return localStorage.getItem(ACCESS_TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
 export function setAccessToken(token: string | null) {
   inMemoryAccessToken = token;
-  saveTokenToStorage(token);
+  clearLegacyStoredToken();
 }
 
 export function getAccessToken(): string | null {
-  if (inMemoryAccessToken) return inMemoryAccessToken;
-  return loadTokenFromStorage();
+  return inMemoryAccessToken;
 }
 
 // Log environment for debugging

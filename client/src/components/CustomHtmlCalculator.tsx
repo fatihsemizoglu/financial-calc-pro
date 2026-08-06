@@ -13,6 +13,7 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
   const [iframeHeight, setIframeHeight] = useState<number>(600);
   const [key, setKey] = useState(0);
   const isInitializedRef = useRef(false);
+  const geoWatchMapRef = useRef<Record<string, number>>({});
 
   const applyIframeHeight = useCallback((height: number) => {
     if (height > 30 && height < MAX_IFRAME_HEIGHT) {
@@ -98,6 +99,116 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
           if (typeof newHeight === 'number' && newHeight > 30 && newHeight < MAX_IFRAME_HEIGHT) {
             setIframeHeight(newHeight);
             isInitializedRef.current = true;
+          }
+        }
+        // Geolocation bridge requests from iframe
+        if (
+          event.data.type === 'fcp-geo-request' ||
+          event.data.type === 'fcp-geo-watch' ||
+          event.data.type === 'fcp-geo-clear'
+        ) {
+          const reqId = event.data.requestId;
+          if (!reqId) return;
+
+          try {
+            if (event.data.type === 'fcp-geo-request') {
+              if (
+                navigator.geolocation &&
+                typeof navigator.geolocation.getCurrentPosition === 'function'
+              ) {
+                navigator.geolocation.getCurrentPosition(
+                  (pos) => {
+                    iframeRef.current?.contentWindow?.postMessage(
+                      {
+                        type: 'fcp-geo-response',
+                        requestId: reqId,
+                        coords: {
+                          latitude: pos.coords.latitude,
+                          longitude: pos.coords.longitude,
+                          accuracy: pos.coords.accuracy,
+                          altitude: pos.coords.altitude,
+                          heading: pos.coords.heading,
+                          speed: pos.coords.speed,
+                        },
+                        timestamp: pos.timestamp,
+                      },
+                      '*',
+                    );
+                  },
+                  (err) => {
+                    iframeRef.current?.contentWindow?.postMessage(
+                      {
+                        type: 'fcp-geo-response',
+                        requestId: reqId,
+                        error: err?.message || 'geolocation_error',
+                      },
+                      '*',
+                    );
+                  },
+                );
+              } else {
+                iframeRef.current?.contentWindow?.postMessage(
+                  { type: 'fcp-geo-response', requestId: reqId, error: 'geolocation_unavailable' },
+                  '*',
+                );
+              }
+            }
+
+            if (event.data.type === 'fcp-geo-watch') {
+              if (
+                navigator.geolocation &&
+                typeof navigator.geolocation.watchPosition === 'function'
+              ) {
+                const watchId = navigator.geolocation.watchPosition(
+                  (pos) => {
+                    iframeRef.current?.contentWindow?.postMessage(
+                      {
+                        type: 'fcp-geo-response',
+                        requestId: reqId,
+                        coords: {
+                          latitude: pos.coords.latitude,
+                          longitude: pos.coords.longitude,
+                          accuracy: pos.coords.accuracy,
+                          altitude: pos.coords.altitude,
+                          heading: pos.coords.heading,
+                          speed: pos.coords.speed,
+                        },
+                        timestamp: pos.timestamp,
+                      },
+                      '*',
+                    );
+                  },
+                  (err) => {
+                    iframeRef.current?.contentWindow?.postMessage(
+                      {
+                        type: 'fcp-geo-response',
+                        requestId: reqId,
+                        error: err?.message || 'geolocation_watch_error',
+                      },
+                      '*',
+                    );
+                  },
+                );
+                geoWatchMapRef.current[reqId] = watchId;
+              } else {
+                iframeRef.current?.contentWindow?.postMessage(
+                  { type: 'fcp-geo-response', requestId: reqId, error: 'geolocation_unavailable' },
+                  '*',
+                );
+              }
+            }
+
+            if (event.data.type === 'fcp-geo-clear') {
+              const watchId = geoWatchMapRef.current[reqId];
+              if (typeof watchId === 'number') {
+                try {
+                  navigator.geolocation.clearWatch(watchId);
+                } catch (e) {}
+                delete geoWatchMapRef.current[reqId];
+              }
+            }
+          } catch (e) {
+            // ignore
           }
         }
         if (event.data.type === 'print') {
@@ -398,6 +509,72 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
     })();
   </script>`;
 
+    // Shim to allow custom html inside the iframe to request geolocation via the parent frame.
+    const geoBridgeScript = `
+    <script>
+      (function() {
+        try {
+          if (typeof window === 'undefined') return;
+
+          // If geolocation works inside the iframe normally, don't override.
+          var needsShim = false;
+          try {
+            needsShim = !(navigator && navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function');
+          } catch (e) {
+            needsShim = true;
+          }
+
+          if (!needsShim) return;
+
+          var watchCallbacks = {};
+          var watchIdCounter = 1;
+
+          function handleMessage(e) {
+            if (!e.data || !e.data.type) return;
+            if (e.data.type !== 'fcp-geo-response') return;
+            var reqId = e.data.requestId;
+            if (!reqId) return;
+            var payload = e.data;
+
+            // Single-response or watch updates
+            var cb = watchCallbacks[reqId];
+            if (cb && cb.onSuccess && !payload.error) {
+              try { cb.onSuccess({ coords: payload.coords || {}, timestamp: payload.timestamp || Date.now() }); } catch (err) {}
+              if (!cb.isWatch) {
+                delete watchCallbacks[reqId];
+              }
+            }
+            if (cb && cb.onError && payload.error) {
+              try { cb.onError({ code: 1, message: payload.error }); } catch (err) {}
+              if (!cb.isWatch) {
+                delete watchCallbacks[reqId];
+              }
+            }
+          }
+
+          window.addEventListener('message', handleMessage);
+
+          window.navigator.geolocation = {
+            getCurrentPosition: function(success, error) {
+              var id = 'g' + Math.random().toString(36).slice(2);
+              watchCallbacks[id] = { onSuccess: success, onError: error, isWatch: false };
+              try { parent.postMessage({ type: 'fcp-geo-request', requestId: id }, '*'); } catch (e) { if (error) error({ code:1, message: 'parent_post_failed' }); }
+            },
+            watchPosition: function(success, error) {
+              var id = 'w' + (watchIdCounter++);
+              watchCallbacks[id] = { onSuccess: success, onError: error, isWatch: true };
+              try { parent.postMessage({ type: 'fcp-geo-watch', requestId: id }, '*'); } catch (e) { if (error) error({ code:1, message: 'parent_post_failed' }); }
+              return id;
+            },
+            clearWatch: function(id) {
+              try { parent.postMessage({ type: 'fcp-geo-clear', requestId: id }, '*'); } catch (e) {}
+              if (watchCallbacks[id]) delete watchCallbacks[id];
+            }
+          };
+        } catch (e) {}
+      })();
+    </script>`;
+
     // Responsive safety net for legacy/custom HTML calculators.
     // It keeps the original design as much as possible while preventing mobile overflow.
     const ourStyles = `
@@ -557,9 +734,9 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       }
 
       if (/<\/body>/i.test(html)) {
-        html = html.replace(/<\/body>/i, `</div>${autoResizeScript}</body>`);
+        html = html.replace(/<\/body>/i, `</div>${autoResizeScript}${geoBridgeScript}</body>`);
       } else {
-        html += `${autoResizeScript}`;
+        html += `${autoResizeScript}${geoBridgeScript}`;
       }
       return html;
     }
@@ -578,7 +755,7 @@ ${ourStyles}
 <div class="fcp-custom-html-root">
 ${customHtml}
 </div>
-${autoResizeScript}
+${autoResizeScript}${geoBridgeScript}
 </body>
 </html>`;
   }, [customHtml]);

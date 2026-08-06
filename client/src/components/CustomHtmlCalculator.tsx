@@ -510,21 +510,16 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
   </script>`;
 
     // Shim to allow custom html inside the iframe to request geolocation via the parent frame.
+    // Note: the iframe is rendered via srcDoc (an about:srcdoc opaque origin), so native
+    // geolocation is always denied by Permissions Policy even though `allow="geolocation"`
+    // is set. The API object still exists though, so we must ALWAYS route through the parent
+    // bridge instead of only when the API is missing.
     const geoBridgeScript = `
     <script>
       (function() {
         try {
           if (typeof window === 'undefined') return;
-
-          // If geolocation works inside the iframe normally, don't override.
-          var needsShim = false;
-          try {
-            needsShim = !(navigator && navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function');
-          } catch (e) {
-            needsShim = true;
-          }
-
-          if (!needsShim) return;
+          var nav = window.navigator;
 
           var watchCallbacks = {};
           var watchIdCounter = 1;
@@ -554,16 +549,16 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
 
           window.addEventListener('message', handleMessage);
 
-          window.navigator.geolocation = {
+          var geoImpl = {
             getCurrentPosition: function(success, error) {
               var id = 'g' + Math.random().toString(36).slice(2);
               watchCallbacks[id] = { onSuccess: success, onError: error, isWatch: false };
-              try { parent.postMessage({ type: 'fcp-geo-request', requestId: id }, '*'); } catch (e) { if (error) error({ code:1, message: 'parent_post_failed' }); }
+              try { parent.postMessage({ type: 'fcp-geo-request', requestId: id }, '*'); } catch (e) { if (error) error({ code: 1, message: 'parent_post_failed' }); }
             },
             watchPosition: function(success, error) {
               var id = 'w' + (watchIdCounter++);
               watchCallbacks[id] = { onSuccess: success, onError: error, isWatch: true };
-              try { parent.postMessage({ type: 'fcp-geo-watch', requestId: id }, '*'); } catch (e) { if (error) error({ code:1, message: 'parent_post_failed' }); }
+              try { parent.postMessage({ type: 'fcp-geo-watch', requestId: id }, '*'); } catch (e) { if (error) error({ code: 1, message: 'parent_post_failed' }); }
               return id;
             },
             clearWatch: function(id) {
@@ -571,6 +566,14 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
               if (watchCallbacks[id]) delete watchCallbacks[id];
             }
           };
+
+          // navigator.geolocation is a getter on Navigator.prototype, so a plain assignment
+          // silently does nothing. Replace it with our bridge via defineProperty instead.
+          try {
+            Object.defineProperty(nav, 'geolocation', { value: geoImpl, configurable: true, writable: true });
+          } catch (e) {
+            try { nav.geolocation = geoImpl; } catch (e2) {}
+          }
         } catch (e) {}
       })();
     </script>`;

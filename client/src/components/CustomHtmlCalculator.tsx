@@ -6,6 +6,34 @@ interface CustomHtmlCalculatorProps {
 
 const MAX_IFRAME_HEIGHT = 60000;
 
+function decodeHtmlEntities(value: string): string {
+  if (!value.includes('&')) return value;
+
+  return value.replace(/&(#(?:x[0-9a-fA-F]+|\d+)|[a-zA-Z]+);/g, (_match, entity) => {
+    if (entity[0] === '#') {
+      const code =
+        entity[1] === 'x' || entity[1] === 'X'
+          ? parseInt(entity.slice(2), 16)
+          : parseInt(entity.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCharCode(code) : _match;
+    }
+
+    const namedEntities: Record<string, string> = {
+      lt: '<',
+      gt: '>',
+      amp: '&',
+      quot: '"',
+      apos: "'",
+      nbsp: ' ',
+      copy: '©',
+      reg: '®',
+      euro: '€',
+    };
+
+    return namedEntities[entity] ?? _match;
+  });
+}
+
 export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -318,10 +346,12 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
   const fullHtml = useMemo(() => {
     if (!customHtml) return '';
 
+    const decodedHtml = decodeHtmlEntities(customHtml.trim());
+
     // Check if it's already a complete HTML document
     const isCompleteDoc =
-      customHtml.trim().toLowerCase().startsWith('<!doctype') ||
-      customHtml.trim().toLowerCase().startsWith('<html');
+      decodedHtml.toLowerCase().startsWith('<!doctype') ||
+      decodedHtml.toLowerCase().startsWith('<html');
 
     const autoResizeScript = `
   <script>

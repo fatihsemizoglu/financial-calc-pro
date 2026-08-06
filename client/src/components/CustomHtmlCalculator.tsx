@@ -146,18 +146,30 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
               ) {
                 navigator.geolocation.getCurrentPosition(
                   (pos) => {
+                    const response = {
+                      type: 'fcp-geo-response',
+                      requestId: reqId,
+                      coords: {
+                        latitude: pos.coords.latitude,
+                        longitude: pos.coords.longitude,
+                        accuracy: pos.coords.accuracy,
+                        altitude: pos.coords.altitude,
+                        heading: pos.coords.heading,
+                        speed: pos.coords.speed,
+                      },
+                      timestamp: pos.timestamp,
+                    };
+                    iframeRef.current?.contentWindow?.postMessage(response, '*');
                     iframeRef.current?.contentWindow?.postMessage(
                       {
-                        type: 'fcp-geo-response',
-                        requestId: reqId,
-                        coords: {
-                          latitude: pos.coords.latitude,
-                          longitude: pos.coords.longitude,
-                          accuracy: pos.coords.accuracy,
-                          altitude: pos.coords.altitude,
-                          heading: pos.coords.heading,
-                          speed: pos.coords.speed,
-                        },
+                        type: 'gezegen-dua-konum-v5',
+                        ok: true,
+                        latitude: pos.coords.latitude,
+                        longitude: pos.coords.longitude,
+                        accuracy: pos.coords.accuracy,
+                        altitude: pos.coords.altitude,
+                        heading: pos.coords.heading,
+                        speed: pos.coords.speed,
                         timestamp: pos.timestamp,
                       },
                       '*',
@@ -172,11 +184,23 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
                       },
                       '*',
                     );
+                    iframeRef.current?.contentWindow?.postMessage(
+                      {
+                        type: 'gezegen-dua-konum-v5',
+                        ok: false,
+                        message: err?.message || 'geolocation_error',
+                      },
+                      '*',
+                    );
                   },
                 );
               } else {
                 iframeRef.current?.contentWindow?.postMessage(
                   { type: 'fcp-geo-response', requestId: reqId, error: 'geolocation_unavailable' },
+                  '*',
+                );
+                iframeRef.current?.contentWindow?.postMessage(
+                  { type: 'gezegen-dua-konum-v5', ok: false, message: 'geolocation_unavailable' },
                   '*',
                 );
               }
@@ -755,21 +779,27 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
 
     if (isCompleteDoc) {
       // Inject our styles and script into full HTML documents, case-insensitively.
-      let html = customHtml;
+      let html = decodedHtml;
       if (/<head[\s>]/i.test(html) && /<\/head>/i.test(html)) {
-        html = html.replace(/<\/head>/i, `${ourStyles}</head>`);
+        html = html.replace(/<\/head>/i, `${ourStyles}${geoBridgeScript}</head>`);
       } else {
-        html = html.replace(/<html[^>]*>/i, (match) => `${match}<head>${ourStyles}</head>`);
+        html = html.replace(
+          /<html[^>]*>/i,
+          (match) => `${match}<head>${ourStyles}${geoBridgeScript}</head>`,
+        );
       }
 
       if (/<body[\s>]/i.test(html)) {
-        html = html.replace(/<body([^>]*)>/i, '<body$1><div class="fcp-custom-html-root">');
+        html = html.replace(
+          /<body([^>]*)>/i,
+          '<body$1>' + geoBridgeScript + '<div class="fcp-custom-html-root">',
+        );
       }
 
       if (/<\/body>/i.test(html)) {
-        html = html.replace(/<\/body>/i, `</div>${autoResizeScript}${geoBridgeScript}</body>`);
+        html = html.replace(/<\/body>/i, `</div>${autoResizeScript}</body>`);
       } else {
-        html += `${autoResizeScript}${geoBridgeScript}`;
+        html += `${autoResizeScript}`;
       }
       return html;
     }
@@ -786,7 +816,7 @@ ${ourStyles}
 </head>
 <body>
 <div class="fcp-custom-html-root">
-${customHtml}
+${decodedHtml}
 </div>
 ${autoResizeScript}${geoBridgeScript}
 </body>
@@ -858,7 +888,7 @@ ${autoResizeScript}${geoBridgeScript}
         scrolling="no"
         title="Hesaplama Aracı"
         tabIndex={-1}
-        sandbox="allow-scripts allow-forms allow-popups allow-same-origin allow-geolocation"
+        sandbox="allow-scripts allow-forms allow-popups allow-same-origin"
         allow="geolocation"
       />
     </div>

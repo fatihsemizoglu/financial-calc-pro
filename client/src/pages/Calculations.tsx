@@ -169,14 +169,14 @@ export default function Calculations() {
 
               {/* Loading State */}
               {isLoading ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {[...Array(6)].map((_, i) => (
                     <div key={i} className="h-20 bg-slate-200 rounded-xl animate-pulse" />
                   ))}
                 </div>
               ) : paginatedCalculations.length > 0 ? (
                 <>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {paginatedCalculations.map((calc, index) => (
                       <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
                     ))}

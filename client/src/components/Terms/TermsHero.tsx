@@ -10,7 +10,7 @@ export function TermsHero() {
         title="Kullanım Şartları"
         description="FinancialCalcPro kullanım şartları ve koşulları - sitemizi kullanmadan önce okumanız gereken bilgiler"
         keywords="kullanım şartları, kullanım koşulları, terms of use"
-        canonicalUrl="/kullanim"
+        canonical="/kullanim"
       />
 
       <section className="relative py-20 lg:py-28 overflow-hidden">

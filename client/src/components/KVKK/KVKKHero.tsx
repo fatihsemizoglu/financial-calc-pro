@@ -10,7 +10,7 @@ export function KVKKHero() {
         title="KVKK ve Gizlilik Politikası"
         description="Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında gizlilik politikamız ve kişisel veri işleme süreçlerimiz hakkında bilgi"
         keywords="KVKK, gizlilik politikası, kişisel veri, veri güvenliği"
-        canonicalUrl="/kvkk"
+        canonical="/kvkk"
       />
 
       <section className="relative py-20 lg:py-28 overflow-hidden">

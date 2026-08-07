@@ -24,6 +24,26 @@
     max-width: 100%;
   }
 
+  /* Mobile: use dynamic viewport height to account for browser chrome */
+  @supports (height: 100dvh) {
+    .min-h-screen {
+      min-height: 100dvh;
+    }
+  }
+
+  /* Mobile: reduce blur intensity for better GPU performance */
+  @media (max-width: 768px) {
+    .blur-3xl {
+      --tw-blur: blur(24px) !important;
+    }
+    .blur-2xl {
+      --tw-blur: blur(16px) !important;
+    }
+    .blur-xl {
+      --tw-blur: blur(8px) !important;
+    }
+  }
+
   body {
     font-family:
       'Manrope',

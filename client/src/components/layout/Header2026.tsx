@@ -30,7 +30,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { useEnhancedSearch } from '@/hooks/useEnhancedSearch';
@@ -406,13 +405,14 @@ function MobileAccordionMenu({ navItems, onClose }: { navItems: NavItem[]; onClo
                   >
                     <div className="pl-4 py-2 space-y-1">
                       <Link href={item.href}>
-                        <div
+                        <button
+                          type="button"
                           onClick={onClose}
-                          className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors"
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors w-full text-left"
                         >
                           <ArrowRight className="w-4 h-4" />
                           <span>Tüm {item.label}</span>
-                        </div>
+                        </button>
                       </Link>
                     </div>
                   </motion.div>
@@ -680,9 +680,6 @@ export function Header2026({ settings, categories }: HeaderProps) {
 
               {/* Actions */}
               <div className="flex items-center gap-2">
-                {/* Dark Mode Toggle */}
-                <DarkModeToggle />
-
                 {/* Search Button */}
                 <motion.button
                   whileHover={{ scale: 1.05 }}
@@ -699,7 +696,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="xl:hidden p-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                  className="lg:hidden p-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                 >
                   {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                 </motion.button>
@@ -714,7 +711,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="xl:hidden border-t border-white/20 bg-white/70 backdrop-blur-2xl"
+                className="lg:hidden border-t border-white/20 bg-white/70 backdrop-blur-2xl"
               >
                 <div className="max-w-7xl mx-auto px-4">
                   <MobileAccordionMenu

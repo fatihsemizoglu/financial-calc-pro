@@ -1,4 +1,4 @@
--- Add comments table (if missing)
+-- Add comments table (PostgreSQL)
 
 CREATE TABLE IF NOT EXISTS comments (
   id VARCHAR(36) PRIMARY KEY,
@@ -8,8 +8,8 @@ CREATE TABLE IF NOT EXISTS comments (
   content TEXT NOT NULL,
   approved BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (blog_post_id) REFERENCES blog_posts(id) ON DELETE CASCADE,
-  INDEX idx_blog_post_id (blog_post_id),
-  INDEX idx_approved (approved)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  FOREIGN KEY (blog_post_id) REFERENCES blog_posts(id) ON DELETE CASCADE
+);
 
+CREATE INDEX IF NOT EXISTS idx_comments_blog_post_id ON comments (blog_post_id);
+CREATE INDEX IF NOT EXISTS idx_comments_approved ON comments (approved);

@@ -53,15 +53,19 @@ export function registerHealthRoutes(app: Express): void {
     asyncHandler(async (req, res) => {
       const sb = getSupabase();
 
-      // Quick database connectivity check
-      const { data, error } = await sb
+      // Quick database connectivity check.
+      // NOTE: with `head: true` PostgREST ALWAYS returns data: null (only the
+      // exact count is populated) — the readiness flag must test `count`,
+      // not `data`, or /ready would never flip to 200 and Docker healthchecks
+      // would perpetually restart the container.
+      const { count, error } = await sb
         .from('categories')
         .select('id', { count: 'exact', head: true });
 
       // Match the key resolution used by server/database.ts
       const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
       const ready: ReadinessStatus = {
-        ready: !error && data !== null,
+        ready: !error && count !== null,
         checks: {
           database: !error,
           environment: !!process.env.SUPABASE_URL && !!supabaseKey,

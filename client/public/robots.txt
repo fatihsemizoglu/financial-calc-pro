@@ -13,6 +13,14 @@ Allow: /iletisim/
 Disallow: /tmp/
 Disallow: /cache/
 
+# Legacy HTML dosyaları (duplicate content riski)
+Disallow: /calculators/
+
+# Admin ve embed sayfaları (SEO gereksiz)
+Disallow: /admin/
+Disallow: /embed/
+Disallow: /test-components/
+
 # Proje dosyaları
 Disallow: /*.json$
 Disallow: /*.log$
@@ -41,4 +49,4 @@ User-agent: MJ12bot
 Disallow: /
 
 # Sitemap
-Sitemap: https://financialcalcpro.vercel.app/sitemap.xml
+Sitemap: https://financialcalcpro.com/sitemap.xml

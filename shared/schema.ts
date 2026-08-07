@@ -350,6 +350,10 @@ export interface SiteSettings {
   contactCountry: string | null;
   workingHours: string | null;
   timezone: string | null;
+  mapUrl: string | null;
+  // seo is stored/forwarded opaquely (may be an object or raw string from
+  // admin settings), so keep it permissive.
+  seo: unknown;
   socialFacebook: string | null;
   socialTwitter: string | null;
   socialLinkedin: string | null;
@@ -388,6 +392,8 @@ export const insertSiteSettingsSchema = z.object({
   contactCity: z.string().optional().nullable(),
   contactCountry: z.string().optional().nullable(),
   workingHours: z.string().optional().nullable(),
+  mapUrl: z.string().optional().nullable(),
+  seo: z.unknown().optional().nullable(),
   timezone: z.string().optional().nullable(),
   socialFacebook: z.string().optional().nullable(),
   socialTwitter: z.string().optional().nullable(),

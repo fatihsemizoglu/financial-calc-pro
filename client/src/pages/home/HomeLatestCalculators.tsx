@@ -4,7 +4,6 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
 import { QuickAccessCalculatorCard } from '@/components/calculator/QuickAccessCalculatorCard';
 import { SectionHeader } from '@/components/calculator/SectionHeader';
-import { CalculatorCardSkeleton } from '@/components/SkeletonLoaders';
 
 interface HomeLatestCalculatorsProps {
   latestCalculations?: CalculationData[];
@@ -37,11 +36,9 @@ export function HomeLatestCalculators({
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {isLoading
-              ? Array.from({ length: 6 }).map((_, index) => <CalculatorCardSkeleton key={index} />)
-              : items.map((calc, index) => (
-                  <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
-                ))}
+            {items.map((calc, index) => (
+              <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
+            ))}
           </div>
 
           <motion.div

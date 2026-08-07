@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { slugify } from '@/lib/slugify';
 import { sanitizeHtml } from '@/lib/sanitize';
+
 import { CalculationResultEditor } from '@/components/CalculationResultEditor';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,7 +32,6 @@ import { Switch } from '@/components/ui/switch';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { useFormValidation } from '@/hooks/useFormValidation';
 import type { BlogPost, InsertBlogPost, Category } from '@shared/schema';
 
 interface BlogFormProps {
@@ -164,10 +164,51 @@ export function BlogForm({
   onSubmit,
   onReset,
 }: BlogFormProps) {
-  const validation = useFormValidation();
   const draftKey = editingBlog ? `blog-draft-${editingBlog.id}` : 'blog-draft-new';
   const [showPreview, setShowPreview] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
+
+  const validation = {
+    validate: (fields: Record<string, string | null>) => {
+      const errors: Record<string, string> = {};
+      if (!fields.title?.trim()) errors.title = 'Başlık zorunludur';
+      if (!fields.slug?.trim()) errors.slug = 'Slug zorunludur';
+      if (!fields.category?.trim()) errors.category = 'Kategori zorunludur';
+      setFieldErrors(errors);
+      return Object.keys(errors).length === 0;
+    },
+    touchAll: (fields: string[]) => {
+      setTouchedFields(new Set(fields));
+    },
+    touchField: (field: string) => {
+      setTouchedFields((prev) => new Set(prev).add(field));
+    },
+    clearFieldError: (field: string) => {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    },
+    resetValidation: () => {
+      setFieldErrors({});
+      setTouchedFields(new Set());
+    },
+    setFieldError: (field: string, error: string) => {
+      setFieldErrors((prev) => ({ ...prev, [field]: error }));
+    },
+    isFieldValid: (field: string) => {
+      return touchedFields.has(field) && !fieldErrors[field] && fieldErrors[field] !== undefined;
+    },
+    isFieldInvalid: (field: string) => {
+      return touchedFields.has(field) && !!fieldErrors[field];
+    },
+    getFieldError: (field: string) => {
+      return fieldErrors[field];
+    },
+  };
 
   // Load draft on open (for new posts only) - DISABLED
   // Draft loading removed to prevent stale data issues

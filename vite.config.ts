@@ -198,6 +198,18 @@ export default defineConfig({
           if (id.includes('node_modules/recharts')) {
             return 'charts-vendor';
           }
+          // clsx / class-variance-authority are shared by the entry chunk (via
+          // cva in shadcn components) AND by recharts. Without this split,
+          // Rollup hoists the shared clsx module into charts-vendor, so the
+          // entry statically imports it from there — which force-preloads the
+          // whole ~370KB recharts chunk on every page load just for clsx.
+          // Giving clsx its own tiny chunk keeps recharts out of the first paint.
+          if (
+            id.includes('node_modules/clsx') ||
+            id.includes('node_modules/class-variance-authority')
+          ) {
+            return 'ui-utils';
+          }
           if (id.includes('node_modules/dompurify')) {
             return 'sanitize-vendor';
           }

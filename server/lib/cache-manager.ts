@@ -102,6 +102,21 @@ export class CacheManager<T = unknown> {
   }
 
   /**
+   * Delete all entries whose key starts with the given prefix.
+   * Use this instead of clear() to avoid cache stampede.
+   */
+  deleteByPrefix(prefix: string): number {
+    let deleted = 0;
+    for (const key of this.cache.keys()) {
+      if (key.startsWith(prefix)) {
+        this.delete(key);
+        deleted++;
+      }
+    }
+    return deleted;
+  }
+
+  /**
    * Clear all cache
    */
   clear(): void {
@@ -291,36 +306,22 @@ export class CacheManager<T = unknown> {
   }
 }
 
-// Default cache instances for common use cases
+// Primary cache instance for API responses
 export const apiCache = new CacheManager({
   maxSize: 50, // 50MB
   ttl: 5 * 60 * 1000, // 5 minutes
   maxEntries: 5000,
 });
 
-export const queryCache = new CacheManager({
-  maxSize: 100, // 100MB (larger for queries)
-  ttl: 10 * 60 * 1000, // 10 minutes
-  maxEntries: 10000,
-});
-
-export const sessionCache = new CacheManager({
-  maxSize: 10, // 10MB (smaller for sessions)
-  ttl: 24 * 60 * 60 * 1000, // 24 hours
-  maxEntries: 1000,
-});
-
-// Start periodic cleanup for all caches
-const _cleanupIntervals: NodeJS.Timeout[] = [];
-_cleanupIntervals.push(apiCache.startCleanupInterval(5 * 60 * 1000)); // Every 5 minutes
-_cleanupIntervals.push(queryCache.startCleanupInterval(10 * 60 * 1000)); // Every 10 minutes
-_cleanupIntervals.push(sessionCache.startCleanupInterval(60 * 60 * 1000)); // Every 1 hour
+// Periodic cleanup for apiCache only
+let _cleanupInterval: ReturnType<typeof setInterval> | null = null;
+_cleanupInterval = apiCache.startCleanupInterval(5 * 60 * 1000);
 
 export function stopAllCleanupIntervals(): void {
-  for (const id of _cleanupIntervals) {
-    clearInterval(id);
+  if (_cleanupInterval) {
+    clearInterval(_cleanupInterval);
+    _cleanupInterval = null;
   }
-  _cleanupIntervals.length = 0;
 }
 
 export default CacheManager;

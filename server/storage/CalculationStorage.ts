@@ -150,6 +150,7 @@ export class CalculationStorage implements ICalculationStorage {
       .from('calculations')
       .select('*, categories(name)')
       .eq('category_id', categoryId)
+      .is('deleted_at', null)
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false });
 

@@ -12,16 +12,32 @@ import {
 } from './redis-email-queue';
 
 let resendInstance: any = null;
+let resendConfigWarned = false;
+let resendLoadWarned = false;
 
 async function getResend() {
   if (resendInstance) return resendInstance;
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    // Warn once per process — the email queue interval calls this every 30s
+    // and a repeated warning would just spam the log.
+    if (!resendConfigWarned) {
+      logger.warn(
+        '[Email] RESEND_API_KEY not set — email sending disabled. Add RESEND_API_KEY to your environment variables.',
+      );
+      resendConfigWarned = true;
+    }
+    return null;
+  }
   try {
-    // @ts-expect-error - resend is an optional dependency
     const { Resend } = await import('resend');
-    resendInstance = new Resend(process.env.RESEND_API_KEY);
+    resendInstance = new Resend(apiKey);
     return resendInstance;
-  } catch {
-    logger.warn('[Email] resend package not installed, email sending disabled');
+  } catch (error) {
+    if (!resendLoadWarned) {
+      logger.warn('[Email] resend package failed to load, email sending disabled:', error);
+      resendLoadWarned = true;
+    }
     return null;
   }
 }
@@ -48,6 +64,19 @@ interface EmailOptions {
   to: string;
   subject: string;
   html: string;
+}
+
+// Resend's SDK resolves with `{ data, error }` on API failures instead of
+// throwing — assert no error so callers treat failures as thrown errors
+// (the queue's retry / mark-as-failed paths depend on that behavior).
+export function assertResendOk<T>(result: {
+  data: T | null;
+  error: { message: string } | null;
+}): T {
+  if (result.error) {
+    throw new Error(`Resend API error: ${result.error.message}`);
+  }
+  return result.data as T;
 }
 
 function baseLayout(bodyHtml: string): string {
@@ -81,12 +110,14 @@ export async function sendEmail({ to, subject, html }: EmailOptions) {
     return null;
   }
   try {
-    const data = await resend.emails.send({
-      from: `${SITE_NAME} <${SITE_EMAIL}>`,
-      to,
-      subject,
-      html: baseLayout(html),
-    });
+    const data = assertResendOk(
+      await resend.emails.send({
+        from: `${SITE_NAME} <${SITE_EMAIL}>`,
+        to,
+        subject,
+        html: baseLayout(html),
+      }),
+    );
     logger.info('[Email] Sent:', { to, subject });
     return data;
   } catch (error) {
@@ -166,12 +197,14 @@ export async function processEmailQueue(batchSize = 10): Promise<{ sent: number;
       try {
         await sb.from('email_queue').update({ status: 'processing' }).eq('id', item.id);
 
-        await resend.emails.send({
-          from: `${SITE_NAME} <${SITE_EMAIL}>`,
-          to: item.to_email,
-          subject: item.subject,
-          html: baseLayout(item.html_body),
-        });
+        assertResendOk(
+          await resend.emails.send({
+            from: `${SITE_NAME} <${SITE_EMAIL}>`,
+            to: item.to_email,
+            subject: item.subject,
+            html: baseLayout(item.html_body),
+          }),
+        );
 
         await sb
           .from('email_queue')
@@ -233,12 +266,14 @@ async function processEmailQueueRedis(
         continue;
       }
 
-      await resend.emails.send({
-        from: `${SITE_NAME} <${SITE_EMAIL}>`,
-        to: item.to,
-        subject: item.subject,
-        html: baseLayout(item.htmlBody),
-      });
+      assertResendOk(
+        await resend.emails.send({
+          from: `${SITE_NAME} <${SITE_EMAIL}>`,
+          to: item.to,
+          subject: item.subject,
+          html: baseLayout(item.htmlBody),
+        }),
+      );
 
       await completeEmailRedis(item);
       sent++;

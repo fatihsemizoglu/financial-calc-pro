@@ -724,7 +724,7 @@ function UpcomingCard({ row, onClick }: { row: DeadlineRow; onClick: () => void 
             <span className={`text-[22px] font-black leading-none tabular-nums ${dayColor}`}>
               {row.date.getDate()}
             </span>
-            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
               {MONTHS_TR_SHORT[row.date.getMonth()]}
             </span>
           </div>

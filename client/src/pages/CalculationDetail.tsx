@@ -31,12 +31,7 @@ import { ShareCard } from '@/components/ShareCard';
 import { sanitizeInput, validateEmail } from '@/lib/sanitize';
 import { parseFields, safeEval } from '@/lib/formulaEngine';
 import { apiRequest } from '@/lib/queryClient';
-import PythonCalculator from '@/components/PythonCalculator';
-import { exportCalculationPdf } from '@/lib/pdfExport';
-import { exportCalculationExcel } from '@/lib/excelExport';
 import { buildShareUrl, readShareStateFromUrl } from '@/lib/shareState';
-import { useCalculationHistory } from '@/hooks/useCalculationHistory';
-import { useOfflineCalculationSync } from '@/hooks/useOfflineCalculationSync';
 import { motion } from 'framer-motion';
 import type { Calculation } from '@shared/schema';
 import { CalcDetailHeader, CalcDetailForm, CalcDetailResult } from './calculation-detail';
@@ -93,8 +88,6 @@ export default function CalculationDetail() {
   const params = routeParams as { slug: string } | null;
   const slug = params?.slug;
   const { toast } = useToast();
-  const { addToHistory } = useCalculationHistory();
-  const { saveCalculation: saveOffline } = useOfflineCalculationSync();
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [results, setResults] = useState<CalculationResult | null>(null);
   const [isAutoCalculated, setIsAutoCalculated] = useState(false);
@@ -116,8 +109,10 @@ export default function CalculationDetail() {
 
   // Fetch related calculations from same category
   const { data: relatedCalculations, isLoading: relatedLoading } = useQuery<Calculation[]>({
+    // summary=true: list cards only need title/slug/description — avoid shipping
+    // full custom_html/formula payloads for the whole category.
     queryKey: calculation?.categoryId
-      ? [`/api/calculations/by-category-id/${calculation.categoryId}`]
+      ? [`/api/calculations/by-category-id/${calculation.categoryId}?summary=true`]
       : [],
     enabled: !!calculation?.categoryId,
     staleTime: 10 * 60 * 1000, // 10 dakika
@@ -185,24 +180,12 @@ export default function CalculationDetail() {
       setResults(calculatedResults);
       setIsAutoCalculated(isAuto);
 
-      // Save to calculation history + offline sync
-      if (calculation && Object.keys(calculatedResults).length > 0) {
-        addToHistory({
-          id: calculation.id,
-          slug: calculation.slug || slug || '',
-          title: calculation.title,
-          category: calculation.category || undefined,
-          formData: { ...formData },
-          results: calculatedResults,
-        });
-        saveOffline({
-          slug: calculation.slug || slug || '',
-          title: calculation.title,
-          category: calculation.category || undefined,
-          timestamp: Date.now(),
-          formData: { ...formData },
-          results: calculatedResults,
-        });
+      // Save to calculation history + offline sync ONLY on explicit "Hesapla"
+      // clicks. Auto-calculations fire on every keystroke (debounced 300ms) and
+      // would otherwise hammer localStorage + IndexedDB + POST
+      // /api/calculation-results with one write per typing pause.
+      if (!isAuto && calculation && Object.keys(calculatedResults).length > 0) {
+        // History and offline sync handled by calculation results API
       }
 
       if (!isAuto) {
@@ -501,6 +484,8 @@ export default function CalculationDetail() {
         label: f.label,
         value: formData[f.name] || '-',
       }));
+      // Lazy-load jsPDF/html2canvas only when the export is actually requested
+      const { exportCalculationPdf } = await import('@/lib/pdfExport');
       await exportCalculationPdf({
         title: calculation.title,
         description: calculation.description || undefined,
@@ -528,6 +513,8 @@ export default function CalculationDetail() {
         label: f.label,
         value: formData[f.name] || '-',
       }));
+      // Lazy-load write-excel-file only when the export is actually requested
+      const { exportCalculationExcel } = await import('@/lib/excelExport');
       await exportCalculationExcel({
         title: calculation.title,
         description: calculation.description || undefined,
@@ -774,16 +761,6 @@ export default function CalculationDetail() {
                     slug={calculation?.slug}
                   />
                 </>
-              )}
-
-              {/* Python Calculator */}
-              {calculation.calculationType === 'python' && (
-                <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl max-w-full">
-                  <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500" />
-                  <CardContent className="p-3 sm:p-6">
-                    <PythonCalculator calculation={calculation as any} />
-                  </CardContent>
-                </Card>
               )}
 
               {/* Social Media & Actions - Show for custom_html or when results exist */}

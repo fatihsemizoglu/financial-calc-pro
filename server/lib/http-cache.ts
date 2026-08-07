@@ -96,6 +96,9 @@ export function autoCache(_req: Request, res: Response, next: NextFunction) {
     path.startsWith('/api/admin') ||
     path.startsWith('/api/auth') ||
     path.startsWith('/api/analytics') ||
+    path.startsWith('/api/notifications') ||
+    path.startsWith('/api/updates') ||
+    path.startsWith('/api/newsletter') ||
     path === '/api/health' ||
     path === '/api/health/ready'
   ) {

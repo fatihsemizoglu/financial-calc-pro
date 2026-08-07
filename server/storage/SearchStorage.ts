@@ -17,10 +17,12 @@ export class SearchStorage implements ISearchStorage {
   ): Promise<{ calculations: Calculation[]; blogs: BlogPost[] }> {
     const sb = getSupabase();
 
-    // SECURITY: PostgREST .or() filter string'inde özel karakterler (, . ( ))
-    // filtre sözdizimini bozabilir / ek filtre enjekte edebilir.
-    // Bu karakterleri kaldırarak injection önlenir.
-    const sanitizedQuery = query.replace(/[,.()\\*]/g, ' ').trim();
+    // SECURITY: PostgREST filter injection prevention (allow-list approach)
+    const sanitizedQuery = query
+      .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 100);
     if (!sanitizedQuery) {
       return { calculations: [], blogs: [] };
     }

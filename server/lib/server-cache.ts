@@ -219,12 +219,15 @@ export function invalidateCategory(category: 'categories' | 'calculations' | 'bl
   switch (category) {
     case 'categories':
       delPattern(/^(categories|category):/);
+      delPattern(/^botmeta:category:/);
       break;
     case 'calculations':
       delPattern(/^(calculations|calculation):/);
+      delPattern(/^botmeta:calculation:/);
       break;
     case 'blog':
       delPattern(/^(blog|blog-posts):/);
+      delPattern(/^botmeta:blog:/);
       break;
     case 'all':
       flushAll();

@@ -255,11 +255,13 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
               if (typeof watchId === 'number') {
                 try {
                   navigator.geolocation.clearWatch(watchId);
-                } catch (e) {}
+                } catch {
+                  // clearWatch failure is not actionable — ignore
+                }
                 delete geoWatchMapRef.current[reqId];
               }
             }
-          } catch (e) {
+          } catch {
             // ignore
           }
         }
@@ -404,8 +406,11 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
           }
         });
 
+        // Batch reads then writes to avoid layout thrashing
         var nodes = Array.prototype.slice.call(document.body.querySelectorAll('*'));
-        nodes.forEach(function(node) {
+        var toFix = [];
+        for (var i = 0; i < nodes.length; i++) {
+          var node = nodes[i];
           var style = window.getComputedStyle(node);
           var rect = node.getBoundingClientRect();
           var hasFixedOverflow = rect.width > window.innerWidth - 8;
@@ -413,18 +418,29 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
           var inlineMinWidth = node.style && node.style.minWidth;
 
           if (hasFixedOverflow && style.position !== 'fixed' && style.position !== 'absolute') {
-            node.style.maxWidth = '100%';
-            node.style.boxSizing = 'border-box';
+            toFix.push({ node: node, maxWidth: true });
           }
-
           if (window.innerWidth <= 640 && inlineWidth && /px$/.test(inlineWidth)) {
-            node.style.width = '100%';
+            toFix.push({ node: node, width: true });
           }
-
           if (window.innerWidth <= 640 && inlineMinWidth && /px$/.test(inlineMinWidth)) {
-            node.style.minWidth = '0';
+            toFix.push({ node: node, minWidth: true });
           }
-        });
+        }
+
+        for (var j = 0; j < toFix.length; j++) {
+          var fix = toFix[j];
+          if (fix.maxWidth) {
+            fix.node.style.maxWidth = '100%';
+            fix.node.style.boxSizing = 'border-box';
+          }
+          if (fix.width) {
+            fix.node.style.width = '100%';
+          }
+          if (fix.minWidth) {
+            fix.node.style.minWidth = '0';
+          }
+        }
       }
 
       function expandNestedIframes() {

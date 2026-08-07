@@ -82,7 +82,9 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
   }
 
   // Constant-time comparison to prevent timing attacks
-  if (!crypto.timingSafeEqual(Buffer.from(cookieToken), Buffer.from(headerToken))) {
+  const cookieBuf = Buffer.from(cookieToken);
+  const headerBuf = Buffer.from(headerToken);
+  if (cookieBuf.length !== headerBuf.length || !crypto.timingSafeEqual(cookieBuf, headerBuf)) {
     res.status(403).json({
       error: 'CSRF token invalid',
       code: 'CSRF_INVALID',

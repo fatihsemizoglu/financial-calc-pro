@@ -1,6 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifyAccessToken } from './auth.js';
-import { createSupabaseClient, runWithSupabase } from '../database.js';
+import {
+  createSupabaseClient,
+  getSupabase,
+  runWithServiceRole,
+  runWithSupabase,
+} from '../database.js';
 import { supabaseAdmin } from './supabaseAuth.js';
 
 const DEV_BYPASS_AUTH =
@@ -112,9 +117,23 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return;
     }
 
+    // SECURITY: Never trust user_metadata.role — it's user-writable.
+    // Look up the authoritative role from the users table via service-role.
+    let dbRole = 'user';
+    try {
+      const { data: dbUser } = await runWithServiceRole(() => {
+        const sb = getSupabase();
+        return sb.from('users').select('role').eq('id', user.id).single();
+      });
+      if (dbUser?.role) dbRole = dbUser.role;
+    } catch {
+      // Fallback: use app_metadata.role (service-role write-only)
+      dbRole = (user.app_metadata?.role as string) || 'user';
+    }
+
     (req as AuthenticatedRequest).user = {
       userId: user.id,
-      role: user.user_metadata?.role || 'user',
+      role: dbRole,
       email: user.email || '',
     };
 
@@ -225,9 +244,21 @@ export async function optionalAuth(req: Request, res: Response, next: NextFuncti
       } = await supabaseAdmin.auth.getUser(token);
 
       if (user) {
+        // SECURITY: Look up authoritative role from users table, never trust user_metadata
+        let dbRole = 'user';
+        try {
+          const { data: dbUser } = await runWithServiceRole(() => {
+            const sb = getSupabase();
+            return sb.from('users').select('role').eq('id', user.id).single();
+          });
+          if (dbUser?.role) dbRole = dbUser.role;
+        } catch {
+          dbRole = (user.app_metadata?.role as string) || 'user';
+        }
+
         authReq.user = {
           userId: user.id,
-          role: user.user_metadata?.role || 'user',
+          role: dbRole,
           email: user.email || '',
         };
       }

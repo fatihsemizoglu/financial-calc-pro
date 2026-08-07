@@ -24,8 +24,6 @@ import { ScenarioCompare, type ScenarioSnapshot } from './ScenarioCompare';
 import { readScenariosFromUrl } from '@/lib/scenarioShare';
 import { buildWhatsAppUrl, buildEmailUrl } from '@/lib/shareResults';
 import { useComparisonBasket } from '@/contexts/ComparisonBasketContext';
-import { PdfReportDialog } from '@/components/PdfReportDialog';
-import { exportCalculationPdf } from '@/lib/pdfExport';
 
 interface CalculationResult {
   [key: string]: number | string;
@@ -74,8 +72,6 @@ export function CalcDetailResult({
   const [showInterpretation, setShowInterpretation] = useState(false);
   const { addItem } = useComparisonBasket();
   const [basketAdded, setBasketAdded] = useState(false);
-  const [reportDialogOpen, setReportDialogOpen] = useState(false);
-  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
 
   const [scenarios, setScenarios] = useState<ScenarioSnapshot[]>(() => {
     const shared = readScenariosFromUrl();
@@ -122,32 +118,6 @@ export function CalcDetailResult({
     };
     setScenarios((prev) => [...prev, snapshot]);
     setShowCompare(true);
-  };
-
-  const handleGenerateReport = async (customSettings: {
-    companyName: string;
-    logoUrl: string;
-    brandColor: string;
-    showWatermark: boolean;
-  }) => {
-    if (!results || !title) return;
-    setIsGeneratingReport(true);
-    try {
-      await exportCalculationPdf({
-        title,
-        results,
-        url: slug ? `${window.location.origin}/hesaplama/${slug}` : window.location.href,
-        companyName: customSettings.companyName || undefined,
-        logoUrl: customSettings.logoUrl || undefined,
-        brandColor: customSettings.brandColor || undefined,
-        showWatermark: customSettings.showWatermark,
-      });
-    } catch {
-      console.error('[Report] PDF generation failed');
-    } finally {
-      setIsGeneratingReport(false);
-      setReportDialogOpen(false);
-    }
   };
 
   const removeScenario = (id: string) => {
@@ -235,16 +205,6 @@ export function CalcDetailResult({
                       <span className="hidden text-xs font-medium sm:inline">
                         {basketAdded ? 'Eklendi!' : 'Sepete Ekle'}
                       </span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setReportDialogOpen(true)}
-                      className="flex items-center gap-2 rounded-lg bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100"
-                      aria-label="Profesyonel rapor oluştur"
-                    >
-                      <FileText className="h-4 w-4" />
-                      <span className="text-xs font-medium">Rapor</span>
                     </Button>
                     <Button
                       variant="ghost"
@@ -451,14 +411,6 @@ export function CalcDetailResult({
           </Button>
         </motion.div>
       )}
-
-      {/* PDF Report Dialog */}
-      <PdfReportDialog
-        open={reportDialogOpen}
-        onClose={() => setReportDialogOpen(false)}
-        onGenerate={handleGenerateReport}
-        isGenerating={isGeneratingReport}
-      />
     </>
   );
 }

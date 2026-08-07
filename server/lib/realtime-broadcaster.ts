@@ -41,6 +41,7 @@ export class RealtimeBroadcaster extends EventEmitter {
   private broadcastQueue: BroadcastMessage[] = [];
   private isProcessing = false;
   private hotReloadIntegration = true;
+  private broadcastInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
     super();
@@ -135,9 +136,9 @@ export class RealtimeBroadcaster extends EventEmitter {
   }
 
   private startBroadcastProcessor() {
-    setInterval(() => {
+    this.broadcastInterval = setInterval(() => {
       this.processBroadcastQueue();
-    }, 100); // Process every 100ms
+    }, 100);
   }
 
   private processBroadcastQueue() {
@@ -148,9 +149,12 @@ export class RealtimeBroadcaster extends EventEmitter {
     this.isProcessing = true;
 
     try {
-      const message = this.broadcastQueue.shift();
-      if (message) {
-        this.processMessage(message);
+      // Drain the entire queue per tick instead of one message
+      while (this.broadcastQueue.length > 0) {
+        const message = this.broadcastQueue.shift();
+        if (message) {
+          this.processMessage(message);
+        }
       }
     } catch (error) {
       logger.error('❌ Error processing broadcast queue:', { error });
@@ -458,6 +462,12 @@ export class RealtimeBroadcaster extends EventEmitter {
 
   public destroy() {
     logger.info('🧹 Destroying real-time broadcaster...');
+
+    // Clear interval to prevent memory leak
+    if (this.broadcastInterval) {
+      clearInterval(this.broadcastInterval);
+      this.broadcastInterval = null;
+    }
 
     // Clear all data
     this.systemUpdates.clear();

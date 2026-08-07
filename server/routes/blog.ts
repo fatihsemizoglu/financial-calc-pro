@@ -148,6 +148,9 @@ export function registerBlogRoutes(app: Express) {
 
       const validated = insertBlogPostSchema.parse(cleanedData);
       const blog = await storage.createBlogPost(validated);
+      // Content changed — drop cached /api/blog lists so the new post shows up
+      // immediately instead of waiting for the 5-min apiCache TTL.
+      apiCache.deleteByPrefix('blog:');
       const broadcaster = getRealtimeBroadcaster();
       if (broadcaster) {
         broadcaster.notifyContentChange('blog', 'create', blog.id, blog.title);
@@ -179,6 +182,8 @@ export function registerBlogRoutes(app: Express) {
       if (!blog) {
         throw new NotFoundError('Blog post');
       }
+      // Content changed — invalidate cached lists.
+      apiCache.deleteByPrefix('blog:');
       const broadcaster = getRealtimeBroadcaster();
       if (broadcaster) {
         broadcaster.notifyContentChange('blog', 'update', blog.id, blog.title);
@@ -221,6 +226,9 @@ export function registerBlogRoutes(app: Express) {
         throw new NotFoundError('Blog post', id);
       }
 
+      // Content changed — invalidate cached lists.
+      apiCache.deleteByPrefix('blog:');
+
       // Notify real-time subscribers
       const broadcaster = getRealtimeBroadcaster();
       if (broadcaster) {
@@ -258,6 +266,8 @@ export function registerBlogRoutes(app: Express) {
         .update({ deleted_at: null })
         .eq('id', req.params.id);
       if (error) throw error;
+      // Content changed — invalidate cached lists.
+      apiCache.deleteByPrefix('blog:');
       const blog = await storage.getBlogPostById(req.params.id!);
       await logActivity({
         userId: authReq.user?.userId,
@@ -302,6 +312,9 @@ export function registerBlogRoutes(app: Express) {
 
       if (error) throw error;
 
+      // Scheduled post will (un)publish later — invalidate cached lists.
+      apiCache.deleteByPrefix('blog:');
+
       await logActivity({
         userId: authReq.user?.userId,
         action: 'schedule',
@@ -335,6 +348,9 @@ export function registerBlogRoutes(app: Express) {
         .single();
 
       if (error) throw error;
+
+      // Scheduled post no longer auto-publishes — invalidate cached lists.
+      apiCache.deleteByPrefix('blog:');
 
       await logActivity({
         userId: authReq.user?.userId,

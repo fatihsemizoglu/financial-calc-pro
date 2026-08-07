@@ -1,4 +1,4 @@
-import ExcelJS from 'exceljs';
+import writeXlsxFile, { type Row } from 'write-excel-file/browser';
 
 export interface ExcelExportInput {
   title: string;
@@ -12,123 +12,136 @@ export interface ExcelExportInput {
 /**
  * Profesyonel Excel (.xlsx) rapor çıktısı üretir (Feature #2).
  * Başlık, girdi/özet bölümü, sonuç tablosu ve satır verisi içerir.
+ *
+ * write-excel-file kullanılır (exceljs'in yerine): exceljs ~265KB gzip iken
+ * bu paket ~19KB gzip'tir ve ihtiyaç duyulan tüm stilleri destekler
+ * (kalın/yazı boyutu, hücre rengi, hizalama, birleştirme, sütun genişliği,
+ * dondurulmuş ilk satır `stickyRowsCount` ile).
  */
 export async function exportCalculationExcel(input: ExcelExportInput): Promise<void> {
-  const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'FinancialCalcPro';
-  workbook.created = new Date();
+  const rows: Row[] = [];
 
-  const sheet = workbook.addWorksheet('Rapor', {
-    views: [{ state: 'frozen', ySplit: 1 }],
-  });
-
-  // Column widths
-  sheet.columns = [
-    { key: 'label', width: 32 },
-    { key: 'value', width: 22 },
-  ];
-
-  const brandColor = '10B981';
+  const brandColor = '#10B981';
 
   // Title
-  sheet.mergeCells('A1', 'B1');
-  const titleCell = sheet.getCell('A1');
-  titleCell.value = input.title;
-  titleCell.font = { size: 18, bold: true, color: { argb: '1F2937' } };
-  titleCell.alignment = { vertical: 'middle' };
-  sheet.getRow(1).height = 34;
+  rows.push([
+    {
+      value: input.title,
+      fontWeight: 'bold',
+      fontSize: 18,
+      textColor: '#1F2937',
+      alignVertical: 'center',
+      columnSpan: 2,
+      height: 34,
+    },
+    null,
+  ]);
 
   if (input.description) {
-    sheet.mergeCells('A2', 'B2');
-    const desc = sheet.getCell('A2');
-    desc.value = input.description;
-    desc.font = { size: 11, color: { argb: '6B7280' } };
+    rows.push([
+      {
+        value: input.description,
+        fontSize: 11,
+        textColor: '#6B7280',
+        columnSpan: 2,
+        wrap: true,
+      },
+      null,
+    ]);
   }
 
-  let row = 4;
+  rows.push([null, null]);
 
   // Sections (girdiler / özet)
   if (input.sections && input.sections.length > 0) {
-    sheet.mergeCells(row, 1, row, 2);
-    const header = sheet.getCell(row, 1);
-    header.value = 'Girdiler';
-    header.font = { bold: true, size: 13, color: { argb: '1F2937' } };
-    row += 1;
+    rows.push([
+      { value: 'Girdiler', fontWeight: 'bold', fontSize: 13, textColor: '#1F2937', columnSpan: 2 },
+      null,
+    ]);
     for (const s of input.sections) {
-      sheet.getCell(row, 1).value = s.label;
-      sheet.getCell(row, 1).font = { color: { argb: '374151' } };
-      sheet.getCell(row, 2).value = s.value;
-      sheet.getCell(row, 2).alignment = { horizontal: 'right' };
-      row += 1;
+      rows.push([
+        { value: s.label, textColor: '#374151' },
+        { value: s.value, align: 'right' },
+      ]);
     }
-    row += 1;
+    rows.push([null, null]);
   }
 
   // Results
   if (input.results) {
-    sheet.mergeCells(row, 1, row, 2);
-    const header = sheet.getCell(row, 1);
-    header.value = 'Sonuçlar';
-    header.font = { bold: true, size: 13, color: { argb: 'FFFFFF' } };
-    header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: brandColor } };
-    header.alignment = { vertical: 'middle' };
-    sheet.getRow(row).height = 22;
-    row += 1;
+    rows.push([
+      {
+        value: 'Sonuçlar',
+        fontWeight: 'bold',
+        fontSize: 13,
+        textColor: '#FFFFFF',
+        backgroundColor: brandColor,
+        alignVertical: 'center',
+        columnSpan: 2,
+        height: 22,
+      },
+      null,
+    ]);
     for (const [key, value] of Object.entries(input.results)) {
-      sheet.getCell(row, 1).value = key;
-      sheet.getCell(row, 1).font = { color: { argb: '374151' } };
-      sheet.getCell(row, 2).value = value;
-      sheet.getCell(row, 2).alignment = { horizontal: 'right' };
-      row += 1;
+      rows.push([
+        { value: key, textColor: '#374151' },
+        { value, align: 'right' },
+      ]);
     }
-    row += 1;
+    rows.push([null, null]);
   }
 
   // Data rows (ör. amortisman tablosu)
   if (input.rows && input.rows.length > 0) {
-    sheet.mergeCells(row, 1, row, 2);
-    const header = sheet.getCell(row, 1);
-    header.value = 'Detay Tablosu';
-    header.font = { bold: true, size: 13, color: { argb: '1F2937' } };
-    row += 1;
-
     const firstRow = input.rows[0];
     const keys = firstRow ? Object.keys(firstRow) : [];
-    const headerRow = sheet.getRow(row);
-    keys.forEach((k, i) => {
-      const cell = headerRow.getCell(i + 1);
-      cell.value = k;
-      cell.font = { bold: true, color: { argb: 'FFFFFF' } };
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '334155' } };
-    });
-    row += 1;
+
+    // Başlık hücresi tüm tablo genişliğini kaplasın (2+ sütunlu detay tabloları
+    // için); gizlenen hücreler write-excel-file kuralı gereği null olmalı.
+    const detailSpan = Math.max(2, keys.length);
+    rows.push([
+      {
+        value: 'Detay Tablosu',
+        fontWeight: 'bold',
+        fontSize: 13,
+        textColor: '#1F2937',
+        columnSpan: detailSpan,
+      },
+      ...Array(Math.max(0, detailSpan - 1)).fill(null),
+    ]);
+
+    rows.push(
+      keys.map((k) => ({
+        value: k,
+        fontWeight: 'bold' as const,
+        textColor: '#FFFFFF',
+        backgroundColor: '#334155',
+      })),
+    );
 
     for (const dataRow of input.rows) {
-      const r = sheet.getRow(row);
-      keys.forEach((k, i) => {
-        r.getCell(i + 1).value = dataRow[k] ?? '';
-      });
-      row += 1;
+      rows.push(keys.map((k) => ({ value: dataRow[k] ?? '' })));
     }
   }
 
   // Footer
-  row += 1;
-  sheet.mergeCells(row, 1, row, 2);
-  sheet.getCell(row, 1).value =
-    `FinancialCalcPro tarafından oluşturuldu — ${new Date().toLocaleString('tr-TR')}`;
-  sheet.getCell(row, 1).font = { size: 9, color: { argb: '9CA3AF' } };
+  rows.push([null, null]);
+  rows.push([
+    {
+      value: `FinancialCalcPro tarafından oluşturuldu — ${new Date().toLocaleString('tr-TR')}`,
+      fontSize: 9,
+      textColor: '#9CA3AF',
+      columnSpan: 2,
+    },
+    null,
+  ]);
 
-  const buffer = await workbook.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${(input.fileName || input.title || 'rapor').replace(/[^\w-]+/g, '_')}.xlsx`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  const fileName = `${(input.fileName || input.title || 'rapor').replace(/[^\w-]+/g, '_')}.xlsx`;
+
+  await writeXlsxFile(rows, {
+    sheet: 'Rapor',
+    // İlk satırı dondur (eski exceljs `ySplit: 1` davranışının karşılığı)
+    stickyRowsCount: 1,
+    columns: [{ width: 32 }, { width: 22 }],
+  }).toFile(fileName);
 }

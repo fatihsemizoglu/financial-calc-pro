@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { nanoid } from 'nanoid';
 import cookie from 'cookie';
 import { verifyAccessTokenSync } from './auth.js';
+import { logger } from './logger.js';
 
 // Whitelist of allowed origins for CORS
 const ALLOWED_ORIGINS = ['https://financialcalcpro.vercel.app'];
@@ -14,7 +15,7 @@ function getAllowedOrigin(origin: string | undefined): string {
     return origin;
   }
 
-  console.warn(`⚠️ Rejected unknown CORS origin: ${origin}`);
+  logger.warn(`⚠️ Rejected unknown CORS origin: ${origin}`);
   return ALLOWED_ORIGINS[0] || '';
 }
 
@@ -51,9 +52,9 @@ export class SSEHandler {
   private isShuttingDown = false;
 
   constructor() {
-    console.log('📡 Initializing SSE handler...');
+    logger.info('📡 Initializing SSE handler...');
     this.setupHeartbeat();
-    console.log('✅ SSE handler initialized');
+    logger.info('✅ SSE handler initialized');
   }
 
   private setupHeartbeat() {
@@ -65,7 +66,7 @@ export class SSEHandler {
 
       Array.from(this.connections.entries()).forEach(([id, connection]) => {
         if (now - connection.lastActivity > timeout) {
-          console.log(`🕐 Closing stale SSE connection: ${id}`);
+          logger.info(`🕐 Closing stale SSE connection: ${id}`);
           this.closeConnection(id);
         }
       });
@@ -95,7 +96,7 @@ export class SSEHandler {
           }
         }
       } catch (cookieError) {
-        console.warn('⚠️ Cookie parsing error for SSE:', cookieError);
+        logger.warn('⚠️ Cookie parsing error for SSE:', cookieError);
       }
 
       const allowedOrigin = getAllowedOrigin(request.headers.origin as string | undefined);
@@ -149,7 +150,7 @@ export class SSEHandler {
         this.handleDisconnection(connectionId);
       });
 
-      console.log(`📡 SSE connection established: ${connectionId}`, {
+      logger.info(`📡 SSE connection established: ${connectionId}`, {
         userId: userInfo?.userId || 'anonymous',
         role: userInfo?.role || 'guest',
         ipAddress: connection.ipAddress,
@@ -157,7 +158,7 @@ export class SSEHandler {
 
       this.sendHeartbeat(connectionId);
     } catch (error) {
-      console.error('❌ Error handling SSE connection:', error);
+      logger.error('❌ Error handling SSE connection:', error);
       response.writeHead(500, { 'Content-Type': 'text/plain' });
       response.end('Internal server error');
     }
@@ -169,7 +170,7 @@ export class SSEHandler {
       this.connections.delete(connectionId);
       this.connectionStats.activeConnections--;
 
-      console.log(`📡 SSE connection closed: ${connectionId}`, {
+      logger.info(`📡 SSE connection closed: ${connectionId}`, {
         userId: connection.userId || 'anonymous',
         duration: Date.now() - connection.connectedAt,
       });
@@ -219,7 +220,7 @@ export class SSEHandler {
 
       return true;
     } catch (error) {
-      console.error(`❌ Failed to send SSE message to ${connectionId}:`, error);
+      logger.error(`❌ Failed to send SSE message to ${connectionId}:`, error);
       this.connectionStats.failedMessages++;
       this.closeConnection(connectionId);
       return false;
@@ -320,7 +321,7 @@ export class SSEHandler {
   }
 
   public destroy() {
-    console.log('🧹 Destroying SSE handler...');
+    logger.info('🧹 Destroying SSE handler...');
     this.cleanup();
   }
 }
@@ -329,7 +330,7 @@ let sseHandler: SSEHandler | null = null;
 
 export function initializeSSEHandler(): SSEHandler {
   if (sseHandler) {
-    console.log('⚠️ SSE handler already initialized');
+    logger.warn('⚠️ SSE handler already initialized');
     return sseHandler;
   }
 

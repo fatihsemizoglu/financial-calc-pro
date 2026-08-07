@@ -31,6 +31,34 @@ import { sendPasswordResetEmail } from '../lib/email';
 import { logActivity } from '../lib/activityLogger.js';
 import { logger } from '../lib/logger.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
+import { z } from 'zod';
+import { validate } from '../lib/validation';
+
+const loginSchema = z.object({
+  username: z.string().min(1).max(100),
+  password: z.string().min(1).max(128),
+});
+
+const twoFactorSchema = z.object({
+  code: z
+    .string()
+    .length(6)
+    .regex(/^\d{6}$/),
+});
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: z.string().min(8).max(128),
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.string().email().max(255),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().min(1).max(500),
+  newPassword: z.string().min(8).max(128),
+});
 
 const maskUsername = (value?: string) => (value ? '***' : undefined);
 
@@ -74,6 +102,7 @@ export function registerAuthRoutes(app: Express) {
   app.post(
     '/api/admin/login',
     rateLimiter('login'),
+    validate(loginSchema),
     asyncHandler(async (req: Request, res: Response) => {
       try {
         const { username, password } = req.body;
@@ -266,6 +295,7 @@ export function registerAuthRoutes(app: Express) {
     '/api/admin/2fa/enable',
     requireAuth,
     requireRole('admin'),
+    validate(twoFactorSchema),
     asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
       const userId = req.user!.userId;
       const { code } = req.body;
@@ -421,7 +451,7 @@ export function registerAuthRoutes(app: Express) {
   );
 
   // Frontend auth login (alternative to /api/admin/*)
-  app.post('/api/auth/login', rateLimiter('login'), async (req, res) => {
+  app.post('/api/auth/login', rateLimiter('login'), validate(loginSchema), async (req, res) => {
     try {
       const { username, password } = req.body;
 
@@ -536,6 +566,7 @@ export function registerAuthRoutes(app: Express) {
   app.post(
     '/api/auth/forgot-password',
     rateLimiter('login'),
+    validate(forgotPasswordSchema),
     asyncHandler(async (req: Request, res: Response) => {
       try {
         const { email } = req.body;
@@ -633,6 +664,7 @@ export function registerAuthRoutes(app: Express) {
   app.post(
     '/api/auth/reset-password',
     rateLimiter('login'),
+    validate(resetPasswordSchema),
     asyncHandler(async (req: Request, res: Response) => {
       try {
         const { token, newPassword } = req.body;

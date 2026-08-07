@@ -115,7 +115,13 @@ export function Settings2FA() {
             className="space-y-4"
           >
             <div className="flex flex-col items-center gap-3 p-4 bg-slate-50 rounded-xl">
-              <img src={setupData.qrCode} alt="QR Code" className="w-48 h-48 rounded-lg" />
+              <img
+                src={setupData.qrCode}
+                alt="QR Code"
+                className="w-48 h-48 rounded-lg"
+                loading="lazy"
+                decoding="async"
+              />
               <p className="text-sm text-slate-500 text-center">
                 Google Authenticator uygulaması ile QR kodu okutun
               </p>

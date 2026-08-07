@@ -1,9 +1,77 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createGzip } from 'zlib';
 
-import express, { type Express, type Request, type Response } from 'express';
+import express, { type Express, type Request, type Response, type NextFunction } from 'express';
 import runApp from './app';
+import { botMetaMiddleware } from './lib/meta-injector.js';
+
+function compression(req: Request, res: Response, next: NextFunction): void {
+  const acceptEncoding = req.headers['accept-encoding'] || '';
+  if (!acceptEncoding.includes('gzip')) {
+    return next();
+  }
+
+  const _write = res.write.bind(res);
+  const _end = res.end.bind(res);
+  let gzip: ReturnType<typeof createGzip> | null = null;
+
+  res.write = function (this: Response, chunk: any, encoding?: any, callback?: any): boolean {
+    if (!gzip) {
+      const contentType = res.getHeader('Content-Type')?.toString() || '';
+      if (/text|javascript|json|css|svg|xml/.test(contentType)) {
+        res.setHeader('Content-Encoding', 'gzip');
+        res.removeHeader('Content-Length');
+        gzip = createGzip();
+        gzip.pipe(res);
+      }
+    }
+    if (gzip) {
+      return gzip.write(chunk, encoding, callback);
+    }
+    return _write(chunk, encoding, callback);
+  } as typeof res.write;
+
+  res.end = function (this: Response, chunk?: any, encoding?: any, callback?: any): Response {
+    if (gzip) {
+      if (chunk) {
+        gzip.end(chunk, encoding, callback);
+      } else {
+        gzip.end(callback);
+      }
+      gzip = null;
+    } else {
+      _end(chunk, encoding, callback);
+    }
+    return res;
+  } as typeof res.end;
+
+  next();
+}
+
+function getCspHeader(): string {
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' www.google.com www.gstatic.com https://cdn.jsdelivr.net https://www.googletagmanager.com",
+    "connect-src 'self' https://www.gstatic.com/ https://*.supabase.co https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+    "frame-src 'self'",
+    "frame-ancestors 'self'",
+    "img-src 'self' data: https:",
+    "font-src 'self' data: https:",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ');
+}
+
+function applyNonceAndCsp(html: string, res: Response): string {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  res.setHeader('Content-Security-Policy', getCspHeader());
+  return html
+    .replace(/<script/g, `<script nonce="${nonce}"`)
+    .replace(/<link[^>]*rel="modulepreload"/g, (match) => `${match} nonce="${nonce}"`);
+}
 
 export async function serveStatic(app: Express) {
   const distPath = path.resolve(import.meta.dirname, 'public');
@@ -14,40 +82,29 @@ export async function serveStatic(app: Express) {
     );
   }
 
-  app.use(express.static(distPath));
+  app.use(compression);
 
-  // Read the HTML template once at startup
+  app.use(
+    express.static(distPath, {
+      maxAge: '1y',
+      immutable: true,
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.html')) {
+          res.setHeader('Cache-Control', 'no-cache');
+        }
+      },
+    }),
+  );
+
   const htmlTemplatePath = path.resolve(distPath, 'index.html');
   const htmlTemplate = fs.readFileSync(htmlTemplatePath, 'utf-8');
 
-  // Serve index.html with production security headers.
-  // Custom HTML calculators are rendered through srcDoc iframes and rely on inline scripts.
-  // Keeping the app script self-hosted while allowing inline scripts avoids blocking those calculators.
+  // Bot meta injection middleware — serves pre-rendered meta tags to crawlers
+  app.use(botMetaMiddleware(() => htmlTemplate));
+
+  // SPA fallback for all other requests
   app.use('*', (req: Request, res: Response) => {
-    const nonce = crypto.randomBytes(16).toString('base64');
-
-    // Inject nonce into all script tags
-    const html = htmlTemplate
-      .replace(/<script/g, `<script nonce="${nonce}"`)
-      .replace(/<link[^>]*rel="modulepreload"/g, (match) => `${match} nonce="${nonce}"`);
-
-    // Set CSP header with nonce
-    res.setHeader(
-      'Content-Security-Policy',
-      [
-        "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' www.google.com www.gstatic.com https://cdn.jsdelivr.net",
-        "connect-src 'self' https://www.gstatic.com/ https://*.supabase.co",
-        "frame-src 'self'",
-        "frame-ancestors 'self'",
-        "img-src 'self' data: https:",
-        "font-src 'self' data: https:",
-        "style-src 'self' 'unsafe-inline'",
-        "base-uri 'self'",
-        "form-action 'self'",
-      ].join('; '),
-    );
-
+    const html = applyNonceAndCsp(htmlTemplate, res);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(html);
   });

@@ -59,7 +59,7 @@ export function registerCategoryRoutes(app: Express) {
       const authReq = req as AuthenticatedRequest;
       const validated = insertCategorySchema.parse(req.body);
       const category = await storage.createCategory(validated);
-      apiCache.clear();
+      apiCache.deleteByPrefix('category:');
       const broadcaster = getRealtimeBroadcaster();
       if (broadcaster) {
         broadcaster.notifyContentChange('category', 'create', category.id, category.name);
@@ -87,7 +87,7 @@ export function registerCategoryRoutes(app: Express) {
       if (!category) {
         throw new NotFoundError('Category', req.params.id);
       }
-      apiCache.clear();
+      apiCache.deleteByPrefix('category:');
       const broadcaster = getRealtimeBroadcaster();
       if (broadcaster) {
         broadcaster.notifyContentChange('category', 'update', category.id, category.name);
@@ -117,7 +117,7 @@ export function registerCategoryRoutes(app: Express) {
       if (!success) {
         throw new NotFoundError('Category', req.params.id);
       }
-      apiCache.clear();
+      apiCache.deleteByPrefix('category:');
       const broadcaster = getRealtimeBroadcaster();
       if (broadcaster) {
         broadcaster.notifyContentChange('category', 'delete', req.params.id!, 'Category');
@@ -148,7 +148,7 @@ export function registerCategoryRoutes(app: Express) {
         .eq('id', req.params.id);
       if (error) throw error;
       const category = await storage.getCategoryById(req.params.id!);
-      apiCache.clear();
+      apiCache.deleteByPrefix('category:');
       await logActivity({
         userId: authReq.user?.userId,
         action: 'restore',

@@ -1,5 +1,23 @@
 # MaxMind GeoIP2 Setup Guide
 
+## ✅ Current Status — Kurulum TAMAMLANDI (08.08.2026)
+
+- [x] **1.** Ücretsiz MaxMind hesabı + lisans anahtarı alındı
+- [x] **2.** `.env.local`'a yazıldı: `MAXMIND_ACCOUNT_ID` + `MAXMIND_LICENSE_KEY`
+- [x] **3.** `npm run db:geoip-download` → 30.95 MB indirildi
+- [x] **4.** Elle çıkarma yapıldı → `data/GeoLite2-City.mmdb` (62.58 MB, 04.08.2026)
+- [x] **5.** `npm run db:geoip-check` → `✅ GeoIP database found`
+- [x] **6.** `lookupIP()` işlevsel testi başarılı (8.8.8.8 → US, özel IP → null, IPv4-mapped IPv6 → US)
+
+> ⚠️ **Script iki kez düzeltildi (önemli):**
+>
+> 1. MaxMind 2024'te `?license_key=` query-param auth'unu kaldırdı — script artık **Basic auth** (Account ID + License Key) kullanıyor (`MAXMIND_ACCOUNT_ID` + `MAXMIND_LICENSE_KEY`).
+> 2. Eski script indirilen dosyayı **diske hiç yazmıyordu** — artık `data/GeoLite2-City.tar.gz` olarak kaydediyor.
+>
+> Aylık güncelleme: `MAXMIND_ACCOUNT_ID` ve `MAXMIND_LICENSE_KEY` ortam değişkenlerinde olmalı, ardından `npm run db:geoip-download` + elle çıkarma adımları tekrarlanır.
+
+---
+
 ## Overview
 
 This guide explains how to set up MaxMind GeoLite2 database for IP geolocation tracking in FinancialCalcPro.
@@ -47,7 +65,7 @@ Run the download script:
 npm run db:geoip-download
 ```
 
-**Note:** The script downloads a `.tar.gz` file. You need to extract it manually:
+**⚠️ Önemli tuzağı:** Script veritabanını `.tar.gz` olarak `./data/` altına **indirir ama otomatik çıkarmaz** — çıkarma adımlarını kendisi ekrana yazar ama çalıştırmaz. İndirme bittikten sonra aşağıdaki çıkarma komutlarını manuel çalıştırmak gerekir:
 
 #### Windows (with 7-Zip):
 
@@ -152,17 +170,29 @@ This is normal for:
 
 ### Vercel
 
-MaxMind works on Vercel Serverless Functions. Include the database file:
+MaxMind works on Vercel Serverless Functions. ✅ **Yapılandırma uygulandı** — `vercel.json` artık şunları içeriyor:
 
-```json
-// vercel.json
-{
-  "functions": {
-    "server/**/*.ts": {
-      "includeFiles": "data/GeoLite2-City.mmdb"
-    }
-  }
-}
+1. **`buildCommand` → `npm run db:geoip-prepare`**: build sırasında GeoLite2-City'yi indirir (`scripts/download-geoip-db.js prepare`), çıkarır, `data/GeoLite2-City.mmdb` olarak hazırlar ve arşivi temizler.
+2. **`functions["api/index.ts"].includeFiles = "data/GeoLite2-City.mmdb"`**: build'de üretilen dosyayı Serverless Function paketine **dahil eder**.
+
+> ⚠️ **Neden `includeFiles` zorunlu?** Vercel, fonksiyon paketini Node File Trace ile oluşturur — build sırasında indirilen dosyalar runtime'a **otomatik ulaşmaz**. `includeFiles` glob'u build bitince çözülür ve dosyayı fonksiyonun çalışma dizinine (`data/GeoLite2-City.mmdb`) ekler. 62 MB, fonksiyonun 250 MB paket limitinin altında.
+>
+> `prepare` adımı **strict** tasarlandı (transient hatalar için 3 deneme): dosya üretilemezse build **net bir hata mesajıyla çöker**. Bu bilinçli — GeoIP sağlanamıyorsa sessizce eksik konum verisiyle yayınlamak yerine sorun anında görünür. (Ör. ücretsiz MaxMind anahtarları yıllık sürede dolar; süresi dolmuş anahtarla deploy yapmak istemezsiniz.)
+
+**Gerekli Vercel ortam değişkenleri** (Project Settings → Environment Variables):
+
+```
+MAXMIND_ACCOUNT_ID=<hesap id>
+MAXMIND_LICENSE_KEY=<lisans anahtarı>
+```
+
+Yerel test (script `.env`'i yüklemez — önce anahtarları export edin):
+
+```bash
+# Windows Git Bash: source .env.local
+set -a && source .env.local && set +a
+npm run db:geoip-prepare   # indir (3 deneme) + çıkart + temizle
+npm run db:geoip-check     # mmdb'yi doğrula
 ```
 
 ### Docker

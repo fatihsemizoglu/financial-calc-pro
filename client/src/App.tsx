@@ -16,7 +16,6 @@ import { SettingsProvider } from '@/contexts/SettingsContext';
 import { ComparisonBasketProvider } from '@/contexts/ComparisonBasketContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Layout } from '@/components/Layout';
-import { AdminLayout } from '@/components/AdminLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PwaInstallBanner } from '@/components/PwaInstallBanner';
 import { OpeningAnimation } from '@/components/OpeningAnimation';
@@ -41,8 +40,6 @@ const UnitConverter = React.lazy(() => import('@/pages/UnitConverter'));
 const EmbedWidget = React.lazy(() => import('@/pages/EmbedWidget'));
 const NotFound = React.lazy(() => import('@/pages/not-found'));
 
-// Test page for new components
-const ComponentTest = React.lazy(() => import('@/pages/ComponentTest'));
 const NotificationSettingsPage = React.lazy(() => import('@/pages/NotificationSettingsPage'));
 const TaxCalendarPage = React.lazy(() => import('@/pages/TaxCalendarPage'));
 const MaliParametrelerPage = React.lazy(() => import('@/pages/MaliParametrelerPage'));
@@ -54,6 +51,9 @@ const BESSimulasyonPage = React.lazy(() => import('@/pages/BESSimulasyonPage'));
 const AfterInstall = React.lazy(() => import('@/pages/AfterInstall'));
 
 // Admin pages
+const AdminLayout = React.lazy(() =>
+  import('@/components/AdminLayout').then((m) => ({ default: m.AdminLayout })),
+);
 const AdminLogin = React.lazy(() => import('@/pages/admin/Login'));
 const AdminDashboard = React.lazy(() => import('@/pages/admin/Dashboard'));
 const AdminCategories = React.lazy(() => import('@/pages/admin/Categories'));
@@ -83,6 +83,46 @@ function PageLoader() {
   );
 }
 
+// Analytics visit dedup storage: a single key instead of one localStorage key
+// per route per day (which grew unbounded over time). Entries older than 7 days
+// are pruned and the map is capped so it can never bloat the quota.
+const TRACKED_VISITS_KEY = 'fc_tracked_visits';
+const TRACKED_VISITS_TTL = 7 * 24 * 60 * 60 * 1000; // 7 days
+const MAX_TRACKED_VISITS = 500;
+
+interface TrackedVisit {
+  key: string;
+  ts: number;
+}
+
+function loadTrackedVisits(): TrackedVisit[] {
+  try {
+    const raw = localStorage.getItem(TRACKED_VISITS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function markVisitTracked(key: string): boolean {
+  try {
+    const now = Date.now();
+    // Prune expired entries FIRST so a stale entry for the same key can't block
+    // re-tracking after the TTL has passed.
+    const visits = loadTrackedVisits().filter((v) => now - v.ts < TRACKED_VISITS_TTL);
+    if (visits.some((v) => v.key === key)) return false;
+
+    const next: TrackedVisit[] = [{ key, ts: now }, ...visits].slice(0, MAX_TRACKED_VISITS);
+    localStorage.setItem(TRACKED_VISITS_KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    // Best-effort: quota errors or storage unavailability must not break analytics
+    return true;
+  }
+}
+
 function AnalyticsTracker() {
   const [location] = useLocation();
 
@@ -96,12 +136,7 @@ function AnalyticsTracker() {
 
     if (!location.startsWith('/admin')) {
       const dateStr = new Date().toISOString().split('T')[0];
-      const storageKey = `v_${location}_${dateStr}`;
-      const isUnique = !localStorage.getItem(storageKey);
-
-      if (isUnique) {
-        localStorage.setItem(storageKey, '1');
-      }
+      const isUnique = markVisitTracked(`${location}|${dateStr}`);
 
       const payload = JSON.stringify({ path: location, isUnique });
       const blob = new Blob([payload], { type: 'application/json' });
@@ -134,31 +169,33 @@ function AnalyticsTracker() {
 function AdminRouter() {
   return (
     <ProtectedRoute>
-      <AdminLayout>
-        <Suspense fallback={<PageLoader />}>
-          <Switch>
-            <Route path="/admin/dashboard" component={AdminDashboard} />
-            <Route path="/admin/kategoriler" component={AdminCategories} />
-            <Route path="/admin/hesaplamalar" component={AdminCalculations} />
-            <Route path="/admin/blog" component={AdminBlogManagement} />
-            <Route path="/admin/yorumlar" component={AdminCommentManagement} />
-            <Route path="/admin/mesajlar" component={AdminFeedbackManagement} />
-            <Route path="/admin/ayarlar" component={AdminSettings} />
-            <Route path="/admin/tema" component={AdminAdvancedSettings} />
-            <Route path="/admin/medya" component={AdminMedia} />
-            <Route path="/admin/trafik" component={AdminTraffic} />
-            <Route path="/admin/kullanicilar" component={AdminUserManagement} />
-            <Route path="/admin/icerik-planlama" component={AdminContentSchedule} />
-            <Route path="/admin/hikayeler" component={AdminStoriesManagement} />
-            <Route path="/admin/aktivite-logu" component={AdminActivityLog} />
-            <Route path="/admin/bulten" component={AdminNewsletterManagement} />
-            <Route path="/admin/sistem-durumu" component={AdminSystemHealth} />
-            <Route path="/admin/bildirim-gonder" component={AdminPushNotifications} />
-            <Route path="/admin/cop-kutusu" component={AdminDeletedItems} />
-            <Route component={AdminDashboard} />
-          </Switch>
-        </Suspense>
-      </AdminLayout>
+      <Suspense fallback={<PageLoader />}>
+        <AdminLayout>
+          <Suspense fallback={<PageLoader />}>
+            <Switch>
+              <Route path="/admin/dashboard" component={AdminDashboard} />
+              <Route path="/admin/kategoriler" component={AdminCategories} />
+              <Route path="/admin/hesaplamalar" component={AdminCalculations} />
+              <Route path="/admin/blog" component={AdminBlogManagement} />
+              <Route path="/admin/yorumlar" component={AdminCommentManagement} />
+              <Route path="/admin/mesajlar" component={AdminFeedbackManagement} />
+              <Route path="/admin/ayarlar" component={AdminSettings} />
+              <Route path="/admin/tema" component={AdminAdvancedSettings} />
+              <Route path="/admin/medya" component={AdminMedia} />
+              <Route path="/admin/trafik" component={AdminTraffic} />
+              <Route path="/admin/kullanicilar" component={AdminUserManagement} />
+              <Route path="/admin/icerik-planlama" component={AdminContentSchedule} />
+              <Route path="/admin/hikayeler" component={AdminStoriesManagement} />
+              <Route path="/admin/aktivite-logu" component={AdminActivityLog} />
+              <Route path="/admin/bulten" component={AdminNewsletterManagement} />
+              <Route path="/admin/sistem-durumu" component={AdminSystemHealth} />
+              <Route path="/admin/bildirim-gonder" component={AdminPushNotifications} />
+              <Route path="/admin/cop-kutusu" component={AdminDeletedItems} />
+              <Route component={AdminDashboard} />
+            </Switch>
+          </Suspense>
+        </AdminLayout>
+      </Suspense>
     </ProtectedRoute>
   );
 }
@@ -188,7 +225,6 @@ function PublicRouter() {
                 <Route path="/kullanim" component={TermsOfUse} />
                 <Route path="/cerez" component={CookiePolicy} />
                 <Route path="/birim-donusum" component={UnitConverter} />
-                <Route path="/test-components" component={ComponentTest} />
                 <Route path="/bildirim-ayarlari" component={NotificationSettingsPage} />
                 <Route path="/vergi-takvimi" component={TaxCalendarPage} />
                 <Route path="/mali-parametreler" component={MaliParametrelerPage} />

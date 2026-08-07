@@ -18,10 +18,13 @@ export function parseUserAgent(userAgent: string): ParsedUA {
 
   // Parse device type
   let device = 'Desktop';
-  if (/mobile|iphone|ipod|android.*mobile|windows phone/i.test(ua)) {
-    device = 'Mobile';
-  } else if (/tablet|ipad|android(?!.*mobile)/i.test(ua)) {
+  if (/tablet|ipad|android(?!.*mobile)/i.test(ua)) {
+    // Tablet check FIRST: iPad UAs embed the "Mobile/…" token (e.g. "iPad;
+    // CPU OS 16_6 … Mobile/15E148"), so the mobile regex below must never
+    // run before this one or every iPad would be misclassified as Mobile.
     device = 'Tablet';
+  } else if (/mobile|iphone|ipod|android.*mobile|windows phone/i.test(ua)) {
+    device = 'Mobile';
   }
 
   // Parse browser
@@ -46,16 +49,24 @@ export function parseUserAgent(userAgent: string): ParsedUA {
   let os = 'Other';
   if (ua.includes('windows')) {
     os = 'Windows';
-  } else if (ua.includes('macintosh') || ua.includes('mac os x')) {
-    os = 'macOS';
+  } else if (ua.includes('iphone') || ua.includes('ipad') || ua.includes('ipod')) {
+    // iOS check FIRST: iPhone/iPad/iPod UAs embed "like Mac OS X" (e.g.
+    // "CPU iPhone OS 17_0 like Mac OS X"), so the macOS check below must
+    // never run before this one or every iOS device would be misclassified
+    // as macOS.
+    os = 'iOS';
   } else if (ua.includes('android')) {
     os = 'Android';
-  } else if (ua.includes('iphone') || ua.includes('ipad') || ua.includes('ipod')) {
-    os = 'iOS';
+  } else if (ua.includes('macintosh') || ua.includes('mac os x')) {
+    os = 'macOS';
+  } else if (ua.includes('cros') || ua.includes('chrome os')) {
+    // Chrome OS check BEFORE Linux: real Chrome OS UAs use the "CrOS" token
+    // (e.g. "X11; CrOS x86_64 …"), not the words "chrome os" — the old
+    // check never matched and every Chromebook was classified as "Other".
+    // Ordering before Linux keeps any future "linux"-bearing variant correct.
+    os = 'Chrome OS';
   } else if (ua.includes('linux')) {
     os = 'Linux';
-  } else if (ua.includes('chrome os')) {
-    os = 'Chrome OS';
   }
 
   return { device, browser, os };

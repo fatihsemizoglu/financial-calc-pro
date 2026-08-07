@@ -180,13 +180,8 @@ export function CalculatorSEO({
               '@type': 'Organization',
               name: 'FinancialCalcPro',
             },
-            aggregateRating: {
-              '@type': 'AggregateRating',
-              ratingValue: 4.8,
-              reviewCount: 150,
-              bestRating: 5,
-              worstRating: 1,
-            },
+            // NOTE: aggregateRating deliberately omitted — hardcoded/fake ratings
+            // violate Google structured-data guidelines and can trigger manual actions.
             applicationSubCategory: category,
             featureList: ['Ücretsiz kullanım', 'Anında sonuç', 'Mobil uyumlu', 'Türkçe arayüz'],
           },
@@ -289,7 +284,7 @@ export function ContactSEO({
           url:
             typeof window !== 'undefined'
               ? `${window.location.origin}/iletisim`
-              : 'https://financialcalcpro.vercel.app/iletisim',
+              : 'https://financialcalcpro.com/iletisim',
         } as unknown as {
           '@type': string;
           telephone?: string;

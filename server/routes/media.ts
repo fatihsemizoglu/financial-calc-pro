@@ -1,6 +1,7 @@
 import express, { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
 import { requireAuth, requireRole } from '../lib/authMiddleware';
+import { rateLimiter } from '../lib/rateLimiter';
 import { getSupabase } from '../database';
 import multer from 'multer';
 import path from 'path';
@@ -235,6 +236,8 @@ export function registerMediaRoutes(app: Express) {
   app.post(
     '/api/media',
     requireAuth,
+    requireRole('admin', 'editor'),
+    rateLimiter('upload'),
     upload.single('file'),
     asyncHandler(async (req: Request, res: Response) => {
       try {
@@ -294,6 +297,8 @@ export function registerMediaRoutes(app: Express) {
   app.post(
     '/api/media/calculation/upload',
     requireAuth,
+    requireRole('admin', 'editor'),
+    rateLimiter('upload'),
     calculationUpload.single('image'),
     asyncHandler(async (req: Request, res: Response) => {
       try {
@@ -323,7 +328,7 @@ export function registerMediaRoutes(app: Express) {
             );
         }
 
-        const baseUrl = process.env.BASE_URL || `https://financialcalcpro.vercel.app`;
+        const baseUrl = process.env.BASE_URL || 'https://financialcalcpro.com';
         const imageUrl = `${baseUrl}/uploads/calculations/${req.file.filename}`;
         const sb = getSupabase();
 
@@ -499,9 +504,18 @@ export function registerMediaRoutes(app: Express) {
           return res.status(404).json(errorResponse('NOT_FOUND', 'Görsel bulunamadı'));
         }
 
-        const filename = image.url.split('/').pop();
+        const uploadDir = path.resolve(process.cwd(), 'uploads', 'calculations');
+        const filename = path.basename(decodeURIComponent(image.url));
         if (filename && image.url.includes('/uploads/')) {
-          const filePath = path.join(process.cwd(), 'uploads', 'calculations', filename);
+          const filePath = path.resolve(uploadDir, filename);
+          // SECURITY: prevent path traversal — resolved path must stay within uploadDir
+          if (!filePath.startsWith(uploadDir + path.sep)) {
+            logger.warn('Path traversal attempt blocked', {
+              url: image.url,
+              userId: req.user?.userId,
+            });
+            return res.status(400).json(errorResponse('INVALID_PATH', 'Invalid file path'));
+          }
           try {
             await fsPromises.unlink(filePath);
           } catch {
@@ -600,11 +614,19 @@ export function registerMediaRoutes(app: Express) {
 
         const sb = getSupabase();
 
-        for (const img of images) {
-          await sb
-            .from('calculation_images')
-            .update({ order_index: img.orderIndex })
-            .eq('id', img.id);
+        // Batch update all images in a single RPC call
+        const updates = images.map((img) => ({ id: img.id, order_index: img.orderIndex }));
+        const { error } = await sb.rpc('bulk_update_image_order', { updates });
+
+        if (error) {
+          // Fallback: single update if RPC not available
+          logger.warn('bulk_update_image_order RPC failed, falling back to individual updates', {
+            error,
+          });
+          const updates = images.map((img) =>
+            sb.from('calculation_images').update({ order_index: img.orderIndex }).eq('id', img.id),
+          );
+          await Promise.all(updates);
         }
 
         return res.json({ success: true });

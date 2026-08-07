@@ -3,7 +3,7 @@ import { storage } from '../storage';
 import { insertUserSchema, updateUserSchema } from '@shared/schema';
 import { requireAuth, requireRole, type AuthenticatedRequest } from '../lib/authMiddleware';
 import { logActivity } from '../lib/activityLogger.js';
-import { getSupabase } from '../database';
+import { getSupabase, runWithServiceRole } from '../database';
 import { getStats as getCacheStats } from '../lib/server-cache.js';
 import { getPerformanceStats, getMemoryUsage } from '../lib/performance-monitor.js';
 import { getRealtimeBroadcaster } from '../lib/realtime-broadcaster.js';
@@ -12,7 +12,7 @@ import { logger } from '../lib/logger.js';
 import { apiCache } from '../lib/cache-manager.js';
 import { asyncHandler, NotFoundError, ValidationError } from '../lib/error-handler';
 import { validate } from '../lib/validation';
-import { parseUserAgent, extractSearchTerm } from '../lib/useragent-parser';
+import { enrichAnalytics } from '../lib/analytics-enrichment';
 import { z } from 'zod';
 
 function stripSensitiveUserFields(user: unknown) {
@@ -35,6 +35,15 @@ export function clearAdminCache() {
   apiCache.clear();
 }
 
+/**
+ * Invalidate cache entries by prefix.
+ * Use this instead of apiCache.clear() to avoid cache stampede.
+ * Prefixes: 'blog:', 'calc:', 'category:', 'admin:', 'search:', 'settings:'
+ */
+export function invalidateCachePrefix(prefix: string): number {
+  return apiCache.deleteByPrefix(prefix);
+}
+
 export function registerAdminRoutes(app: Express) {
   const sitemapService = new SitemapService(storage);
 
@@ -49,6 +58,7 @@ export function registerAdminRoutes(app: Express) {
       if (broadcaster) {
         broadcaster.broadcastSystemUpdate({
           type: 'cache_purged',
+
           payload: { message: 'Server-side cache cleared' },
           timestamp: Date.now(),
           targetAudience: 'admins',
@@ -81,7 +91,7 @@ export function registerAdminRoutes(app: Express) {
     requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const settings = await storage.updateSiteSettings(req.body);
-      apiCache.clear();
+      apiCache.deleteByPrefix('settings:');
       return res.json(settings);
     }),
   );
@@ -99,6 +109,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/users',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const users = await storage.getAllUsers();
       return res.json(users.map(stripSensitiveUserFields));
@@ -108,6 +119,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/users/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const user = await storage.getUserById(req.params.id!);
       if (!user) {
@@ -129,6 +141,7 @@ export function registerAdminRoutes(app: Express) {
   app.post(
     '/api/admin/users',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const { password, ...userData } = req.body;
       if (!password) {
@@ -142,6 +155,7 @@ export function registerAdminRoutes(app: Express) {
   app.patch(
     '/api/admin/users/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const validated = updateUserSchema.parse(req.body);
       const user = await storage.updateUser(req.params.id!, validated);
@@ -155,6 +169,7 @@ export function registerAdminRoutes(app: Express) {
   app.delete(
     '/api/admin/users/:id',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const success = await storage.deleteUser(req.params.id!);
       if (!success) {
@@ -243,6 +258,7 @@ export function registerAdminRoutes(app: Express) {
   app.post(
     '/api/admin/analyze-seo',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const { title, description, content, keywords } = req.body;
 
@@ -340,6 +356,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/traffic-stats',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const sb = getSupabase();
       const days = req.query.days ? parseInt(req.query.days as string) : 30;
@@ -466,59 +483,52 @@ export function registerAdminRoutes(app: Express) {
       const { path: pagePath, isUnique } = req.body;
       await storage.incrementTrafficStats(pagePath, isUnique);
 
-      // Also save to page_views table
-      const sb = getSupabase();
-      const ip =
-        (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
-      const userAgent = req.headers['user-agent'] || '';
-      const referrer =
-        (req.headers['referer'] as string) || (req.headers['referrer'] as string) || '';
+      // Also save to page_views table (enrichment shared with the Vercel
+      // handler — single implementation, see lib/analytics-enrichment.ts)
+      const {
+        ip,
+        userAgent,
+        referrer,
+        device,
+        browser,
+        os,
+        searchTerm,
+        country,
+        city,
+        region,
+        latitude,
+        longitude,
+      } = await enrichAnalytics(req);
 
-      // Parse user agent for device/browser/OS
-      const { device, browser, os } = parseUserAgent(userAgent);
-
-      // Extract search term from referrer
-      const searchTerm = extractSearchTerm(referrer);
-
-      // Get geo info from MaxMind GeoIP
-      let country: string | null = null;
-      let city: string | null = null;
-      let region: string | null = null;
-      let latitude: number | null = null;
-      let longitude: number | null = null;
-
-      if (ip && ip !== 'unknown' && !ip.startsWith('192.168.') && !ip.startsWith('10.')) {
-        try {
-          const { lookupIP } = await import('../lib/geoip');
-          const geoData = await lookupIP(ip);
-
-          if (geoData) {
-            country = geoData.country;
-            city = geoData.city;
-            region = geoData.region;
-            latitude = geoData.latitude;
-            longitude = geoData.longitude;
+      // Save to page_views via the SERVICE-ROLE client. The request-scoped
+      // client is anon-keyed (bindSupabaseClient binds a token-less client for
+      // public requests) and RLS on page_views denies anon INSERTs — without
+      // service role the insert would silently fail and analytics would be lost.
+      try {
+        await runWithServiceRole(async () => {
+          const sb = getSupabase();
+          const { error: insertError } = await sb.from('page_views').insert({
+            ip_address: ip,
+            user_agent: userAgent,
+            path: pagePath,
+            referrer: referrer,
+            country: country,
+            city: city,
+            region: region,
+            latitude: latitude,
+            longitude: longitude,
+            device_type: device,
+            browser: browser,
+            os: os,
+            search_term: searchTerm,
+          });
+          if (insertError) {
+            logger.error('[Analytics] page_views insert failed:', insertError);
           }
-        } catch {
-          // GeoIP lookup failed - continue without geo data (non-critical)
-        }
+        });
+      } catch (err) {
+        logger.error('[Analytics] page_views insert threw:', err);
       }
-
-      await sb.from('page_views').insert({
-        ip_address: ip,
-        user_agent: userAgent,
-        path: pagePath,
-        referrer: referrer,
-        country: country,
-        city: city,
-        region: region,
-        latitude: latitude,
-        longitude: longitude,
-        device_type: device,
-        browser: browser,
-        os: os,
-        search_term: searchTerm,
-      });
 
       return res.json({ success: true });
     }),
@@ -527,6 +537,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/traffic',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const days = parseInt(req.query.days as string) || 30;
       const stats = await storage.getTrafficStats(days);
@@ -548,6 +559,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/health',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const perfStats = getPerformanceStats();
       const heapUsedPercent = (perfStats.memory.heapUsed / perfStats.memory.heapTotal) * 100;
@@ -590,6 +602,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/cache/stats',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const stats = getCacheStats();
       const cacheHits = stats.hits || 0;
@@ -618,6 +631,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/performance',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const perfStats = getPerformanceStats();
       const memoryUsage = getMemoryUsage();
@@ -647,6 +661,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/activity-logs',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const filters = {
         userId: req.query.userId as string | undefined,
@@ -667,6 +682,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/activity-logs/recent',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const limit = parseInt(req.query.limit as string) || 20;
       const logs = await storage.getRecentActivityLogs(limit);
@@ -677,6 +693,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/activity-logs/stats',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const stats = await storage.getActivityLogStats();
       return res.json(stats);
@@ -686,6 +703,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/activity-logs/entity/:entityType/:entityId',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const logs = await storage.getActivityLogsByEntity(
         req.params.entityType!,
@@ -698,6 +716,7 @@ export function registerAdminRoutes(app: Express) {
   app.delete(
     '/api/admin/activity-logs/cleanup',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const days = parseInt(req.query.days as string) || 90;
       const deleted = await storage.deleteOldActivityLogs(days);
@@ -716,6 +735,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/deleted-items',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const sb = getSupabase();
       const [categories, calculations, blogPosts] = await Promise.all([
@@ -748,6 +768,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/dashboard-stats',
     requireAuth,
+    requireRole('admin'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const cacheKey = 'admin:dashboard-stats';
       const cached = apiCache.get(cacheKey);

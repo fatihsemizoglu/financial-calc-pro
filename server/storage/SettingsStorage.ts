@@ -88,13 +88,13 @@ export class SettingsStorage implements ISettingsStorage {
         hero_description: settings.heroDescription || null,
         site_language: settings.language || 'tr',
         site_timezone: settings.timezone || 'Europe/Istanbul',
-        working_hours: (settings as any).workingHours || null,
-        time_format: (settings as any).timeFormat || '24h',
-        currency: (settings as any).currency || 'TRY',
-        region: (settings as any).region || 'TR',
-        date_format: (settings as any).dateFormat || 'DD/MM/YYYY',
-        map_url: (settings as any).mapUrl || null,
-        seo: (settings as any).seo || null,
+        working_hours: settings.workingHours || null,
+        time_format: settings.timeFormat || '24h',
+        currency: settings.currency || 'TRY',
+        region: settings.region || 'TR',
+        date_format: settings.dateFormat || 'DD/MM/YYYY',
+        map_url: settings.mapUrl || null,
+        seo: settings.seo || null,
         updated_at: new Date().toISOString(),
       });
       if (error) throw error;
@@ -147,17 +147,13 @@ export class SettingsStorage implements ISettingsStorage {
       updatePayload.hero_description = settings.heroDescription;
     if (settings.language !== undefined) updatePayload.site_language = settings.language;
     if (settings.timezone !== undefined) updatePayload.site_timezone = settings.timezone;
-    if ((settings as any).workingHours !== undefined)
-      updatePayload.working_hours = (settings as any).workingHours;
-    if ((settings as any).timeFormat !== undefined)
-      updatePayload.time_format = (settings as any).timeFormat;
-    if ((settings as any).currency !== undefined)
-      updatePayload.currency = (settings as any).currency;
-    if ((settings as any).region !== undefined) updatePayload.region = (settings as any).region;
-    if ((settings as any).dateFormat !== undefined)
-      updatePayload.date_format = (settings as any).dateFormat;
-    if ((settings as any).mapUrl !== undefined) updatePayload.map_url = (settings as any).mapUrl;
-    if ((settings as any).seo !== undefined) updatePayload.seo = (settings as any).seo;
+    if (settings.workingHours !== undefined) updatePayload.working_hours = settings.workingHours;
+    if (settings.timeFormat !== undefined) updatePayload.time_format = settings.timeFormat;
+    if (settings.currency !== undefined) updatePayload.currency = settings.currency;
+    if (settings.region !== undefined) updatePayload.region = settings.region;
+    if (settings.dateFormat !== undefined) updatePayload.date_format = settings.dateFormat;
+    if (settings.mapUrl !== undefined) updatePayload.map_url = settings.mapUrl;
+    if (settings.seo !== undefined) updatePayload.seo = settings.seo;
 
     if (Object.keys(updatePayload).length === 0)
       return (await this.getSiteSettings()) as SiteSettings;
@@ -203,6 +199,8 @@ export class SettingsStorage implements ISettingsStorage {
       heroDescription: 'Tüm finansal hesaplamalarınızı tek platform üzerinden yapın',
       language: 'tr',
       timezone: 'Europe/Istanbul',
+      mapUrl: null,
+      seo: null,
       updatedAt: new Date(),
     } as SiteSettings;
   }

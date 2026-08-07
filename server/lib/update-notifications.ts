@@ -12,6 +12,7 @@ import {
 } from './realtime-broadcaster';
 import { nanoid } from 'nanoid';
 import { EventEmitter } from 'events';
+import { logger } from './logger.js';
 
 // Types for update notifications
 export interface UpdateNotification {
@@ -117,7 +118,7 @@ export class UpdateNotificationServer extends EventEmitter {
     this.broadcaster.broadcastSystemUpdate(message);
 
     // Log the update broadcast
-    console.log(`📢 Broadcasting update "${update.title}" to ${update.targetAudience}`);
+    logger.info(`📢 Broadcasting update "${update.title}" to ${update.targetAudience}`);
 
     return update.id;
   }
@@ -228,7 +229,7 @@ export class UpdateNotificationServer extends EventEmitter {
 
     this.broadcaster.broadcastSystemUpdate(message);
 
-    console.log('✅ Maintenance mode ended');
+    logger.info('✅ Maintenance mode ended');
   }
 
   /**
@@ -255,7 +256,7 @@ export class UpdateNotificationServer extends EventEmitter {
       this.deliverScheduledUpdate(id);
     }
 
-    console.log(
+    logger.info(
       `⏰ Scheduled update "${schedule.title}" for ${new Date(schedule.scheduledTime).toISOString()}`,
     );
 
@@ -290,7 +291,7 @@ export class UpdateNotificationServer extends EventEmitter {
     const schedule = this.scheduledUpdates.get(scheduleId);
     if (schedule) {
       schedule.enabled = false;
-      console.log(`🗑️ Cancelled scheduled update "${schedule.title}"`);
+      logger.info(`🗑️ Cancelled scheduled update "${schedule.title}"`);
     }
   }
 

@@ -324,7 +324,7 @@ export function HomeBlog({ blogPosts }: HomeBlogProps) {
                                 {dayLabel}
                               </div>
                               {isUpdated && (
-                                <div className="px-2 py-0.5 bg-amber-100 text-amber-700 text-[9px] font-bold uppercase tracking-wide w-full text-center">
+                                <div className="px-2 py-0.5 bg-amber-100 text-amber-700 text-[11px] font-bold uppercase tracking-wide w-full text-center">
                                   Güncellendi
                                 </div>
                               )}

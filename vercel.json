@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "buildCommand": "npm ci --prefer-offline --no-audit && NODE_ENV=production npx vite build && NODE_ENV=production npx esbuild server/index-prod.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/index.js",
+  "buildCommand": "npm ci --prefer-offline --no-audit && npm run db:geoip-prepare && NODE_ENV=production npx vite build",
   "outputDirectory": "dist/public",
   "installCommand": "npm ci --prefer-offline --no-audit",
   "framework": "vite",
   "rewrites": [
-    { "source": "/sitemap.xml", "destination": "/api/sitemap.xml" },
-    { "source": "/api/(.*)", "destination": "/api/index.ts" },
+    { "source": "/sitemap.xml", "destination": "/api/index" },
+    { "source": "/api/(.*)", "destination": "/api/index" },
     {
       "source": "/((?!api/|\\.(?:html|css|js|json|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webmanifest)$).*)",
       "destination": "/index.html"
@@ -32,14 +32,16 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' blob: www.google.com www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://www.gstatic.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' www.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' blob: www.google.com www.gstatic.com https://cdn.jsdelivr.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://www.gstatic.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' www.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
         }
       ]
     }
   ],
   "functions": {
     "api/index.ts": {
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "data/GeoLite2-City.mmdb",
+      "memory": 1024
     }
   },
   "env": {

@@ -34,14 +34,14 @@ export interface SearchResponse {
   timing: number;
 }
 
-// SECURITY: PostgREST .or() filter string'inde özel karakterler (, . ( ) *)
-// filtre sözdizimini bozabilir / ek filtre enjekte edebilir.
-// Bu karakterleri kaldırarak injection önlenir.
+// SECURITY: PostgREST filter injection prevention.
+// Use allow-list approach: only allow letters, numbers, spaces, and hyphens.
 function sanitizeSearchTerm(term: string): string {
   return term
-    .replace(/[,.()\\*]/g, ' ')
+    .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .slice(0, 100);
 }
 
 function calculateMatchScore(
@@ -136,16 +136,22 @@ async function searchCalculations(
   const sb = getSupabase();
   const safeQuery = sanitizeSearchTerm(query);
   if (!safeQuery) return [];
-  const searchPattern = `%${safeQuery}%`;
 
-  const { data: rows } = await sb
-    .from('calculations')
-    .select('*, categories(name)')
-    .or(
-      `title.ilike.${searchPattern},description.ilike.${searchPattern},keywords.ilike.${searchPattern},explanation.ilike.${searchPattern}`,
-    )
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+  // Use PostgreSQL full-text search with GIN index (search_vector column)
+  // Falls back to ILIKE for short queries (< 3 chars) where FTS may not match
+  const { data: rows } =
+    safeQuery.length >= 3
+      ? await sb
+          .from('calculations')
+          .select('*, categories(name)')
+          .textSearch('search_vector', safeQuery, { config: 'turkish', type: 'websearch' })
+          .range(offset, offset + limit - 1)
+      : await sb
+          .from('calculations')
+          .select('*, categories(name)')
+          .or(`title.ilike.%${safeQuery}%,description.ilike.%${safeQuery}%`)
+          .order('created_at', { ascending: false })
+          .range(offset, offset + limit - 1);
 
   if (!rows) return [];
 
@@ -209,17 +215,24 @@ async function searchBlogPosts(
   const sb = getSupabase();
   const safeQuery = sanitizeSearchTerm(query);
   if (!safeQuery) return [];
-  const searchPattern = `%${safeQuery}%`;
 
-  const { data: rows } = await sb
-    .from('blog_posts')
-    .select('*')
-    .or(
-      `title.ilike.${searchPattern},excerpt.ilike.${searchPattern},content.ilike.${searchPattern},tags.ilike.${searchPattern}`,
-    )
-    .eq('published', true)
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+  // Use PostgreSQL full-text search with GIN index (search_vector column)
+  // Falls back to ILIKE for short queries (< 3 chars) where FTS may not match
+  const { data: rows } =
+    safeQuery.length >= 3
+      ? await sb
+          .from('blog_posts')
+          .select('*')
+          .textSearch('search_vector', safeQuery, { config: 'turkish', type: 'websearch' })
+          .eq('published', true)
+          .range(offset, offset + limit - 1)
+      : await sb
+          .from('blog_posts')
+          .select('*')
+          .or(`title.ilike.%${safeQuery}%,excerpt.ilike.%${safeQuery}%`)
+          .eq('published', true)
+          .order('created_at', { ascending: false })
+          .range(offset, offset + limit - 1);
 
   if (!rows) return [];
 
@@ -389,7 +402,10 @@ export function registerSearchRoutes(app: Express): void {
       }
 
       const sb = getSupabase();
-      const searchPattern = `%${query}%`;
+      // SECURITY: Sanitize user input to prevent PostgREST filter injection
+      const safeQuery = sanitizeSearchTerm(query);
+      if (!safeQuery) return res.json({ suggestions: [] });
+      const searchPattern = `%${safeQuery}%`;
 
       const { data: calcRows } = await sb
         .from('calculations')

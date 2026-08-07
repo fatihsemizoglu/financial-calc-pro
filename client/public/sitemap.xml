@@ -6,67 +6,67 @@
 
   <!-- Ana Sayfa -->
   <url>
-    <loc>https://financialcalcpro.vercel.app/</loc>
+    <loc>https://financialcalcpro.com/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
  </url>
 
   <!-- Hesaplamalar -->
   <url>
-    <loc>https://financialcalcpro.vercel.app/hesaplamalar</loc>
+    <loc>https://financialcalcpro.com/hesaplamalar</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
  </url>
 
   <!-- Blog -->
   <url>
-    <loc>https://financialcalcpro.vercel.app/blog</loc>
+    <loc>https://financialcalcpro.com/blog</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
  </url>
 
   <!-- İletişim -->
   <url>
-    <loc>https://financialcalcpro.vercel.app/iletisim</loc>
+    <loc>https://financialcalcpro.com/iletisim</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
  </url>
 
   <!-- Hakkımızda -->
   <url>
-    <loc>https://financialcalcpro.vercel.app/hakkimizda</loc>
+    <loc>https://financialcalcpro.com/hakkimizda</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
  </url>
 
   <!-- Yasal Sayfalar -->
   <url>
-    <loc>https://financialcalcpro.vercel.app/gizlilik-politikasi</loc>
+    <loc>https://financialcalcpro.com/gizlilik-politikasi</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
  </url>
 
   <url>
-    <loc>https://financialcalcpro.vercel.app/kullanim-sartlari</loc>
+    <loc>https://financialcalcpro.com/kullanim-sartlari</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
  </url>
 
   <url>
-    <loc>https://financialcalcpro.vercel.app/kvkk</loc>
+    <loc>https://financialcalcpro.com/kvkk</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
  </url>
 
   <url>
-    <loc>https://financialcalcpro.vercel.app/cerez-politikasi</loc>
+    <loc>https://financialcalcpro.com/cerez-politikasi</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
  </url>
 
   <!-- Editörün Seçimleri -->
   <url>
-    <loc>https://financialcalcpro.vercel.app/editorun-secimleri</loc>
+    <loc>https://financialcalcpro.com/editorun-secimleri</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
  </url>

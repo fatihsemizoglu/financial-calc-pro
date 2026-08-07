@@ -1,6 +1,7 @@
 /**
- * Stub for resend package - avoids dynamic import failures in tests.
- * The real package is optional (only used in production with API key).
+ * Vitest stub for the real `resend` SDK (installed dependency).
+ * The alias in vitest.config.ts swaps the real SDK for this stub so unit
+ * tests never make network calls to the Resend API.
  */
 class Resend {
   constructor(_apiKey?: string) {}

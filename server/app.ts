@@ -5,7 +5,7 @@ import { nanoid } from 'nanoid';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
-import { rateLimiter } from './lib/rateLimiter.js';
+import { rateLimiter, createCustomRateLimiter } from './lib/rateLimiter.js';
 import { csrfProtection } from './lib/csrf.js';
 import { autoCache } from './lib/http-cache.js';
 import { bindSupabaseClient } from './lib/authMiddleware.js';
@@ -58,10 +58,21 @@ const corsOptions: cors.CorsOptions = {
     if (process.env.NODE_ENV === 'production') {
       const allowedOrigins = [
         process.env.FRONTEND_URL,
+        // Canonical production domain (see canonical + JSON-LD in client/index.html).
+        // The vercel.app alias stays so legacy bookmarks/embeds keep working.
+        'https://financialcalcpro.com',
         'https://financialcalcpro.vercel.app',
       ].filter(Boolean);
 
-      if (!origin || !allowedOrigins.includes(origin)) {
+      // Requests without an Origin header (curl, /health + /ready probes,
+      // same-origin top-level navigations, server-to-server calls) are NOT
+      // CORS-bound — CORS only restricts cross-origin browser requests.
+      // Rejecting them here 500'd every non-browser request in production
+      // (and broke Docker healthchecks). Mirrors api/index.ts behavior.
+      if (!origin) {
+        return callback(null, true);
+      }
+      if (!allowedOrigins.includes(origin)) {
         return callback(new Error('Not allowed by CORS'), false);
       }
       return callback(null, true);
@@ -106,19 +117,32 @@ app.use(
               'https://www.google.com',
               'https://www.gstatic.com',
               'https://cdn.jsdelivr.net',
+              // GA4 (gtag.js) — loaded only when VITE_GA_MEASUREMENT_ID is set
+              'https://www.googletagmanager.com',
             ],
             scriptSrcElem: [
               "'self'",
               'https://www.google.com',
               'https://www.gstatic.com',
               'https://cdn.jsdelivr.net',
+              'https://www.googletagmanager.com',
             ],
-            connectSrc: ["'self'", 'https://*.supabase.co', 'https://www.gstatic.com'],
+            connectSrc: [
+              "'self'",
+              'https://*.supabase.co',
+              'https://www.gstatic.com',
+              // GA4 measurement beacons
+              'https://www.google-analytics.com',
+              'https://*.analytics.google.com',
+              'https://*.googletagmanager.com',
+            ],
             frameAncestors: ["'self'"],
             frameSrc: ["'self'", 'https://www.google.com'],
             imgSrc: ["'self'", 'data:', 'https:'],
             fontSrc: ["'self'", 'data:', 'https:'],
-            styleSrc: ["'self'", "'unsafe-inline'"],
+            // Google Fonts stylesheet origin must be allowed or the async-loaded
+            // font CSS is blocked and the site silently falls back to system fonts.
+            styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
             objectSrc: ["'none'"],
             baseUri: ["'self'"],
             formAction: ["'self'"],
@@ -134,12 +158,20 @@ app.use(
               'cdn.jsdelivr.net',
               'www.google.com',
               'www.gstatic.com',
+              'https://www.googletagmanager.com',
             ],
-            connectSrc: ["'self'", 'https://www.gstatic.com/', 'localhost:*'],
+            connectSrc: [
+              "'self'",
+              'https://www.gstatic.com/',
+              'localhost:*',
+              'https://www.google-analytics.com',
+              'https://*.analytics.google.com',
+              'https://*.googletagmanager.com',
+            ],
             frameSrc: ["'self'"],
             imgSrc: ["'self'", 'data:', 'https:'],
             fontSrc: ["'self'", 'data:', 'https:'],
-            styleSrc: ["'self'", "'unsafe-inline'"],
+            styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
             objectSrc: ["'none'"],
             baseUri: ["'self'"],
           },
@@ -172,6 +204,12 @@ app.use('/api', rateLimiter('api') as any);
 
 // Stricter rate limiting for auth endpoints
 app.use('/api/admin/login', rateLimiter('login') as any);
+// 2FA verification gets its own bucket (stricter than the general API limit but
+// separate from the login limiter so a mistyped 6-digit code doesn't lock out login).
+app.use(
+  '/api/admin/2fa/verify-login',
+  createCustomRateLimiter({ points: 10, duration: 15 * 60 }) as any,
+);
 app.use('/api/auth/login', rateLimiter('login') as any);
 app.use('/api/auth/forgot-password', rateLimiter('login') as any);
 app.use('/api/auth/reset-password', rateLimiter('login') as any);
@@ -315,7 +353,7 @@ export default async function runApp(setup: (app: Express, server: Server) => Pr
     }
 
     // Don't expose internal errors in production
-    if (isProduction && status === 500) {
+    if (isProduction && status >= 500) {
       message = 'Internal Server Error';
     }
 

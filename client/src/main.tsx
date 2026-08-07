@@ -5,8 +5,60 @@ import App from './App';
 import { initClientSentry } from './lib/sentry';
 import './index.css';
 
+// Async-load Google Fonts (all four families stay because the theme settings
+// let admins pick Manrope / Fraunces / JetBrains Mono / Inter).
+// Loading is non-blocking and CSP-safe: the link + onload handler are created
+// via JS rather than inline HTML attributes, which helmet's strict script-src
+// (no 'unsafe-inline') would otherwise block.
+const FONTS_URL =
+  'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap';
+if (typeof document !== 'undefined') {
+  const fontsLink = document.createElement('link');
+  fontsLink.rel = 'stylesheet';
+  fontsLink.href = FONTS_URL;
+  // media="print" is never used for rendering, so the browser fetches it
+  // without blocking first paint; switch to 'all' once it has loaded.
+  fontsLink.media = 'print';
+  fontsLink.onload = () => {
+    fontsLink.media = 'all';
+  };
+  document.head.appendChild(fontsLink);
+}
+
 // Initialize Sentry (only if VITE_SENTRY_DSN is set)
 initClientSentry();
+
+// Optional GA4 integration: load gtag.js ONLY when a real Measurement ID is
+// configured via VITE_GA_MEASUREMENT_ID. Without the env var, no third-party
+// script is loaded at all. useSEO() emits the per-page 'config' call.
+const gaMeasurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
+if (gaMeasurementId && typeof document !== 'undefined' && typeof window !== 'undefined') {
+  const w = window as Window & { dataLayer?: unknown[] };
+  w.dataLayer = w.dataLayer || [];
+  // Stub so events fired before the library loads are queued in dataLayer;
+  // gtag.js replaces this with its real implementation once it loads.
+  window.gtag = (...args: unknown[]) => {
+    w.dataLayer!.push(args);
+  };
+  window.gtag('js', new Date());
+
+  const gaScript = document.createElement('script');
+  gaScript.async = true;
+  gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(String(gaMeasurementId))}`;
+  document.head.appendChild(gaScript);
+}
+
+// Static OG tags live in index.html so non-JS social scrapers (WhatsApp,
+// Telegram, etc.) see a valid card. react-helmet-async only manages tags it
+// rendered itself (marked with data-rh) and leaves our static metas in place,
+// so once the app runs we must remove them — otherwise every JS-rendered page
+// would carry two sets of og:* tags, and crawlers that read the first
+// occurrence would show the homepage card on every page.
+if (typeof document !== 'undefined') {
+  document.querySelectorAll('meta[property^="og:"]').forEach((meta) => {
+    if (!meta.hasAttribute('data-rh')) meta.remove();
+  });
+}
 
 // Set Turkish locale for proper date/number formatting
 document.documentElement.lang = 'tr-TR';

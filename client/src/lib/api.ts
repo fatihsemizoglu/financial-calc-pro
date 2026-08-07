@@ -463,6 +463,7 @@ export const db = {
       const params = new URLSearchParams({
         page: String(page),
         limit: String(limit),
+        summary: 'true',
       });
       if (options?.category && options.category !== 'all') {
         params.set('category', options.category);
@@ -490,7 +491,9 @@ export const db = {
     },
 
     getByCategory: async (categoryId: string) => {
-      const response = await fetch(`${API_BASE_URL}/calculations/by-category-id/${categoryId}`);
+      const response = await fetch(
+        `${API_BASE_URL}/calculations/by-category-id/${categoryId}?summary=true`,
+      );
       return handleResponse<CalculationData[]>(response);
     },
 
@@ -532,7 +535,13 @@ export const db = {
   blogPosts: {
     getAll: async () => {
       const response = await fetch(`${API_BASE_URL}/blog`);
-      return handleResponse<BlogPostData[]>(response);
+      const result = await handleResponse<
+        BlogPostData[] | { data: BlogPostData[]; total?: number; page?: number; limit?: number }
+      >(response);
+      // Express returns a paginated { data: [...] } envelope while the Vercel
+      // serverless returns a plain array — normalize to an array (as in
+      // calculations.getAll) so both backends satisfy array consumers.
+      return Array.isArray(result) ? result : result.data || [];
     },
 
     getById: async (id: string) => {

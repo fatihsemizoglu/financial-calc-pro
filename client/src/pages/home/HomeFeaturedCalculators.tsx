@@ -4,7 +4,6 @@ import { ArrowRight, Flame } from 'lucide-react';
 import type { CalculationData } from '@/lib/api';
 import { QuickAccessCalculatorCard } from '@/components/calculator/QuickAccessCalculatorCard';
 import { SectionHeader } from '@/components/calculator/SectionHeader';
-import { CalculatorCardSkeleton } from '@/components/SkeletonLoaders';
 
 interface HomeFeaturedCalculatorsProps {
   popularCalculations?: CalculationData[];
@@ -44,13 +43,9 @@ export function HomeFeaturedCalculators({
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {isLoading
-              ? Array.from({ length: 3 }).map((_, index) => <CalculatorCardSkeleton key={index} />)
-              : displayCalculations
-                  .slice(0, 12)
-                  .map((calc, index) => (
-                    <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
-                  ))}
+            {displayCalculations.slice(0, 12).map((calc, index) => (
+              <QuickAccessCalculatorCard key={calc.id} calc={calc} index={index} />
+            ))}
           </div>
 
           <motion.div

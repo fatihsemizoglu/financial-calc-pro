@@ -13,23 +13,29 @@
  * - Push notification permission prompt
  *
  */
-import { ReactNode, useState, useEffect, memo, useCallback } from 'react';
+import {
+  Component,
+  ReactNode,
+  useState,
+  useEffect,
+  memo,
+  useCallback,
+  Suspense,
+  lazy,
+} from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { SiteSettings, Category } from '@shared/schema';
 import { Header2026 } from './layout/Header2026';
 import { Footer2026 } from './layout/Footer2026';
-import { UpdateBanner } from './UpdateBanner';
-import { CookieConsent } from '@/components/CookieConsent';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
-import { CalculatorWidget } from './CalculatorWidget';
 import { BottomNav } from './BottomNav';
 import { useCalculationNotifications } from '@/hooks/useCalculationNotifications';
-import { OfflineBanner } from '@/components/OfflineBanner';
-import { NotificationPermissionPrompt } from '@/components/NotificationPermissionPrompt';
-import { SyncStatusBadge } from '@/components/SyncStatusBadge';
-import { FloatingBasket } from '@/components/FloatingBasket';
-import { usePushNotifications } from '@/hooks/usePushNotifications';
+
+// Post-paint, lazy-loaded UI — kept out of the critical first-load bundle.
+const CookieConsent = lazy(() =>
+  import('@/components/CookieConsent').then((m) => ({ default: m.CookieConsent })),
+);
 
 interface LayoutProps {
   children: ReactNode;
@@ -69,7 +75,7 @@ function ScrollToTopButton() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 z-50 p-3 bg-gray-800 hover:bg-gray-700 text-white rounded-full shadow-lg transition-colors"
+          className="fixed bottom-20 right-4 z-50 p-3 bg-gray-800 hover:bg-gray-700 text-white rounded-full shadow-lg transition-colors md:bottom-6 md:right-6"
           aria-label="Yukarı çık"
         >
           <ArrowUp className="h-5 w-5" />
@@ -79,17 +85,49 @@ function ScrollToTopButton() {
   );
 }
 
+// Minimal error boundary: if a post-paint lazy chunk fails to load (e.g.
+// transient network error), silently drop the non-critical UI instead of
+// bubbling to the global ErrorBoundary and blanking the whole app.
+class PostPaintBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  override render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+function PostPaint({ show, children }: { show: boolean; children: ReactNode }) {
+  if (!show) return null;
+  return (
+    <PostPaintBoundary>
+      <Suspense fallback={null}>{children}</Suspense>
+    </PostPaintBoundary>
+  );
+}
+
 const LayoutInner = ({ children }: LayoutProps) => {
   const { data: settings } = useQuery<SiteSettings>({
     queryKey: ['/api/settings'],
     staleTime: 1000 * 60 * 5,
   });
   useCalculationNotifications();
-  const { subscribe } = usePushNotifications();
 
-  const handleNotificationAllow = useCallback(() => {
-    subscribe();
-  }, [subscribe]);
+  // Mount post-paint components only after the main thread is idle (or ~1.2s
+  // as a fallback), so their chunks never block the initial render.
+  const [postPaint, setPostPaint] = useState(false);
+  useEffect(() => {
+    const schedule = () => setPostPaint(true);
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(schedule, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(schedule, 1200);
+    return () => window.clearTimeout(id);
+  }, []);
 
   const { data: categories } = useQuery<Category[]>({
     queryKey: ['/api/categories'],
@@ -98,11 +136,6 @@ const LayoutInner = ({ children }: LayoutProps) => {
 
   return (
     <>
-      <OfflineBanner />
-      <UpdateBanner />
-      <NotificationPermissionPrompt onAllow={handleNotificationAllow} onDismiss={() => {}} />
-      <SyncStatusBadge />
-      <FloatingBasket />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:shadow-lg"
@@ -114,16 +147,16 @@ const LayoutInner = ({ children }: LayoutProps) => {
         {/* pb-24 for mobile nav, safe-area padding for iOS notch support */}
         <main
           id="main-content"
-          className="flex-1 pb-24 md:pb-0"
+          className="flex-1 pb-[calc(6rem+max(env(safe-area-inset-bottom),0.75rem))] md:pb-0"
           role="main"
-          style={{ paddingBottom: 'calc(6rem + max(env(safe-area-inset-bottom), 0.75rem))' }}
         >
           {children}
         </main>
         <Footer2026 categories={categories} />
-        <CookieConsent />
+        <PostPaint show={postPaint}>
+          <CookieConsent />
+        </PostPaint>
         <ScrollToTopButton />
-        <CalculatorWidget />
         <BottomNav />
       </div>
     </>

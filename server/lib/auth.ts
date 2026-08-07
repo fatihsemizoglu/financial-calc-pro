@@ -219,23 +219,23 @@ export async function createRefreshToken(userId: string, req?: any): Promise<str
     jwtid: crypto.randomBytes(16).toString('hex'),
   });
 
-  // Store token in DB for revocation tracking (requires service role)
+  // Store token HASH in DB for revocation tracking (never store plaintext)
   try {
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
     await runWithServiceRole(async () => {
       const sb = getSupabase();
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
       await sb.from('refresh_tokens').insert({
         id: crypto.randomUUID(),
         userId,
-        token,
+        tokenHash,
         expiresAt,
         userAgent: req?.headers?.['user-agent'] || null,
         ipAddress: req?.ip || null,
       });
     });
   } catch (e) {
-    logger.error('Failed to store refresh token:', e);
-    // Continue, token still usable but not revocable via DB
+    logger.error('Failed to store refresh token hash:', e);
   }
 
   return token;
@@ -248,6 +248,7 @@ export async function verifyRefreshToken(token: string): Promise<string | null> 
     }
 
     const decoded = jwt.verify(token, JWT_SECRET, {
+      algorithms: ['HS256'],
       issuer: 'financialcalcpro',
       audience: 'financialcalcpro-users',
     }) as TokenPayload;

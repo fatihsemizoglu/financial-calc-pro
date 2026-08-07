@@ -30,7 +30,7 @@ import { registerMediaRoutes } from './routes/media.js';
 import { registerAdminRoutes } from './routes/admin.js';
 import { registerHealthRoutes } from './routes/health.js';
 import { registerStoriesRoutes } from './routes/stories.js';
-import { registerSitemapRoute } from './routes/sitemap.js';
+import { registerSitemapRoute } from './sitemap.js';
 
 import { registerNotificationRoutes } from './routes/notifications.js';
 import { registerCalculationResultsRoutes } from './routes/calculation-results.js';

@@ -143,6 +143,14 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
 
   const canonicalUrl = mergedSEO.canonical || mergedSEO.url || window.location.href;
 
+  // OG/Twitter images must be absolute URLs — social scrapers cannot resolve
+  // relative paths (e.g. the default '/og-image.png').
+  const resolvedImage = mergedSEO.image
+    ? /^https?:\/\//i.test(mergedSEO.image)
+      ? mergedSEO.image
+      : `${window.location.origin}${mergedSEO.image}`
+    : undefined;
+
   // Schema.org yapılandırılmış veri oluştur
   const generateWebsiteSchema = (): SchemaOrgData => ({
     '@context': 'https://schema.org',
@@ -180,7 +188,10 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
       email: 'info@financialcalcpro.com',
       areaServed: 'TR',
       availableLanguage: 'Turkish',
-      url: 'https://financialcalcpro.vercel.app/iletisim',
+      url:
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/iletisim`
+          : 'https://financialcalcpro.com/iletisim',
     } as unknown as {
       '@type': string;
       telephone?: string;
@@ -197,7 +208,7 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
     name: mergedSEO.title || '',
     description: mergedSEO.description || '',
     url: canonicalUrl,
-    image: mergedSEO.image ? [mergedSEO.image] : undefined,
+    image: resolvedImage ? [resolvedImage] : undefined,
     author: {
       '@type': 'Person',
       name: mergedSEO.author || 'FinancialCalcPro Editörü',
@@ -236,42 +247,6 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
     };
   };
 
-  const generateOrganizationSchema = (): SchemaOrgData => ({
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'FinancialCalcPro',
-    description:
-      'Profesyonel finansal hesaplama platformu - Kredi, faiz, yatırım ve daha fazla hesaplama aracı',
-    url: window.location.origin,
-    logo: `${window.location.origin}/logo.png`,
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'customer service',
-      email: 'info@financialcalcpro.com',
-      areaServed: 'TR',
-      availableLanguage: 'Turkish',
-      url: 'https://financialcalcpro.vercel.app/iletisim',
-    } as unknown as {
-      '@type': string;
-      telephone?: string;
-      contactType?: string;
-      email?: string;
-      areaServed?: string;
-      availableLanguage?: string;
-    },
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'İstanbul',
-      addressCountry: 'Turkey',
-    },
-    sameAs: [
-      'https://facebook.com/financialcalcpro',
-      'https://twitter.com/financialcalcpro',
-      'https://linkedin.com/company/financialcalcpro',
-      'https://instagram.com/financialcalcpro',
-    ],
-  });
-
   // Schema seçimi
   const getSchemaData = () => {
     if (mergedSEO.schema) return mergedSEO.schema;
@@ -293,9 +268,11 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
   };
 
   useEffect(() => {
-    // Sayfa yüklendiğinde analytics ve diğer SEO araçları için event gönder
-    if (typeof window !== 'undefined' && window.gtag) {
-      window.gtag('config', 'GA_MEASUREMENT_ID', {
+    // Optional GA4 integration: only emits a config call when a real Measurement
+    // ID is provided via VITE_GA_MEASUREMENT_ID. Placeholder IDs are skipped.
+    const gaId = import.meta.env.VITE_GA_MEASUREMENT_ID;
+    if (typeof window !== 'undefined' && window.gtag && gaId) {
+      window.gtag('config', gaId, {
         page_title: fullTitle,
         page_location: canonicalUrl,
       });
@@ -319,8 +296,8 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:site_name" content={mergedSEO.siteName} />
         <meta property="og:locale" content={mergedSEO.locale} />
-        {mergedSEO.image && <meta property="og:image" content={mergedSEO.image} />}
-        {mergedSEO.image && <meta property="og:image:alt" content={mergedSEO.title} />}
+        {resolvedImage && <meta property="og:image" content={resolvedImage} />}
+        {resolvedImage && <meta property="og:image:alt" content={mergedSEO.title} />}
         {mergedSEO.publishedTime && (
           <meta property="article:published_time" content={mergedSEO.publishedTime} />
         )}
@@ -341,7 +318,7 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
         {mergedSEO.twitterCreator && (
           <meta name="twitter:creator" content={mergedSEO.twitterCreator} />
         )}
-        {mergedSEO.image && <meta name="twitter:image" content={mergedSEO.image} />}
+        {resolvedImage && <meta name="twitter:image" content={resolvedImage} />}
 
         {/* Schema.org Yapılandırılmış Veri */}
         <script type="application/ld+json">{JSON.stringify(getSchemaData())}</script>
@@ -351,11 +328,7 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
           <script type="application/ld+json">{JSON.stringify(generateBreadcrumbSchema())}</script>
         )}
 
-        {/* Organization Schema */}
-        <script type="application/ld+json">{JSON.stringify(generateOrganizationSchema())}</script>
-
         {/* Diğer Meta Etiketleri */}
-        <meta name="theme-color" content="#3b82f6" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="format-detection" content="telephone=no" />

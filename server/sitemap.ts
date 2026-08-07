@@ -1,6 +1,27 @@
-// Sitemap generator service
+/**
+ * Single sitemap generator module.
+ *
+ * Consolidates the former dual implementation into one:
+ *  - server/sitemap.ts        → SitemapService (admin preview generators)
+ *  - server/routes/sitemap.ts → public /api/sitemap.xml (lean DB queries + cache)
+ *
+ * Both the Express app (via `registerSitemapRoute`) and the Vercel serverless
+ * function (api/index.ts) now share this single generator, so the two
+ * deployments can never drift apart again.
+ */
+import { type Express, type Request, type Response } from 'express';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { getSupabase, runWithServiceRole } from './database.js';
+import { asyncHandler } from './lib/asyncHandler.js';
+import { logger } from './lib/logger.js';
+
+// Single canonical origin. Both legacy env names (BASE_URL / SITE_URL) are
+// honored; the default matches the domain used across the app (index.html
+// canonical, JSON-LD, robots.txt).
+const SITE_URL = process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.com';
+
 export class SitemapService {
-  private baseUrl = process.env.BASE_URL || 'https://financialcalcpro.vercel.app';
+  private baseUrl = SITE_URL;
   private storage: any;
 
   constructor(storage?: any) {
@@ -107,18 +128,18 @@ export class SitemapService {
     urls.forEach((url) => {
       xml += `
   <url>
-    <loc>${url.loc}</loc>
-    <lastmod>${url.lastmod}</lastmod>
-    <changefreq>${url.changefreq}</changefreq>
-    <priority>${url.priority}</priority>`;
+    <loc>${escapeXml(url.loc)}</loc>
+    <lastmod>${escapeXml(url.lastmod)}</lastmod>
+    <changefreq>${escapeXml(url.changefreq)}</changefreq>
+    <priority>${escapeXml(url.priority)}</priority>`;
 
       // Image sitemap desteği
       if (url.image) {
         url.image.forEach((img: any) => {
           xml += `
     <image:image>
-      <image:loc>${img.loc}</image:loc>
-      <image:caption>${img.caption}</image:caption>
+      <image:loc>${escapeXml(img.loc)}</image:loc>
+      <image:caption>${escapeXml(img.caption)}</image:caption>
     </image:image>`;
         });
       }
@@ -134,25 +155,213 @@ export class SitemapService {
   }
 
   // Sitemap index oluştur
+  // Eski çok parçalı yapı (sitemap-main/blog/calculations.xml) legacy'ydi ve yalnızca
+  // Express dağıtımında çalışıyordu; Vercel tek sitemap (/api/sitemap.xml) kullanıyor.
+  // İki dağıtımı da tek noktaya hizalayan basit bir index döndürülür.
   async generateSitemapIndex() {
     const currentDate = new Date().toISOString();
 
     return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>${this.baseUrl}/sitemap-main.xml</loc>
-    <lastmod>${currentDate}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${this.baseUrl}/sitemap-blog.xml</loc>
-    <lastmod>${currentDate}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${this.baseUrl}/sitemap-calculations.xml</loc>
+    <loc>${escapeXml(`${this.baseUrl}/api/sitemap.xml`)}</loc>
     <lastmod>${currentDate}</lastmod>
   </sitemap>
 </sitemapindex>`;
   }
+
+  /**
+   * Complete public sitemap (single urlset): static pages, calculations,
+   * published blog posts and active categories — fetched with lean column
+   * selection (slug + dates only, never full HTML payloads).
+   *
+   * Accepts an optional Supabase client so the SAME generator runs inside the
+   * Express app (request-scoped context) and the Vercel serverless function
+   * (which has its own client). Without an injected client, a service-role
+   * client is used to bypass RLS.
+   */
+  async generateFullSitemap(sb?: SupabaseClient): Promise<string> {
+    let client: SupabaseClient;
+    try {
+      client = sb || runWithServiceRole(() => getSupabase());
+    } catch (err) {
+      // Degraded scenario (e.g. DB pool unavailable): serve the static pages
+      // instead of hard-failing the sitemap endpoint with a 500.
+      logger.warn('[Sitemap] Supabase client unavailable, serving static-only sitemap:', err);
+      return buildSitemapXml(STATIC_PAGES);
+    }
+
+    const [calculations, blogPosts, categories] = await Promise.all([
+      fetchCalculationEntries(client),
+      fetchBlogEntries(client),
+      fetchCategoryEntries(client),
+    ]);
+
+    return buildSitemapXml([...STATIC_PAGES, ...calculations, ...blogPosts, ...categories]);
+  }
+}
+
+interface SitemapEntry {
+  loc: string;
+  lastmod?: string;
+  changefreq: string;
+  priority: number;
+}
+
+/** Fetch all calculation slugs with their updated dates (deleted excluded) */
+async function fetchCalculationEntries(sb: SupabaseClient): Promise<SitemapEntry[]> {
+  try {
+    const { data, error } = await sb
+      .from('calculations')
+      .select('slug, updated_at, created_at')
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false });
+
+    if (error || !data) return [];
+
+    return data.map((row: Record<string, unknown>) => ({
+      loc: `${SITE_URL}/hesaplama/${row['slug']}`,
+      lastmod: formatDate(row['updated_at'] || row['created_at']),
+      changefreq: 'weekly',
+      priority: 0.7,
+    }));
+  } catch (err) {
+    logger.warn('[Sitemap] Failed to fetch calculations:', err);
+    return [];
+  }
+}
+
+/** Fetch all published blog post slugs with their updated dates */
+async function fetchBlogEntries(sb: SupabaseClient): Promise<SitemapEntry[]> {
+  try {
+    const { data, error } = await sb
+      .from('blog_posts')
+      .select('slug, updated_at, created_at, published')
+      .eq('published', true)
+      .order('created_at', { ascending: false });
+
+    if (error || !data) return [];
+
+    return data.map((row: Record<string, unknown>) => ({
+      loc: `${SITE_URL}/blog/${row['slug']}`,
+      lastmod: formatDate(row['updated_at'] || row['created_at']),
+      changefreq: 'weekly',
+      priority: 0.6,
+    }));
+  } catch (err) {
+    logger.warn('[Sitemap] Failed to fetch blog posts:', err);
+    return [];
+  }
+}
+
+/** Fetch active category slugs */
+async function fetchCategoryEntries(sb: SupabaseClient): Promise<SitemapEntry[]> {
+  try {
+    const { data, error } = await sb
+      .from('categories')
+      .select('slug, updated_at')
+      .eq('active', true);
+
+    if (error || !data) return [];
+
+    return data.map((row: Record<string, unknown>) => ({
+      loc: `${SITE_URL}/kategori/${row['slug']}`,
+      lastmod: formatDate(row['updated_at']),
+      changefreq: 'weekly',
+      priority: 0.6,
+    }));
+  } catch (err) {
+    logger.warn('[Sitemap] Failed to fetch categories:', err);
+    return [];
+  }
+}
+
+function formatDate(dateStr: unknown): string {
+  const today = () => new Date().toISOString().slice(0, 10);
+  if (!dateStr) return today();
+  try {
+    return new Date(dateStr as string).toISOString().slice(0, 10);
+  } catch {
+    return today();
+  }
+}
+
+// XML escaping — slug, başlık ve görsel URL'leri & < > " ' içerebilir; kaçırılmazsa
+// geçersiz XML üretilir ve sitemap/RSS arama motorlarında bozulur.
+function escapeXml(str: string): string {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function buildSitemapXml(entries: SitemapEntry[]): string {
+  const urls = entries
+    .map(
+      (e) =>
+        `  <url>\n` +
+        `    <loc>${escapeXml(e.loc)}</loc>\n` +
+        (e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>\n` : '') +
+        `    <changefreq>${e.changefreq}</changefreq>\n` +
+        `    <priority>${e.priority.toFixed(1)}</priority>\n` +
+        `  </url>`,
+    )
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>`;
+}
+
+/** Static pages that always appear in the sitemap */
+const STATIC_PAGES: SitemapEntry[] = [
+  { loc: `${SITE_URL}/`, changefreq: 'daily', priority: 1.0, lastmod: formatDate(new Date()) },
+  { loc: `${SITE_URL}/hesaplamalar`, changefreq: 'daily', priority: 0.9 },
+  { loc: `${SITE_URL}/blog`, changefreq: 'daily', priority: 0.8 },
+  { loc: `${SITE_URL}/iletisim`, changefreq: 'monthly', priority: 0.5 },
+  { loc: `${SITE_URL}/hakkimizda`, changefreq: 'monthly', priority: 0.4 },
+  { loc: `${SITE_URL}/gizlilik`, changefreq: 'yearly', priority: 0.2 },
+  { loc: `${SITE_URL}/kullanim`, changefreq: 'yearly', priority: 0.2 },
+  { loc: `${SITE_URL}/kvkk`, changefreq: 'yearly', priority: 0.2 },
+  { loc: `${SITE_URL}/editor-picks`, changefreq: 'weekly', priority: 0.7 },
+  { loc: `${SITE_URL}/cerez`, changefreq: 'yearly', priority: 0.2 },
+  { loc: `${SITE_URL}/birim-donusum`, changefreq: 'monthly', priority: 0.5 },
+];
+
+// --- Public route registration (was server/routes/sitemap.ts) ---
+// In-memory cache (5 minutes)
+let cachedSitemap: string | null = null;
+let cacheTimestamp = 0;
+const CACHE_TTL = 5 * 60 * 1000;
+
+export function registerSitemapRoute(app: Express): void {
+  const sitemapService = new SitemapService();
+
+  app.get(
+    '/api/sitemap.xml',
+    asyncHandler(async (_req: Request, res: Response) => {
+      // Return cached version if fresh
+      if (cachedSitemap && Date.now() - cacheTimestamp < CACHE_TTL) {
+        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=300');
+        res.send(cachedSitemap);
+        return;
+      }
+
+      const xml = await sitemapService.generateFullSitemap();
+
+      // Update cache
+      cachedSitemap = xml;
+      cacheTimestamp = Date.now();
+
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.send(xml);
+    }),
+  );
 }
 
 // RSS Feed oluşturucu (internal)
@@ -164,15 +373,15 @@ function generateRSSFeedInternal(blogPosts: any[], baseUrl: string) {
   <channel>
     <title>FinancialCalcPro Blog</title>
     <description>Finansal hesaplama, muhasebe ve yatırım konularında güncel bilgiler</description>
-    <link>${baseUrl}/blog</link>
-    <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml"/>
+    <link>${escapeXml(`${baseUrl}/blog`)}</link>
+    <atom:link href="${escapeXml(`${baseUrl}/feed.xml`)}" rel="self" type="application/rss+xml"/>
     <language>tr-TR</language>
     <lastBuildDate>${currentDate}</lastBuildDate>
     <generator>FinancialCalcPro RSS Generator</generator>
     <image>
-      <url>${baseUrl}/logo.png</url>
+      <url>${escapeXml(`${baseUrl}/logo.png`)}</url>
       <title>FinancialCalcPro</title>
-      <link>${baseUrl}</link>
+      <link>${escapeXml(baseUrl)}</link>
     </image>`;
 
   blogPosts.slice(0, 20).forEach((post) => {
@@ -180,14 +389,14 @@ function generateRSSFeedInternal(blogPosts: any[], baseUrl: string) {
     <item>
       <title><![CDATA[${post.title}]]></title>
       <description><![CDATA[${post.excerpt || post.description || ''}]]></description>
-      <link>${baseUrl}/blog/${post.slug}</link>
-      <guid>${baseUrl}/blog/${post.slug}</guid>
+      <link>${escapeXml(`${baseUrl}/blog/${post.slug}`)}</link>
+      <guid>${escapeXml(`${baseUrl}/blog/${post.slug}`)}</guid>
       <pubDate>${post.createdAt ? new Date(post.createdAt).toUTCString() : new Date().toUTCString()}</pubDate>
       <author>info@financialcalcpro.com (FinancialCalcPro)</author>`;
 
     if (post.featuredImage) {
       rss += `
-      <enclosure url="${post.featuredImage}" type="image/jpeg"/>`;
+      <enclosure url="${escapeXml(post.featuredImage)}" type="image/jpeg"/>`;
     }
 
     if (post.content) {
@@ -204,69 +413,4 @@ function generateRSSFeedInternal(blogPosts: any[], baseUrl: string) {
 </rss>`;
 
   return rss;
-}
-
-// Sitemap router'ı
-export function registerSitemapRoutes(app: any, storage: any) {
-  const sitemapService = new SitemapService(storage);
-
-  // Ana sitemap index
-  app.get('/sitemap.xml', async (req: any, res: any) => {
-    try {
-      const xml = await sitemapService.generateSitemapIndex();
-      res.header('Content-Type', 'application/xml');
-      res.header('Cache-Control', 'public, max-age=3600'); // 1 saat cache
-      res.send(xml);
-    } catch {
-      res.status(500).send('Sitemap generation error');
-    }
-  });
-
-  // Ana sayfa sitemap
-  app.get('/sitemap-main.xml', async (req: any, res: any) => {
-    try {
-      const xml = await sitemapService.generateMainSitemap();
-      res.header('Content-Type', 'application/xml');
-      res.header('Cache-Control', 'public, max-age=3600');
-      res.send(xml);
-    } catch {
-      res.status(500).send('Main sitemap generation error');
-    }
-  });
-
-  // Blog sitemap
-  app.get('/sitemap-blog.xml', async (req: any, res: any) => {
-    try {
-      const xml = await sitemapService.generateBlogSitemap();
-      res.header('Content-Type', 'application/xml');
-      res.header('Cache-Control', 'public, max-age=3600');
-      res.send(xml);
-    } catch {
-      res.status(500).send('Blog sitemap generation error');
-    }
-  });
-
-  // Hesaplamalar sitemap
-  app.get('/sitemap-calculations.xml', async (req: any, res: any) => {
-    try {
-      const xml = await sitemapService.generateCalculationsSitemap();
-      res.header('Content-Type', 'application/xml');
-      res.header('Cache-Control', 'public, max-age=3600');
-      res.send(xml);
-    } catch {
-      res.status(500).send('Calculations sitemap generation error');
-    }
-  });
-
-  // RSS Feed
-  app.get('/feed.xml', async (req: any, res: any) => {
-    try {
-      const rss = await sitemapService.generateRSSFeed();
-      res.header('Content-Type', 'application/rss+xml');
-      res.header('Cache-Control', 'public, max-age=3600');
-      res.send(rss);
-    } catch {
-      res.status(500).send('RSS feed generation error');
-    }
-  });
 }

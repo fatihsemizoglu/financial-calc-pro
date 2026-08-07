@@ -15,6 +15,8 @@ function summarizeCalculation(calculation: any) {
     title: calculation.title,
     slug: calculation.slug,
     description: calculation.description,
+    calculationType: calculation.calculationType,
+    layoutType: calculation.layoutType,
     featured: calculation.featured,
     order: calculation.order,
     createdAt: calculation.createdAt,
@@ -98,7 +100,8 @@ export function registerCalculationRoutes(app: Express) {
         throw new NotFoundError('Category');
       }
       const calculations = await storage.getCalculationsByCategory(category.id);
-      return res.json(calculations);
+      const summary = req.query.summary === 'true';
+      return res.json(summary ? calculations.map(summarizeCalculation) : calculations);
     }),
   );
 
@@ -107,7 +110,8 @@ export function registerCalculationRoutes(app: Express) {
     '/api/calculations/by-category-id/:categoryId',
     asyncHandler(async (req, res) => {
       const calculations = await storage.getCalculationsByCategory(req.params.categoryId);
-      return res.json(calculations);
+      const summary = req.query.summary === 'true';
+      return res.json(summary ? calculations.map(summarizeCalculation) : calculations);
     }),
   );
 
@@ -147,6 +151,10 @@ export function registerCalculationRoutes(app: Express) {
 
       const validated = insertCalculationSchema.parse(cleanedData);
       const calculation = await storage.createCalculation(validated);
+      // Content changed — drop cached list payloads so new/edited calculators
+      // appear immediately (apiCache has a 5 min TTL and would otherwise serve
+      // stale lists to visitors).
+      apiCache.deleteByPrefix('calc:');
       await logActivity({
         userId: authReq.user?.userId,
         action: 'create',
@@ -170,6 +178,8 @@ export function registerCalculationRoutes(app: Express) {
       if (!calculation) {
         throw new NotFoundError('Calculation');
       }
+      // Content changed — invalidate cached lists (see create handler).
+      apiCache.deleteByPrefix('calc:');
       await logActivity({
         userId: authReq.user?.userId,
         action: 'update',
@@ -195,6 +205,8 @@ export function registerCalculationRoutes(app: Express) {
       if (!success) {
         throw new NotFoundError('Calculation');
       }
+      // Content changed — invalidate cached lists.
+      apiCache.deleteByPrefix('calc:');
       await logActivity({
         userId: authReq.user?.userId,
         action: 'delete',
@@ -220,6 +232,8 @@ export function registerCalculationRoutes(app: Express) {
         .update({ deleted_at: null })
         .eq('id', req.params.id);
       if (error) throw error;
+      // Content changed — invalidate cached lists.
+      apiCache.deleteByPrefix('calc:');
       const calculation = await storage.getCalculationById(req.params.id!);
       await logActivity({
         userId: authReq.user?.userId,

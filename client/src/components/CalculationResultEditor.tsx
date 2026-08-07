@@ -14,7 +14,13 @@ import Highlight from '@tiptap/extension-highlight';
 import Youtube from '@tiptap/extension-youtube';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import CharacterCount from '@tiptap/extension-character-count';
-import { common, createLowlight } from 'lowlight';
+import { createLowlight } from 'lowlight';
+import javascript from 'highlight.js/lib/languages/javascript';
+import typescript from 'highlight.js/lib/languages/typescript';
+import python from 'highlight.js/lib/languages/python';
+import bash from 'highlight.js/lib/languages/bash';
+import json from 'highlight.js/lib/languages/json';
+import xml from 'highlight.js/lib/languages/xml';
 import { Node } from '@tiptap/core';
 import {
   Bold,
@@ -51,7 +57,11 @@ import { Badge } from './ui/badge';
 import { sanitizeHtml } from '@/lib/sanitize';
 import './tiptap-styles.css';
 
-const lowlight = createLowlight(common);
+// `common` tüm highlight.js gramerlerini (~40 dil) çeker ve tiptap-vendor
+// chunk'ının büyük kısmını oluşturur. Yalnızca editörün gerçekten kullandığı
+// dilleri kaydediyoruz: admin-only chunk'ta bile ~30-50% gzip kazancı.
+const lowlight = createLowlight();
+lowlight.register({ javascript, typescript, python, bash, json, xml });
 
 interface CalculationResultEditorProps {
   content: string;

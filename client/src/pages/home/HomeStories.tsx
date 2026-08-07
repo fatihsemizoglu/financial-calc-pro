@@ -251,6 +251,8 @@ function StoryViewer({
           alt={story.title}
           className="absolute inset-0 h-full w-full object-cover"
           draggable={false}
+          loading="lazy"
+          decoding="async"
         />
 
         {/* Bottom gradient for text readability */}
@@ -287,7 +289,13 @@ function StoryViewer({
         {/* Top bar: user info + close + pause */}
         <div className="absolute top-0 inset-x-0 z-20 mt-4 px-3 flex items-center gap-2">
           <div className="h-8 w-8 rounded-full overflow-hidden border-2 border-white flex-shrink-0">
-            <img src={story.imageUrl} alt="" className="h-full w-full object-cover" />
+            <img
+              src={story.imageUrl}
+              alt=""
+              className="h-full w-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-white text-sm font-semibold truncate flex items-center gap-1">

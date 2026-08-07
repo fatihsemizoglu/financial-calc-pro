@@ -37,7 +37,7 @@ export function BottomNav() {
               <Link key={href} href={href}>
                 <button
                   className={cn(
-                    'flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 min-w-[56px]',
+                    'flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all duration-200 min-w-[56px] min-h-[44px]',
                     isActive ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600',
                   )}
                   aria-current={isActive ? 'page' : undefined}
@@ -45,7 +45,7 @@ export function BottomNav() {
                 >
                   <div
                     className={cn(
-                      'p-1.5 rounded-lg transition-all duration-200',
+                      'p-2 rounded-lg transition-all duration-200',
                       isActive && 'bg-blue-100',
                     )}
                   >
@@ -53,7 +53,7 @@ export function BottomNav() {
                   </div>
                   <span
                     className={cn(
-                      'text-[10px] font-medium leading-tight',
+                      'text-[11px] font-medium leading-tight',
                       isActive ? 'text-blue-600' : 'text-slate-500',
                     )}
                   >

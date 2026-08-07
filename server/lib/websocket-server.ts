@@ -3,6 +3,7 @@ import { Server } from 'http';
 import cookie from 'cookie';
 import { verifyAccessTokenSync } from './auth.js';
 import { nanoid } from 'nanoid';
+import { logger } from './logger.js';
 
 // Types for WebSocket connections
 export interface WebSocketConnection {
@@ -83,7 +84,7 @@ export class WebSocketServerManager {
   private isShuttingDown = false;
 
   constructor(server: Server) {
-    console.log('⏸️ WebSocket server is disabled');
+    logger.info('⏸️ WebSocket server is disabled');
     void server;
 
     // WebSocket server disabled - using HTTP polling instead
@@ -137,12 +138,12 @@ export class WebSocketServerManager {
     });
 
     this.wss.on('error', (error) => {
-      console.error('❌ WebSocket server error:', error);
+      logger.error('❌ WebSocket server error:', error);
       this.connectionStats.failedMessages++;
     });
 
     this.wss.on('close', () => {
-      console.log('🔌 WebSocket server closed');
+      logger.info('🔌 WebSocket server closed');
       this.cleanup();
     });
   }
@@ -172,7 +173,7 @@ export class WebSocketServerManager {
           }
         }
       } catch (cookieError) {
-        console.warn('⚠️ Cookie parsing error:', cookieError);
+        logger.warn('⚠️ Cookie parsing error:', cookieError);
       }
 
       // Create connection object
@@ -204,7 +205,7 @@ export class WebSocketServerManager {
       });
 
       ws.on('error', (error) => {
-        console.error(`❌ WebSocket error for connection ${connectionId}:`, error);
+        logger.error(`❌ WebSocket error for connection ${connectionId}:`, error);
         this.handleDisconnection(connectionId);
       });
 
@@ -234,7 +235,7 @@ export class WebSocketServerManager {
       this.sendMessage(connectionId, welcomeMessage);
 
       // Log connection
-      console.log(`🔌 WebSocket connection established: ${connectionId}`, {
+      logger.info(`🔌 WebSocket connection established: ${connectionId}`, {
         userId: userInfo?.userId || 'anonymous',
         role: userInfo?.role || 'guest',
         ipAddress: connection.ipAddress,
@@ -254,7 +255,7 @@ export class WebSocketServerManager {
         });
       }
     } catch (error) {
-      console.error('❌ Error handling WebSocket connection:', error);
+      logger.error('❌ Error handling WebSocket connection:', error);
       ws.close(1011, 'Internal server error');
     }
   }
@@ -310,10 +311,10 @@ export class WebSocketServerManager {
           break;
 
         default:
-          console.log(`📨 Received message type: ${message.type} from ${connection.id}`);
+          logger.info(`📨 Received message type: ${message.type} from ${connection.id}`);
       }
     } catch (error) {
-      console.error('❌ Error parsing WebSocket message:', error);
+      logger.error('❌ Error parsing WebSocket message:', error);
       this.sendError(connection.id, 'Invalid message format');
     }
   }
@@ -339,7 +340,7 @@ export class WebSocketServerManager {
       this.connections.delete(connectionId);
       this.connectionStats.activeConnections--;
 
-      console.log(`🔌 WebSocket connection closed: ${connectionId}`, {
+      logger.info(`🔌 WebSocket connection closed: ${connectionId}`, {
         userId: connection.userId || 'anonymous',
         duration: Date.now() - connection.connectedAt,
       });
@@ -355,7 +356,7 @@ export class WebSocketServerManager {
         if (!connection) return;
 
         if (!connection.isAlive) {
-          console.log(`💔 Terminating inactive connection: ${connection.id}`);
+          logger.info(`💔 Terminating inactive connection: ${connection.id}`);
           ws.terminate();
           this.handleDisconnection(connection.id);
           return;
@@ -383,7 +384,7 @@ export class WebSocketServerManager {
           messageId: nanoid(),
         });
       } catch (error) {
-        console.error('❌ Error broadcasting metrics:', error);
+        logger.error('❌ Error broadcasting metrics:', error);
       }
     }, 10000); // Every 10 seconds
   }
@@ -429,7 +430,7 @@ export class WebSocketServerManager {
       connection.ws.send(JSON.stringify(message));
       return true;
     } catch (error) {
-      console.error(`❌ Failed to send message to ${connectionId}:`, error);
+      logger.error(`❌ Failed to send message to ${connectionId}:`, error);
       return false;
     }
   }
@@ -533,7 +534,7 @@ export class WebSocketServerManager {
   }
 
   public destroy() {
-    console.log('🧹 Destroying WebSocket server...');
+    logger.info('🧹 Destroying WebSocket server...');
     this.cleanup();
     if (this.wss) {
       this.wss.close();
@@ -546,7 +547,7 @@ let wsServerManager: WebSocketServerManager | null = null;
 
 export function initializeWebSocketServer(server: Server): WebSocketServerManager {
   if (wsServerManager) {
-    console.log('⚠️ WebSocket server already initialized');
+    logger.warn('⚠️ WebSocket server already initialized');
     return wsServerManager;
   }
 

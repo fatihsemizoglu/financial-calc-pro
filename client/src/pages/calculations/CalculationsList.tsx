@@ -202,7 +202,7 @@ export function CalculationsList({
 
                           {/* Footer */}
                           <div className="flex items-center justify-between pt-1.5 sm:pt-2 mt-auto border-t border-slate-100">
-                            <span className="text-[9px] sm:text-[10px] text-slate-400 uppercase tracking-wide">
+                            <span className="text-[11px] sm:text-[10px] text-slate-400 uppercase tracking-wide">
                               {calc.category || 'Genel'}
                             </span>
                             <div className="flex items-center gap-1 sm:gap-1.5 text-blue-600 text-[10px] sm:text-xs font-semibold group-hover:gap-2.5 transition-all">

@@ -33,6 +33,13 @@
     <meta property="og:site_name" content="FinancialCalcPro" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="tr_TR" />
+    <!-- Static OG tags: required because the SPA renders client-side — social
+         scrapers (WhatsApp, Facebook, X, LinkedIn) do NOT execute JS, so these
+         must be present in the raw HTML. -->
+    <meta property="og:title" content="FinancialCalcPro - Finansal Hesaplama Platformu" />
+    <meta property="og:description" content="Türkiye'nin en kapsamlı finansal hesaplama platformu. KDV, faiz, maaş, kredi ve yatırım hesaplamalarını kolayca yapın. Ücretsiz, hızlı ve güvenilir." />
+    <meta property="og:url" content="https://financialcalcpro.com/" />
+    <meta property="og:image" content="https://financialcalcpro.com/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -47,18 +54,25 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     
-    <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#3b82f6" />
-    <meta name="msapplication-TileColor" content="#3b82f6" />
+    <!-- PWA Meta Tags (theme-color handled by the prefers-color-scheme variants above) -->
+    <meta name="msapplication-TileColor" content="#7c3aed" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="FinancialCalcPro" />
     <meta name="format-detection" content="telephone=no" />
     
-    <!-- Fonts: Fraunces (display serif), Manrope (body sans), JetBrains Mono (numerical data) -->
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Fonts: Fraunces (display serif), Manrope (body sans), JetBrains Mono (numerical data)
+         All four families are user-selectable via the theme settings, so they must stay.
+         The stylesheet is injected asynchronously from main.tsx (non-blocking and CSP-safe,
+         since inline onload handlers would be blocked by helmet's strict script-src).
+         This <noscript> link is only a no-JS fallback. -->
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      />
+    </noscript>
     
     <!-- Critical font loading fix for Turkish characters -->
     <link rel="canonical" href="https://financialcalcpro.com/" />
@@ -67,7 +81,7 @@
     <link rel="alternate" hreflang="tr" href="https://financialcalcpro.com/" />
     <link rel="alternate" hreflang="x-default" href="https://financialcalcpro.com/" />
     
-    <title>FinancialCalcPro - Profesyonel Finansal Hesaplama Platformu | Kredi, Faiz, KDV Hesaplayıcı</title>
+    <title>FinancialCalcPro - Finansal Hesaplama Platformu</title>
   </head>
   <body>
     <!-- Schema.org Yapılandırılmış Veri -->
@@ -91,9 +105,9 @@
         "name": "FinancialCalcPro",
         "logo": {
           "@type": "ImageObject",
-          "url": "https://financialcalcpro.com/logo.png",
-          "width": 300,
-          "height": 100
+          "url": "https://financialcalcpro.com/icon-512x512.png",
+          "width": 512,
+          "height": 512
         }
       },
       "sameAs": [

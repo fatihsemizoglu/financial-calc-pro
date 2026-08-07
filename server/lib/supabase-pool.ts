@@ -1,8 +1,18 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { setGlobalDispatcher, Agent } from 'undici';
 import { logger } from './logger.js';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+const keepAliveAgent = new Agent({
+  connections: 50,
+  keepAliveTimeout: 30_000,
+  keepAliveMaxTimeout: 60_000,
+  headersTimeout: 30_000,
+  bodyTimeout: 30_000,
+});
+setGlobalDispatcher(keepAliveAgent);
 
 // Load environment variables from multiple possible locations
 const __filename = fileURLToPath(import.meta.url);
@@ -55,6 +65,7 @@ class SupabasePool {
           headers: {
             'User-Agent': 'FinancialCalcPro/1.0',
           },
+          // Global dispatcher handles keep-alive via undici setGlobalDispatcher above
         },
       });
 
@@ -78,7 +89,11 @@ class SupabasePool {
         const client = SupabasePool.getInstance();
         const startTime = Date.now();
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10_000);
+
         const { error } = await client.from('users').select('id').limit(1);
+        clearTimeout(timeoutId);
 
         if (error) throw error;
 

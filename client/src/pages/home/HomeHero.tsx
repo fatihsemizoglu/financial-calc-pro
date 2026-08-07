@@ -117,10 +117,15 @@ const floatingIcons: FloatingIcon[] = [
 ];
 
 export function HomeHero() {
-  const { data: calculations } = useQuery<Calculation[]>({
+  const { data: calcResponse } = useQuery<Calculation[] | { data: Calculation[] }>({
     queryKey: ['/api/calculations?summary=true&limit=20'],
     staleTime: 5 * 60 * 1000,
   });
+
+  // Express returns a paginated { data: [...] } envelope while the Vercel
+  // serverless returns a plain array — normalize so array consumers work on
+  // both backends (see also db.calculations.getAll).
+  const calculations = Array.isArray(calcResponse) ? calcResponse : calcResponse?.data;
 
   const popularCalcs = (calculations ?? [])
     .slice()

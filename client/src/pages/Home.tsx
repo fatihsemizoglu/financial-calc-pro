@@ -8,7 +8,6 @@ import { HomeBlog } from '@/pages/home/HomeBlog';
 import { HomeConsultancyBanner } from '@/pages/home/HomeConsultancyBanner';
 import { HomeNewsletterBanner } from '@/pages/home/HomeNewsletterBanner';
 import { HomeCalculatorTicker } from '@/pages/home/HomeCalculatorTicker';
-import { LazyMount } from '@/components/LazyMount';
 import { useRecentCalculations, useCalculations, useBlogPosts } from '@/lib/apiQueries';
 
 export default function Home() {
@@ -60,28 +59,20 @@ export default function Home() {
         <HomeCalculatorTicker />
         <HomeHero />
 
-        <LazyMount minHeight={500}>
-          <HomeLatestCalculators
-            latestCalculations={latestCalculations}
-            isLoading={isLoadingLatest}
-          />
-        </LazyMount>
+        <HomeLatestCalculators
+          latestCalculations={latestCalculations}
+          isLoading={isLoadingLatest}
+        />
 
-        <LazyMount minHeight={500}>
-          <HomeFeaturedCalculators
-            popularCalculations={popularCalculations}
-            latestCalculations={latestCalculations}
-            isLoading={isLoadingAll}
-          />
-        </LazyMount>
+        <HomeFeaturedCalculators
+          popularCalculations={popularCalculations}
+          latestCalculations={latestCalculations}
+          isLoading={isLoadingAll}
+        />
 
-        <LazyMount minHeight={500}>
-          <HomeEditorPicks editorPicks={editorPicks} />
-        </LazyMount>
+        <HomeEditorPicks editorPicks={editorPicks} />
 
-        <LazyMount minHeight={400}>
-          <HomeBlog blogPosts={blogPosts} />
-        </LazyMount>
+        <HomeBlog blogPosts={blogPosts} />
 
         <section className="py-8">
           <div className="container mx-auto px-4">

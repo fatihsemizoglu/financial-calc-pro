@@ -18,8 +18,7 @@ import {
 } from 'lucide-react';
 import { AdvancedSearch } from '@/components/Search';
 import { HomeStories } from './HomeStories';
-import { SplineScene } from '@/components/ui/spline';
-import { Spotlight } from '@/components/ui/spotlight';
+import { ConstellationCanvas } from '@/components/ConstellationCanvas';
 import type { Calculation } from '@shared/schema';
 
 interface FloatingIcon {
@@ -134,24 +133,9 @@ export function HomeHero() {
     .slice(0, 3);
 
   return (
-    <section className="relative flex min-h-[auto] overflow-hidden bg-black/[0.96] pb-8 sm:min-h-[calc(100vh-5rem)] sm:pb-10">
-      {/* 3D Spline scene background - desktop/tablet only to keep mobile first paint fast */}
-      <SplineScene
-        scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
-        className="absolute inset-0 z-0 hidden opacity-80 sm:block [&>canvas]:!w-full [&>canvas]:!h-full"
-      />
-
-      <Spotlight className="-top-40 left-0 text-sky-300 md:left-60 md:-top-20" fill="white" />
-
-      {/* Soft dark overlay to keep content readable over the 3D scene */}
-      <div
-        aria-hidden
-        className="absolute inset-0 z-[1] pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.55) 45%, rgba(3,7,18,0.9) 100%)',
-        }}
-      />
+    <section className="relative flex min-h-[auto] overflow-hidden bg-gradient-to-b from-[#0d2236] via-[#132a3e] to-[#1a3d5c] pb-8 sm:min-h-[calc(100vh-5rem)] sm:pb-10">
+      {/* 3D constellation canvas - desktop/tablet only to keep mobile first paint fast */}
+      <ConstellationCanvas className="absolute inset-0 z-0 hidden opacity-70 sm:block" />
 
       {/* Radial blue glow overlay */}
       <div
@@ -159,7 +143,7 @@ export function HomeHero() {
         className="absolute inset-0 z-[2] pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(22,164,250,0.18) 0%, transparent 70%)',
+            'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(22,164,250,0.22) 0%, transparent 70%)',
         }}
       />
 

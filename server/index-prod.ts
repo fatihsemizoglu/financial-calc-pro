@@ -58,7 +58,7 @@ function getCspHeader(): string {
     // legacy calculator "Hesapla" buttons render but never execute.
     "script-src 'self' 'unsafe-inline' www.google.com www.gstatic.com https://cdn.jsdelivr.net https://www.googletagmanager.com",
     "script-src-attr 'unsafe-inline'",
-    "connect-src 'self' https://www.gstatic.com/ https://*.supabase.co https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+    "connect-src 'self' https://www.gstatic.com/ https://*.supabase.co https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://prod.spline.design https://*.spline.design",
     "frame-src 'self'",
     "frame-ancestors 'self'",
     "img-src 'self' data: https:",

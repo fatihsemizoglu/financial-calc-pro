@@ -142,6 +142,9 @@ app.use(
               'https://www.google-analytics.com',
               'https://*.analytics.google.com',
               'https://*.googletagmanager.com',
+              // Spline 3D scene loader
+              'https://prod.spline.design',
+              'https://*.spline.design',
             ],
             frameAncestors: ["'self'"],
             frameSrc: ["'self'", 'https://www.google.com'],
@@ -174,6 +177,8 @@ app.use(
               'https://www.google-analytics.com',
               'https://*.analytics.google.com',
               'https://*.googletagmanager.com',
+              'https://prod.spline.design',
+              'https://*.spline.design',
             ],
             frameSrc: ["'self'"],
             imgSrc: ["'self'", 'data:', 'https:'],

@@ -751,6 +751,39 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
     button {
       max-width: 100% !important;
     }
+    @media print {
+      html,
+      body {
+        background: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      /* Kullanıcı girişi/UI öğeleri raporda görünmemeli. Bazı custom
+         hesaplayıcılar doğrudan window.print() çağırır (sandbox içinden);
+         bu kurallar o çıktıyı temizler. Sonuç konteyneri olan formlar
+         (ör. <form id="results">) asla gizlenmez. */
+      form:not(#results):not(.results):not(#result):not(#calculationResults):not(.result),
+      .account-selector,
+      .empty-state,
+      .page-header,
+      .print-area,
+      .card-head {
+        display: none !important;
+      }
+      /* Form kartının boş kabuğu, yalnızca içinde sonuç da barındırmıyorsa
+         gizlensin (sonuç form kartının içindeyse kart görünür kalır). */
+      .card:has(form):not(:has(#results, .results, #result, #calculationResults, .result)) {
+        display: none !important;
+      }
+      .card,
+      .results,
+      .result,
+      .result-grid,
+      .result-card,
+      .info-box {
+        box-shadow: none !important;
+      }
+    }
     @media (max-width: 640px) {
       html,
       body {
@@ -929,6 +962,11 @@ ${autoResizeScript}${geoBridgeScript}
     );
   }
 
+  // NOTE: allow-modals is required — several custom HTML calculators wire their
+  // "PDF Olarak Kaydet" button to a direct window.print() call (and validation
+  // alerts) inside this sandboxed frame. Without allow-modals the browser
+  // silently ignores print()/alert() ("The document is sandboxed, and the
+  // 'allow-modals' keyword is not set").
   return (
     <div ref={containerRef} className="w-full" style={{ scrollMarginTop: '0' }}>
       <iframe
@@ -950,7 +988,7 @@ ${autoResizeScript}${geoBridgeScript}
         scrolling="no"
         title="Hesaplama Aracı"
         tabIndex={-1}
-        sandbox="allow-scripts allow-forms allow-popups allow-same-origin"
+        sandbox="allow-scripts allow-forms allow-popups allow-same-origin allow-modals"
         allow="geolocation"
       />
     </div>

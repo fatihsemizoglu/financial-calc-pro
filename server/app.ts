@@ -114,6 +114,11 @@ app.use(
             defaultSrc: ["'self'"],
             scriptSrc: [
               "'self'",
+              // Custom HTML calculators are rendered in sandboxed srcDoc iframes and
+              // rely on admin-provided inline scripts / inline onclick handlers for
+              // their "Hesapla" buttons. CSP is inherited by about:srcdoc, so without
+              // unsafe-inline those calculators render but their buttons do nothing.
+              "'unsafe-inline'",
               'https://www.google.com',
               'https://www.gstatic.com',
               'https://cdn.jsdelivr.net',
@@ -122,11 +127,13 @@ app.use(
             ],
             scriptSrcElem: [
               "'self'",
+              "'unsafe-inline'",
               'https://www.google.com',
               'https://www.gstatic.com',
               'https://cdn.jsdelivr.net',
               'https://www.googletagmanager.com',
             ],
+            scriptSrcAttr: ["'unsafe-inline'"],
             connectSrc: [
               "'self'",
               'https://*.supabase.co',

@@ -53,7 +53,11 @@ function compression(req: Request, res: Response, next: NextFunction): void {
 function getCspHeader(): string {
   return [
     "default-src 'self'",
+    // Custom HTML calculators run inside srcDoc iframes. about:srcdoc inherits
+    // the parent CSP, so inline scripts / onclick handlers must be allowed or
+    // legacy calculator "Hesapla" buttons render but never execute.
     "script-src 'self' 'unsafe-inline' www.google.com www.gstatic.com https://cdn.jsdelivr.net https://www.googletagmanager.com",
+    "script-src-attr 'unsafe-inline'",
     "connect-src 'self' https://www.gstatic.com/ https://*.supabase.co https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
     "frame-src 'self'",
     "frame-ancestors 'self'",

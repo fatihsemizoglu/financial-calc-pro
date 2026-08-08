@@ -274,27 +274,73 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
               .map((s) => s.textContent)
               .join('');
 
-            const results = iframeDoc.getElementById('results-section');
+            const isVisible = (element: HTMLElement | null): element is HTMLElement => {
+              if (!element) return false;
+              const view = iframeDoc.defaultView;
+              const style = view?.getComputedStyle(element);
+              return !element.classList.contains('hidden') && style?.display !== 'none';
+            };
+
+            const results = [
+              iframeDoc.getElementById('results-section'),
+              iframeDoc.getElementById('results'),
+              iframeDoc.getElementById('result'),
+              iframeDoc.getElementById('calculationResults'),
+              iframeDoc.querySelector<HTMLElement>('.results'),
+              iframeDoc.querySelector<HTMLElement>('.result'),
+            ].find((element): element is HTMLElement => isVisible(element as HTMLElement | null));
             const infoBoxes = Array.from(iframeDoc.querySelectorAll('.info-box'))
               .map((el) => el.outerHTML)
               .join('');
             const title = iframeDoc.title || 'Rapor';
 
-            const content = results ? results.innerHTML : iframeDoc.body.innerHTML;
+            const content = results ? results.outerHTML : iframeDoc.body.innerHTML;
             const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
 <style>body{font-family:Inter,sans-serif;padding:24px;color:#0f172a;background:#fff}@media print{body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
 <style>${styles}</style></head>
 <body><div style="max-width:780px;margin:0 auto">${content}${infoBoxes}</div></body></html>`;
 
-            const w = window.open('', '_blank');
-            if (w) {
-              w.document.write(html);
-              w.document.close();
-              w.focus();
+            // Avoid window.open here: this handler is triggered via postMessage from
+            // the sandboxed calculator iframe, so browsers may treat a new window as
+            // a popup and block it. Printing a temporary same-origin iframe keeps the
+            // PDF dialog working for embedded custom HTML calculators.
+            const printFrame = document.createElement('iframe');
+            printFrame.style.position = 'fixed';
+            printFrame.style.right = '0';
+            printFrame.style.bottom = '0';
+            printFrame.style.width = '0';
+            printFrame.style.height = '0';
+            printFrame.style.border = '0';
+            printFrame.setAttribute('aria-hidden', 'true');
+
+            const cleanup = () => {
               setTimeout(() => {
-                w.print();
-              }, 300);
+                printFrame.remove();
+              }, 500);
+            };
+
+            printFrame.onload = () => {
+              const printWindow = printFrame.contentWindow;
+              if (!printWindow) {
+                cleanup();
+                return;
+              }
+              printWindow.focus();
+              setTimeout(() => {
+                printWindow.print();
+                cleanup();
+              }, 150);
+            };
+
+            document.body.appendChild(printFrame);
+            const printDoc = printFrame.contentDocument || printFrame.contentWindow?.document;
+            if (!printDoc) {
+              cleanup();
+              return;
             }
+            printDoc.open();
+            printDoc.write(html);
+            printDoc.close();
           } catch (e) {
             console.error('Print failed:', e);
           }

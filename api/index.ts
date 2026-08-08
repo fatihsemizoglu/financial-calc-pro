@@ -3308,7 +3308,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let resendAvailable = false;
 
       try {
-        // @ts-expect-error - resend is an optional dependency, loaded at runtime
         const { Resend } = await import('resend');
         const resendClient = new Resend(process.env.RESEND_API_KEY || '');
         const SITE_NAME = process.env.SITE_NAME || 'FinancialCalcPro';

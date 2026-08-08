@@ -10,7 +10,7 @@ export function CookieHero() {
         title="Çerez Politikası"
         description="FinancialCalcPro çerez politikası - çerezlerin nasıl kullanıldığı ve yönetildiği hakkında bilgi"
         keywords="çerez politikası, cookie policy, çerez yönetimi, cookies"
-        canonical="/cerez"
+        canonicalUrl="/cerez"
       />
 
       <section className="relative py-20 lg:py-28 overflow-hidden">

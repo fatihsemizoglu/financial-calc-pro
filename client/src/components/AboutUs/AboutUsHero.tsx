@@ -10,7 +10,7 @@ export function AboutUsHero() {
         title="Hakkimizda - FinancialCalcPro"
         description="FinancialCalcPro olarak finansal hesaplama alanında profesyonel çözümler sunuyoruz. Ekibimiz ve misyonumuz hakkında bilgi edinin."
         keywords="hakkimizda, financialcalcpro, finansal hesaplama, ekip, misyon"
-        canonical="/hakkimizda"
+        canonicalUrl="/hakkimizda"
       />
 
       <section className="relative py-20 lg:py-28 overflow-hidden">

@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { runWithServiceRole, getSupabase } from '../database.js';
+import { runWithServiceRole } from '../database.js';
 import { storage } from '../storage/index.js';
 import { isBotRequest } from './bot-detector.js';
 import * as cache from './server-cache.js';

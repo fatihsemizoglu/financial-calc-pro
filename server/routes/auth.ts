@@ -46,11 +46,6 @@ const twoFactorSchema = z.object({
     .regex(/^\d{6}$/),
 });
 
-const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1).max(128),
-  newPassword: z.string().min(8).max(128),
-});
-
 const forgotPasswordSchema = z.object({
   email: z.string().email().max(255),
 });

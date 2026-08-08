@@ -13,16 +13,7 @@
  * - Push notification permission prompt
  *
  */
-import {
-  Component,
-  ReactNode,
-  useState,
-  useEffect,
-  memo,
-  useCallback,
-  Suspense,
-  lazy,
-} from 'react';
+import { Component, ReactNode, useState, useEffect, memo, Suspense, lazy } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { SiteSettings, Category } from '@shared/schema';
 import { Header2026 } from './layout/Header2026';

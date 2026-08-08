@@ -10,7 +10,7 @@ export function PrivacyHero() {
         title="Gizlilik Politikası"
         description="FinancialCalcPro gizlilik politikası - kişisel verilerinizin nasıl korunduğu ve işlendiği hakkında bilgi"
         keywords="gizlilik politikası, kişisel veri, veri koruma, gizlilik"
-        canonical="/gizlilik"
+        canonicalUrl="/gizlilik"
       />
 
       <section className="relative py-20 lg:py-28 overflow-hidden">

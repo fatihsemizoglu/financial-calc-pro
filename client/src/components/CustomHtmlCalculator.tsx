@@ -892,7 +892,25 @@ export function CustomHtmlCalculator({ customHtml }: CustomHtmlCalculatorProps) 
       }
 
       if (/<\/body>/i.test(html)) {
-        html = html.replace(/<\/body>/i, `</div>${autoResizeScript}</body>`);
+        // Custom HTML'ler bazen <body>/</body>/<script> etiketlerini JS template
+        // literal'lerinin İÇİNDE de içerir (ör. popup for popup HTML'si).
+        // İlk </body> eşleşmesi bu tür bir popup şablonuna düşebilir; bu da
+        // script bloğunun erken kapanmasına ve geri kalan kodun internetin
+        // iframe'inde metin olarak görünmesine neden olur. En son </body>
+        // gerçek sayfa kapanışıdır ve enjeksiyonu ona yapmalıyız.
+        const bodyClosePattern = /<\/body>/gi;
+        let lastMatch: RegExpExecArray | null = null;
+        let m: RegExpExecArray | null;
+        while ((m = bodyClosePattern.exec(html))) lastMatch = m;
+        if (lastMatch) {
+          const idx = lastMatch.index;
+          html =
+            html.slice(0, idx) +
+            `</div>${autoResizeScript}</body>` +
+            html.slice(idx + lastMatch[0].length);
+        } else {
+          html += `${autoResizeScript}`;
+        }
       } else {
         html += `${autoResizeScript}`;
       }

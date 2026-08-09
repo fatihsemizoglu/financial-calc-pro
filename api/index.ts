@@ -880,6 +880,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.json(calc);
     }
 
+    // POST /api/calculations/:slug/view - increment view count
+    const calcViewMatch = url.match(/^\/api\/calculations\/([^/]+)\/view$/);
+    if (calcViewMatch && req.method === 'POST') {
+      const adminSb = getSupabaseAdmin();
+      const { data: existing, error: existingError } = await adminSb
+        .from('calculations')
+        .select('view_count')
+        .eq('slug', calcViewMatch[1])
+        .single();
+      if (existingError || !existing)
+        return res.status(404).json({ error: 'Calculation not found' });
+      const currentCount = (existing as any).view_count || 0;
+      const newCount = currentCount + 1;
+      await adminSb
+        .from('calculations')
+        .update({ view_count: newCount, updated_at: new Date().toISOString() })
+        .eq('slug', calcViewMatch[1]);
+      return res.json({ viewCount: newCount });
+    }
+
     // GET /api/blog
     if (url === '/api/blog' && req.method === 'GET') {
       const sb = getSupabase();

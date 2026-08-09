@@ -26,7 +26,9 @@ if (typeof document !== 'undefined') {
 }
 
 // Initialize Sentry (only if VITE_SENTRY_DSN is set)
-initClientSentry();
+if (import.meta.env.VITE_SENTRY_DSN) {
+  initClientSentry();
+}
 
 // Optional GA4 integration: load gtag.js ONLY when a real Measurement ID is
 // configured via VITE_GA_MEASUREMENT_ID. Without the env var, no third-party

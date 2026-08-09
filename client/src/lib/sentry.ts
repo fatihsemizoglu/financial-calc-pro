@@ -4,8 +4,12 @@
 import * as Sentry from '@sentry/react';
 
 export function initClientSentry(): void {
+  const dsn = import.meta.env.VITE_SENTRY_DSN;
+  if (!dsn) {
+    return;
+  }
   Sentry.init({
-    dsn: 'https://0be84a586dc3950252ecb92198276af4@o4511559501545472.ingest.de.sentry.io/4511802191052880',
+    dsn,
     dataCollection: {
       // To disable sending user data and HTTP bodies, uncomment the lines below. For more info visit:
       // https://docs.sentry.io/platforms/javascript/guides/react/configuration/options/#dataCollection

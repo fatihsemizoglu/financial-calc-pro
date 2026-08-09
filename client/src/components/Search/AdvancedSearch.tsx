@@ -72,7 +72,7 @@ export function AdvancedSearch({
 
   // Fetch calculations and blogs
   const { data: calculations, isLoading: isCalculationsLoading } = useQuery<Calculation[]>({
-    queryKey: ['/api/calculations?summary=true&limit=100'],
+    queryKey: ['/api/calculations?summary=true'],
     staleTime: 5 * 60 * 1000,
   });
 

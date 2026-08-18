@@ -191,6 +191,9 @@ export function BlogSearchBar({
                             src={blog.featuredImage}
                             alt={blog.title}
                             className="w-full h-full object-cover"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).style.display = 'none';
+                            }}
                           />
                         ) : (
                           <FileText

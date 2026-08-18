@@ -94,6 +94,9 @@ export function BlogDetailHeader({
               loading="eager"
               decoding="async"
               fetchPriority="high"
+              onError={(e) => {
+                (e.target as HTMLImageElement).parentElement?.remove();
+              }}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/60 to-white/90" />

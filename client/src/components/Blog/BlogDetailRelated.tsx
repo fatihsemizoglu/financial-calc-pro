@@ -63,6 +63,9 @@ export function BlogDetailRelated({
                             src={relatedBlog.featuredImage}
                             alt={relatedBlog.title}
                             className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).style.display = 'none';
+                            }}
                           />
                         ) : (
                           <div className="w-full h-full bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center">

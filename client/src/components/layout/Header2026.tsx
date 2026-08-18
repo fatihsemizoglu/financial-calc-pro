@@ -316,6 +316,9 @@ function BlogMegaMenu({ align = 'center' }: { align?: 'left' | 'center' | 'right
                               height={64}
                               loading="lazy"
                               decoding="async"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).style.display = 'none';
+                              }}
                               className="w-full h-full object-cover"
                             />
                           ) : (

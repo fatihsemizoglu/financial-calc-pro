@@ -49,6 +49,9 @@ export function BlogDetailContent({ blog, onFeedbackClick }: BlogDetailContentPr
                     height={450}
                     loading="lazy"
                     decoding="async"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
                     className="w-full max-h-[450px] object-cover"
                   />
                 </div>

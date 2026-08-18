@@ -7,7 +7,6 @@ import { HomeEditorPicks } from '@/pages/home/HomeEditorPicks';
 import { HomeBlog } from '@/pages/home/HomeBlog';
 import { HomeConsultancyBanner } from '@/pages/home/HomeConsultancyBanner';
 import { HomeNewsletterBanner } from '@/pages/home/HomeNewsletterBanner';
-import { HomeCalculatorTicker } from '@/pages/home/HomeCalculatorTicker';
 import { useRecentCalculations, useCalculations, useBlogPosts } from '@/lib/apiQueries';
 
 export default function Home() {
@@ -56,7 +55,6 @@ export default function Home() {
       />
 
       <div className="min-h-screen">
-        <HomeCalculatorTicker />
         <HomeHero />
 
         <HomeLatestCalculators

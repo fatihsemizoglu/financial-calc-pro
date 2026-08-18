@@ -613,7 +613,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
 
               {/* Desktop navigation */}
               <nav
-                className="hidden lg:flex items-center gap-0.5 overflow-x-auto"
+                className="hidden lg:flex items-center gap-1 overflow-x-auto flex-shrink min-w-0"
                 style={{ scrollbarWidth: 'none' }}
               >
                 {navItems.map((item, index) => (
@@ -623,7 +623,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
                     whileTap={{ scale: 0.98 }}
-                    className="relative"
+                    className="relative flex-shrink-0"
                     onMouseEnter={() => item.isDropdown && setActiveMenu(item.href)}
                     onMouseLeave={() => setActiveMenu(null)}
                   >
@@ -635,18 +635,18 @@ export function Header2026({ settings, categories }: HeaderProps) {
                       >
                         <Link href={item.href}>
                           <button
-                            className={`group flex items-center gap-2 px-3 py-1.5 rounded-xl font-semibold text-slate-700 transition-all whitespace-nowrap ${
+                            className={`group flex items-center gap-1.5 px-2 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                               location === item.href
                                 ? 'text-blue-600 bg-blue-50'
                                 : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100'
                             }`}
                           >
                             {item.icon && (
-                              <span className="flex-shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 shadow-md shadow-blue-500/25 transition-all group-hover:scale-110 group-hover:shadow-blue-500/40">
-                                <item.icon className="h-4 w-4 text-white" />
+                              <span className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 shadow-md shadow-blue-500/25 transition-all group-hover:scale-110 group-hover:shadow-blue-500/40">
+                                <item.icon className="h-3.5 w-3.5 text-white" />
                               </span>
                             )}
-                            <span className="text-[13px]">{item.label}</span>
+                            <span className="text-xs font-semibold">{item.label}</span>
                           </button>
                         </Link>
 
@@ -667,25 +667,19 @@ export function Header2026({ settings, categories }: HeaderProps) {
                     ) : (
                       <Link href={item.href}>
                         <button
-                          className={`group flex items-center gap-2 px-2.5 py-1.5 rounded-xl font-semibold text-slate-700 transition-all whitespace-nowrap ${
+                          className={`group flex items-center gap-1.5 px-2 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                             location === item.href
                               ? 'text-blue-600 bg-blue-50'
                               : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100'
                           }`}
                         >
-                          {item.icon && item.href === '/' ? (
-                            <span className="flex-shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 shadow-md shadow-blue-500/25">
-                              <item.icon className="h-4 w-4 text-white" />
+                          {item.icon && (
+                            <span className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 shadow-md shadow-blue-500/25 transition-all group-hover:scale-110 group-hover:shadow-blue-500/40">
+                              <item.icon className="h-3.5 w-3.5 text-white" />
                             </span>
-                          ) : (
-                            <>
-                              {item.icon && (
-                                <span className="flex-shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 shadow-md shadow-blue-500/25 transition-all group-hover:scale-110 group-hover:shadow-blue-500/40">
-                                  <item.icon className="h-4 w-4 text-white" />
-                                </span>
-                              )}
-                              {item.label && <span className="text-[13px]">{item.label}</span>}
-                            </>
+                          )}
+                          {item.label && (
+                            <span className="text-xs font-semibold">{item.label}</span>
                           )}
                         </button>
                       </Link>

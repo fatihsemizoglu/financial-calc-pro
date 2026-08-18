@@ -387,7 +387,7 @@ function MobileAccordionMenu({ navItems, onClose }: { navItems: NavItem[]; onClo
                 className="w-full flex items-center justify-between px-4 py-3 rounded-xl text-left font-medium text-slate-700 hover:bg-slate-100 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  {item.icon && <item.icon className="w-6 h-6" />}
+                  {item.icon && <item.icon className="w-7 h-7" />}
                   <span>{item.label}</span>
                 </div>
                 <ChevronDown
@@ -425,7 +425,7 @@ function MobileAccordionMenu({ navItems, onClose }: { navItems: NavItem[]; onClo
                 onClick={onClose}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium text-slate-700 hover:bg-slate-100 transition-colors"
               >
-                {item.icon && <item.icon className="w-6 h-6" />}
+                {item.icon && <item.icon className="w-7 h-7" />}
                 <span>{item.label}</span>
               </button>
             </Link>
@@ -635,7 +635,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                                 : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100'
                             }`}
                           >
-                            {item.icon && <item.icon className="h-6 w-6" />}
+                            {item.icon && <item.icon className="h-7 w-7" />}
                             <span className="text-sm">{item.label}</span>
                           </button>
                         </Link>
@@ -667,7 +667,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
                             <item.icon className="h-6 w-6 text-blue-600" />
                           ) : (
                             <>
-                              {item.icon && <item.icon className="h-6 w-6" />}
+                              {item.icon && <item.icon className="h-7 w-7" />}
                               {item.label && <span className="text-sm">{item.label}</span>}
                             </>
                           )}

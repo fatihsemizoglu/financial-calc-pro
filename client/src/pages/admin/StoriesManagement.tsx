@@ -34,6 +34,7 @@ export default function StoriesManagement() {
     mutationFn: async (data: Partial<Story>) => apiRequest('POST', '/api/stories', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
+      queryClient.invalidateQueries({ queryKey: queryKeys.api.stories });
       toast({ title: 'Hikaye oluşturuldu' });
       resetForm();
     },
@@ -51,6 +52,7 @@ export default function StoriesManagement() {
       apiRequest('PUT', `/api/stories/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
+      queryClient.invalidateQueries({ queryKey: queryKeys.api.stories });
       toast({ title: 'Hikaye güncellendi' });
       resetForm();
     },
@@ -67,6 +69,7 @@ export default function StoriesManagement() {
     mutationFn: async (id: string) => apiRequest('DELETE', `/api/stories/${id}`, {}),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
+      queryClient.invalidateQueries({ queryKey: queryKeys.api.stories });
       toast({ title: 'Hikaye silindi' });
     },
     onError: (err: any) => {
@@ -82,6 +85,7 @@ export default function StoriesManagement() {
     mutationFn: async (id: string) => apiRequest('PATCH', `/api/stories/${id}/toggle`, {}),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
+      queryClient.invalidateQueries({ queryKey: queryKeys.api.stories });
     },
   });
 
@@ -90,6 +94,7 @@ export default function StoriesManagement() {
       apiRequest('PATCH', `/api/stories/${id}/order`, { orderIndex }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.stories });
+      queryClient.invalidateQueries({ queryKey: queryKeys.api.stories });
     },
   });
 

@@ -642,8 +642,8 @@ export function Header2026({ settings, categories }: HeaderProps) {
                             }`}
                           >
                             {item.icon && (
-                              <span className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 shadow-md shadow-blue-500/25 transition-all group-hover:scale-110 group-hover:shadow-blue-500/40">
-                                <item.icon className="h-3.5 w-3.5 text-white" />
+                              <span className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-blue-600 transition-all group-hover:bg-blue-50 group-hover:scale-110">
+                                <item.icon className="h-3.5 w-3.5" />
                               </span>
                             )}
                             <span className="text-xs font-semibold">{item.label}</span>
@@ -674,8 +674,8 @@ export function Header2026({ settings, categories }: HeaderProps) {
                           }`}
                         >
                           {item.icon && (
-                            <span className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 shadow-md shadow-blue-500/25 transition-all group-hover:scale-110 group-hover:shadow-blue-500/40">
-                              <item.icon className="h-3.5 w-3.5 text-white" />
+                            <span className="flex-shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-blue-600 transition-all group-hover:bg-blue-50 group-hover:scale-110">
+                              <item.icon className="h-3.5 w-3.5" />
                             </span>
                           )}
                           {item.label && (

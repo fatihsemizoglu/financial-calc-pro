@@ -632,13 +632,17 @@ export function Header2026({ settings, categories }: HeaderProps) {
                       >
                         <Link href={item.href}>
                           <button
-                            className={`flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-slate-700 transition-all ${
+                            className={`group flex items-center gap-2.5 px-4 py-2 rounded-xl font-semibold text-slate-700 transition-all ${
                               location === item.href
                                 ? 'text-blue-600 bg-blue-50'
                                 : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100'
                             }`}
                           >
-                            {item.icon && <item.icon className="h-7 w-7" />}
+                            {item.icon && (
+                              <span className="flex-shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 shadow-lg shadow-blue-500/30 transition-all group-hover:scale-110 group-hover:shadow-blue-500/40">
+                                <item.icon className="h-5 w-5 text-white" />
+                              </span>
+                            )}
                             <span className="text-sm">{item.label}</span>
                           </button>
                         </Link>
@@ -660,17 +664,23 @@ export function Header2026({ settings, categories }: HeaderProps) {
                     ) : (
                       <Link href={item.href}>
                         <button
-                          className={`flex items-center gap-2 px-3 py-2 rounded-xl font-semibold text-slate-700 transition-all ${
+                          className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold text-slate-700 transition-all ${
                             location === item.href
                               ? 'text-blue-600 bg-blue-50'
                               : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100'
                           }`}
                         >
                           {item.icon && item.href === '/' ? (
-                            <item.icon className="h-6 w-6 text-blue-600" />
+                            <span className="flex-shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 shadow-lg shadow-blue-500/30">
+                              <item.icon className="h-5 w-5 text-white" />
+                            </span>
                           ) : (
                             <>
-                              {item.icon && <item.icon className="h-7 w-7" />}
+                              {item.icon && (
+                                <span className="flex-shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 shadow-lg shadow-blue-500/30 transition-all group-hover:scale-110 group-hover:shadow-blue-500/40">
+                                  <item.icon className="h-5 w-5 text-white" />
+                                </span>
+                              )}
                               {item.label && <span className="text-sm">{item.label}</span>}
                             </>
                           )}

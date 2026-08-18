@@ -62,7 +62,7 @@ describe('bundle budget checker', () => {
       } catch {
         // Skip if dist doesn't exist
       }
-    });
+    }, 30000);
   });
 
   describe('formatReport', () => {

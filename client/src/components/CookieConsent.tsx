@@ -119,182 +119,164 @@ export function CookieConsent() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[100]"
+      className="fixed bottom-4 right-4 z-[100] max-w-sm w-[calc(100vw-2rem)] sm:w-96"
       style={{ pointerEvents: isVisible ? 'auto' : 'none' }}
       aria-hidden={!isVisible}
     >
-      {/* Backdrop - sadece mobilde hafif karartma */}
+      {/* Card */}
       <div
-        className={`absolute inset-0 bg-gradient-to-t from-black/30 to-transparent transition-opacity duration-400 sm:hidden ${
-          isVisible ? 'opacity-100' : 'opacity-0'
-        }`}
-        onClick={dismissOnly}
-      />
-
-      {/* Banner */}
-      <div
-        className={`relative w-full bg-white border-t border-slate-200 shadow-[0_-8px_30px_-6px_rgba(0,0,0,0.12)] transition-all duration-400 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-full'
+        className={`relative bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/80 shadow-2xl shadow-black/10 transition-all duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] ${
+          isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-4 scale-95'
         }`}
         role="dialog"
         aria-modal="false"
         aria-labelledby="cookie-consent-title"
       >
-        {/* Üstte ince dekoratif çizgi */}
-        <div className="h-1 w-full bg-gradient-to-r from-violet-600 via-indigo-500 to-amber-400" />
+        {/* Üst dekoratif çizgi */}
+        <div className="h-1 w-full rounded-t-2xl bg-gradient-to-r from-violet-600 via-indigo-500 to-amber-400" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
-          {!showDetails ? (
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-5">
-              {/* Sol: İkon + Metin */}
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="relative">
-                  <div className="p-2 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-xl text-white shadow-sm">
-                    <Cookie className="h-4.5 w-4.5" />
+        {!showDetails ? (
+          <div className="p-4 space-y-3">
+            {/* Başlık satırı */}
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="relative shrink-0">
+                  <div className="p-2 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-xl text-white shadow-md shadow-violet-500/20">
+                    <Cookie className="h-4 w-4" />
                   </div>
-                  <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-amber-400 rounded-full flex items-center justify-center shadow-xs">
+                  <div className="absolute -top-1 -right-1 w-3 h-3 bg-amber-400 rounded-full flex items-center justify-center shadow-sm">
                     <Sparkles className="h-1.5 w-1.5 text-white" />
                   </div>
                 </div>
-                <div>
-                  <h2 id="cookie-consent-title" className="text-sm font-bold text-slate-900">
-                    Çerez Tercihleri
-                  </h2>
+                <h2 id="cookie-consent-title" className="text-sm font-bold text-slate-900">
+                  Çerez Tercihleri
+                </h2>
+              </div>
+              <button
+                onClick={dismissOnly}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
+                aria-label="Kapat"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Açıklama */}
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Sitemizde zorunlu çerezler, performans/analitik ve pazarlama çerezleri
+              kullanılmaktadır.{' '}
+              <a
+                href="/cerez-politikasi"
+                className="text-violet-600 hover:text-violet-700 font-medium underline underline-offset-2 transition-colors"
+              >
+                Detaylar →
+              </a>
+            </p>
+
+            {/* Butonlar */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowDetails(true)}
+                className="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-xl transition-all flex items-center gap-1.5 shrink-0"
+              >
+                <Settings2 className="h-3.5 w-3.5" />
+                Ayarla
+              </button>
+              <button
+                onClick={rejectAll}
+                className="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-xl transition-all shrink-0"
+              >
+                Reddet
+              </button>
+              <button
+                onClick={acceptAll}
+                className="flex-1 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 active:from-violet-800 active:to-indigo-800 rounded-xl shadow-sm shadow-violet-500/20 hover:shadow-violet-500/30 transition-all whitespace-nowrap"
+              >
+                Kabul Et
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="p-4 space-y-3">
+            {/* Başlık satırı */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-xl text-white shadow-md shadow-violet-500/20">
+                  <Cookie className="h-4 w-4" />
                 </div>
+                <h2 id="cookie-consent-title" className="text-sm font-bold text-slate-900">
+                  Çerez Tercihleri
+                </h2>
+              </div>
+              <button
+                onClick={() => setShowDetails(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                aria-label="Geri"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Çerez türlerini tek tek yönetebilirsiniz. Zorunlu çerezler kapatılamaz.
+            </p>
+
+            <div className="space-y-2">
+              <div className="flex items-start justify-between gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-slate-900">Zorunlu</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    Site işlevselliği için gereklidir.
+                  </div>
+                </div>
+                <Toggle checked disabled label="Zorunlu" />
               </div>
 
-              {/* Orta: Açıklama metni */}
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed flex-1">
-                Sitemizde zorunlu çerezler, performans/analitik çerezleri ve pazarlama çerezleri
-                kullanılmaktadır. Çerez türlerini ayrı ayrı yönetebilirsiniz. Detaylar için{' '}
-                <a
-                  href="/cerez-politikasi"
-                  className="text-violet-600 hover:text-violet-700 font-medium underline underline-offset-2 transition-colors"
-                >
-                  Çerez Politikamızı
-                </a>{' '}
-                inceleyin.
-              </p>
+              <div className="flex items-start justify-between gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-slate-900">Analitik</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    Sayfa görüntüleme ve hata takibi.
+                  </div>
+                </div>
+                <Toggle
+                  checked={preferences.analytics}
+                  onChange={(v) => setPreferences((p) => ({ ...p, analytics: v }))}
+                  label="Analitik"
+                />
+              </div>
 
-              {/* Sağ: Butonlar */}
-              <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-                <button
-                  onClick={() => setShowDetails(true)}
-                  className="flex-1 sm:flex-none px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 rounded-xl transition-all whitespace-nowrap flex items-center justify-center gap-1.5"
-                >
-                  <Settings2 className="h-3.5 w-3.5" />
-                  Ayarla
-                </button>
-                <button
-                  onClick={rejectAll}
-                  className="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-xl transition-all whitespace-nowrap"
-                >
-                  Reddet
-                </button>
-                <button
-                  onClick={acceptAll}
-                  className="flex-1 sm:flex-none px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 active:from-violet-800 active:to-indigo-800 rounded-xl shadow-sm shadow-violet-500/20 hover:shadow-violet-500/30 transition-all whitespace-nowrap"
-                >
-                  <span className="flex items-center justify-center gap-1.5">
-                    Tümünü Kabul Et
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </span>
-                </button>
-                <button
-                  onClick={dismissOnly}
-                  className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0 hidden sm:block"
-                  aria-label="Kapat"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+              <div className="flex items-start justify-between gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-slate-900">Pazarlama</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    Reklam hedefleme için kullanılır.
+                  </div>
+                </div>
+                <Toggle
+                  checked={preferences.marketing}
+                  onChange={(v) => setPreferences((p) => ({ ...p, marketing: v }))}
+                  label="Pazarlama"
+                />
               </div>
             </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-xl text-white shadow-sm">
-                    <Cookie className="h-4.5 w-4.5" />
-                  </div>
-                  <h2 id="cookie-consent-title" className="text-sm font-bold text-slate-900">
-                    Çerez Tercihleri
-                  </h2>
-                </div>
-                <button
-                  onClick={() => setShowDetails(false)}
-                  className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-                  aria-label="Geri"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
 
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Aşağıdan çerez türlerini tek tek yönetebilirsiniz. Zorunlu çerezler site
-                işlevselliği için gereklidir ve kapatılamaz.
-              </p>
-
-              <div className="grid gap-3">
-                <div className="flex items-start justify-between gap-4 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <div>
-                    <div className="text-sm font-semibold text-slate-900">Zorunlu Çerezler</div>
-                    <div className="text-xs text-slate-500 mt-0.5">
-                      Oturum açma, güvenlik ve temel site işlevselliği için gereklidir.
-                    </div>
-                  </div>
-                  <Toggle checked disabled label="Zorunlu" />
-                </div>
-
-                <div className="flex items-start justify-between gap-4 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <div>
-                    <div className="text-sm font-semibold text-slate-900">
-                      Performans / Analitik Çerezler
-                    </div>
-                    <div className="text-xs text-slate-500 mt-0.5">
-                      Site kullanımını anonim olarak ölçer (ör. sayfa görüntüleme, hata takibi).
-                    </div>
-                  </div>
-                  <Toggle
-                    checked={preferences.analytics}
-                    onChange={(v) => setPreferences((p) => ({ ...p, analytics: v }))}
-                    label="Analitik"
-                  />
-                </div>
-
-                <div className="flex items-start justify-between gap-4 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <div>
-                    <div className="text-sm font-semibold text-slate-900">
-                      Pazarlama / Reklam Çerezleri
-                    </div>
-                    <div className="text-xs text-slate-500 mt-0.5">
-                      Reklam performansı ölçümü ve hedefleme için kullanılır.
-                    </div>
-                  </div>
-                  <Toggle
-                    checked={preferences.marketing}
-                    onChange={(v) => setPreferences((p) => ({ ...p, marketing: v }))}
-                    label="Pazarlama"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-2 sm:justify-end">
-                <button
-                  onClick={rejectAll}
-                  className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
-                >
-                  Tümünü Reddet
-                </button>
-                <button
-                  onClick={saveCustom}
-                  className="px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 rounded-xl shadow-sm transition-colors"
-                >
-                  Seçimi Kaydet
-                </button>
-              </div>
+            <div className="flex gap-2">
+              <button
+                onClick={rejectAll}
+                className="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors shrink-0"
+              >
+                Reddet
+              </button>
+              <button
+                onClick={saveCustom}
+                className="flex-1 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 rounded-xl shadow-sm shadow-violet-500/20 transition-colors"
+              >
+                Seçimi Kaydet
+              </button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

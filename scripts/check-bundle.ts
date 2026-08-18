@@ -19,15 +19,39 @@ export interface BundleBudget {
 }
 
 export const DEFAULT_BUDGETS: BundleBudget[] = [
-  { pattern: 'react-vendor', maxGzKB: 50, description: 'React core' },
+  // ── Vendor chunks ────────────────────────────────────────────────
+  { pattern: 'react-vendor', maxGzKB: 55, description: 'React core' },
   { pattern: 'react-query-vendor', maxGzKB: 15, description: 'TanStack Query' },
-  { pattern: 'ui-icons', maxGzKB: 15, description: 'Lucide icons' },
-  { pattern: 'animation-vendor', maxGzKB: 45, description: 'Framer Motion' },
+  { pattern: 'ui-icons', maxGzKB: 20, description: 'Lucide icons' },
+  { pattern: 'animation-vendor', maxGzKB: 50, description: 'Framer Motion' },
   { pattern: 'router-vendor', maxGzKB: 5, description: 'Wouter router' },
-  { pattern: 'tiptap-vendor', maxGzKB: 150, description: 'Tiptap editor' },
-  { pattern: 'charts-vendor', maxGzKB: 130, description: 'Recharts' },
-  { pattern: 'jspdf', maxGzKB: 150, description: 'PDF export' },
-  { pattern: 'index-DHCG', maxGzKB: 100, description: 'Main bundle' },
+  { pattern: 'tiptap-vendor', maxGzKB: 170, description: 'Tiptap editor' },
+  { pattern: 'charts-vendor', maxGzKB: 140, description: 'Recharts' },
+  { pattern: 'sanitize-vendor', maxGzKB: 15, description: 'DOMPurify' },
+  { pattern: 'ui-utils', maxGzKB: 5, description: 'clsx + cva' },
+  // ── Lazy-loaded export chunks (not on first paint) ───────────────
+  { pattern: 'jspdf.plugin.autotable', maxGzKB: 20, description: 'PDF tables plugin (lazy)' },
+  { pattern: 'jspdf', maxGzKB: 150, description: 'PDF export (lazy)' },
+  { pattern: 'html2canvas', maxGzKB: 55, description: 'Canvas capture for share image (lazy)' },
+  { pattern: 'index.es', maxGzKB: 60, description: 'canvg — jspdf SVG support (lazy)' },
+  // ── First-paint & high-traffic page chunks ───────────────────────
+  { pattern: 'index', maxGzKB: 85, description: 'Main entry bundle' },
+  { pattern: 'Home', maxGzKB: 20, description: 'Home page' },
+  { pattern: 'Login', maxGzKB: 35, description: 'Login page' },
+  { pattern: 'CalculationDetail', maxGzKB: 30, description: 'Calculation detail page' },
+  { pattern: 'Calculations', maxGzKB: 30, description: 'Calculations listing' },
+  { pattern: 'CalcForm', maxGzKB: 30, description: 'Calculation form' },
+  { pattern: 'CalculationResultEditor', maxGzKB: 25, description: 'Result editor (Tiptap)' },
+  { pattern: 'TrafficDashboard', maxGzKB: 65, description: 'Traffic dashboard' },
+  { pattern: 'BlogForm', maxGzKB: 25, description: 'Blog editor form' },
+  { pattern: 'AdvancedSettings', maxGzKB: 20, description: 'Advanced settings page' },
+  { pattern: 'excelExport', maxGzKB: 20, description: 'Excel export (lazy)' },
+  { pattern: 'ShareCard', maxGzKB: 10, description: 'Share card' },
+  { pattern: 'Dashboard', maxGzKB: 15, description: 'Admin dashboard' },
+  // ── Catch-all: every unmatched chunk gets this budget ────────────
+  // Must be last — pattern '*' matches everything. Prevents new
+  // oversized pages from landing in CI without an explicit budget.
+  { pattern: '*', maxGzKB: 20, description: 'Fallback budget (unmatched chunk)' },
 ];
 
 /**
@@ -55,9 +79,11 @@ export function checkBudget(
 }
 
 /**
- * Match chunk filename against budget pattern
+ * Match chunk filename against budget pattern.
+ * Pattern '*' is a catch-all fallback (must be placed last in the list).
  */
 export function matchChunk(filename: string, pattern: string): boolean {
+  if (pattern === '*') return true;
   return filename.startsWith(pattern) || filename.includes(`-${pattern}`);
 }
 

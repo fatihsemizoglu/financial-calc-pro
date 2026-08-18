@@ -3,7 +3,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // Shared mock state (hoisted)
 const mockState = vi.hoisted(() => {
   const mockGetUser = vi.fn();
-  return { mockGetUser };
+  const mockUsersSingle = vi.fn();
+  const mockUsersClient: any = {
+    from: vi.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    single: mockUsersSingle,
+  };
+  return { mockGetUser, mockUsersSingle, mockUsersClient };
 });
 
 // Mock auth module
@@ -19,6 +26,8 @@ vi.mock('../../database', () => ({
     },
   })),
   runWithSupabase: vi.fn((_client: any, callback: () => any) => callback()),
+  runWithServiceRole: vi.fn((callback: () => any) => callback()),
+  getSupabase: vi.fn(() => mockState.mockUsersClient),
 }));
 
 // Mock storage module to prevent MySQLStorage initialization chain
@@ -46,6 +55,7 @@ import {
 
 const mockedVerifyAccessToken = vi.mocked(verifyAccessToken);
 const mockGetUser = mockState.mockGetUser;
+const mockUsersSingle = mockState.mockUsersSingle;
 
 function createMockReq(overrides: any = {}): any {
   return {
@@ -69,6 +79,8 @@ function createMockRes(): any {
 describe('authMiddleware', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Default: no role found in users table → falls back to 'user'
+    mockUsersSingle.mockResolvedValue({ data: null, error: null });
     // Reset env
     delete process.env.DEV_BYPASS_AUTH;
     delete process.env.NODE_ENV;
@@ -154,6 +166,11 @@ describe('authMiddleware', () => {
             user_metadata: { role: 'editor' },
           },
         },
+        error: null,
+      });
+      // Authoritative role comes from the users table, not user_metadata
+      mockUsersSingle.mockResolvedValue({
+        data: { role: 'editor' },
         error: null,
       });
 

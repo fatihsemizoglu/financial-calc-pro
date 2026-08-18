@@ -17,6 +17,7 @@ const mockSupabaseChain = (result: { data: unknown; error: unknown }) => {
     'or',
     'in',
     'ilike',
+    'textSearch',
     'update',
     'insert',
   ];

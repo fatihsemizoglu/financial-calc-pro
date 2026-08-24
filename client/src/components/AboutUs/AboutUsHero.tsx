@@ -7,9 +7,9 @@ export function AboutUsHero() {
   return (
     <>
       <SEO
-        title="Hakkimizda - FinancialCalcPro"
+        title="Hakkımızda - FinancialCalcPro"
         description="FinancialCalcPro olarak finansal hesaplama alanında profesyonel çözümler sunuyoruz. Ekibimiz ve misyonumuz hakkında bilgi edinin."
-        keywords="hakkimizda, financialcalcpro, finansal hesaplama, ekip, misyon"
+        keywords="hakkımızda, financialcalcpro, finansal hesaplama, ekip, misyon"
         canonicalUrl="/hakkimizda"
       />
 
@@ -57,7 +57,7 @@ export function AboutUsHero() {
             <motion.div whileHover={{ scale: 1.05 }} className="inline-block mb-6">
               <Badge className="px-6 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-sm font-semibold rounded-full shadow-lg shadow-blue-500/25">
                 <Users className="h-4 w-4 mr-2" />
-                Hakkimizda
+                Hakkımızda
               </Badge>
             </motion.div>
 

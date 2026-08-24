@@ -137,9 +137,18 @@ const defaultSEO: Partial<SEOData> = {
 export function useSEO(seoData: Partial<SEOData> = {}) {
   const mergedSEO = { ...defaultSEO, ...seoData };
 
-  const fullTitle = mergedSEO.title
-    ? `${mergedSEO.title} | ${mergedSEO.siteName}`
-    : mergedSEO.siteName;
+  const siteName = mergedSEO.siteName || 'FinancialCalcPro';
+  let fullTitle = siteName;
+  if (mergedSEO.title) {
+    const rawTitle = mergedSEO.title.trim();
+    if (rawTitle.toLowerCase().includes(siteName.toLowerCase())) {
+      fullTitle = rawTitle;
+    } else if (rawTitle.length + siteName.length + 3 <= 60) {
+      fullTitle = `${rawTitle} | ${siteName}`;
+    } else {
+      fullTitle = rawTitle;
+    }
+  }
 
   const canonicalUrl = mergedSEO.canonical || mergedSEO.url || window.location.href;
 

@@ -10,7 +10,12 @@ interface SEOProps {
 
 export function SEO({ title, description, keywords, ogImage, canonicalUrl }: SEOProps) {
   const siteUrl = typeof window !== 'undefined' ? window.location.origin : '';
-  const fullTitle = title.includes('FinancialCalcPro') ? title : `${title} | FinancialCalcPro`;
+  const rawTitle = title.trim();
+  const fullTitle = rawTitle.includes('FinancialCalcPro')
+    ? rawTitle
+    : rawTitle.length + 18 <= 60
+      ? `${rawTitle} | FinancialCalcPro`
+      : rawTitle;
   const defaultOgImage = `${siteUrl}/og-image.png`;
   const keywordsStr = Array.isArray(keywords) ? keywords.join(', ') : keywords || '';
 

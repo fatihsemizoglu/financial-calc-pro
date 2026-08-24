@@ -76,6 +76,16 @@ export function CalcDetailHeader({
             </div>
           )}
         </div>
+        <div className="mt-3 text-center sm:text-left">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            {calculation.title}
+          </h1>
+          {calculation.description && (
+            <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+              {calculation.description}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,15 @@
+import { useMemo } from 'react';
 import { useRoute, Link } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
-import { Calculator, TrendingUp, ArrowRight, LayoutGrid } from 'lucide-react';
+import {
+  Calculator,
+  TrendingUp,
+  ArrowRight,
+  LayoutGrid,
+  BookOpen,
+  HelpCircle,
+  CheckCircle2,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,6 +34,217 @@ const categoryColors: Record<string, string> = {
   genel: 'from-indigo-500 to-blue-500',
 };
 
+interface CategoryGuideInfo {
+  title: string;
+  description: string;
+  points: { title: string; text: string }[];
+  faqs: { question: string; answer: string }[];
+}
+
+const CATEGORY_GUIDES: Record<string, CategoryGuideInfo> = {
+  finans: {
+    title: 'Finansal Hesaplamalar ve Yatırım Araçları Rehberi',
+    description:
+      'Finansal kararlarınızda doğru adım atabilmek için güncel faiz, enflasyon, mevduat getirisi ve yatırım analiz araçlarımızı kullanabilirsiniz. Türkiye Cumhuriyet Merkez Bankası (TCMB) verileri ve piyasa standartlarına göre hazırlanmış hesaplama motorlarımız en doğru sonucu sağlar.',
+    points: [
+      {
+        title: 'Bileşik Getiri ve Faiz Hesaplama',
+        text: 'Yatırımlarınızın zaman içindeki büyümesini ve reel getirisini enflasyondan arındırılmış olarak hesaplayın.',
+      },
+      {
+        title: 'Döviz ve Kur Çevirici',
+        text: 'TCMB anlık gösterge kurlarını temel alarak çapraz kur ve yabancı para hesaplamalarını gerçekleştirin.',
+      },
+      {
+        title: 'Risk ve Getiri Analizi',
+        text: 'Portföy dağılımınızı optimize edin, fon ve mevduat getirilerini karşılaştırarak maksimum verim elde edin.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Finansal hesaplama araçları ne sıklıkla güncelleniyor?',
+        answer:
+          'Tüm parametreler, TCMB politika faizleri ve güncel mali mevzuata uygun olarak anlık ve periyodik olarak güncellenmektedir.',
+      },
+      {
+        question: 'Finansal hesaplamalarda stopaj ve vergi kesintileri dahil mi?',
+        answer:
+          'İlgili araçlarımızda stopaj oranları (mevduat vadesine ve yatırım türüne göre) otomatik olarak hesaba katılmakta ve net getiri gösterilmektedir.',
+      },
+      {
+        question: 'Hesaplama sonuçlarını rapor olarak kaydedebilir miyim?',
+        answer:
+          'Evet, tüm hesaplama detaylarını tek tıkla PDF veya Excel formatında indirebilir ve bağlantı olarak paylaşabilirsiniz.',
+      },
+    ],
+  },
+  kredi: {
+    title: 'Kredi Hesaplama ve Geri Ödeme Planı Rehberi',
+    description:
+      'İhtiyaç, konut, taşıt ve ticari kredi başvurularınızdan önce aylık taksit tutarı, toplam geri ödeme, KKDF ve BSMV yasal kesintilerini detaylı ödeme planı tablosu ile inceleyin.',
+    points: [
+      {
+        title: 'Aylık Taksit ve Faiz Dağılımı',
+        text: 'Her taksit döneminde anapara ve faiz ödemelerinin nasıl dağıldığını amortisman tablosunda görün.',
+      },
+      {
+        title: 'Yasal Vergiler (KKDF ve BSMV)',
+        text: 'Kredi türüne göre uygulanan %15 KKDF ve %5/10 BSMV kesintileri hesaplamaya dahil edilir.',
+      },
+      {
+        title: 'Erken Ödeme ve Yapılandırma',
+        text: 'Kredinizi erken kapattığınızda veya ara ödeme yaptığınızda elde edeceğiniz faiz kazancını simüle edin.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Kredi hesaplamasında hangi formül kullanılır?',
+        answer:
+          'Bankacılık standartlarına uygun eşit taksitli (anüite) geri ödeme formülü kullanılmaktadır.',
+      },
+      {
+        question: 'KKDF ve BSMV muafiyeti hangi kredilerde geçerlidir?',
+        answer:
+          'Konut kredilerinde KKDF ve BSMV yasal olarak %0 uygulanır. İhtiyaç kredilerinde ise güncel vergi oranları hesaplamaya dahil edilir.',
+      },
+      {
+        question: 'Kredi notu hesaplamayı etkiler mi?',
+        answer:
+          'Hesaplama araçlarımız bankaların faiz oranlarına göre taksit çıkarır; bireysel kredi onayı bankanızın kredi notu değerlendirmesine bağlıdır.',
+      },
+    ],
+  },
+  muhasebe: {
+    title: 'Muhasebe, Fatura ve Vergi Hesaplama Rehberi',
+    description:
+      'Şirketler, serbest meslek erbabı ve muhasebe uzmanları için KDV tevkifatı, netten brüte ücret hesaplama, amortisman ve fatura hesaplama araçları tek çatı altında.',
+    points: [
+      {
+        title: 'KDV ve Tevkifat Hesaplamaları',
+        text: 'Farklı tevkifat oranları (2/10, 5/10, 7/10, 9/10) ile beyan edilecek ve tevkif edilecek tutarları anında hesaplayın.',
+      },
+      {
+        title: 'Brüt - Net Maaş Dönüşümleri',
+        text: 'Kümülatif gelir vergisi matrahı ve dilim geçişlerini 2026 parametrelerine göre hatasız belirleyin.',
+      },
+      {
+        title: 'Stopaj ve Serbest Meslek Makbuzu',
+        text: 'SMM hesaplamalarında gelir vergisi stopajı ve KDV tutarlarını eksiksiz hesaplayın.',
+      },
+    ],
+    faqs: [
+      {
+        question: '2026 KDV oranları nelerdir?',
+        answer:
+          'Genel KDV oranı %20, temel gıda ve bazı tüketim maddelerinde %1 ve %10 indirimli oranlar uygulanmaktadır.',
+      },
+      {
+        question: 'KDV tevkifatı nedir ve kimlere uygulanır?',
+        answer:
+          'Tevkifat, faturadaki KDV tutarının bir kısmının alıcı tarafından kesilerek doğrudan vergi dairesine 2 No.lu KDV beyannamesi ile ödenmesidir.',
+      },
+    ],
+  },
+  sgk: {
+    title: 'SGK, Kıdem Tazminatı ve İş Hukuku Hesaplama Rehberi',
+    description:
+      'Çalışanlar ve işverenler için kıdem tazminatı tavanı, ihbar süresi tazminatı, işsizlik maaşı, işveren maliyeti ve SGK prim oranları güncel 2026 yasal düzenlemelerine göre sunulmaktadır.',
+    points: [
+      {
+        title: 'Kıdem ve İhbar Tazminatı',
+        text: 'Çalışılan süreye göre brüt ücret, yol-yemek yan hakları ve damga vergisi kesintisiyle net tazminatınızı hesaplayın.',
+      },
+      {
+        title: 'İşsizlik Ödeneği Şartları',
+        text: 'Son 3 yıl içindeki prim gün sayısına göre hak kazanılan işsizlik maaşı süresi ve tutarını öğrenin.',
+      },
+      {
+        title: 'İşveren Maliyeti ve Teşvikler',
+        text: 'İşveren SGK payı (%20.5), işsizlik payı (%2) ve %5 düzenli ödeme teşviki ile net maliyeti görün.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Kıdem tazminatı tavanı nedir?',
+        answer:
+          'Kıdem tazminatı tavanı, Hazine ve Maliye Bakanlığı tarafından 6 ayda bir memur maaş katsayısına göre belirlenen azami tazminat tutarıdır.',
+      },
+      {
+        question: 'Kıdem tazminatından hangi vergiler kesilir?',
+        answer:
+          'Kıdem tazminatından yalnızca binde 7,59 oranında damga vergisi kesilir; gelir vergisi kesilmez.',
+      },
+      {
+        question: 'İşsizlik maaşı ne kadar süreyle ödenir?',
+        answer:
+          'Son 3 yılda 600 gün primi olanlara 180 gün (6 ay), 900 gün primi olanlara 240 gün (8 ay), 1080 gün primi olanlara 300 gün (10 ay) ödenir.',
+      },
+    ],
+  },
+  vergi: {
+    title: 'Vergi Mevzuatı ve Dilim Hesaplama Rehberi',
+    description:
+      '2026 yılı gelir vergisi tarifesi, asgari ücret vergi istisnası, Motorlu Taşıtlar Vergisi (MTV) ve vergi takvimi ile ilgili tüm hesaplamalar.',
+    points: [
+      {
+        title: '2026 Gelir Vergisi Dilimleri',
+        text: 'Artan oranlı tarife (%15, %20, %27, %35, %40) üzerinden dilim atlamalarını otomatik hesaplayın.',
+      },
+      {
+        title: 'Asgari Ücret İstisnası',
+        text: 'Asgari ücrete kadar olan kazançların gelir ve damga vergisinden muaf tutulması hesaplamaya dahil edilir.',
+      },
+      {
+        title: 'Vergi Takvimi ve Beyan Süreleri',
+        text: 'Muhtasar, KDV, Geçici Vergi ve Yıllık Beyanname son ödeme tarihlerini takip edin.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Gelir vergisi dilimleri neye göre değişir?',
+        answer:
+          'Gelir vergisi, yıl içindeki kümülatif matrahınıza göre artan oranlı (%15 ile %40 arasında) olarak hesaplanır.',
+      },
+      {
+        question: 'Ücret gelirlerinde vergi istisnası nasıl uygulanır?',
+        answer:
+          'Tüm çalışanların brüt ücretinden aylık asgari ücretin gelir ve damga vergisi tutarı mahsup edilerek vergi indirimi sağlanır.',
+      },
+    ],
+  },
+  zaman: {
+    title: 'Zaman, İş Günü ve Takvim Hesaplama Rehberi',
+    description:
+      'Resmi tatiller, dini bayramlar, hafta sonları dikkate alınarak iki tarih arası net iş günü sayısı, vade tarihi ve süre hesaplamaları.',
+    points: [
+      {
+        title: 'Net İş Günü Hesabı',
+        text: 'Resmi ve dini tatiller otomatik olarak düşülerek gerçek iş günü sayısı belirlenir.',
+      },
+      {
+        title: 'Vade ve Süre Ekleme',
+        text: 'Belirli bir tarihe iş günü veya takvim günü ekleyerek bitiş tarihini kesin olarak tespit edin.',
+      },
+      {
+        title: 'Saat Farkı ve Dönüşümler',
+        text: 'Farklı saat dilimleri, şafak/gün doğumu ve astronomik zaman hesaplamalarını inceleyin.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'İş günü hesaplamasında resmi tatiller dahil ediliyor mu?',
+        answer:
+          'Evet, Türkiye Cumhuriyeti resmi tatil takvimi ve arife günleri sisteme entegredir ve hesaplamadan otomatik düşülür.',
+      },
+      {
+        question: 'Yarım gün tatiller nasıl hesaplanır?',
+        answer:
+          '29 Ekim ve dini bayram arifeleri gibi yarım gün tatiller seçiminize göre yarım gün veya tam gün olarak hesaba katılır.',
+      },
+    ],
+  },
+};
+
 export default function CategoryPage() {
   const [, routeParams] = useRoute('/kategori/:slug');
   const params = routeParams as { slug: string } | null;
@@ -45,6 +264,7 @@ export default function CategoryPage() {
 
   const categoryIcon = categoryIcons[slug || ''] || Calculator;
   const categoryColor = categoryColors[slug || ''] || 'from-indigo-500 to-blue-500';
+  const categoryGuide = slug ? CATEGORY_GUIDES[slug] : null;
 
   const popularCalcs = useMemo(() => {
     if (!calculations) return [];
@@ -92,18 +312,19 @@ export default function CategoryPage() {
   return (
     <>
       <CalculatorSEO
-        title={`${category.name} | Finansal Hesaplamalar`}
+        title={`${category.name} Hesaplama Araçları`}
         description={
           category.description ||
-          `${category.name} kategorisindeki finansal hesaplama araçları. Profesyonel hesaplamalar için güvenilir çözümler.`
+          `${category.name} kategorisindeki profesyonel finansal hesaplama araçları ile doğru ve güvenilir sonuçlar alın.`
         }
         keywords={[
           category.name.toLowerCase(),
+          `${category.name.toLowerCase()} hesaplama`,
           'finansal hesaplama',
           'hesaplama araçları',
-          'matematiksel formüller',
         ]}
         category={category.name}
+        faq={categoryGuide?.faqs}
       />
 
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
@@ -154,6 +375,92 @@ export default function CategoryPage() {
                   color={categoryColor}
                   icon={categoryIcon}
                 />
+
+                {/* Rich Category Guide & FAQ Section for SEO */}
+                {categoryGuide && (
+                  <div className="mt-12 space-y-8">
+                    {/* Informational Guide Card */}
+                    <Card className="bg-white/90 backdrop-blur-xl border-slate-200/80 shadow-md rounded-2xl overflow-hidden">
+                      <div className={`h-1.5 bg-gradient-to-r ${categoryColor}`} />
+                      <CardContent className="p-6 sm:p-8 space-y-6">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`p-2.5 bg-gradient-to-br ${categoryColor} rounded-xl shadow-sm text-white`}
+                          >
+                            <BookOpen className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <h3 className="text-xl font-bold text-slate-900">
+                              {categoryGuide.title}
+                            </h3>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              Profesyonel kullanım ve hesaplama standartları
+                            </p>
+                          </div>
+                        </div>
+
+                        <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
+                          {categoryGuide.description}
+                        </p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                          {categoryGuide.points.map((pt, i) => (
+                            <div
+                              key={i}
+                              className="p-4 bg-slate-50/80 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors"
+                            >
+                              <div className="flex items-center gap-2 mb-1.5">
+                                <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+                                <h4 className="text-sm font-semibold text-slate-900">{pt.title}</h4>
+                              </div>
+                              <p className="text-xs text-slate-600 leading-relaxed">{pt.text}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* FAQ Accordion Card */}
+                    {categoryGuide.faqs.length > 0 && (
+                      <Card className="bg-white/90 backdrop-blur-xl border-slate-200/80 shadow-md rounded-2xl overflow-hidden">
+                        <CardContent className="p-6 sm:p-8">
+                          <div className="flex items-center gap-3 mb-6">
+                            <div
+                              className={`p-2.5 bg-gradient-to-br ${categoryColor} rounded-xl shadow-sm text-white`}
+                            >
+                              <HelpCircle className="h-5 w-5" />
+                            </div>
+                            <div>
+                              <h3 className="text-xl font-bold text-slate-900">
+                                Sıkça Sorulan Sorular
+                              </h3>
+                              <p className="text-xs text-slate-500 mt-0.5">
+                                {category.name} hesaplamaları hakkında merak edilenler
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-4">
+                            {categoryGuide.faqs.map((faq, idx) => (
+                              <div
+                                key={idx}
+                                className="p-4 bg-slate-50/80 rounded-xl border border-slate-100/80"
+                              >
+                                <h4 className="text-sm sm:text-base font-semibold text-slate-900 mb-1.5 flex items-start gap-2">
+                                  <span className="text-violet-600 font-bold">Q:</span>
+                                  {faq.question}
+                                </h4>
+                                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pl-5">
+                                  {faq.answer}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Sidebar */}
@@ -168,7 +475,7 @@ export default function CategoryPage() {
                   </div>
                   <CardContent className="p-4 space-y-2">
                     {popularCalcs.length > 0 ? (
-                      popularCalcs.map((calc, index) => (
+                      popularCalcs.map((calc: Calculation, index: number) => (
                         <Link
                           key={calc.id}
                           href={`/hesaplama/${calc.slug}`}
@@ -202,7 +509,7 @@ export default function CategoryPage() {
                   </div>
                   <CardContent className="p-4 space-y-2">
                     {otherCategories.length > 0 ? (
-                      otherCategories.map((cat) => {
+                      otherCategories.map((cat: any) => {
                         const catColor = categoryColors[cat.slug] || 'from-indigo-500 to-blue-500';
                         return (
                           <Link

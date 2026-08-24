@@ -660,6 +660,88 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const query = req.query || {};
 
   try {
+    if ((url === '/sitemap.xml' || url === '/api/sitemap.xml') && req.method === 'GET') {
+      const sb = getSupabase();
+      const siteUrl =
+        process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.com';
+      const currentDate = new Date().toISOString().split('T')[0];
+
+      try {
+        const [catsRes, calcsRes, blogRes] = await Promise.all([
+          sb.from('categories').select('slug, updated_at, created_at'),
+          sb.from('calculations').select('slug, updated_at, created_at').eq('is_active', true),
+          sb.from('blog_posts').select('slug, updated_at, created_at').eq('published', true),
+        ]);
+
+        const staticPages = [
+          { loc: siteUrl, changefreq: 'daily', priority: '1.0' },
+          { loc: `${siteUrl}/hesaplamalar`, changefreq: 'daily', priority: '0.9' },
+          { loc: `${siteUrl}/blog`, changefreq: 'daily', priority: '0.9' },
+          { loc: `${siteUrl}/vergi-takvimi`, changefreq: 'weekly', priority: '0.8' },
+          { loc: `${siteUrl}/mali-parametreler`, changefreq: 'weekly', priority: '0.8' },
+          { loc: `${siteUrl}/tcmb-kurlar`, changefreq: 'daily', priority: '0.8' },
+          { loc: `${siteUrl}/tufe-endeks`, changefreq: 'monthly', priority: '0.8' },
+          { loc: `${siteUrl}/yif-endeks`, changefreq: 'monthly', priority: '0.8' },
+          { loc: `${siteUrl}/tuik-istatistik`, changefreq: 'monthly', priority: '0.8' },
+          { loc: `${siteUrl}/bes-simulasyon`, changefreq: 'monthly', priority: '0.8' },
+          { loc: `${siteUrl}/birim-donusum`, changefreq: 'monthly', priority: '0.7' },
+          { loc: `${siteUrl}/editor-picks`, changefreq: 'weekly', priority: '0.7' },
+          { loc: `${siteUrl}/hakkimizda`, changefreq: 'monthly', priority: '0.6' },
+          { loc: `${siteUrl}/iletisim`, changefreq: 'monthly', priority: '0.6' },
+          { loc: `${siteUrl}/gizlilik`, changefreq: 'yearly', priority: '0.3' },
+          { loc: `${siteUrl}/kullanim`, changefreq: 'yearly', priority: '0.3' },
+          { loc: `${siteUrl}/kvkk`, changefreq: 'yearly', priority: '0.3' },
+          { loc: `${siteUrl}/cerez`, changefreq: 'yearly', priority: '0.3' },
+        ];
+
+        const catPages = (catsRes.data || []).map((cat: any) => ({
+          loc: `${siteUrl}/kategori/${cat.slug}`,
+          lastmod: (cat.updated_at || cat.created_at || currentDate).split('T')[0],
+          changefreq: 'weekly',
+          priority: '0.8',
+        }));
+
+        const calcPages = (calcsRes.data || []).map((calc: any) => ({
+          loc: `${siteUrl}/hesaplama/${calc.slug}`,
+          lastmod: (calc.updated_at || calc.created_at || currentDate).split('T')[0],
+          changefreq: 'monthly',
+          priority: '0.9',
+        }));
+
+        const blogPages = (blogRes.data || []).map((post: any) => ({
+          loc: `${siteUrl}/blog/${post.slug}`,
+          lastmod: (post.updated_at || post.created_at || currentDate).split('T')[0],
+          changefreq: 'weekly',
+          priority: '0.7',
+        }));
+
+        const allUrls = [...staticPages, ...catPages, ...calcPages, ...blogPages];
+
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${allUrls
+  .map(
+    (u) => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${(u as any).lastmod || currentDate}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`,
+  )
+  .join('\n')}
+</urlset>`;
+
+        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+        return res.send(xml);
+      } catch (sitemapErr: any) {
+        console.error('Sitemap generation error:', sitemapErr);
+        return res
+          .status(500)
+          .json({ error: 'Sitemap oluşturulamadı', message: sitemapErr.message });
+      }
+    }
+
     if (url === '/api/health') {
       const sb = getSupabase();
       // Test Supabase connection

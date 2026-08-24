@@ -685,7 +685,7 @@ export default function CalculationDetail() {
   return (
     <>
       <CalculatorSEO
-        title={`${calculation.title} | Finansal Hesaplama Aracı`}
+        title={`${calculation.title} Hesaplama`}
         description={
           calculation.description ||
           `${calculation.title} hesaplama aracı ile kolay ve hızlı finansal hesaplamalar yapın. Profesyonel sonuçlar alın.`

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
 import {
   Activity,
   Filter,
@@ -22,7 +21,9 @@ import {
   Plus,
   Pencil,
   Calendar,
+  RefreshCw,
 } from 'lucide-react';
+import { queryClient } from '@/lib/queryClient';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -181,32 +182,36 @@ export default function ActivityLogPage() {
 
   return (
     <div className="space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between"
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 shadow-lg shadow-teal-500/20">
-            <Activity className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">Aktivite Logu</h1>
-            <p className="text-sm text-slate-500">Tüm admin aksiyonları ve değişiklik geçmişi</p>
-          </div>
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <Activity className="h-6 w-6 text-teal-600" /> Aktivite Logu
+          </h1>
+          <p className="text-sm text-slate-500 mt-1">Tüm admin aksiyonları ve değişiklik geçmişi</p>
         </div>
-      </motion.div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            queryClient.invalidateQueries({ queryKey: ['/api/admin/activity-logs'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/admin/activity-logs/stats'] });
+          }}
+        >
+          <RefreshCw className="h-4 w-4 mr-1" /> Yenile
+        </Button>
+      </div>
 
       {/* Stats Summary */}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className="border border-slate-200">
+          <Card>
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-slate-900">{stats.totalActions}</div>
               <div className="text-xs text-slate-500">Toplam Aktivite</div>
             </CardContent>
           </Card>
-          <Card className="border border-slate-200">
+          <Card>
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-emerald-600">
                 {stats.actionsByType?.create || 0}
@@ -214,7 +219,7 @@ export default function ActivityLogPage() {
               <div className="text-xs text-slate-500">Oluşturma</div>
             </CardContent>
           </Card>
-          <Card className="border border-slate-200">
+          <Card>
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-blue-600">
                 {stats.actionsByType?.update || 0}
@@ -222,7 +227,7 @@ export default function ActivityLogPage() {
               <div className="text-xs text-slate-500">Güncelleme</div>
             </CardContent>
           </Card>
-          <Card className="border border-slate-200">
+          <Card>
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-red-600">
                 {stats.actionsByType?.delete || 0}
@@ -234,7 +239,7 @@ export default function ActivityLogPage() {
       )}
 
       {/* Filters */}
-      <Card className="border border-slate-200">
+      <Card>
         <CardContent className="p-4">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
@@ -279,23 +284,20 @@ export default function ActivityLogPage() {
       </Card>
 
       {/* Activity Log List */}
-      <Card className="border border-slate-200">
+      <Card>
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex items-center justify-center py-16">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-400" />
             </div>
           ) : data?.logs && data.logs.length > 0 ? (
-            <div className="divide-y divide-slate-100">
-              {data.logs.map((log, idx) => {
+            <div className="divide-y divide-slate-100 rounded-lg border border-slate-100 m-4 mt-0">
+              {data.logs.map((log) => {
                 const ActionIcon = actionIcons[log.action] || Activity;
                 const EntityIcon = entityIcons[log.entityType] || Activity;
                 return (
-                  <motion.div
+                  <div
                     key={log.id}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.2, delay: idx * 0.02 }}
                     className="flex items-start gap-4 p-4 hover:bg-slate-50 transition-colors"
                   >
                     <div
@@ -347,7 +349,7 @@ export default function ActivityLogPage() {
                         <p className="text-xs text-slate-300 mt-1">{log.ipAddress}</p>
                       )}
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>

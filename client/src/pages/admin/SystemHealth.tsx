@@ -83,7 +83,7 @@ function StatCard({
   sub?: string;
 }) {
   return (
-    <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
+    <Card>
       <CardContent className="p-5">
         <div className="flex items-center gap-4">
           <div className={`p-3 rounded-xl ${color}`}>
@@ -175,7 +175,7 @@ export default function SystemHealth() {
       ) : (
         <>
           {/* Health Checks */}
-          <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Activity className="h-5 w-5 text-slate-500" />
@@ -259,7 +259,7 @@ export default function SystemHealth() {
             />
             <StatCard
               icon={Zap}
-              label="EPD (harici)"
+              label="Harici Bellek"
               value={`${health?.stats.memory.external ?? 0} MB`}
               color="bg-cyan-600"
             />
@@ -267,7 +267,7 @@ export default function SystemHealth() {
 
           {/* Endpoints */}
           {health?.stats.endpoints && Object.keys(health.stats.endpoints).length > 0 && (
-            <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
+            <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <BarChart3 className="h-5 w-5 text-slate-500" />
@@ -311,7 +311,7 @@ export default function SystemHealth() {
 
           {/* Cache Stats */}
           {cache && (
-            <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
+            <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Database className="h-5 w-5 text-slate-500" />

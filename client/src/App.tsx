@@ -48,6 +48,7 @@ const TUFEEndeksPage = React.lazy(() => import('@/pages/TUFEEndeksPage'));
 const TCMBKurlarPage = React.lazy(() => import('@/pages/TCMBKurlarPage'));
 const TUIKIstatistikPage = React.lazy(() => import('@/pages/TUIKIstatistikPage'));
 const BESSimulasyonPage = React.lazy(() => import('@/pages/BESSimulasyonPage'));
+const MonteCarloPage = React.lazy(() => import('@/pages/MonteCarloPage'));
 const AfterInstall = React.lazy(() => import('@/pages/AfterInstall'));
 
 // Admin pages
@@ -72,6 +73,7 @@ const AdminActivityLog = React.lazy(() => import('@/pages/admin/ActivityLog'));
 const AdminNewsletterManagement = React.lazy(() => import('@/pages/admin/NewsletterManagement'));
 const AdminSystemHealth = React.lazy(() => import('@/pages/admin/SystemHealth'));
 const AdminPushNotifications = React.lazy(() => import('@/pages/admin/PushNotificationManagement'));
+const AdminBankOffers = React.lazy(() => import('@/pages/admin/BankOffers'));
 const AdminDeletedItems = React.lazy(() => import('@/pages/admin/DeletedItemsManagement'));
 
 // Simple loading component
@@ -190,6 +192,7 @@ function AdminRouter() {
               <Route path="/admin/bulten" component={AdminNewsletterManagement} />
               <Route path="/admin/sistem-durumu" component={AdminSystemHealth} />
               <Route path="/admin/bildirim-gonder" component={AdminPushNotifications} />
+              <Route path="/admin/banka-teklifleri" component={AdminBankOffers} />
               <Route path="/admin/cop-kutusu" component={AdminDeletedItems} />
               <Route component={AdminDashboard} />
             </Switch>
@@ -233,6 +236,7 @@ function PublicRouter() {
                 <Route path="/tcmb-kurlar" component={TCMBKurlarPage} />
                 <Route path="/tuik-istatistik" component={TUIKIstatistikPage} />
                 <Route path="/bes-simulasyon" component={BESSimulasyonPage} />
+                <Route path="/monte-carlo" component={MonteCarloPage} />
                 <Route path="/kurulum-basarili" component={AfterInstall} />
                 <Route component={NotFound} />
               </Switch>

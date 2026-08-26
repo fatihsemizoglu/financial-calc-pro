@@ -1,34 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr" itemscope itemtype="https://schema.org/WebSite">
   <head>
     <meta charset="UTF-8" />
 
     <!-- Viewport ve Responsive -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=5, user-scalable=yes, viewport-fit=cover"
+    />
     <meta name="theme-color" content="#7c3aed" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1e1b4b" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
 
     <!-- Preconnect / DNS Prefetch — kritik bağlantılar -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://ltllvljjtxcqibzigjad.supabase.co" crossorigin>
-    <link rel="dns-prefetch" href="//www.google-analytics.com">
-    <link rel="dns-prefetch" href="//www.googletagmanager.com">
-    <link rel="dns-prefetch" href="//tessdata.projectnaptha.com">
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://ltllvljjtxcqibzigjad.supabase.co" crossorigin />
+    <link rel="dns-prefetch" href="//www.google-analytics.com" />
+    <link rel="dns-prefetch" href="//www.googletagmanager.com" />
+    <link rel="dns-prefetch" href="//tessdata.projectnaptha.com" />
+
     <!-- Temel SEO Meta Etiketleri -->
-    <meta name="description" content="Türkiye'nin en kapsamlı finansal hesaplama platformu. KDV, faiz, maaş, kredi ve yatırım hesaplamalarını kolayca yapın. Ücretsiz, hızlı ve güvenilir." />
-    <meta name="keywords" content="finansal hesaplama, kredi hesaplama, faiz hesaplama, KDV hesaplama, maaş hesaplama, yatırım hesaplama, muhasebe araçları" />
+    <meta
+      name="description"
+      content="Türkiye'nin en kapsamlı finansal hesaplama platformu. KDV, faiz, maaş, kredi ve yatırım hesaplamalarını kolayca yapın. Ücretsiz, hızlı ve güvenilir."
+    />
+    <meta
+      name="keywords"
+      content="finansal hesaplama, kredi hesaplama, faiz hesaplama, KDV hesaplama, maaş hesaplama, yatırım hesaplama, muhasebe araçları"
+    />
     <meta name="author" content="FinancialCalcPro" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
     <meta name="googlebot" content="index, follow" />
-    
+
     <!-- Dil ve Bölge -->
     <meta name="language" content="Turkish" />
     <meta name="geo.region" content="TR" />
     <meta name="geo.country" content="Turkey" />
-    
+
     <!-- Open Graph Meta Etiketleri -->
     <meta property="og:site_name" content="FinancialCalcPro" />
     <meta property="og:type" content="website" />
@@ -37,23 +49,26 @@
          scrapers (WhatsApp, Facebook, X, LinkedIn) do NOT execute JS, so these
          must be present in the raw HTML. -->
     <meta property="og:title" content="FinancialCalcPro - Finansal Hesaplama Platformu" />
-    <meta property="og:description" content="Türkiye'nin en kapsamlı finansal hesaplama platformu. KDV, faiz, maaş, kredi ve yatırım hesaplamalarını kolayca yapın. Ücretsiz, hızlı ve güvenilir." />
+    <meta
+      property="og:description"
+      content="Türkiye'nin en kapsamlı finansal hesaplama platformu. KDV, faiz, maaş, kredi ve yatırım hesaplamalarını kolayca yapın. Ücretsiz, hızlı ve güvenilir."
+    />
     <meta property="og:url" content="https://financialcalcpro.com/" />
     <meta property="og:image" content="https://financialcalcpro.com/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    
+
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@financialcalcpro" />
     <meta name="twitter:creator" content="@financialcalcpro" />
-    
+
     <!-- Favicons ve Icons -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    
+
     <!-- PWA Meta Tags (theme-color handled by the prefers-color-scheme variants above) -->
     <meta name="msapplication-TileColor" content="#7c3aed" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -61,7 +76,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="FinancialCalcPro" />
     <meta name="format-detection" content="telephone=no" />
-    
+
     <!-- Fonts: Fraunces (display serif), Manrope (body sans), JetBrains Mono (numerical data)
          All four families are user-selectable via the theme settings, so they must stay.
          The stylesheet is injected asynchronously from main.tsx (non-blocking and CSP-safe,
@@ -73,81 +88,130 @@
         href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
       />
     </noscript>
-    
+
     <!-- Critical font loading fix for Turkish characters -->
     <link rel="canonical" href="https://financialcalcpro.com/" />
-    
+
     <!-- Alternate Languages -->
     <link rel="alternate" hreflang="tr" href="https://financialcalcpro.com/" />
     <link rel="alternate" hreflang="x-default" href="https://financialcalcpro.com/" />
-    
+
+    <!-- RSS Feed -->
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="FinancialCalcPro Blog RSS"
+      href="https://financialcalcpro.com/feed.xml"
+    />
+
     <title>FinancialCalcPro - Finansal Hesaplama Platformu</title>
   </head>
   <body>
     <!-- Schema.org Yapılandırılmış Veri -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "FinancialCalcPro",
-      "description": "Türkiye'nin en kapsamlı finansal hesaplama platformu",
-      "url": "https://financialcalcpro.com",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": "https://financialcalcpro.com/arama?q={search_term_string}"
-        },
-        "query-input": "required name=search_term_string"
-      },
-      "publisher": {
-        "@type": "Organization",
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
         "name": "FinancialCalcPro",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://financialcalcpro.com/icon-512x512.png",
-          "width": 512,
-          "height": 512
-        }
-      },
-      "sameAs": [
-        "https://facebook.com/financialcalcpro",
-        "https://twitter.com/financialcalcpro",
-        "https://linkedin.com/company/financialcalcpro",
-        "https://instagram.com/financialcalcpro"
-      ]
-    }
+        "description": "Türkiye'nin en kapsamlı finansal hesaplama platformu",
+        "url": "https://financialcalcpro.com",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://financialcalcpro.com/arama?q={search_term_string}"
+          },
+          "query-input": "required name=search_term_string"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "FinancialCalcPro",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://financialcalcpro.com/icon-512x512.png",
+            "width": 512,
+            "height": 512
+          }
+        },
+        "sameAs": [
+          "https://facebook.com/financialcalcpro",
+          "https://twitter.com/financialcalcpro",
+          "https://linkedin.com/company/financialcalcpro",
+          "https://instagram.com/financialcalcpro"
+        ]
+      }
     </script>
-    
+
     <noscript>
-      <header style="padding: 20px; font-family: sans-serif; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-        <h1 style="color: #0f172a; font-size: 24px; margin-bottom: 10px;">FinancialCalcPro - Profesyonel Finansal Hesaplama Platformu</h1>
-        <p style="color: #475569; font-size: 14px; line-height: 1.6; max-width: 800px;">
+      <header
+        style="
+          padding: 20px;
+          font-family: sans-serif;
+          background: #f8fafc;
+          border-bottom: 1px solid #e2e8f0;
+        "
+      >
+        <h1 style="color: #0f172a; font-size: 24px; margin-bottom: 10px">
+          FinancialCalcPro - Profesyonel Finansal Hesaplama Platformu
+        </h1>
+        <p style="color: #475569; font-size: 14px; line-height: 1.6; max-width: 800px">
           Türkiye'nin en kapsamlı ve güncel finansal hesaplama platformu. 2026 mevzuatına tam uyumlu
-          kredi hesaplama, maaş ve gelir vergisi hesaplama, KDV ve tevkifat hesaplama, SGK prim oranları,
-          kıdem ve ihbar tazminatı, işsizlik ödeneği ve enflasyon endeksleri tek adreste.
+          kredi hesaplama, maaş ve gelir vergisi hesaplama, KDV ve tevkifat hesaplama, SGK prim
+          oranları, kıdem ve ihbar tazminatı, işsizlik ödeneği ve enflasyon endeksleri tek adreste.
         </p>
       </header>
-      <main style="padding: 20px; font-family: sans-serif;">
-        <h2 style="color: #1e293b; font-size: 18px;">Hesaplama Kategorileri ve Araçları</h2>
+      <main style="padding: 20px; font-family: sans-serif">
+        <h2 style="color: #1e293b; font-size: 18px">Hesaplama Kategorileri ve Araçları</h2>
         <nav aria-label="Ana Kategoriler">
-          <ul style="line-height: 1.8;">
-            <li><a href="/kategori/kredi"><strong>Kredi Hesaplama Araçları</strong></a>: İhtiyaç, konut ve taşıt kredisi taksit ve geri ödeme planları.</li>
-            <li><a href="/kategori/finans"><strong>Finansal Yatırım ve Getiri</strong></a>: Mevduat getirisi, bileşik faiz, döviz kuru ve getiri analizleri.</li>
-            <li><a href="/kategori/muhasebe"><strong>Muhasebe ve Fatura Araçları</strong></a>: KDV tevkifatı, netten brüte maaş ve serbest meslek makbuzu.</li>
-            <li><a href="/kategori/sgk"><strong>SGK ve İş Hukuku</strong></a>: Kıdem ve ihbar tazminatı tavanı, işsizlik maaşı ve işveren maliyeti.</li>
-            <li><a href="/kategori/vergi"><strong>Vergi Hesaplama</strong></a>: 2026 Gelir vergisi dilimleri, damga vergisi ve MTV hesaplama.</li>
-            <li><a href="/kategori/zaman"><strong>Zaman ve İş Günü</strong></a>: Resmi tatiller dahil net iş günü, vade ve takvim hesaplamaları.</li>
-            <li><a href="/kategori/saglik"><strong>Sağlık Hesaplamaları</strong></a>: Vücut kitle indeksi (VKİ), bazal metabolizma ve ideal kilo.</li>
-            <li><a href="/kategori/dini"><strong>Dini Hesaplamalar</strong></a>: Zekat nisap miktarları, fitre ve miras paylaştırma araçları.</li>
+          <ul style="line-height: 1.8">
+            <li>
+              <a href="/kategori/kredi"><strong>Kredi Hesaplama Araçları</strong></a
+              >: İhtiyaç, konut ve taşıt kredisi taksit ve geri ödeme planları.
+            </li>
+            <li>
+              <a href="/kategori/finans"><strong>Finansal Yatırım ve Getiri</strong></a
+              >: Mevduat getirisi, bileşik faiz, döviz kuru ve getiri analizleri.
+            </li>
+            <li>
+              <a href="/kategori/muhasebe"><strong>Muhasebe ve Fatura Araçları</strong></a
+              >: KDV tevkifatı, netten brüte maaş ve serbest meslek makbuzu.
+            </li>
+            <li>
+              <a href="/kategori/sgk"><strong>SGK ve İş Hukuku</strong></a
+              >: Kıdem ve ihbar tazminatı tavanı, işsizlik maaşı ve işveren maliyeti.
+            </li>
+            <li>
+              <a href="/kategori/vergi"><strong>Vergi Hesaplama</strong></a
+              >: 2026 Gelir vergisi dilimleri, damga vergisi ve MTV hesaplama.
+            </li>
+            <li>
+              <a href="/kategori/zaman"><strong>Zaman ve İş Günü</strong></a
+              >: Resmi tatiller dahil net iş günü, vade ve takvim hesaplamaları.
+            </li>
+            <li>
+              <a href="/kategori/saglik"><strong>Sağlık Hesaplamaları</strong></a
+              >: Vücut kitle indeksi (VKİ), bazal metabolizma ve ideal kilo.
+            </li>
+            <li>
+              <a href="/kategori/dini"><strong>Dini Hesaplamalar</strong></a
+              >: Zekat nisap miktarları, fitre ve miras paylaştırma araçları.
+            </li>
           </ul>
         </nav>
-        <h2 style="color: #1e293b; font-size: 18px; margin-top: 20px;">Öne Çıkan Hesaplama Araçları</h2>
-        <ul style="line-height: 1.8;">
+        <h2 style="color: #1e293b; font-size: 18px; margin-top: 20px">
+          Öne Çıkan Hesaplama Araçları
+        </h2>
+        <ul style="line-height: 1.8">
           <li><a href="/hesaplama/kredi-hesaplama">Kredi Hesaplama</a></li>
-          <li><a href="/hesaplama/maas-hesaplama">Maaş Hesaplama (Brütten Nete / Netten Brüte)</a></li>
+          <li>
+            <a href="/hesaplama/maas-hesaplama">Maaş Hesaplama (Brütten Nete / Netten Brüte)</a>
+          </li>
           <li><a href="/hesaplama/kdv-hesaplama">KDV Hesaplama ve Tevkifat Oranları</a></li>
-          <li><a href="/hesaplama/kidem-ve-ihbar-tazminati-hesaplama">Kıdem ve İhbar Tazminatı Hesaplama</a></li>
+          <li>
+            <a href="/hesaplama/kidem-ve-ihbar-tazminati-hesaplama"
+              >Kıdem ve İhbar Tazminatı Hesaplama</a
+            >
+          </li>
           <li><a href="/hesaplama/issizlik-odenegi-hesaplama">İşsizlik Ödeneği Hesaplama</a></li>
           <li><a href="/hesaplama/faiz-hesaplama">Faiz Hesaplama ve Mevduat Getirisi</a></li>
           <li><a href="/hesaplama/is-gunu-hesaplama">İş Günü Hesaplama</a></li>

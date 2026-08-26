@@ -90,6 +90,9 @@ export const queryKeys = {
     feedback: ['/api/feedback'] as const,
     stories: ['/api/stories'] as const,
   },
+  bankOffers: {
+    list: (product?: string) => ['bank-offers', product ?? 'all'] as const,
+  },
 } as const;
 
 export type QueryKeys = typeof queryKeys;

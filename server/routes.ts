@@ -39,6 +39,7 @@ import { registerTcmbEvdsRoutes } from './routes/tcmb-evds.js';
 import { registerPublicRoutes } from './routes/public.js';
 import { registerLegalUpdateRoutes } from './routes/legal-updates.js';
 import { registerTuikRoutes } from './routes/tuik.js';
+import { registerBankOfferRoutes } from './routes/bank-offers.js';
 import { setupSwagger } from './lib/swagger.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -67,6 +68,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerTcmbEvdsRoutes(app);
   registerPublicRoutes(app);
   registerLegalUpdateRoutes(app);
+  registerBankOfferRoutes(app);
   registerTuikRoutes(app);
 
   // Global admin auth middleware - protects all /api/admin/* routes
@@ -103,7 +105,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   initializeUpdateNotificationServer();
 
   // Set up SSE route
-  app.get('/sse', (req: any, res: any) => {
+  app.get('/sse', (req, res) => {
     sseHandler.handleConnection(req, res);
   });
 
@@ -159,7 +161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Redis queue health check endpoint
   const { getQueueStatsRedis } = await import('./lib/redis-email-queue.js');
-  app.get('/api/newsletter/queue/health', async (_req: any, res: any) => {
+  app.get('/api/newsletter/queue/health', async (_req, res) => {
     const stats = await getQueueStatsRedis();
     res.json({
       redisAvailable: stats.available,

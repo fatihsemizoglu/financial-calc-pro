@@ -20,12 +20,56 @@ import { logger } from './lib/logger.js';
 // canonical, JSON-LD, robots.txt).
 const SITE_URL = process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.com';
 
+/** Minimal row shape the sitemap generators rely on */
+interface SitemapSlugRow {
+  slug: string;
+  updatedAt?: string | Date | null;
+  createdAt?: string | Date | null;
+}
+
+interface SitemapBlogPost extends SitemapSlugRow {
+  title: string;
+  featuredImage?: string | null;
+  excerpt?: string | null;
+  description?: string | null;
+}
+
+interface RssBlogPost {
+  slug: string;
+  title: string;
+  excerpt?: string | null;
+  description?: string | null;
+  featuredImage?: string | null;
+  content?: string | null;
+  createdAt?: string | Date | null;
+}
+
+interface SitemapImageEntry {
+  loc: string;
+  caption: string;
+}
+
+interface SitemapXmlUrl {
+  loc: string;
+  lastmod?: string | Date | null;
+  changefreq: string;
+  priority: string;
+  image?: SitemapImageEntry[] | undefined;
+}
+
+/** Structural subset of storage used by admin preview generators */
+interface SitemapStorage {
+  getAllBlogPosts: () => Promise<SitemapBlogPost[]>;
+  getAllCategories: () => Promise<SitemapSlugRow[]>;
+  getAllCalculations: () => Promise<SitemapSlugRow[]>;
+}
+
 export class SitemapService {
   private baseUrl = SITE_URL;
-  private storage: any;
+  private storage: SitemapStorage | null;
 
-  constructor(storage?: any) {
-    this.storage = storage;
+  constructor(storage?: SitemapStorage | null) {
+    this.storage = storage ?? null;
   }
 
   // Ana sitemap
@@ -57,9 +101,9 @@ export class SitemapService {
   }
 
   // Blog sitemap
-  async generateBlogSitemap(blogPosts?: any[]) {
+  async generateBlogSitemap(blogPosts?: SitemapBlogPost[]) {
     const posts = blogPosts || (this.storage ? await this.storage.getAllBlogPosts() : []);
-    const urls = posts.map((post: any) => ({
+    const urls = posts.map((post) => ({
       loc: `${this.baseUrl}/blog/${post.slug}`,
       lastmod: post.updatedAt || post.createdAt,
       changefreq: 'weekly',
@@ -78,18 +122,21 @@ export class SitemapService {
   }
 
   // Hesaplama kategorileri sitemap
-  async generateCalculationsSitemap(categories?: any[], calculations?: any[]) {
+  async generateCalculationsSitemap(
+    categories?: SitemapSlugRow[],
+    calculations?: SitemapSlugRow[],
+  ) {
     const cats = categories || (this.storage ? await this.storage.getAllCategories() : []);
     const calcs = calculations || (this.storage ? await this.storage.getAllCalculations() : []);
 
-    const categoryUrls = cats.map((cat: any) => ({
+    const categoryUrls = cats.map((cat) => ({
       loc: `${this.baseUrl}/kategori/${cat.slug}`,
       lastmod: cat.updatedAt || cat.createdAt,
       changefreq: 'weekly',
       priority: '0.7',
     }));
 
-    const calculationUrls = calcs.map((calc: any) => ({
+    const calculationUrls = calcs.map((calc) => ({
       loc: `${this.baseUrl}/hesaplama/${calc.slug}`,
       lastmod: calc.updatedAt || calc.createdAt,
       changefreq: 'monthly',
@@ -102,7 +149,7 @@ export class SitemapService {
   // Categories sitemap
   async generateCategoriesSitemap() {
     const categories = this.storage ? await this.storage.getAllCategories() : [];
-    const urls = categories.map((cat: any) => ({
+    const urls = categories.map((cat) => ({
       loc: `${this.baseUrl}/kategori/${cat.slug}`,
       lastmod: cat.updatedAt || cat.createdAt || new Date().toISOString(),
       changefreq: 'weekly',
@@ -119,7 +166,7 @@ export class SitemapService {
   }
 
   // XML oluştur
-  private generateXML(urls: any[]) {
+  private generateXML(urls: SitemapXmlUrl[]) {
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
@@ -129,13 +176,13 @@ export class SitemapService {
       xml += `
   <url>
     <loc>${escapeXml(url.loc)}</loc>
-    <lastmod>${escapeXml(url.lastmod)}</lastmod>
+    <lastmod>${escapeXml(url.lastmod ?? '')}</lastmod>
     <changefreq>${escapeXml(url.changefreq)}</changefreq>
     <priority>${escapeXml(url.priority)}</priority>`;
 
       // Image sitemap desteği
       if (url.image) {
-        url.image.forEach((img: any) => {
+        url.image.forEach((img) => {
           xml += `
     <image:image>
       <image:loc>${escapeXml(img.loc)}</image:loc>
@@ -288,7 +335,7 @@ function formatDate(dateStr: unknown): string {
 
 // XML escaping — slug, başlık ve görsel URL'leri & < > " ' içerebilir; kaçırılmazsa
 // geçersiz XML üretilir ve sitemap/RSS arama motorlarında bozulur.
-function escapeXml(str: string): string {
+function escapeXml(str: string | Date): string {
   return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -321,14 +368,23 @@ const STATIC_PAGES: SitemapEntry[] = [
   { loc: `${SITE_URL}/`, changefreq: 'daily', priority: 1.0, lastmod: formatDate(new Date()) },
   { loc: `${SITE_URL}/hesaplamalar`, changefreq: 'daily', priority: 0.9 },
   { loc: `${SITE_URL}/blog`, changefreq: 'daily', priority: 0.8 },
+  { loc: `${SITE_URL}/vergi-takvimi`, changefreq: 'daily', priority: 0.8 },
+  { loc: `${SITE_URL}/mali-parametreler`, changefreq: 'weekly', priority: 0.8 },
+  { loc: `${SITE_URL}/tcmb-kurlar`, changefreq: 'daily', priority: 0.7 },
+  { loc: `${SITE_URL}/tufe-endeks`, changefreq: 'monthly', priority: 0.7 },
+  { loc: `${SITE_URL}/yif-endeks`, changefreq: 'monthly', priority: 0.6 },
+  { loc: `${SITE_URL}/tuik-istatistik`, changefreq: 'monthly', priority: 0.6 },
+  { loc: `${SITE_URL}/bes-simulasyon`, changefreq: 'monthly', priority: 0.7 },
+  { loc: `${SITE_URL}/monte-carlo`, changefreq: 'monthly', priority: 0.7 },
+  { loc: `${SITE_URL}/birim-donusum`, changefreq: 'monthly', priority: 0.5 },
+  { loc: `${SITE_URL}/karsilastir`, changefreq: 'weekly', priority: 0.6 },
+  { loc: `${SITE_URL}/editor-picks`, changefreq: 'weekly', priority: 0.7 },
   { loc: `${SITE_URL}/iletisim`, changefreq: 'monthly', priority: 0.5 },
   { loc: `${SITE_URL}/hakkimizda`, changefreq: 'monthly', priority: 0.4 },
   { loc: `${SITE_URL}/gizlilik`, changefreq: 'yearly', priority: 0.2 },
   { loc: `${SITE_URL}/kullanim`, changefreq: 'yearly', priority: 0.2 },
   { loc: `${SITE_URL}/kvkk`, changefreq: 'yearly', priority: 0.2 },
-  { loc: `${SITE_URL}/editor-picks`, changefreq: 'weekly', priority: 0.7 },
   { loc: `${SITE_URL}/cerez`, changefreq: 'yearly', priority: 0.2 },
-  { loc: `${SITE_URL}/birim-donusum`, changefreq: 'monthly', priority: 0.5 },
 ];
 
 // --- Public route registration (was server/routes/sitemap.ts) ---
@@ -337,35 +393,78 @@ let cachedSitemap: string | null = null;
 let cacheTimestamp = 0;
 const CACHE_TTL = 5 * 60 * 1000;
 
+/** Recent published posts for the RSS feed (full content fields) */
+async function fetchRecentBlogPosts(sb: SupabaseClient) {
+  try {
+    const { data, error } = await sb
+      .from('blog_posts')
+      .select('slug, title, excerpt, description, featured_image, created_at, updated_at')
+      .eq('published', true)
+      .order('created_at', { ascending: false })
+      .limit(20);
+
+    if (error || !data) return [];
+    return data.map((row: Record<string, unknown>) => ({
+      slug: String(row['slug'] ?? ''),
+      title: String(row['title'] ?? ''),
+      excerpt: row['excerpt'] ? String(row['excerpt']) : undefined,
+      description: row['description'] ? String(row['description']) : undefined,
+      featuredImage: row['featured_image'] ? String(row['featured_image']) : undefined,
+      createdAt: row['created_at'] ? String(row['created_at']) : undefined,
+    }));
+  } catch (err) {
+    logger.warn('[Sitemap] Failed to fetch blog posts for RSS:', err);
+    return [];
+  }
+}
+
 export function registerSitemapRoute(app: Express): void {
   const sitemapService = new SitemapService();
 
-  app.get(
-    '/api/sitemap.xml',
-    asyncHandler(async (_req: Request, res: Response) => {
-      // Return cached version if fresh
-      if (cachedSitemap && Date.now() - cacheTimestamp < CACHE_TTL) {
-        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-        res.setHeader('Cache-Control', 'public, max-age=300');
-        res.send(cachedSitemap);
-        return;
-      }
-
-      const xml = await sitemapService.generateFullSitemap();
-
-      // Update cache
-      cachedSitemap = xml;
-      cacheTimestamp = Date.now();
-
+  const sitemapHandler = asyncHandler(async (_req: Request, res: Response) => {
+    // Return cached version if fresh
+    if (cachedSitemap && Date.now() - cacheTimestamp < CACHE_TTL) {
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=300');
-      res.send(xml);
+      res.send(cachedSitemap);
+      return;
+    }
+
+    const xml = await sitemapService.generateFullSitemap();
+
+    // Update cache
+    cachedSitemap = xml;
+    cacheTimestamp = Date.now();
+
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.send(xml);
+  });
+
+  // Canonical URL (robots.txt points here) + legacy alias. Both are registered
+  // before express.static so the dynamic DB-driven sitemap always wins over
+  // any stale build-time file.
+  app.get(['/sitemap.xml', '/api/sitemap.xml'], sitemapHandler);
+
+  app.get(
+    '/feed.xml',
+    asyncHandler(async (_req: Request, res: Response) => {
+      let client: SupabaseClient | null = null;
+      try {
+        client = runWithServiceRole(() => getSupabase());
+      } catch (err) {
+        logger.warn('[RSS] Supabase client unavailable:', err);
+      }
+      const posts = client ? await fetchRecentBlogPosts(client) : [];
+      res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=900');
+      res.send(generateRSSFeedInternal(posts, SITE_URL));
     }),
   );
 }
 
 // RSS Feed oluşturucu (internal)
-function generateRSSFeedInternal(blogPosts: any[], baseUrl: string) {
+function generateRSSFeedInternal(blogPosts: RssBlogPost[], baseUrl: string) {
   const currentDate = new Date().toISOString();
 
   let rss = `<?xml version="1.0" encoding="UTF-8"?>

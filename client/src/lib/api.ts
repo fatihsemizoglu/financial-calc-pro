@@ -341,6 +341,21 @@ export const auth = {
 };
 
 // Database API
+export interface BankOffer {
+  id: string;
+  bankName: string;
+  productType: string;
+  displayName?: string | null;
+  /** Yıllık faiz/getiri oranı (%) */
+  interestRate: number;
+  maxTermMonths?: number | null;
+  note?: string | null;
+  affiliateUrl?: string | null;
+  logoUrl?: string | null;
+  isActive: boolean;
+  sortOrder: number;
+}
+
 export const db = {
   // Users
   users: {
@@ -775,6 +790,50 @@ export const db = {
         startDate: string;
         endDate: string;
       }>(response);
+    },
+  },
+
+  // Banka teklifleri (gelir modeli — oran karşılaştırma + affiliate)
+  bankOffers: {
+    list: async (product?: string) => {
+      const url = product
+        ? `${API_BASE_URL}/bank-offers?product=${encodeURIComponent(product)}`
+        : `${API_BASE_URL}/bank-offers`;
+      const response = await fetch(url);
+      return handleResponse<{ offers: BankOffer[] }>(response);
+    },
+    adminListAll: async () => {
+      const response = await fetch(`${API_BASE_URL}/admin/bank-offers`, {
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse<{ offers: BankOffer[] }>(response);
+    },
+    create: async (data: Partial<BankOffer>) => {
+      const response = await fetch(`${API_BASE_URL}/admin/bank-offers`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      return handleResponse<{ offer: BankOffer }>(response);
+    },
+    update: async (id: string, data: Partial<BankOffer>) => {
+      const response = await fetch(`${API_BASE_URL}/admin/bank-offers/${id}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      return handleResponse<{ offer: BankOffer }>(response);
+    },
+    remove: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/admin/bank-offers/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse<{ ok: boolean }>(response);
     },
   },
 };

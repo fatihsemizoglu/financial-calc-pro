@@ -8,6 +8,7 @@ import React, {
   ReactNode,
 } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import type { SiteSettingsPayload } from '@/types/settings';
 
 export interface ThemeColor {
   name: string;
@@ -222,7 +223,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<ThemeSettings>(defaultTheme);
   const [isDirty, setIsDirty] = useState(false);
 
-  const { data: serverSettings } = useQuery<any>({
+  const { data: serverSettings } = useQuery<SiteSettingsPayload>({
     queryKey: ['/api/settings'],
     staleTime: 5 * 60 * 1000,
   });

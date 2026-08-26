@@ -8,6 +8,7 @@ import React, {
   ReactNode,
 } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import type { SiteSettingsPayload } from '@/types/settings';
 
 export interface SEOSettings {
   metaTitle: string;
@@ -49,7 +50,7 @@ export function SEOProvider({ children }: SEOProviderProps) {
   const [seo, setSeoState] = useState<SEOSettings>(defaultSEO);
   const [isDirty, setIsDirty] = useState(false);
 
-  const { data: serverSettings } = useQuery<any>({
+  const { data: serverSettings } = useQuery<SiteSettingsPayload>({
     queryKey: ['/api/settings'],
     staleTime: 5 * 60 * 1000,
   });

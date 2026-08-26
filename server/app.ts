@@ -212,22 +212,19 @@ app.use(
 app.use(cors(corsOptions));
 
 // ✅ Rate Limiting - Apply API rate limiter to all /api routes
-app.use('/api', rateLimiter('api') as any);
+app.use('/api', rateLimiter('api'));
 
 // Stricter rate limiting for auth endpoints
-app.use('/api/admin/login', rateLimiter('login') as any);
+app.use('/api/admin/login', rateLimiter('login'));
 // 2FA verification gets its own bucket (stricter than the general API limit but
 // separate from the login limiter so a mistyped 6-digit code doesn't lock out login).
-app.use(
-  '/api/admin/2fa/verify-login',
-  createCustomRateLimiter({ points: 10, duration: 15 * 60 }) as any,
-);
-app.use('/api/auth/login', rateLimiter('login') as any);
-app.use('/api/auth/forgot-password', rateLimiter('login') as any);
-app.use('/api/auth/reset-password', rateLimiter('login') as any);
+app.use('/api/admin/2fa/verify-login', createCustomRateLimiter({ points: 10, duration: 15 * 60 }));
+app.use('/api/auth/login', rateLimiter('login'));
+app.use('/api/auth/forgot-password', rateLimiter('login'));
+app.use('/api/auth/reset-password', rateLimiter('login'));
 
 // SSE rate limiting
-app.use('/sse', rateLimiter('api') as any);
+app.use('/sse', rateLimiter('api'));
 
 // ✅ Cookie Parser
 app.use(cookieParser());
@@ -244,7 +241,7 @@ app.use(bindSupabaseClient);
 // ✅ Request ID Tracking - Add unique ID to each request for tracing
 app.use((req: Request, res: Response, next: NextFunction) => {
   const requestId = nanoid();
-  (req as any).id = requestId;
+  req.id = requestId;
   res.setHeader('X-Request-ID', requestId);
 
   // Add request info to logger

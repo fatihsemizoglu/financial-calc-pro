@@ -6,7 +6,7 @@ declare module 'express' {
     user?: {
       userId: string;
       role: string;
-      [key: string]: any; // Allow additional properties for auth module compatibility
+      [key: string]: unknown; // Allow additional properties for auth module compatibility
     };
   }
 }
@@ -16,6 +16,6 @@ export interface AuthenticatedRequest extends Request {
   user: {
     userId: string;
     role: string;
-    [key: string]: any; // Allow additional properties for auth module compatibility
+    [key: string]: unknown; // Allow additional properties for auth module compatibility
   };
 }

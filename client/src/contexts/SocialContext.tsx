@@ -8,6 +8,7 @@ import React, {
   ReactNode,
 } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import type { SiteSettingsPayload } from '@/types/settings';
 
 export interface SocialLinks {
   facebook: string;
@@ -49,7 +50,7 @@ export function SocialProvider({ children }: SocialProviderProps) {
   const [social, setSocialState] = useState<SocialLinks>(defaultSocial);
   const [isDirty, setIsDirty] = useState(false);
 
-  const { data: serverSettings } = useQuery<any>({
+  const { data: serverSettings } = useQuery<SiteSettingsPayload>({
     queryKey: ['/api/settings'],
     staleTime: 5 * 60 * 1000,
   });
@@ -57,7 +58,6 @@ export function SocialProvider({ children }: SocialProviderProps) {
   useEffect(() => {
     if (serverSettings) {
       setSocialState((prev) => ({
-        prev,
         facebook: serverSettings.socialFacebook || serverSettings.social?.facebook || prev.facebook,
         twitter: serverSettings.socialTwitter || serverSettings.social?.twitter || prev.twitter,
         linkedin: serverSettings.socialLinkedin || serverSettings.social?.linkedin || prev.linkedin,

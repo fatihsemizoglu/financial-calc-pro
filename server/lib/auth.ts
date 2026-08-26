@@ -1,4 +1,5 @@
 import * as crypto from 'crypto';
+import type { Request } from 'express';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import { getSupabase, runWithServiceRole } from '../database';
@@ -205,7 +206,7 @@ export function decodeTokenPayload(token: string): TokenPayload | null {
   }
 }
 
-export async function createRefreshToken(userId: string, req?: any): Promise<string> {
+export async function createRefreshToken(userId: string, req?: Request): Promise<string> {
   const payload: TokenPayload = {
     userId,
     role: '',

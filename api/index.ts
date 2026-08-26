@@ -684,7 +684,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           { loc: `${siteUrl}/yif-endeks`, changefreq: 'monthly', priority: '0.8' },
           { loc: `${siteUrl}/tuik-istatistik`, changefreq: 'monthly', priority: '0.8' },
           { loc: `${siteUrl}/bes-simulasyon`, changefreq: 'monthly', priority: '0.8' },
+          { loc: `${siteUrl}/monte-carlo`, changefreq: 'monthly', priority: '0.8' },
           { loc: `${siteUrl}/birim-donusum`, changefreq: 'monthly', priority: '0.7' },
+          { loc: `${siteUrl}/karsilastir`, changefreq: 'weekly', priority: '0.7' },
           { loc: `${siteUrl}/editor-picks`, changefreq: 'weekly', priority: '0.7' },
           { loc: `${siteUrl}/hakkimizda`, changefreq: 'monthly', priority: '0.6' },
           { loc: `${siteUrl}/iletisim`, changefreq: 'monthly', priority: '0.6' },
@@ -739,6 +741,63 @@ ${allUrls
         return res
           .status(500)
           .json({ error: 'Sitemap oluşturulamadı', message: sitemapErr.message });
+      }
+    }
+
+    if (url === '/feed.xml' && req.method === 'GET') {
+      const sb = getSupabase();
+      const siteUrl =
+        process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.com';
+      try {
+        const blogRes = await sb
+          .from('blog_posts')
+          .select('slug, title, excerpt, description, featured_image, created_at')
+          .eq('published', true)
+          .order('created_at', { ascending: false })
+          .limit(20);
+
+        const currentDate = new Date().toUTCString();
+        const items = (blogRes.data || [])
+          .map((post: any) => {
+            const postUrl = `${siteUrl}/blog/${post.slug}`;
+            let item = `\n    <item>
+    <title><![CDATA[${post.title}]]></title>
+    <description><![CDATA[${post.excerpt || post.description || ''}]]></description>
+    <link>${postUrl}</link>
+    <guid>${postUrl}</guid>
+    <pubDate>${post.created_at ? new Date(post.created_at).toUTCString() : currentDate}</pubDate>
+    <author>info@financialcalcpro.com (FinancialCalcPro)</author>`;
+            if (post.featured_image) {
+              item += `\n    <enclosure url="${post.featured_image}" type="image/jpeg"/>`;
+            }
+            item += `\n    </item>`;
+            return item;
+          })
+          .join('\n');
+
+        const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>FinancialCalcPro Blog</title>
+    <description>Finansal hesaplama, muhasebe ve yatırım konularında güncel bilgiler</description>
+    <link>${siteUrl}/blog</link>
+    <atom:link href="${siteUrl}/feed.xml" rel="self" type="application/rss+xml"/>
+    <language>tr-TR</language>
+    <lastBuildDate>${currentDate}</lastBuildDate>
+    <generator>FinancialCalcPro RSS Generator</generator>${items}
+  </channel>
+</rss>`;
+
+        res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=900, s-maxage=3600');
+        return res.send(rss);
+      } catch (feedErr: any) {
+        console.error('RSS generation error:', feedErr);
+        // Degraded mode: still serve a valid empty feed instead of a 500.
+        const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>FinancialCalcPro Blog</title><link>${siteUrl}/blog</link><language>tr-TR</language></channel></rss>`;
+        res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+        return res.send(rss);
       }
     }
 

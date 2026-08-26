@@ -34,7 +34,9 @@
     "generate:og": "tsx scripts/generate-og-images.ts",
     "fullstack:check": "npm run check && npm run lint && npm run format:check",
     "fullstack:fix": "npm run lint:fix && npm run format",
-    "fullstack:all": "npm run fullstack:check && npm run build && npx vitest run"
+    "fullstack:all": "npm run fullstack:check && npm run build && npm run test:coverage",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@hookform/resolvers": "3.10.0",
@@ -184,6 +186,7 @@
     "@typescript-eslint/parser": "^8.62.1",
     "@vercel/node": "^5.9.6",
     "@vitejs/plugin-react": "4.3.4",
+    "@vitest/coverage-v8": "^4.1.11",
     "@vitest/ui": "^4.1.10",
     "autoprefixer": "10.4.20",
     "chokidar": "5.0.0",

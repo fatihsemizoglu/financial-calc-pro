@@ -19,6 +19,7 @@ interface AuthenticatedUser {
   userId: string;
   role: string;
   email: string;
+  [key: string]: unknown;
 }
 
 export interface AuthenticatedRequest extends Request {

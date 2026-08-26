@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Cookie, ChevronRight, Sparkles, Settings2 } from 'lucide-react';
+import { X, Cookie, Sparkles, Settings2 } from 'lucide-react';
 
 type ConsentValue = 'accepted' | 'rejected' | 'custom';
 type CookiePreferences = {

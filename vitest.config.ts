@@ -18,6 +18,14 @@ export default defineConfig({
       reporter: ['text', 'json', 'html'],
       include: ['client/src/lib/**', 'server/lib/**'],
       exclude: ['**/*.test.*', '**/node_modules/**'],
+      // Ratchet floor: matches current baseline (~27%). Raise as coverage grows;
+      // never lower.
+      thresholds: {
+        statements: 25,
+        branches: 25,
+        functions: 20,
+        lines: 25,
+      },
     },
     server: {
       deps: {

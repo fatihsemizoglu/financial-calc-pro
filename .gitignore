@@ -157,3 +157,9 @@ Dockerfile.local
 /REFACTORING_*.md
 
 .env*
+debug.log
+checkpoints/
+
+# Temp/runtime files
+*-server-pid
+playwright.tmp.config.ts

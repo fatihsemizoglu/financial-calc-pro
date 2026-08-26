@@ -112,19 +112,18 @@ supabase/            # Supabase config and migrations
 - [x] Navigasyon → Header2026, Footer2026 eklendi
 - [x] Route → /tcmb-evds (App.tsx PublicRouter)
 
-### ✅ Phase 3 — Tamamlanan Özellikler (10/14)
+### ✅ Phase 3 — Tamamlanan Özellikler (12/12)
 
-1. AI Destekli Akıllı Yorum — Hesaplama sonuçlarına yapay zeka yorumu (Türkiye'de ilk) — _Beklemede_
-2. ✅ PDF/Excel Çıktı — `excelExport.ts` + `pdfExport.ts` + ShareCard "Excel/PDF" butonları
-3. ✅ URL ile Paylaşma — `shareState.ts` (base64url encode/decode) + `?d=` param + ShareCard "Bağlantı" butonu
-4. Yan Yana Karşılaştırma — İki farklı senaryoyu aynı ekranda karşılaştırma — _Beklemede_
-5. Monte Carlo Simülasyonu — Binlerce rastgele senaryo ile olasılık dağılımı — _Beklemede_
-6. ✅ İlgili Hesaplamalar Akışı — `RelatedCalculations.tsx` + CalculationDetail "Diğer Hesaplama Araçları" bölümü
-7. ✅ Gömülebilir Widget (iframe) — `EmbedWidget.tsx` (/embed/:slug) + `EmbedCodeDialog.tsx` (iframe/script kod üretici)
-8. ✅ Otomatik Yasal Güncelleme Bildirimi — `LegalUpdateBanner.tsx` + `server/routes/legal-updates.ts` (/api/legal-updates)
-9. ✅ Excel/CSV Toplu Veri Girişi — `BulkInputDialog.tsx` (CSV ayrıştırıcı + şablon) + CalcDetailForm entegrasyonu
-10. ✅ Scroll-Based Wizard UI — `ScrollWizard.tsx` (IntersectionObserver tabanlı adım sihirbazı)
-11. ✅ Kamuya Açık API — `server/routes/public.ts` (X-API-Key + GET/POST calculate endpoints) + routes.ts kaydı
-12. ✅ TÜİK/Resmi İstatistik Görselleştirme — `server/routes/tuik.ts` + `TUIKIstatistikPage.tsx` (recharts) + /tuik-istatistik
-13. ✅ BES Simülasyonu (derinleştirilmiş) — `BESSimulasyonPage.tsx` (devlet katkısı, vergi avantajı, fon projeksiyonu) + /bes-simulasyon
-14. Çoklu Dil (EN/AZ/DE) — mevcut
+1. ✅ PDF/Excel Çıktı — `excelExport.ts` + `pdfExport.ts` + ShareCard "Excel/PDF" butonları
+2. ✅ URL ile Paylaşma — `shareState.ts` (base64url encode/decode) + `?d=` param + ShareCard "Bağlantı" butonu
+3. ✅ Monte Carlo Simülasyonu — `monteCarlo.ts` + test + `MonteCarloPage.tsx` (/monte-carlo) + e2e spec
+4. ✅ İlgili Hesaplamalar Akışı — `RelatedCalculations.tsx` + CalculationDetail "Diğer Hesaplama Araçları" bölümü
+5. ✅ Gömülebilir Widget (iframe) — `EmbedWidget.tsx` (/embed/:slug) + `EmbedCodeDialog.tsx` (iframe/script kod üretici)
+6. ✅ Otomatik Yasal Güncelleme Bildirimi — `LegalUpdateBanner.tsx` + `server/routes/legal-updates.ts` (/api/legal-updates)
+7. ✅ Excel/CSV Toplu Veri Girişi — `BulkInputDialog.tsx` (CSV ayrıştırıcı + şablon) + CalcDetailForm entegrasyonu
+8. ✅ Scroll-Based Wizard UI — `ScrollWizard.tsx` (IntersectionObserver tabanlı adım sihirbazı)
+9. ✅ Kamuya Açık API — `server/routes/public.ts` (X-API-Key + GET/POST calculate endpoints) + routes.ts kaydı
+10. ✅ TÜİK/Resmi İstatistik Görselleştirme — `server/routes/tuik.ts` + `TUIKIstatistikPage.tsx` (recharts) + /tuik-istatistik
+11. ✅ BES Simülasyonu (derinleştirilmiş) — `BESSimulasyonPage.tsx` (devlet katkısı, vergi avantajı, fon projeksiyonu) + /bes-simulasyon
+12. ✅ Banka Teklifleri Yönetimi — `server/routes/bank-offers.ts` + `admin/BankOffers.tsx` (/admin/banka-teklifleri) + `BankRateComparison.tsx`
+13. ✅ Yazdırma & Geri Bildirim — `printExport.ts` (yazdırılabilir sonuç raporu) + `FeedbackDialog.tsx`

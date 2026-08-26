@@ -24,7 +24,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { queryClient } from '@/lib/queryClient';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
@@ -184,11 +184,14 @@ export default function ActivityLogPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Activity className="h-6 w-6 text-teal-600" /> Aktivite Logu
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">Tüm admin aksiyonları ve değişiklik geçmişi</p>
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl shadow-lg shadow-teal-500/20">
+            <Activity className="h-6 w-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">Aktivite Logu</h1>
+            <p className="text-sm text-slate-500">Tüm admin aksiyonları ve değişiklik geçmişi</p>
+          </div>
         </div>
         <Button
           variant="outline"
@@ -205,45 +208,73 @@ export default function ActivityLogPage() {
       {/* Stats Summary */}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold text-slate-900">{stats.totalActions}</div>
-              <div className="text-xs text-slate-500">Toplam Aktivite</div>
+          <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 shadow-lg shadow-teal-500/20">
+                  <Activity className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-slate-900">{stats.totalActions}</div>
+                  <div className="text-sm text-slate-500">Toplam Aktivite</div>
+                </div>
+              </div>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold text-emerald-600">
-                {stats.actionsByType?.create || 0}
+          <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 shadow-lg shadow-emerald-500/20">
+                  <Plus className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-slate-900">
+                    {stats.actionsByType?.create || 0}
+                  </div>
+                  <div className="text-sm text-slate-500">Oluşturma</div>
+                </div>
               </div>
-              <div className="text-xs text-slate-500">Oluşturma</div>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold text-blue-600">
-                {stats.actionsByType?.update || 0}
+          <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/20">
+                  <Pencil className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-slate-900">
+                    {stats.actionsByType?.update || 0}
+                  </div>
+                  <div className="text-sm text-slate-500">Güncelleme</div>
+                </div>
               </div>
-              <div className="text-xs text-slate-500">Güncelleme</div>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold text-red-600">
-                {stats.actionsByType?.delete || 0}
+          <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-red-500 to-rose-600 shadow-lg shadow-red-500/20">
+                  <Trash2 className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-slate-900">
+                    {stats.actionsByType?.delete || 0}
+                  </div>
+                  <div className="text-sm text-slate-500">Silme</div>
+                </div>
               </div>
-              <div className="text-xs text-slate-500">Silme</div>
             </CardContent>
           </Card>
         </div>
       )}
 
       {/* Filters */}
-      <Card>
+      <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
         <CardContent className="p-4">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-slate-500" />
+              <Filter className="h-4 w-4 text-teal-500" />
               <span className="text-sm font-medium text-slate-700">Filtrele:</span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -284,14 +315,23 @@ export default function ActivityLogPage() {
       </Card>
 
       {/* Activity Log List */}
-      <Card>
+      <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg overflow-hidden">
+        <CardHeader className="pb-3 border-b border-slate-100">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Clock className="h-5 w-5 text-teal-500" />
+            Aktivite Kayıtları
+            {data?.total !== undefined && (
+              <span className="text-sm font-normal text-slate-400">({data.total})</span>
+            )}
+          </CardTitle>
+        </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex items-center justify-center py-16">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-400" />
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-500" />
             </div>
           ) : data?.logs && data.logs.length > 0 ? (
-            <div className="divide-y divide-slate-100 rounded-lg border border-slate-100 m-4 mt-0">
+            <div className="divide-y divide-slate-100">
               {data.logs.map((log) => {
                 const ActionIcon = actionIcons[log.action] || Activity;
                 const EntityIcon = entityIcons[log.entityType] || Activity;

@@ -109,23 +109,29 @@ export default function AdminApiKeys() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <KeyRound className="h-6 w-6 text-amber-600" /> API Anahtarları
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Kamuya Açık API (<code className="text-xs">/api/public/*</code>) için X-API-Key
-            anahtarlarını yönetin. Anahtarın tamamı yalnızca oluşturulurken gösterilir.
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl shadow-lg shadow-amber-500/20">
+            <KeyRound className="h-6 w-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">API Anahtarları</h1>
+            <p className="text-sm text-slate-500">
+              Kamuya Açık API (<code className="text-xs">/api/public/*</code>) için X-API-Key
+              anahtarlarını yönetin. Anahtarın tamamı yalnızca oluşturulurken gösterilir.
+            </p>
+          </div>
         </div>
         <Button onClick={openCreate}>
           <Plus className="h-4 w-4 mr-1" /> Yeni Anahtar
         </Button>
       </div>
 
-      <Card>
+      <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
         <CardHeader>
-          <CardTitle className="text-base">Anahtarlar ({keys.length})</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <KeyRound className="h-5 w-5 text-amber-500" />
+            Anahtarlar ({keys.length})
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (

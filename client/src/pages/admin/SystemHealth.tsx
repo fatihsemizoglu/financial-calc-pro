@@ -83,10 +83,10 @@ function StatCard({
   sub?: string;
 }) {
   return (
-    <Card>
+    <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
       <CardContent className="p-5">
         <div className="flex items-center gap-4">
-          <div className={`p-3 rounded-xl ${color}`}>
+          <div className={`p-3 rounded-xl bg-gradient-to-br ${color} shadow-lg`}>
             <Icon className="h-5 w-5 text-white" />
           </div>
           <div>
@@ -175,10 +175,10 @@ export default function SystemHealth() {
       ) : (
         <>
           {/* Health Checks */}
-          <Card>
+          <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Activity className="h-5 w-5 text-slate-500" />
+                <Activity className="h-5 w-5 text-emerald-500" />
                 Sağlık Kontrolleri
               </CardTitle>
             </CardHeader>
@@ -214,25 +214,25 @@ export default function SystemHealth() {
               icon={BarChart3}
               label="Toplam İstek"
               value={performance?.requests.total ?? health?.stats.requests.total ?? 0}
-              color="bg-blue-600"
+              color="from-blue-500 to-indigo-600"
             />
             <StatCard
               icon={CheckCircle}
               label="Başarılı"
               value={performance?.requests.successful ?? health?.stats.requests.successful ?? 0}
-              color="bg-emerald-600"
+              color="from-emerald-500 to-green-600"
             />
             <StatCard
               icon={XCircle}
               label="Başarısız"
               value={performance?.requests.failed ?? health?.stats.requests.failed ?? 0}
-              color="bg-red-600"
+              color="from-red-500 to-rose-600"
             />
             <StatCard
               icon={Timer}
               label="Ort. Süre"
               value={`${(performance?.requests.averageDuration ?? health?.stats.requests.averageDuration ?? 0).toFixed(1)}ms`}
-              color="bg-violet-600"
+              color="from-violet-500 to-purple-600"
             />
           </div>
 
@@ -242,35 +242,35 @@ export default function SystemHealth() {
               icon={MemoryStick}
               label="Heap Kullanımı"
               value={`${performance?.memory.heapUsed ?? health?.stats.memory.heapUsed ?? 0} MB`}
-              color="bg-amber-600"
+              color="from-amber-500 to-orange-600"
               sub={`Toplam: ${performance?.memory.heapTotal ?? health?.stats.memory.heapTotal ?? 0} MB`}
             />
             <StatCard
               icon={Cpu}
               label="Heap Kullanım %"
               value={`${performance?.memory.heapUsedPercent?.toFixed(1) ?? (((health?.stats.memory.heapUsed ?? 0) / (health?.stats.memory.heapTotal || 1)) * 100).toFixed(1)}%`}
-              color="bg-purple-600"
+              color="from-purple-500 to-violet-600"
             />
             <StatCard
               icon={Timer}
               label="Çalışma Süresi"
               value={formatUptime(performance?.uptime ?? health?.stats.uptime ?? 0)}
-              color="bg-indigo-600"
+              color="from-indigo-500 to-blue-600"
             />
             <StatCard
               icon={Zap}
               label="Harici Bellek"
               value={`${health?.stats.memory.external ?? 0} MB`}
-              color="bg-cyan-600"
+              color="from-cyan-500 to-teal-600"
             />
           </div>
 
           {/* Endpoints */}
           {health?.stats.endpoints && Object.keys(health.stats.endpoints).length > 0 && (
-            <Card>
+            <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <BarChart3 className="h-5 w-5 text-slate-500" />
+                  <BarChart3 className="h-5 w-5 text-blue-500" />
                   Endpoint İstatistikleri
                 </CardTitle>
                 <CardDescription>En çok çağrılan endpoint'ler</CardDescription>
@@ -311,42 +311,38 @@ export default function SystemHealth() {
 
           {/* Cache Stats */}
           {cache && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Database className="h-5 w-5 text-slate-500" />
-                  Önbellek İstatistikleri
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <StatCard
-                    icon={Zap}
-                    label="Hit Oranı"
-                    value={`${cache.hitRate}%`}
-                    color="bg-emerald-600"
-                  />
-                  <StatCard
-                    icon={RefreshCw}
-                    label="Cache Hit"
-                    value={cache.hits}
-                    color="bg-blue-600"
-                  />
-                  <StatCard
-                    icon={XCircle}
-                    label="Cache Miss"
-                    value={cache.misses}
-                    color="bg-amber-600"
-                  />
-                  <StatCard
-                    icon={Database}
-                    label="Kullanım"
-                    value={`${cache.utilizationPercent.toFixed(1)}%`}
-                    color="bg-violet-600"
-                  />
-                </div>
-              </CardContent>
-            </Card>
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Database className="h-5 w-5 text-violet-500" />
+                <h2 className="text-base font-semibold text-slate-900">Önbellek İstatistikleri</h2>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <StatCard
+                  icon={Zap}
+                  label="Hit Oranı"
+                  value={`${cache.hitRate}%`}
+                  color="from-emerald-500 to-green-600"
+                />
+                <StatCard
+                  icon={RefreshCw}
+                  label="Cache Hit"
+                  value={cache.hits}
+                  color="from-blue-500 to-indigo-600"
+                />
+                <StatCard
+                  icon={XCircle}
+                  label="Cache Miss"
+                  value={cache.misses}
+                  color="from-amber-500 to-orange-600"
+                />
+                <StatCard
+                  icon={Database}
+                  label="Kullanım"
+                  value={`${cache.utilizationPercent.toFixed(1)}%`}
+                  color="from-violet-500 to-purple-600"
+                />
+              </div>
+            </div>
           )}
         </>
       )}

@@ -154,22 +154,28 @@ export default function AdminLegalUpdates() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Scale className="h-6 w-6 text-blue-600" /> Yasal Güncellemeler
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            LegalUpdateBanner'da görünen yasal parametre duyurularını yönetin.
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg shadow-blue-500/20">
+            <Scale className="h-6 w-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">Yasal Güncellemeler</h1>
+            <p className="text-sm text-slate-500">
+              LegalUpdateBanner'da görünen yasal parametre duyurularını yönetin.
+            </p>
+          </div>
         </div>
         <Button onClick={openCreate}>
           <Plus className="h-4 w-4 mr-1" /> Yeni Güncelleme
         </Button>
       </div>
 
-      <Card>
+      <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
         <CardHeader>
-          <CardTitle className="text-base">Güncellemeler ({updates.length})</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Scale className="h-5 w-5 text-blue-500" />
+            Güncellemeler ({updates.length})
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (

@@ -151,8 +151,8 @@ export default function AdminBankOffers() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl">
-            <Landmark className="h-5 w-5 text-white" />
+          <div className="p-3 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl shadow-lg shadow-blue-500/20">
+            <Landmark className="h-6 w-6 text-white" />
           </div>
           <div>
             <h1 className="text-xl font-bold text-slate-900">Banka Teklifleri</h1>
@@ -167,18 +167,18 @@ export default function AdminBankOffers() {
       </div>
 
       {isLoading ? (
-        <Card>
+        <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
           <CardContent className="p-8 text-center text-slate-500">Yükleniyor...</CardContent>
         </Card>
       ) : offers.length === 0 ? (
-        <Card>
+        <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
           <CardContent className="p-10 text-center text-slate-500">
             Henüz teklif yok. "Yeni Teklif" ile ilk oranı ekleyin.
           </CardContent>
         </Card>
       ) : (
         Object.entries(grouped).map(([product, list]) => (
-          <Card key={product}>
+          <Card key={product} className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">{PRODUCT_LABELS[product] ?? product}</CardTitle>
             </CardHeader>

@@ -45,6 +45,7 @@ const COMPANY_LINKS = [
   { href: '/isveren-maliyeti', label: 'İşveren Maliyeti' },
   { href: '/bes-simulasyon', label: 'BES Simülasyonu' },
   { href: '/monte-carlo', label: 'Monte Carlo Simülasyonu' },
+  { href: '/bordro-simulasyon', label: 'Brütten Nete Maaş' },
   { href: '/karsilastir', label: 'Hesaplama Karşılaştır' },
   { href: '/blog', label: 'Blog' },
   { href: '/iletisim', label: 'İletişim' },

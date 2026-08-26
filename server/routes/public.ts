@@ -2,31 +2,36 @@ import { type Express, type Request, type Response } from 'express';
 import { storage } from '../storage';
 import { logger } from '../lib/logger.js';
 import { asyncHandler, NotFoundError } from '../lib/error-handler';
+import { verifyApiKeyAgainstDb, hasActiveDbKeys } from '../lib/api-keys.js';
 
 /**
  * Feature #11 — Kamuya Açık API.
  *
  * X-API-Key header'ı ile kimlik doğrulanan, herkese açık hesaplama uç noktaları.
- * API key şu an için environment tabanlı (PUBLIC_API_KEY); ileride DB tabanlı yapılabilir.
+ * Doğrulama sırası: (1) PUBLIC_API_KEY environment değişkeni (hızlı yol),
+ * (2) DB'deki aktif anahtarlar (api_keys, hash bazlı).
+ * Hiçbir anahtar tanımlı değilse geliştirme modunda serbest erişim.
  */
 
-function getPublicApiKey(): string | null {
-  return process.env.PUBLIC_API_KEY || null;
-}
-
-/** API key doğrulama middleware'i. Key ayarlı değilse herkese açıktır. */
+/** API key doğrulama middleware'i. */
 function requireApiKey(req: Request, res: Response, next: () => void) {
-  const expected = getPublicApiKey();
-  if (!expected) {
-    // Key tanımlı değilse — geliştirme modunda serbest erişim
-    return next();
-  }
   const provided = req.header('X-API-Key');
-  if (provided !== expected) {
-    res.status(401).json({ error: 'Geçersiz veya eksik API key (X-API-Key header).' });
-    return;
-  }
-  next();
+  const envKey = process.env.PUBLIC_API_KEY || null;
+
+  // Ortam değişkeni anahtarı hızlı yol (DB sorgusu olmadan)
+  if (envKey && provided === envKey) return next();
+
+  verifyApiKeyAgainstDb(provided || '')
+    .then(async ({ valid }) => {
+      if (valid) return next();
+      // Hiçbir yerde anahtar tanımlı değilse dev modunda serbest erişim
+      if (!envKey && !(await hasActiveDbKeys())) return next();
+      res.status(401).json({ error: 'Geçersiz veya eksik API key (X-API-Key header).' });
+    })
+    .catch((err) => {
+      logger.warn(`[Public API] key verification failed: ${err?.message ?? err}`);
+      res.status(401).json({ error: 'Geçersiz veya eksik API key (X-API-Key header).' });
+    });
 }
 
 /** Güvenli aritmetik ifade değerlendirici (eval yok; sayi ve isleçler). */

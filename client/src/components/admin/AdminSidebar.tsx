@@ -23,6 +23,7 @@ import {
   Bell,
   Trash2,
   Landmark,
+  Scale,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ChangePasswordDialog } from '@/pages/admin/user-management/ChangePasswordDialog';
@@ -265,6 +266,36 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
         textColor: 'text-sky-600',
         borderColor: 'border-sky-200',
         activeBg: 'bg-sky-50',
+      },
+    },
+    {
+      title: 'Yasal Güncellemeler',
+      href: '/admin/yasal-guncellemeler',
+      icon: Scale,
+      description: 'Yasal parametre duyuruları',
+      colorScheme: {
+        gradientFrom: 'from-blue-600',
+        gradientTo: 'to-indigo-600',
+        iconBg: 'bg-blue-100',
+        iconColor: 'text-blue-600',
+        textColor: 'text-blue-600',
+        borderColor: 'border-blue-200',
+        activeBg: 'bg-blue-50',
+      },
+    },
+    {
+      title: 'API Anahtarları',
+      href: '/admin/api-anahtarlari',
+      icon: KeyRound,
+      description: 'Kamuya açık API erişimi',
+      colorScheme: {
+        gradientFrom: 'from-amber-600',
+        gradientTo: 'to-yellow-600',
+        iconBg: 'bg-amber-100',
+        iconColor: 'text-amber-600',
+        textColor: 'text-amber-600',
+        borderColor: 'border-amber-200',
+        activeBg: 'bg-amber-50',
       },
     },
     {

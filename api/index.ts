@@ -4159,6 +4159,416 @@ ${allUrls
       }
     }
 
+    // ==========================================================================
+    // Legal Updates — public + admin CRUD (DB-backed; Vercel'de kalıcılık)
+    // ==========================================================================
+    const parseLegalUpdate = (row: any) => ({
+      id: row.id,
+      title: row.title,
+      description: row.description,
+      category: row.category,
+      effectiveDate: row.effective_date ?? '',
+      url: row.url,
+      isActive: row.is_active,
+      createdAt: row.created_at ?? '',
+      updatedAt: row.updated_at,
+    });
+
+    if (url === '/api/legal-updates/latest' && req.method === 'GET') {
+      const limit = Math.min(10, Math.max(1, parseInt(query.limit as string) || 5));
+      const category = typeof query.category === 'string' ? query.category : undefined;
+
+      const { data, error } = await getSupabase()
+        .from('legal_updates')
+        .select('*')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (error) {
+        console.error('legal-updates fetch error:', error);
+        return res.json({ data: [] });
+      }
+      let list = (data || []).map(parseLegalUpdate);
+      if (category) list = list.filter((u: any) => u.category === category);
+      return res.json({ data: list.slice(0, limit) });
+    }
+
+    const legalIdMatch = url.match(/^\/api\/legal-updates\/([^/]+)$/);
+    if (legalIdMatch && req.method === 'GET') {
+      const { data, error } = await getSupabase()
+        .from('legal_updates')
+        .select('*')
+        .eq('id', legalIdMatch[1])
+        .eq('is_active', true)
+        .single();
+      if (error || !data) return res.status(404).json({ error: 'Güncelleme bulunamadı.' });
+      return res.json(parseLegalUpdate(data));
+    }
+
+    if (url === '/api/admin/legal-updates' && req.method === 'GET') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const { data, error } = await getSupabaseAdmin()
+        .from('legal_updates')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) return res.status(500).json({ error: 'Yasal güncellemeler alınamadı' });
+      return res.json({ updates: (data || []).map(parseLegalUpdate) });
+    }
+
+    if (url === '/api/admin/legal-updates' && req.method === 'POST') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const body = req.body || {};
+      if (!body.title || !body.description) {
+        return res.status(400).json({ error: 'title ve description zorunludur' });
+      }
+      const insertRow: Record<string, any> = {
+        title: body.title,
+        description: body.description,
+        category: body.category || 'diger',
+        effective_date: body.effectiveDate || new Date().toISOString().split('T')[0],
+        url: body.url || null,
+        is_active: body.isActive !== false,
+      };
+      const { data, error } = await getSupabaseAdmin()
+        .from('legal_updates')
+        .insert(insertRow)
+        .select('*')
+        .single();
+      if (error) {
+        console.error('legal-updates insert error:', error);
+        return res.status(500).json({ error: 'Güncelleme oluşturulamadı' });
+      }
+      return res.status(201).json({ update: parseLegalUpdate(data) });
+    }
+
+    const legalAdminIdMatch = url.match(/^\/api\/admin\/legal-updates\/([^/]+)$/);
+    if (legalAdminIdMatch && (req.method === 'PUT' || req.method === 'PATCH')) {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const body = req.body || {};
+      const patch: Record<string, any> = {};
+      if (body.title !== undefined) patch.title = body.title;
+      if (body.description !== undefined) patch.description = body.description;
+      if (body.category !== undefined) patch.category = body.category;
+      if (body.effectiveDate !== undefined) patch.effective_date = body.effectiveDate;
+      if (body.url !== undefined) patch.url = body.url;
+      if (body.isActive !== undefined) patch.is_active = body.isActive;
+      if (Object.keys(patch).length === 0) {
+        return res.status(400).json({ error: 'Güncellenecek alan yok' });
+      }
+      patch.updated_at = new Date().toISOString();
+      const { data, error } = await getSupabaseAdmin()
+        .from('legal_updates')
+        .update(patch)
+        .eq('id', legalAdminIdMatch[1])
+        .select('*')
+        .single();
+      if (error) {
+        console.error('legal-updates update error:', error);
+        return res.status(500).json({ error: 'Güncelleme kaydedilemedi' });
+      }
+      return res.json({ update: parseLegalUpdate(data) });
+    }
+    if (legalAdminIdMatch && req.method === 'DELETE') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const { error } = await getSupabaseAdmin()
+        .from('legal_updates')
+        .delete()
+        .eq('id', legalAdminIdMatch[1]);
+      if (error) return res.status(500).json({ error: 'Güncelleme silinemedi' });
+      return res.json({ ok: true });
+    }
+
+    // ==========================================================================
+    // API Keys — admin CRUD + Public API anahtar doğrulama (hash bazlı)
+    // ==========================================================================
+    const hashApiKeyVercel = (key: string) =>
+      crypto.createHash('sha256').update(key, 'utf8').digest('hex');
+
+    // Process-içi kısa TTL cache: her istekte DB sorgusunu önler
+    let activeKeyHashesCache: { rows: any[]; ts: number } | null = null;
+    const ACTIVE_KEYS_TTL = 60_000;
+    async function getActiveApiKeys(sbx: any): Promise<any[]> {
+      if (activeKeyHashesCache && Date.now() - activeKeyHashesCache.ts < ACTIVE_KEYS_TTL) {
+        return activeKeyHashesCache.rows;
+      }
+      const { data, error } = await sbx
+        .from('api_keys')
+        .select('id, key_hash, last_used_at')
+        .eq('is_active', true)
+        .limit(100);
+      if (error) {
+        console.error('api_keys load error:', error);
+        return [];
+      }
+      activeKeyHashesCache = { rows: data || [], ts: Date.now() };
+      return data || [];
+    }
+
+    async function verifyPublicApiKeyVercel(
+      reqx: VercelRequest,
+      resx: VercelResponse,
+    ): Promise<boolean> {
+      const provided = (reqx.headers['x-api-key'] as string) || '';
+      const envKey = process.env.PUBLIC_API_KEY || null;
+      if (envKey && provided === envKey) return true;
+      if (!provided && !envKey) return true; // dev: hiçbir anahtar tanımlı değilse serbest
+
+      const keys = await getActiveApiKeys(getSupabaseAdmin());
+      if (!provided && keys.length === 0 && !envKey) return true;
+      const hash = hashApiKeyVercel(provided);
+      const match = keys.find((k: any) => k.key_hash === hash);
+      if (match) {
+        // last_used_at güncellemesi (saatte en fazla bir)
+        const last = match.last_used_at ? new Date(match.last_used_at).getTime() : 0;
+        if (Date.now() - last > 3600_000) {
+          void (async () => {
+            try {
+              await getSupabaseAdmin()
+                .from('api_keys')
+                .update({ last_used_at: new Date().toISOString() })
+                .eq('id', match.id);
+            } catch {
+              // güncelleme başarısız olsa da doğrulama başarılı kalır
+            }
+          })();
+        }
+        return true;
+      }
+      return false;
+    }
+
+    const parseApiKeyRow = (row: any) => ({
+      id: row.id,
+      name: row.name,
+      keyPrefix: row.key_prefix,
+      isActive: row.is_active,
+      lastUsedAt: row.last_used_at,
+      notes: row.notes,
+      createdAt: row.created_at ?? '',
+    });
+
+    if (url === '/api/admin/api-keys' && req.method === 'GET') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const { data, error } = await getSupabaseAdmin()
+        .from('api_keys')
+        .select('id, name, key_prefix, is_active, last_used_at, notes, created_at')
+        .order('created_at', { ascending: false });
+      if (error) return res.status(500).json({ error: 'API anahtarları alınamadı' });
+      return res.json({ keys: (data || []).map(parseApiKeyRow) });
+    }
+
+    if (url === '/api/admin/api-keys' && req.method === 'POST') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const name = (req.body?.name || '').trim();
+      if (!name) return res.status(400).json({ error: 'name zorunludur' });
+      const plainKey = `fcp_${crypto.randomBytes(24).toString('hex')}`;
+      const prefix = plainKey.slice(0, 12);
+      const { data, error } = await getSupabaseAdmin()
+        .from('api_keys')
+        .insert({
+          name,
+          key_prefix: prefix,
+          key_hash: hashApiKeyVercel(plainKey),
+          notes: req.body?.notes || null,
+          is_active: true,
+        })
+        .select('id, name, key_prefix, is_active, last_used_at, notes, created_at')
+        .single();
+      if (error) {
+        console.error('api_keys insert error:', error);
+        return res.status(500).json({ error: 'API anahtarı oluşturulamadı' });
+      }
+      activeKeyHashesCache = null;
+      return res.status(201).json({ key: plainKey, apiKey: parseApiKeyRow(data) });
+    }
+
+    const apiKeyIdMatch = url.match(/^\/api\/admin\/api-keys\/([^/]+)$/);
+    if (apiKeyIdMatch && (req.method === 'PUT' || req.method === 'PATCH')) {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const body = req.body || {};
+      const patch: Record<string, any> = {};
+      if (body.name !== undefined) patch.name = body.name;
+      if (body.isActive !== undefined) patch.is_active = body.isActive;
+      if (body.notes !== undefined) patch.notes = body.notes;
+      if (Object.keys(patch).length === 0) {
+        return res.status(400).json({ error: 'Güncellenecek alan yok' });
+      }
+      patch.updated_at = new Date().toISOString();
+      const { data, error } = await getSupabaseAdmin()
+        .from('api_keys')
+        .update(patch)
+        .eq('id', apiKeyIdMatch[1])
+        .select('id, name, key_prefix, is_active, last_used_at, notes, created_at')
+        .single();
+      if (error) return res.status(500).json({ error: 'API anahtarı güncellenemedi' });
+      activeKeyHashesCache = null;
+      return res.json({ apiKey: parseApiKeyRow(data) });
+    }
+    if (apiKeyIdMatch && req.method === 'DELETE') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const { error } = await getSupabaseAdmin()
+        .from('api_keys')
+        .delete()
+        .eq('id', apiKeyIdMatch[1]);
+      if (error) return res.status(500).json({ error: 'API anahtarı silinemedi' });
+      activeKeyHashesCache = null;
+      return res.json({ ok: true });
+    }
+
+    // ==========================================================================
+    // Public API — X-API-Key ile hesaplama uç noktaları
+    // ==========================================================================
+    const safeEvalExpr = (expr: string): number => {
+      const sanitized = expr.replace(/[^0-9+\-*/().\s]/g, '');
+      if (!sanitized.trim()) throw new Error('Invalid expression');
+      const tokens = sanitized.match(/(\d+\.?\d*|[+\-*/()])/g);
+      if (!tokens || tokens.join('') !== sanitized.replace(/\s/g, ''))
+        throw new Error('Invalid tokens');
+      let pos = 0;
+      const parseExpr = (): number => {
+        let left = parseTerm();
+        while (pos < tokens.length && (tokens[pos] === '+' || tokens[pos] === '-')) {
+          const op = tokens[pos++];
+          left = op === '+' ? left + parseTerm() : left - parseTerm();
+        }
+        return left;
+      };
+      const parseTerm = (): number => {
+        let left = parseFactor();
+        while (pos < tokens.length && (tokens[pos] === '*' || tokens[pos] === '/')) {
+          const op = tokens[pos++];
+          left = op === '*' ? left * parseFactor() : left / parseFactor();
+        }
+        return left;
+      };
+      const parseFactor = (): number => {
+        if (tokens[pos] === '-') {
+          pos++;
+          return -parseFactor();
+        }
+        if (tokens[pos] === '(') {
+          pos++;
+          const val = parseExpr();
+          if (tokens[pos] !== ')') throw new Error('Mismatched parentheses');
+          pos++;
+          return val;
+        }
+        const num = parseFloat(tokens[pos++] ?? '');
+        if (isNaN(num)) throw new Error('Invalid number');
+        return num;
+      };
+      const result = parseExpr();
+      if (pos !== tokens.length) throw new Error('Unexpected tokens');
+      return result;
+    };
+
+    if (url === '/api/public/calculations' && req.method === 'GET') {
+      const ok = await verifyPublicApiKeyVercel(req);
+      if (!ok)
+        return res.status(401).json({ error: 'Geçersiz veya eksik API key (X-API-Key header).' });
+      const { data, error } = await getSupabase()
+        .from('calculations')
+        .select('id, slug, title, category_id, calculation_type')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true })
+        .limit(50);
+      if (error) return res.status(500).json({ error: 'Hesaplamalar alınamadı' });
+      const { data: cats } = await getSupabase().from('categories').select('id, name');
+      const catMap = new Map((cats || []).map((c: any) => [c.id, c.name]));
+      const summary = (data || []).map((c: any) => ({
+        id: c.id,
+        slug: c.slug,
+        title: c.title,
+        category: catMap.get(c.category_id) || null,
+        calculationType: c.calculation_type,
+      }));
+      return res.json({ data: summary, total: summary.length });
+    }
+
+    const publicCalcMatch = url.match(/^\/api\/public\/calculations\/([^/]+)$/);
+    if (publicCalcMatch && req.method === 'GET') {
+      const ok = await verifyPublicApiKeyVercel(req);
+      if (!ok)
+        return res.status(401).json({ error: 'Geçersiz veya eksik API key (X-API-Key header).' });
+      const { data, error } = await getSupabase()
+        .from('calculations')
+        .select('*')
+        .eq('slug', publicCalcMatch[1])
+        .single();
+      if (error || !data) return res.status(404).json({ error: 'Calculation not found' });
+      let fields = data.fields;
+      if (typeof fields === 'string') {
+        try {
+          fields = JSON.parse(fields);
+        } catch {
+          fields = [];
+        }
+      }
+      return res.json({
+        id: data.id,
+        slug: data.slug,
+        title: data.title,
+        description: data.description,
+        category: data.category_id,
+        calculationType: data.calculation_type,
+        fields,
+        formula: data.formula,
+      });
+    }
+
+    if (url === '/api/public/calculate' && req.method === 'POST') {
+      const ok = await verifyPublicApiKeyVercel(req);
+      if (!ok)
+        return res.status(401).json({ error: 'Geçersiz veya eksik API key (X-API-Key header).' });
+      const body = req.body || {};
+      const slug = body.slug;
+      const fields = body.fields;
+      if (!slug) return res.status(400).json({ error: 'slug gereklidir.' });
+      if (!fields || typeof fields !== 'object') {
+        return res.status(400).json({ error: 'fields (girdi değerleri) gereklidir.' });
+      }
+      const { data: calc, error } = await getSupabase()
+        .from('calculations')
+        .select('*')
+        .eq('slug', slug)
+        .single();
+      if (error || !calc) return res.status(404).json({ error: 'Calculation not found' });
+
+      let formula: Record<string, string> = {};
+      try {
+        formula = calc.formula
+          ? typeof calc.formula === 'string'
+            ? JSON.parse(calc.formula)
+            : calc.formula
+          : {};
+      } catch {
+        formula = {};
+      }
+
+      const results: Record<string, number | string> = {};
+      Object.entries(formula).forEach(([key, expression]) => {
+        let exprStr = expression;
+        Object.entries(fields).forEach(([field, value]) => {
+          exprStr = exprStr.replace(new RegExp(`\\{${field}\\}`, 'g'), String(value));
+        });
+        try {
+          results[key] = safeEvalExpr(exprStr);
+        } catch {
+          results[key] = 'Hata';
+        }
+      });
+
+      return res.json({ slug, fields, results });
+    }
+
     return res.status(404).json({ error: 'Not found' });
   } catch (err: any) {
     console.error('API Error:', err);

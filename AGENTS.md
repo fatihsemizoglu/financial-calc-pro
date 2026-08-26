@@ -90,15 +90,14 @@ supabase/            # Supabase config and migrations
 
 ## Feature Roadmap
 
-### ✅ Phase 1 — Completed (7 items)
+### ✅ Phase 1 — Completed (6 items)
 
 1. ✅ Redis zorunlu yap — `profiles: ["with-redis"]` kaldırıldı, Redis her zaman başlıyor
 2. ✅ Admin paneli 2FA (TOTP) — speakeasy + qrcode ile 5 endpoint, yönetim UI'ı
-3. ❌ Çoklu dil (i18n) — yalnızca 0-byte stub dosyalar vardı (react-i18next import edilmiyor, çeviri yok); ölü dosyalar kaldırıldı, yeniden uygulanmalı — _Beklemede_
-4. ✅ Swagger/OpenAPI — swagger-jsdoc, `/api-docs` dokümantasyon
-5. ✅ GitHub Actions CI/CD — quality → test → build pipeline
-6. ✅ PWA/Service Worker — production SW registration, dev cleanup
-7. ✅ Legacy HTML — 127 standalone HTML dosyası `archive/` klasörüne taşındı
+3. ✅ Swagger/OpenAPI — swagger-jsdoc, `/api-docs` dokümantasyon
+4. ✅ GitHub Actions CI/CD — quality → test → build pipeline
+5. ✅ PWA/Service Worker — production SW registration, dev cleanup
+6. ✅ Legacy HTML — 127 standalone HTML dosyası `archive/` klasörüne taşındı
 
 ### ✅ Phase 2 — TCMB EVDS Entegrasyonu (Completed)
 
@@ -112,7 +111,7 @@ supabase/            # Supabase config and migrations
 - [x] Navigasyon → Header2026, Footer2026 eklendi
 - [x] Route → /tcmb-evds (App.tsx PublicRouter)
 
-### ✅ Phase 3 — Tamamlanan Özellikler (12/12)
+### ✅ Phase 3 — Tamamlanan Özellikler (14/14)
 
 1. ✅ PDF/Excel Çıktı — `excelExport.ts` + `pdfExport.ts` + ShareCard "Excel/PDF" butonları
 2. ✅ URL ile Paylaşma — `shareState.ts` (base64url encode/decode) + `?d=` param + ShareCard "Bağlantı" butonu
@@ -127,3 +126,11 @@ supabase/            # Supabase config and migrations
 11. ✅ BES Simülasyonu (derinleştirilmiş) — `BESSimulasyonPage.tsx` (devlet katkısı, vergi avantajı, fon projeksiyonu) + /bes-simulasyon
 12. ✅ Banka Teklifleri Yönetimi — `server/routes/bank-offers.ts` + `admin/BankOffers.tsx` (/admin/banka-teklifleri) + `BankRateComparison.tsx`
 13. ✅ Yazdırma & Geri Bildirim — `printExport.ts` (yazdırılabilir sonuç raporu) + `FeedbackDialog.tsx`
+14. ✅ Brütten Nete Bordro Simülasyonu — `client/src/lib/bordro.ts` (kümülatif 2026 GVK m.103 dilimleri, SGK/işsizlik/damga, asgari ücret istisnası) + `bordro.test.ts` (22 test) + `BordroSimulasyonPage.tsx` (/bordro-simulasyon)
+
+### ✅ Phase 4 — Admin Paneli Genişletme (Vercel uyumlu, 2/2)
+
+1. ✅ Yasal Güncelleme Yönetimi — `legal_updates` tablosu (migration + RLS + seed) + Express CRUD (`server/routes/legal-updates.ts`, DB tabanlı) + Vercel handler'ları (`api/index.ts`) + `admin/LegalUpdates.tsx` (/admin/yasal-guncellemeler)
+2. ✅ API Anahtar Yönetimi — `api_keys` tablosu (SHA-256 hash, RLS service role only) + `server/lib/api-keys.ts` + `server/routes/api-keys.ts` CRUD + `public.ts` DB doğrulama (env fallback) + Vercel public API endpoint'leri + `admin/ApiKeys.tsx` (/admin/api-anahtarlari)
+
+Not: Her iki özellik de iki ortamda çalışır: Express (`server/routes.ts`, local/Docker) ve Vercel serverless (`api/index.ts` el yazımı handler). Önceden yalnızca Express'te olan bank-offers/public/legal-updates okuma uçları Vercel'de 404 dönüyordu; Phase 4 ile legal-updates ve public API Vercel'e taşındı.

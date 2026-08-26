@@ -356,6 +356,28 @@ export interface BankOffer {
   sortOrder: number;
 }
 
+export interface LegalUpdate {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  effectiveDate: string;
+  url?: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt?: string | null;
+}
+
+export interface ApiKeyInfo {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  isActive: boolean;
+  lastUsedAt: string | null;
+  notes?: string | null;
+  createdAt: string;
+}
+
 export const db = {
   // Users
   users: {
@@ -829,6 +851,86 @@ export const db = {
     },
     remove: async (id: string) => {
       const response = await fetch(`${API_BASE_URL}/admin/bank-offers/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse<{ ok: boolean }>(response);
+    },
+  },
+
+  // Yasal güncellemeler (LegalUpdateBanner kaynağı — DB tabanlı)
+  legalUpdates: {
+    latest: async (limit = 5, category?: string) => {
+      const params = new URLSearchParams({ limit: String(limit) });
+      if (category) params.set('category', category);
+      const response = await fetch(`${API_BASE_URL}/legal-updates/latest?${params.toString()}`);
+      return handleResponse<{ data: LegalUpdate[] }>(response);
+    },
+    adminListAll: async () => {
+      const response = await fetch(`${API_BASE_URL}/admin/legal-updates`, {
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse<{ updates: LegalUpdate[] }>(response);
+    },
+    create: async (data: Partial<LegalUpdate>) => {
+      const response = await fetch(`${API_BASE_URL}/admin/legal-updates`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      return handleResponse<{ update: LegalUpdate }>(response);
+    },
+    update: async (id: string, data: Partial<LegalUpdate>) => {
+      const response = await fetch(`${API_BASE_URL}/admin/legal-updates/${id}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      return handleResponse<{ update: LegalUpdate }>(response);
+    },
+    remove: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/admin/legal-updates/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse<{ ok: boolean }>(response);
+    },
+  },
+
+  // API anahtarları (Kamuya Açık API yönetimi)
+  apiKeys: {
+    list: async () => {
+      const response = await fetch(`${API_BASE_URL}/admin/api-keys`, {
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse<{ keys: ApiKeyInfo[] }>(response);
+    },
+    create: async (data: { name: string; notes?: string }) => {
+      const response = await fetch(`${API_BASE_URL}/admin/api-keys`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      return handleResponse<{ key: string; apiKey: ApiKeyInfo }>(response);
+    },
+    update: async (id: string, data: Partial<Pick<ApiKeyInfo, 'name' | 'isActive' | 'notes'>>) => {
+      const response = await fetch(`${API_BASE_URL}/admin/api-keys/${id}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      return handleResponse<{ apiKey: ApiKeyInfo }>(response);
+    },
+    remove: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/admin/api-keys/${id}`, {
         method: 'DELETE',
         headers: getAuthHeaders(),
         credentials: 'include',

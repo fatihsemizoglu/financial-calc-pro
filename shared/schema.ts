@@ -729,3 +729,58 @@ export const updateBankOfferSchema = insertBankOfferSchema.partial();
 
 export type InsertBankOffer = z.infer<typeof insertBankOfferSchema>;
 export type UpdateBankOffer = z.infer<typeof updateBankOfferSchema>;
+
+// ===== LEGAL UPDATES (Yasal Güncelleme Bildirimleri) =====
+export const LEGAL_UPDATE_CATEGORIES = ['vergi', 'sgk', 'asgari-ucret', 'diger'] as const;
+export type LegalUpdateCategory = (typeof LEGAL_UPDATE_CATEGORIES)[number];
+
+export interface LegalUpdate {
+  id: string;
+  title: string;
+  description: string;
+  category: LegalUpdateCategory | string;
+  effectiveDate: string; // ISO date
+  url: string | null;
+  isActive: boolean;
+  createdAt: string; // ISO
+  updatedAt: string | null;
+}
+
+export const insertLegalUpdateSchema = z.object({
+  title: z.string().min(1).max(255),
+  description: z.string().min(1).max(5000),
+  category: z.enum(LEGAL_UPDATE_CATEGORIES).catch('diger'),
+  effectiveDate: z.string().regex(/^\d{4}-\d{2}-\d{2}/, 'ISO tarih gerekli (YYYY-MM-DD)'),
+  url: z.string().url().max(2000).optional().nullable().or(z.literal('')),
+  isActive: z.boolean().optional().default(true),
+});
+
+export const updateLegalUpdateSchema = insertLegalUpdateSchema.partial();
+
+export type InsertLegalUpdate = z.infer<typeof insertLegalUpdateSchema>;
+export type UpdateLegalUpdate = z.infer<typeof updateLegalUpdateSchema>;
+
+// ===== API KEYS (Kamuya Açık API Anahtarları) =====
+export interface ApiKey {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  isActive: boolean;
+  lastUsedAt: string | null;
+  notes: string | null;
+  createdAt: string;
+}
+
+export const insertApiKeySchema = z.object({
+  name: z.string().min(1).max(120),
+  notes: z.string().max(500).optional().nullable().or(z.literal('')),
+});
+
+export const updateApiKeySchema = z.object({
+  name: z.string().min(1).max(120).optional(),
+  isActive: z.boolean().optional(),
+  notes: z.string().max(500).optional().nullable(),
+});
+
+export type InsertApiKey = z.infer<typeof insertApiKeySchema>;
+export type UpdateApiKey = z.infer<typeof updateApiKeySchema>;

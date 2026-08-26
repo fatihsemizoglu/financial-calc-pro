@@ -13,7 +13,6 @@ import { SocialProvider } from '@/contexts/SocialContext';
 import { ContactProvider } from '@/contexts/ContactContext';
 import { SEOProvider } from '@/contexts/SEOSettingsContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
-import { ComparisonBasketProvider } from '@/contexts/ComparisonBasketContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Layout } from '@/components/Layout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -28,7 +27,6 @@ const CalculationDetail = React.lazy(() => import('@/pages/CalculationDetail'));
 const Blog = React.lazy(() => import('@/pages/Blog'));
 const BlogDetail = React.lazy(() => import('@/pages/BlogDetail'));
 const Calculations = React.lazy(() => import('@/pages/Calculations'));
-const Compare = React.lazy(() => import('@/pages/Compare'));
 const EditorPicks = React.lazy(() => import('@/pages/EditorPicks'));
 const Contact = React.lazy(() => import('@/pages/Contact'));
 const KVKK = React.lazy(() => import('@/pages/KVKK'));
@@ -47,9 +45,6 @@ const YIFEndeksPage = React.lazy(() => import('@/pages/YIFEndeksPage'));
 const TUFEEndeksPage = React.lazy(() => import('@/pages/TUFEEndeksPage'));
 const TCMBKurlarPage = React.lazy(() => import('@/pages/TCMBKurlarPage'));
 const TUIKIstatistikPage = React.lazy(() => import('@/pages/TUIKIstatistikPage'));
-const BESSimulasyonPage = React.lazy(() => import('@/pages/BESSimulasyonPage'));
-const MonteCarloPage = React.lazy(() => import('@/pages/MonteCarloPage'));
-const BordroSimulasyonPage = React.lazy(() => import('@/pages/BordroSimulasyonPage'));
 const AfterInstall = React.lazy(() => import('@/pages/AfterInstall'));
 
 // Admin pages
@@ -224,7 +219,6 @@ function PublicRouter() {
                 <Route path="/blog" component={Blog} />
                 <Route path="/blog/:slug" component={BlogDetail} />
                 <Route path="/hesaplamalar" component={Calculations} />
-                <Route path="/karsilastir" component={Compare} />
                 <Route path="/editor-picks" component={EditorPicks} />
                 <Route path="/iletisim" component={Contact} />
                 <Route path="/hakkimizda" component={AboutUs} />
@@ -240,9 +234,6 @@ function PublicRouter() {
                 <Route path="/tufe-endeks" component={TUFEEndeksPage} />
                 <Route path="/tcmb-kurlar" component={TCMBKurlarPage} />
                 <Route path="/tuik-istatistik" component={TUIKIstatistikPage} />
-                <Route path="/bes-simulasyon" component={BESSimulasyonPage} />
-                <Route path="/monte-carlo" component={MonteCarloPage} />
-                <Route path="/bordro-simulasyon" component={BordroSimulasyonPage} />
                 <Route path="/kurulum-basarili" component={AfterInstall} />
                 <Route component={NotFound} />
               </Switch>
@@ -286,10 +277,8 @@ function App() {
                   <ContactProvider>
                     <SEOProvider>
                       <SettingsProvider>
-                        <ComparisonBasketProvider>
-                          <OpeningAnimation>{routerElement}</OpeningAnimation>
-                          {pwaBannerElement}
-                        </ComparisonBasketProvider>
+                        <OpeningAnimation>{routerElement}</OpeningAnimation>
+                        {pwaBannerElement}
                       </SettingsProvider>
                     </SEOProvider>
                   </ContactProvider>

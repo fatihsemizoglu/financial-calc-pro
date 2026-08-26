@@ -12,8 +12,6 @@ import {
   Mail,
   Link as LinkIcon,
   Check,
-  ShoppingCart,
-  ShoppingBag,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,8 +19,6 @@ import { CalcResultSpeech } from './CalcResultSpeech';
 import { ScenarioCompare, type ScenarioSnapshot } from './ScenarioCompare';
 import { readScenariosFromUrl } from '@/lib/scenarioShare';
 import { buildWhatsAppUrl, buildEmailUrl } from '@/lib/shareResults';
-import { useComparisonBasket } from '@/contexts/ComparisonBasketContext';
-
 // Lazy-loaded so recharts (charts-vendor chunk) is only fetched when a result
 // actually renders charts.
 const CalcResultCharts = lazy(() =>
@@ -74,8 +70,6 @@ export function CalcDetailResult({
   slug,
 }: CalcDetailResultProps) {
   const [showInterpretation, setShowInterpretation] = useState(false);
-  const { addItem } = useComparisonBasket();
-  const [basketAdded, setBasketAdded] = useState(false);
 
   const [scenarios, setScenarios] = useState<ScenarioSnapshot[]>(() => {
     const shared = readScenariosFromUrl();
@@ -175,41 +169,9 @@ export function CalcDetailResult({
                     </div>
                   </CardTitle>
 
-                  {/* Action buttons: Speech + Basket + Report + Scenario Save + Share */}
+                  {/* Action buttons: Speech + Report + Scenario Save + Share */}
                   <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:justify-end">
                     <CalcResultSpeech results={results} title={title} />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        if (slug && results) {
-                          addItem({
-                            slug,
-                            title: title ?? 'Hesaplama',
-                            category: undefined,
-                            formData: {},
-                            results: { ...results },
-                          });
-                          setBasketAdded(true);
-                          setTimeout(() => setBasketAdded(false), 2000);
-                        }
-                      }}
-                      className={`flex min-w-0 items-center gap-2 rounded-lg transition-colors ${
-                        basketAdded
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
-                      }`}
-                      aria-label="Karşılaştırma sepetine ekle"
-                    >
-                      {basketAdded ? (
-                        <ShoppingBag className="h-4 w-4" />
-                      ) : (
-                        <ShoppingCart className="h-4 w-4" />
-                      )}
-                      <span className="hidden text-xs font-medium sm:inline">
-                        {basketAdded ? 'Eklendi!' : 'Sepete Ekle'}
-                      </span>
-                    </Button>
                     <Button
                       variant="ghost"
                       size="sm"

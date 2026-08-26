@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { apiRequest } from '@/lib/queryClient';
+import { useAuth } from '@/contexts/AuthContext';
 import { ChangePasswordDialog } from '@/pages/admin/user-management/ChangePasswordDialog';
 
 interface ModerationCounts {
@@ -46,6 +47,8 @@ interface MenuItem {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   description: string;
+  /** Minimum role level required to see this item (defaults to admin-only for sensitive pages) */
+  minRole?: 'viewer' | 'moderator' | 'editor';
   colorScheme: {
     gradientFrom: string;
     gradientTo: string;
@@ -57,9 +60,22 @@ interface MenuItem {
   };
 }
 
+/** Numeric role hierarchy — higher = more privileges */
+const ROLE_LEVELS: Record<string, number> = {
+  viewer: 0,
+  moderator: 1,
+  editor: 2,
+  admin: 3,
+};
+
 export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSidebarProps) {
   const [location] = useLocation();
   const [selfPasswordOpen, setSelfPasswordOpen] = useState(false);
+  const { user } = useAuth();
+
+  // Current admin role — unknown roles fall back to 'admin' for backward compatibility
+  const currentRole = user?.role && user.role in ROLE_LEVELS ? user.role : 'admin';
+  const currentLevel = ROLE_LEVELS[currentRole] ?? ROLE_LEVELS.admin;
 
   // Pending moderation counts for sidebar badges (comments + feedback)
   const { data: moderation } = useQuery<ModerationCounts>({
@@ -140,6 +156,7 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
       href: '/admin/yorumlar',
       icon: MessageSquare,
       description: 'Kullanıcı yorumları',
+      minRole: 'moderator',
       colorScheme: {
         gradientFrom: 'from-amber-600',
         gradientTo: 'to-orange-600',
@@ -155,6 +172,7 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
       href: '/admin/mesajlar',
       icon: Mail,
       description: 'İletişim mesajları',
+      minRole: 'moderator',
       colorScheme: {
         gradientFrom: 'from-rose-600',
         gradientTo: 'to-pink-600',
@@ -200,6 +218,7 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
       href: '/admin/icerik-planlama',
       icon: CalendarDays,
       description: 'Planlanmış yayın takvimi',
+      minRole: 'editor',
       colorScheme: {
         gradientFrom: 'from-indigo-600',
         gradientTo: 'to-purple-600',
@@ -216,6 +235,7 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
       href: '/admin/hikayeler',
       icon: Sparkles,
       description: 'Anasayfa hikayeleri',
+      minRole: 'editor',
       colorScheme: {
         gradientFrom: 'from-rose-600',
         gradientTo: 'to-pink-600',
@@ -278,6 +298,7 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
       href: '/admin/banka-teklifleri',
       icon: Landmark,
       description: 'Güncel oranlar ve başvuru linkleri',
+      minRole: 'editor',
       colorScheme: {
         gradientFrom: 'from-sky-600',
         gradientTo: 'to-cyan-600',
@@ -293,6 +314,7 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
       href: '/admin/yasal-guncellemeler',
       icon: Scale,
       description: 'Yasal parametre duyuruları',
+      minRole: 'editor',
       colorScheme: {
         gradientFrom: 'from-blue-600',
         gradientTo: 'to-indigo-600',
@@ -338,6 +360,7 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
       href: '/admin/bulten',
       icon: Newspaper,
       description: 'E-posta aboneleri ve kampanyalar',
+      minRole: 'editor',
       colorScheme: {
         gradientFrom: 'from-rose-600',
         gradientTo: 'to-pink-600',
@@ -401,80 +424,89 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
             Menü
           </span>
         </div>
-        {menuItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = location === item.href;
-          const scheme = item.colorScheme;
+        {menuItems
+          .filter(
+            (item) =>
+              currentLevel !== undefined &&
+              (ROLE_LEVELS[item.minRole ?? 'admin'] ?? 3) <= currentLevel,
+          )
+          .map((item) => {
+            const Icon = item.icon;
+            const isActive = location === item.href;
+            const scheme = item.colorScheme;
 
-          return (
-            <Link key={item.href} href={item.href} onClick={onCloseSidebar}>
-              <div
-                className={cn(
-                  'group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-all duration-200 cursor-pointer sm:px-4 sm:py-3',
-                  isActive
-                    ? `bg-gradient-to-r ${scheme.gradientFrom} ${scheme.gradientTo} text-white shadow-lg`
-                    : 'hover:bg-slate-700/50 text-slate-300 hover:text-white hover:translate-x-1',
-                )}
-                role="link"
-                aria-current={isActive ? 'page' : undefined}
-              >
+            return (
+              <Link key={item.href} href={item.href} onClick={onCloseSidebar}>
                 <div
                   className={cn(
-                    'p-2 rounded-lg transition-colors',
+                    'group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-all duration-200 cursor-pointer sm:px-4 sm:py-3',
                     isActive
-                      ? 'bg-white/20 text-white'
-                      : `${scheme.iconBg} ${scheme.iconColor} group-hover:bg-white/10`,
+                      ? `bg-gradient-to-r ${scheme.gradientFrom} ${scheme.gradientTo} text-white shadow-lg`
+                      : 'hover:bg-slate-700/50 text-slate-300 hover:text-white hover:translate-x-1',
                   )}
+                  role="link"
+                  aria-current={isActive ? 'page' : undefined}
                 >
-                  <Icon className="h-4 w-4" />
-                </div>
-                <div className="flex-1">
-                  <span
-                    className={cn('font-medium block transition-all', isActive ? 'text-white' : '')}
-                  >
-                    {item.title}
-                  </span>
-                  <span
+                  <div
                     className={cn(
-                      'text-xs transition-colors',
-                      isActive ? 'text-white/70' : 'text-slate-500 group-hover:text-slate-400',
+                      'p-2 rounded-lg transition-colors',
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : `${scheme.iconBg} ${scheme.iconColor} group-hover:bg-white/10`,
                     )}
                   >
-                    {item.description}
-                  </span>
-                </div>
-                {(() => {
-                  const count = badgeByHref[item.href] ?? 0;
-                  return (
-                    <>
-                      <ChevronRight
-                        className={cn(
-                          'h-4 w-4 transition-all duration-200',
-                          isActive
-                            ? 'text-white opacity-100'
-                            : 'opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0',
-                        )}
-                      />
-                      {count > 0 && (
-                        <span
-                          className={cn(
-                            'ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none',
-                            isActive
-                              ? 'bg-white text-slate-900'
-                              : 'bg-red-500 text-white shadow-sm',
-                          )}
-                          aria-label={`${count} bekleyen`}
-                        >
-                          {count > 99 ? '99+' : count}
-                        </span>
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <span
+                      className={cn(
+                        'font-medium block transition-all',
+                        isActive ? 'text-white' : '',
                       )}
-                    </>
-                  );
-                })()}
-              </div>
-            </Link>
-          );
-        })}
+                    >
+                      {item.title}
+                    </span>
+                    <span
+                      className={cn(
+                        'text-xs transition-colors',
+                        isActive ? 'text-white/70' : 'text-slate-500 group-hover:text-slate-400',
+                      )}
+                    >
+                      {item.description}
+                    </span>
+                  </div>
+                  {(() => {
+                    const count = badgeByHref[item.href] ?? 0;
+                    return (
+                      <>
+                        <ChevronRight
+                          className={cn(
+                            'h-4 w-4 transition-all duration-200',
+                            isActive
+                              ? 'text-white opacity-100'
+                              : 'opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0',
+                          )}
+                        />
+                        {count > 0 && (
+                          <span
+                            className={cn(
+                              'ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none',
+                              isActive
+                                ? 'bg-white text-slate-900'
+                                : 'bg-red-500 text-white shadow-sm',
+                            )}
+                            aria-label={`${count} bekleyen`}
+                          >
+                            {count > 99 ? '99+' : count}
+                          </span>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+              </Link>
+            );
+          })}
       </nav>
 
       {/* Footer - Fixed at bottom */}

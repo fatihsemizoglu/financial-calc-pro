@@ -8,11 +8,11 @@ import { logger } from '../lib/logger.js';
 import { asyncHandler, NotFoundError } from '../lib/error-handler';
 
 export function registerFeedbackRoutes(app: Express) {
-  // Get all feedback (admin only)
+  // Get all feedback (admin + moderator can read)
   app.get(
     '/api/feedback',
     requireAuth,
-    requireRole('admin'),
+    requireRole('admin', 'moderator'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       const feedback = await storage.getAllFeedback();
       return res.json(feedback);
@@ -67,7 +67,7 @@ export function registerFeedbackRoutes(app: Express) {
   app.patch(
     '/api/feedback/:id/read',
     requireAuth,
-    requireRole('admin'),
+    requireRole('admin', 'moderator'),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const feedback = await storage.markFeedbackAsRead(req.params.id!);
       if (!feedback) {

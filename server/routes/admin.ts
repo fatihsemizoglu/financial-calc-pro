@@ -661,7 +661,7 @@ export function registerAdminRoutes(app: Express) {
   app.get(
     '/api/admin/moderation-counts',
     requireAuth,
-    requireRole('admin'),
+    requireRole('admin', 'editor', 'moderator'),
     asyncHandler(async (_req: AuthenticatedRequest, res) => {
       return runWithServiceRole(async () => {
         const sb = getSupabase();

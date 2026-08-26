@@ -115,7 +115,7 @@ supabase/            # Supabase config and migrations
 
 1. ✅ PDF/Excel Çıktı — `excelExport.ts` + `pdfExport.ts` + ShareCard "Excel/PDF" butonları
 2. ✅ URL ile Paylaşma — `shareState.ts` (base64url encode/decode) + `?d=` param + ShareCard "Bağlantı" butonu
-3. ✅ Monte Carlo Simülasyonu — `monteCarlo.ts` + test + `MonteCarloPage.tsx` (/monte-carlo) + e2e spec
+3. ❌ Monte Carlo Simülasyonu — **kaldırıldı** (monteCarlo.ts + test + MonteCarloPage.tsx (/monte-carlo) + e2e spec silindi)
 4. ✅ İlgili Hesaplamalar Akışı — `RelatedCalculations.tsx` + CalculationDetail "Diğer Hesaplama Araçları" bölümü
 5. ✅ Gömülebilir Widget (iframe) — `EmbedWidget.tsx` (/embed/:slug) + `EmbedCodeDialog.tsx` (iframe/script kod üretici)
 6. ✅ Otomatik Yasal Güncelleme Bildirimi — `LegalUpdateBanner.tsx` + `server/routes/legal-updates.ts` (/api/legal-updates)
@@ -123,10 +123,10 @@ supabase/            # Supabase config and migrations
 8. ✅ Scroll-Based Wizard UI — `ScrollWizard.tsx` (IntersectionObserver tabanlı adım sihirbazı)
 9. ✅ Kamuya Açık API — `server/routes/public.ts` (X-API-Key + GET/POST calculate endpoints) + routes.ts kaydı
 10. ✅ TÜİK/Resmi İstatistik Görselleştirme — `server/routes/tuik.ts` + `TUIKIstatistikPage.tsx` (recharts) + /tuik-istatistik
-11. ✅ BES Simülasyonu (derinleştirilmiş) — `BESSimulasyonPage.tsx` (devlet katkısı, vergi avantajı, fon projeksiyonu) + /bes-simulasyon
+11. ❌ BES Simülasyonu (derinleştirilmiş) — **kaldırıldı** (`BESSimulasyonPage.tsx` (/bes-simulasyon) silindi)
 12. ✅ Banka Teklifleri Yönetimi — `server/routes/bank-offers.ts` + `admin/BankOffers.tsx` (/admin/banka-teklifleri) + `BankRateComparison.tsx`
 13. ✅ Yazdırma & Geri Bildirim — `printExport.ts` (yazdırılabilir sonuç raporu) + `FeedbackDialog.tsx`
-14. ✅ Brütten Nete Bordro Simülasyonu — `client/src/lib/bordro.ts` (kümülatif 2026 GVK m.103 dilimleri, SGK/işsizlik/damga, asgari ücret istisnası) + `bordro.test.ts` (22 test) + `BordroSimulasyonPage.tsx` (/bordro-simulasyon)
+14. ❌ Brütten Nete Bordro Simülasyonu — **kaldırıldı** (`client/src/lib/bordro.ts` + `bordro.test.ts` + `BordroSimulasyonPage.tsx` (/bordro-simulasyon) silindi)
 
 ### ✅ Phase 4 — Admin Paneli Genişletme (Vercel uyumlu, 2/2)
 
@@ -134,3 +134,7 @@ supabase/            # Supabase config and migrations
 2. ✅ API Anahtar Yönetimi — `api_keys` tablosu (SHA-256 hash, RLS service role only) + `server/lib/api-keys.ts` + `server/routes/api-keys.ts` CRUD + `public.ts` DB doğrulama (env fallback) + Vercel public API endpoint'leri + `admin/ApiKeys.tsx` (/admin/api-anahtarlari)
 
 Not: Her iki özellik de iki ortamda çalışır: Express (`server/routes.ts`, local/Docker) ve Vercel serverless (`api/index.ts` el yazımı handler). Önceden yalnızca Express'te olan bank-offers/public/legal-updates okuma uçları Vercel'de 404 dönüyordu; Phase 4 ile legal-updates ve public API Vercel'e taşındı.
+
+### ✅ Phase 5 — Bildirim Tercihe Bağlı Gönderim (1/1)
+
+1. ✅ Push gönderimi kullanıcı tercihlerine saygı duyar — `server/lib/push-notifications.ts` içinde `SEND_CATEGORY_TO_PREFS` eşlemesi (update→hesaplama/yasal/blog, reminder→vergi hatırlatıcıları, promotion→kampanya), `isInQuietHours` (tz-duyarlı, gece yarısını saran pencere) ve `filterSubscriptionsByPreferences` filtresi. Express (`broadcastNotification`) ve Vercel (`api/index.ts` send handler) her ikisinde de uygulandı. Anonim abonelikler ve tercihi olmayanlar her zaman alır (fail-open). Yanıtta `skippedCategory`/`skippedQuietHours` sayaçları döner; admin UI toast'ta gösterir. Test: `server/test/lib/push-quiet-hours.test.ts`

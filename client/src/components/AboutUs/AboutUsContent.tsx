@@ -243,11 +243,11 @@ export function AboutUsContent() {
         <div className="bg-gradient-to-r from-blue-500 via-cyan-500 to-purple-500 rounded-3xl p-8 md:p-12 text-white">
           <h2 className="text-3xl font-bold mb-4">Bizimle İletişime Geçin</h2>
           <p className="text-lg opacity-90 mb-6 max-w-2xl mx-auto">
-            Sorularınız, önerileriniz veya şsbirliği teklifleriniz için bizimle iletişime geçmekten
+            Sorularınız, önerileriniz veya işbirliği teklifleriniz için bizimle iletişime geçmekten
             çekinmeyin.
           </p>
           <motion.a
-            href="/iletişim"
+            href="/iletisim"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="inline-flex items-center gap-2 px-8 py-4 bg-white text-blue-600 font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all"

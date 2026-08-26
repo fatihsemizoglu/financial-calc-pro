@@ -1736,6 +1736,29 @@ ${allUrls
       });
     }
 
+    // GET /api/admin/moderation-counts — pending comments + unread feedback (sidebar badges)
+    if (url === '/api/admin/moderation-counts' && req.method === 'GET') {
+      if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
+      const sb = getSupabaseAdmin();
+
+      const [pendingComments, unreadFeedback] = await Promise.all([
+        sb.from('comments').select('id', { count: 'exact', head: true }).eq('approved', false),
+        sb.from('feedback').select('id', { count: 'exact', head: true }).eq('is_read', false),
+      ]);
+
+      if (pendingComments.error) {
+        console.error('Failed to count pending comments:', pendingComments.error.message);
+      }
+      if (unreadFeedback.error) {
+        console.error('Failed to count unread feedback:', unreadFeedback.error.message);
+      }
+
+      return res.json({
+        pendingComments: pendingComments.count ?? 0,
+        unreadFeedback: unreadFeedback.count ?? 0,
+      });
+    }
+
     // Health check for Supabase admin access
     if (url === '/api/health-supabase' && req.method === 'GET') {
       try {

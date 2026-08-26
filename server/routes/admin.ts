@@ -657,6 +657,35 @@ export function registerAdminRoutes(app: Express) {
     }),
   );
 
+  // Moderation counts — pending comments + unread feedback (sidebar badges)
+  app.get(
+    '/api/admin/moderation-counts',
+    requireAuth,
+    requireRole('admin'),
+    asyncHandler(async (_req: AuthenticatedRequest, res) => {
+      return runWithServiceRole(async () => {
+        const sb = getSupabase();
+
+        const [pendingComments, unreadFeedback] = await Promise.all([
+          sb.from('comments').select('id', { count: 'exact', head: true }).eq('approved', false),
+          sb.from('feedback').select('id', { count: 'exact', head: true }).eq('is_read', false),
+        ]);
+
+        if (pendingComments.error) {
+          logger.error('[Admin] Failed to count pending comments:', pendingComments.error.message);
+        }
+        if (unreadFeedback.error) {
+          logger.error('[Admin] Failed to count unread feedback:', unreadFeedback.error.message);
+        }
+
+        return res.json({
+          pendingComments: pendingComments.count ?? 0,
+          unreadFeedback: unreadFeedback.count ?? 0,
+        });
+      });
+    }),
+  );
+
   // Activity logs
   app.get(
     '/api/admin/activity-logs',

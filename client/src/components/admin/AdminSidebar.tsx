@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'wouter';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Calculator,
   LayoutDashboard,
@@ -26,7 +27,13 @@ import {
   Scale,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { apiRequest } from '@/lib/queryClient';
 import { ChangePasswordDialog } from '@/pages/admin/user-management/ChangePasswordDialog';
+
+interface ModerationCounts {
+  pendingComments: number;
+  unreadFeedback: number;
+}
 
 interface AdminSidebarProps {
   sidebarOpen: boolean;
@@ -53,6 +60,19 @@ interface MenuItem {
 export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSidebarProps) {
   const [location] = useLocation();
   const [selfPasswordOpen, setSelfPasswordOpen] = useState(false);
+
+  // Pending moderation counts for sidebar badges (comments + feedback)
+  const { data: moderation } = useQuery<ModerationCounts>({
+    queryKey: ['/api/admin/moderation-counts'],
+    queryFn: () => apiRequest('GET', '/api/admin/moderation-counts'),
+    refetchInterval: 60_000,
+    staleTime: 30_000,
+  });
+
+  const badgeByHref: Partial<Record<string, number>> = {
+    '/admin/yorumlar': moderation?.pendingComments ?? 0,
+    '/admin/mesajlar': moderation?.unreadFeedback ?? 0,
+  };
 
   const menuItems: MenuItem[] = [
     {
@@ -423,14 +443,34 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
                     {item.description}
                   </span>
                 </div>
-                <ChevronRight
-                  className={cn(
-                    'h-4 w-4 transition-all duration-200',
-                    isActive
-                      ? 'text-white opacity-100'
-                      : 'opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0',
-                  )}
-                />
+                {(() => {
+                  const count = badgeByHref[item.href] ?? 0;
+                  return (
+                    <>
+                      <ChevronRight
+                        className={cn(
+                          'h-4 w-4 transition-all duration-200',
+                          isActive
+                            ? 'text-white opacity-100'
+                            : 'opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0',
+                        )}
+                      />
+                      {count > 0 && (
+                        <span
+                          className={cn(
+                            'ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none',
+                            isActive
+                              ? 'bg-white text-slate-900'
+                              : 'bg-red-500 text-white shadow-sm',
+                          )}
+                          aria-label={`${count} bekleyen`}
+                        >
+                          {count > 99 ? '99+' : count}
+                        </span>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </Link>
           );

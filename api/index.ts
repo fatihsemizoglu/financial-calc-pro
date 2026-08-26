@@ -3343,8 +3343,10 @@ ${allUrls
             return false;
           }
           const toMin = (s: string): number => {
-            const [h, m] = s.split(':').map(Number);
-            return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : NaN;
+            const parts = s.split(':').map(Number);
+            const h = parts[0];
+            const m = parts[1] ?? 0;
+            return h !== undefined && Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : NaN;
           };
           const cur = toMin(current);
           const start = toMin(prefs.quiet_hours_start);

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CheckCircle2,
@@ -17,12 +17,17 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CalcResultCharts } from './CalcResultCharts';
 import { CalcResultSpeech } from './CalcResultSpeech';
 import { ScenarioCompare, type ScenarioSnapshot } from './ScenarioCompare';
 import { readScenariosFromUrl } from '@/lib/scenarioShare';
 import { buildWhatsAppUrl, buildEmailUrl } from '@/lib/shareResults';
 import { useComparisonBasket } from '@/contexts/ComparisonBasketContext';
+
+// Lazy-loaded so recharts (charts-vendor chunk) is only fetched when a result
+// actually renders charts.
+const CalcResultCharts = lazy(() =>
+  import('./CalcResultCharts').then((m) => ({ default: m.CalcResultCharts })),
+);
 
 interface CalculationResult {
   [key: string]: number | string;
@@ -382,7 +387,9 @@ export function CalcDetailResult({
                 )}
 
                 {/* Visual Distribution Charts */}
-                <CalcResultCharts results={results} />
+                <Suspense fallback={null}>
+                  <CalcResultCharts results={results} />
+                </Suspense>
               </CardContent>
             </Card>
           </motion.div>

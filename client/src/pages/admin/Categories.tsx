@@ -9,6 +9,7 @@ export default function AdminCategories() {
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [formData, setFormData] = useState<Partial<InsertCategory>>({
     name: '',
     slug: '',
@@ -65,6 +66,40 @@ export default function AdminCategories() {
     },
   });
 
+  // Bulk delete mutation
+  const bulkDeleteMutation = useMutation({
+    mutationFn: async (ids: string[]) => {
+      return Promise.all(ids.map((id) => apiRequest('DELETE', `/api/categories/${id}`, {})));
+    },
+    onSuccess: (_data, ids) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/categories'] });
+      setSelectedIds([]);
+      toast({
+        title: 'Toplu Silme Tamamlandı',
+        description: `${ids.length} kategori silindi`,
+      });
+    },
+    onError: (error) => {
+      console.error('Bulk delete error:', error);
+      toast({
+        title: 'Hata',
+        description: 'Bazı kategoriler silinemedi',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // Selection helpers
+  const toggleSelectAll = () => {
+    setSelectedIds((prev) =>
+      prev.length === categories?.length ? [] : (categories?.map((c) => c.id) ?? []),
+    );
+  };
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+  };
+
   const resetForm = () => {
     setFormData({
       name: '',
@@ -120,6 +155,10 @@ export default function AdminCategories() {
       <CategoryList
         categories={categories}
         isLoading={isLoading}
+        selectedIds={selectedIds}
+        onToggleSelect={toggleSelect}
+        onToggleSelectAll={toggleSelectAll}
+        onBulkDelete={(ids) => bulkDeleteMutation.mutate(ids)}
         onEdit={handleEdit}
         onDelete={handleDelete}
       />

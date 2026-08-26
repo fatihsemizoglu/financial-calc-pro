@@ -17,11 +17,16 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import type { Category } from '@shared/schema';
 
 interface CategoryListProps {
   categories: Category[] | undefined;
   isLoading: boolean;
+  selectedIds?: string[];
+  onToggleSelect?: (id: string) => void;
+  onToggleSelectAll?: () => void;
+  onBulkDelete?: (ids: string[]) => void;
   onEdit: (category: Category) => void;
   onDelete: (id: string) => void;
 }
@@ -98,11 +103,22 @@ const getColorStyle = (index: number) => {
   return styles[index % 8];
 };
 
-export function CategoryList({ categories, isLoading, onEdit, onDelete }: CategoryListProps) {
+export function CategoryList({
+  categories,
+  isLoading,
+  selectedIds = [],
+  onToggleSelect,
+  onToggleSelectAll,
+  onBulkDelete,
+  onEdit,
+  onDelete,
+}: CategoryListProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<SortOrder>('order-asc');
   const ITEMS_PER_PAGE = 8;
   const [currentPage, setCurrentPage] = useState(1);
+
+  const hasSelectionSupport = Boolean(onToggleSelect && onToggleSelectAll && onBulkDelete);
 
   const filteredCategories = useMemo(() => {
     if (!categories) return [];
@@ -138,6 +154,11 @@ export function CategoryList({ categories, isLoading, onEdit, onDelete }: Catego
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE,
   );
+  const allPageSelected =
+    hasSelectionSupport &&
+    paginatedCategories.length > 0 &&
+    paginatedCategories.every((c) => selectedIds.includes(c.id));
+  const someSelected = selectedIds.length > 0;
   const clearSearch = () => {
     setSearchQuery('');
     setCurrentPage(1);
@@ -261,6 +282,54 @@ export function CategoryList({ categories, isLoading, onEdit, onDelete }: Catego
         </div>
       </div>
 
+      {/* Bulk selection bar */}
+      {hasSelectionSupport && (
+        <div className="flex flex-wrap items-center gap-3 mb-4 p-3 bg-white rounded-xl shadow-sm border border-slate-100">
+          <label className="flex items-center gap-2 cursor-pointer select-none">
+            <Checkbox
+              checked={allPageSelected}
+              onCheckedChange={() => onToggleSelectAll?.()}
+              aria-label="Bu sayfadaki tümünü seç"
+            />
+            <span className="text-sm font-medium text-slate-600">Tümünü Seç</span>
+          </label>
+          {someSelected && (
+            <>
+              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1">
+                {selectedIds.length} seçili
+              </span>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="ml-auto"
+                onClick={() => {
+                  if (
+                    confirm(
+                      `${selectedIds.length} kategoriyi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.`,
+                    )
+                  ) {
+                    onBulkDelete?.(selectedIds);
+                  }
+                }}
+              >
+                <Trash2 className="h-4 w-4 mr-1" />
+                Seçilenleri Sil
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  // Bulk delete flow clears the selection on success
+                  selectedIds.forEach((id) => onToggleSelect?.(id));
+                }}
+              >
+                Seçimi Temizle
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+
       <Card className="border-0 bg-white/90 backdrop-blur-xl shadow-xl shadow-slate-200/50 overflow-hidden">
         <CardContent className="pt-4 bg-slate-50/30">
           {isLoading ? (
@@ -307,6 +376,14 @@ export function CategoryList({ categories, isLoading, onEdit, onDelete }: Catego
                         className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${style.from} ${style.to}`}
                       />
                       <div className="flex items-center gap-4 pl-3">
+                        {hasSelectionSupport && (
+                          <Checkbox
+                            checked={selectedIds.includes(category.id)}
+                            onCheckedChange={() => onToggleSelect?.(category.id)}
+                            aria-label={`${category.name} seç`}
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        )}
                         <div
                           className={`p-3 rounded-xl bg-gradient-to-br ${style.from} ${style.to} shadow-lg group-hover:scale-110 transition-transform duration-300`}
                         >

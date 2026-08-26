@@ -378,6 +378,21 @@ export interface ApiKeyInfo {
   createdAt: string;
 }
 
+export interface NotificationPreferences {
+  push_enabled?: boolean;
+  cat_central_bank?: boolean;
+  cat_tax_reminders?: boolean;
+  cat_legal_updates?: boolean;
+  cat_market_news?: boolean;
+  cat_calculation_updates?: boolean;
+  cat_blog_posts?: boolean;
+  cat_marketing?: boolean;
+  quiet_hours_enabled?: boolean;
+  quiet_hours_start?: string;
+  quiet_hours_end?: string;
+  timezone?: string;
+}
+
 export const db = {
   // Users
   users: {
@@ -936,6 +951,67 @@ export const db = {
         credentials: 'include',
       });
       return handleResponse<{ ok: boolean }>(response);
+    },
+  },
+
+  // Notifications (push)
+  notifications: {
+    getHealth: async () => {
+      const response = await fetch(`${API_BASE_URL}/notifications/health`);
+      return handleResponse<{ pushEnabled: boolean; vapidConfigured: boolean }>(response);
+    },
+
+    getVapidPublicKey: async () => {
+      const response = await fetch(`${API_BASE_URL}/notifications/vapid-public-key`);
+      return handleResponse<{ publicKey: string }>(response);
+    },
+
+    subscribe: async (data: {
+      endpoint: string;
+      p256dh: string;
+      auth: string;
+      userAgent?: string;
+      deviceLabel?: string;
+    }) => {
+      const response = await fetch(`${API_BASE_URL}/notifications/subscribe`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      return handleResponse<{ success: boolean; subscriptionId: string }>(response);
+    },
+
+    unsubscribe: async (endpoint: string) => {
+      const response = await fetch(
+        `${API_BASE_URL}/notifications/subscribe?endpoint=${encodeURIComponent(endpoint)}`,
+        {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+          credentials: 'include',
+        },
+      );
+      return handleResponse<{ success: boolean }>(response);
+    },
+
+    getPreferences: async () => {
+      const response = await fetch(`${API_BASE_URL}/notifications/preferences`, {
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse<NotificationPreferences>(response);
+    },
+
+    savePreferences: async (
+      prefs: Partial<NotificationPreferences>,
+    ): Promise<NotificationPreferences> => {
+      const response = await fetch(`${API_BASE_URL}/notifications/preferences`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(prefs),
+      });
+      return handleResponse<NotificationPreferences>(response);
     },
   },
 };

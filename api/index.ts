@@ -683,10 +683,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           { loc: `${siteUrl}/tufe-endeks`, changefreq: 'monthly', priority: '0.8' },
           { loc: `${siteUrl}/yif-endeks`, changefreq: 'monthly', priority: '0.8' },
           { loc: `${siteUrl}/tuik-istatistik`, changefreq: 'monthly', priority: '0.8' },
-          { loc: `${siteUrl}/bes-simulasyon`, changefreq: 'monthly', priority: '0.8' },
-          { loc: `${siteUrl}/monte-carlo`, changefreq: 'monthly', priority: '0.8' },
           { loc: `${siteUrl}/birim-donusum`, changefreq: 'monthly', priority: '0.7' },
-          { loc: `${siteUrl}/karsilastir`, changefreq: 'weekly', priority: '0.7' },
           { loc: `${siteUrl}/editor-picks`, changefreq: 'weekly', priority: '0.7' },
           { loc: `${siteUrl}/hakkimizda`, changefreq: 'monthly', priority: '0.6' },
           { loc: `${siteUrl}/iletisim`, changefreq: 'monthly', priority: '0.6' },
@@ -3043,6 +3040,228 @@ ${allUrls
       });
     }
 
+    // GET /api/notifications/vapid-public-key — public key for push subscribing
+    if (url === '/api/notifications/vapid-public-key' && req.method === 'GET') {
+      if (!VAPID_PUBLIC_KEY) {
+        return res.status(503).json({
+          error: 'PUSH_NOT_CONFIGURED',
+          message: 'Push notifications are not configured on this server',
+        });
+      }
+      return res.json({ publicKey: VAPID_PUBLIC_KEY });
+    }
+
+    // POST /api/notifications/subscribe — persist a browser push subscription
+    if (url === '/api/notifications/subscribe' && req.method === 'POST') {
+      const body = (req.body ?? {}) as Record<string, any>;
+      const { endpoint, p256dh, auth, userAgent, deviceLabel } = body;
+
+      if (!endpoint || typeof endpoint !== 'string') {
+        return res.status(400).json({ error: 'endpoint is required' });
+      }
+      if (!p256dh || !auth) {
+        return res.status(400).json({ error: 'p256dh and auth keys are required' });
+      }
+
+      let userId: string | null = null;
+      const bearer =
+        typeof req.headers.authorization === 'string'
+          ? req.headers.authorization.replace('Bearer ', '').trim()
+          : '';
+      if (bearer) {
+        try {
+          // 3-part Supabase JWT: validate claims via the auth server.
+          if (bearer.split('.').length === 3) {
+            const sbAuth = getSupabase();
+            const { data } = await sbAuth.auth.getUser(bearer);
+            userId = data.user?.id ?? null;
+          } else {
+            // Custom JWT (2 parts)
+            const decoded = verifyAccessToken(bearer);
+            userId = decoded?.userId ?? null;
+          }
+        } catch {
+          // Auth is optional for subscriptions
+        }
+      }
+
+      try {
+        const sbAdmin = getSupabaseAdmin();
+        const now = new Date().toISOString();
+        const { data, error } = await sbAdmin
+          .from('push_subscriptions')
+          .upsert(
+            {
+              endpoint,
+              p256dh,
+              auth,
+              user_id: userId,
+              user_agent: userAgent ?? null,
+              device_label: deviceLabel ?? null,
+              is_active: true,
+              failure_count: 0,
+              last_seen_at: now,
+              updated_at: now,
+            },
+            { onConflict: 'endpoint', ignoreDuplicates: false },
+          )
+          .select('id')
+          .single();
+
+        if (error) throw error;
+        return res.status(201).json({ success: true, subscriptionId: data?.id });
+      } catch (err: any) {
+        console.error('Failed to save subscription:', err.message);
+        return res.status(500).json({ error: 'Failed to save subscription', message: err.message });
+      }
+    }
+
+    // DELETE /api/notifications/subscribe?endpoint=... — remove a subscription
+    if (url === '/api/notifications/subscribe' && req.method === 'DELETE') {
+      const delEndpoint = query.endpoint;
+      if (!delEndpoint || typeof delEndpoint !== 'string') {
+        return res.status(400).json({ error: 'Missing endpoint query parameter' });
+      }
+      try {
+        const sbAdmin = getSupabaseAdmin();
+        await sbAdmin.from('push_subscriptions').delete().eq('endpoint', delEndpoint);
+        return res.json({ success: true });
+      } catch (err: any) {
+        console.error('Failed to remove subscription:', err.message);
+        return res
+          .status(500)
+          .json({ error: 'Failed to remove subscription', message: err.message });
+      }
+    }
+
+    // GET /api/notifications/preferences — current preferences (or defaults)
+    if (url === '/api/notifications/preferences' && req.method === 'GET') {
+      let prefUserId: string | null = null;
+      const getBearer =
+        typeof req.headers.authorization === 'string'
+          ? req.headers.authorization.replace('Bearer ', '').trim()
+          : '';
+      if (getBearer) {
+        try {
+          if (getBearer.split('.').length === 3) {
+            const sbAuth = getSupabase();
+            const { data } = await sbAuth.auth.getUser(getBearer);
+            prefUserId = data.user?.id ?? null;
+          } else {
+            const decoded = verifyAccessToken(getBearer);
+            prefUserId = decoded?.userId ?? null;
+          }
+        } catch {
+          // Ignore auth errors; return defaults
+        }
+      }
+
+      try {
+        const sbAdmin = getSupabaseAdmin();
+        let row: Record<string, any> | null = null;
+        if (prefUserId) {
+          const { data, error } = await sbAdmin
+            .from('notification_preferences')
+            .select('*')
+            .eq('user_id', prefUserId)
+            .maybeSingle();
+          if (!error) row = data;
+        }
+        if (row) return res.json(row);
+
+        return res.json({
+          push_enabled: true,
+          cat_central_bank: true,
+          cat_tax_reminders: true,
+          cat_legal_updates: true,
+          cat_market_news: true,
+          cat_calculation_updates: true,
+          cat_blog_posts: true,
+          cat_marketing: false,
+          quiet_hours_enabled: false,
+          quiet_hours_start: '22:00',
+          quiet_hours_end: '08:00',
+          timezone: 'Europe/Istanbul',
+        });
+      } catch (err: any) {
+        console.error('Failed to load preferences:', err.message);
+        return res.status(500).json({ error: 'Failed to load preferences', message: err.message });
+      }
+    }
+
+    // PUT /api/notifications/preferences — upsert current preferences
+    if (url === '/api/notifications/preferences' && req.method === 'PUT') {
+      let putUserId: string | null = null;
+      const putBearer =
+        typeof req.headers.authorization === 'string'
+          ? req.headers.authorization.replace('Bearer ', '').trim()
+          : '';
+      if (putBearer) {
+        try {
+          if (putBearer.split('.').length === 3) {
+            const sbAuth = getSupabase();
+            const { data } = await sbAuth.auth.getUser(putBearer);
+            putUserId = data.user?.id ?? null;
+          } else {
+            const decoded = verifyAccessToken(putBearer);
+            putUserId = decoded?.userId ?? null;
+          }
+        } catch {
+          // Continue without auth
+        }
+      }
+
+      const PREFERENCE_KEYS = [
+        'push_enabled',
+        'cat_central_bank',
+        'cat_tax_reminders',
+        'cat_legal_updates',
+        'cat_market_news',
+        'cat_calculation_updates',
+        'cat_blog_posts',
+        'cat_marketing',
+        'quiet_hours_enabled',
+        'quiet_hours_start',
+        'quiet_hours_end',
+        'timezone',
+      ] as const;
+
+      const bodyPrefs = (req.body ?? {}) as Record<string, unknown>;
+      const updates: Record<string, unknown> = {};
+      for (const key of PREFERENCE_KEYS) {
+        if (key in bodyPrefs && bodyPrefs[key] !== undefined) updates[key] = bodyPrefs[key];
+      }
+
+      // Validate quiet-hours time format when provided
+      const timeRe = /^\d{2}:\d{2}(:\d{2})?$/;
+      for (const k of ['quiet_hours_start', 'quiet_hours_end'] as const) {
+        if (k in updates && typeof updates[k] === 'string' && !timeRe.test(updates[k] as string)) {
+          return res.status(400).json({ error: `${k} must match HH:mm` });
+        }
+      }
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ error: 'No valid preference fields provided' });
+      }
+
+      try {
+        const sbAdmin = getSupabaseAdmin();
+        const { data, error } = await sbAdmin
+          .from('notification_preferences')
+          .upsert(
+            { ...updates, user_id: putUserId, updated_at: new Date().toISOString() },
+            { onConflict: 'user_id' },
+          )
+          .select()
+          .single();
+
+        if (error) throw error;
+        return res.json(data);
+      } catch (err: any) {
+        console.error('Failed to save preferences:', err.message);
+        return res.status(500).json({ error: 'Failed to save preferences', message: err.message });
+      }
+    }
+
     // POST /api/notifications/send — send push notification to all subscribers (admin only)
     if (url === '/api/notifications/send' && req.method === 'POST') {
       if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
@@ -3084,10 +3303,91 @@ ${allUrls
           auth: string;
         }>;
 
+        // ── Respect user preferences (category opt-outs + quiet hours) ──
+        const SEND_CATEGORY_TO_PREFS: Record<string, string[]> = {
+          update: ['cat_calculation_updates', 'cat_legal_updates', 'cat_blog_posts'],
+          reminder: ['cat_tax_reminders'],
+          promotion: ['cat_marketing'],
+        };
+        const relevantCols = category ? SEND_CATEGORY_TO_PREFS[category] : undefined;
+
+        const prefUserIds = [...new Set(subs.map((s) => s.user_id).filter(Boolean))] as string[];
+        const prefsMap = new Map<string, Record<string, any>>();
+        if (prefUserIds.length > 0) {
+          try {
+            const { data: prefRows } = await sbAdmin
+              .from('notification_preferences')
+              .select('*')
+              .in('user_id', prefUserIds);
+            for (const row of prefRows ?? []) {
+              if (row.user_id) prefsMap.set(row.user_id, row);
+            }
+          } catch {
+            // Fail-open: deliver to everyone rather than dropping silently
+          }
+        }
+
+        const isInQuietHours = (prefs: Record<string, any>): boolean => {
+          if (!prefs.quiet_hours_enabled || !prefs.quiet_hours_start || !prefs.quiet_hours_end) {
+            return false;
+          }
+          let current = '';
+          try {
+            current = new Intl.DateTimeFormat('en-GB', {
+              timeZone: prefs.timezone || 'Europe/Istanbul',
+              hour: '2-digit',
+              minute: '2-digit',
+              hourCycle: 'h23',
+            }).format(new Date());
+          } catch {
+            return false;
+          }
+          const toMin = (s: string): number => {
+            const [h, m] = s.split(':').map(Number);
+            return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : NaN;
+          };
+          const cur = toMin(current);
+          const start = toMin(prefs.quiet_hours_start);
+          const end = toMin(prefs.quiet_hours_end);
+          if ([cur, start, end].some((v) => Number.isNaN(v))) return false;
+          return start <= end ? cur >= start && cur < end : cur >= start || cur < end;
+        };
+
+        const shouldSkip = (sub: (typeof subs)[number]): 'category' | 'quiet' | null => {
+          if (!sub.user_id) return null; // anonymous device — opt-in delivery
+          const prefs = prefsMap.get(sub.user_id);
+          if (!prefs) return null; // no saved prefs → defaults all-on
+
+          if (prefs.push_enabled === false) return 'category';
+
+          if (
+            relevantCols &&
+            relevantCols.length > 0 &&
+            relevantCols.every((col) => prefs[col] === false)
+          ) {
+            return 'category';
+          }
+
+          if (isInQuietHours(prefs)) return 'quiet';
+          return null;
+        };
+
         let sent = 0;
         let failed = 0;
+        let skippedCategory = 0;
+        let skippedQuietHours = 0;
 
         for (const sub of subs) {
+          const skipReason = shouldSkip(sub);
+          if (skipReason === 'category') {
+            skippedCategory++;
+            continue;
+          }
+          if (skipReason === 'quiet') {
+            skippedQuietHours++;
+            continue;
+          }
+
           const pushPayload = JSON.stringify({
             title,
             body: messageBody,
@@ -3122,7 +3422,7 @@ ${allUrls
           });
         }
 
-        return res.json({ success: true, sent, failed });
+        return res.json({ success: true, sent, failed, skippedCategory, skippedQuietHours });
       } catch (err: any) {
         return res
           .status(500)

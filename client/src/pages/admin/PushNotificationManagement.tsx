@@ -30,11 +30,23 @@ interface NotificationPayload {
 }
 
 const CATEGORIES = [
-  { value: 'general', label: 'Genel' },
-  { value: 'update', label: 'Güncelleme' },
-  { value: 'promotion', label: 'Promosyon' },
-  { value: 'reminder', label: 'Hatırlatma' },
-  { value: 'alert', label: 'Uyarı' },
+  { value: 'general', label: 'Genel', hint: 'Tüm abonelere gider' },
+  {
+    value: 'update',
+    label: 'Güncelleme',
+    hint: 'Hesaplama/Yasal/Blog güncellemesi kapatanlara gitmez',
+  },
+  {
+    value: 'promotion',
+    label: 'Promosyon',
+    hint: '"Kampanya & Duyurular" kapalı olanlara gitmez',
+  },
+  {
+    value: 'reminder',
+    label: 'Hatırlatma',
+    hint: '"Vergi Hatırlatıcıları" kapalı olanlara gitmez',
+  },
+  { value: 'alert', label: 'Uyarı', hint: 'Tüm abonelere gider' },
 ];
 
 export default function PushNotificationManagement() {
@@ -53,8 +65,16 @@ export default function PushNotificationManagement() {
   const sendMutation = useMutation({
     mutationFn: async (payload: NotificationPayload) =>
       apiRequest('POST', '/api/notifications/send', payload),
-    onSuccess: () => {
-      toast({ title: 'Bildirim gönderildi' });
+    onSuccess: (data: any) => {
+      const sent = data?.sent ?? 0;
+      const skipped = (data?.skippedCategory ?? 0) + (data?.skippedQuietHours ?? 0);
+      toast({
+        title: 'Bildirim gönderildi',
+        description:
+          skipped > 0
+            ? `${sent} cihaza ulaştı, ${skipped} abone tercihleri (kategori/sessiz saat) nedeniyle atlandı.`
+            : `${sent} cihaza başarıyla iletildi.`,
+      });
       setTitle('');
       setBody('');
       setUrl('');
@@ -152,6 +172,9 @@ export default function PushNotificationManagement() {
                       ))}
                     </SelectContent>
                   </Select>
+                  <p className="text-xs text-slate-400">
+                    {CATEGORIES.find((c) => c.value === category)?.hint}
+                  </p>
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Etiket (opsiyonel)</label>

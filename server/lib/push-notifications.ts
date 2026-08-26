@@ -147,6 +147,172 @@ export async function getActiveSubscriptions(userId?: string): Promise<Subscript
   });
 }
 
+/**
+ * Maps an admin send-category (PushNotificationManagement UI) to the
+ * notification_preferences columns managed by /bildirim-ayarlari.
+ * Categories not listed here ('general', 'alert') are delivered to everyone.
+ */
+export const SEND_CATEGORY_TO_PREFS: Record<string, string[]> = {
+  update: ['cat_calculation_updates', 'cat_legal_updates', 'cat_blog_posts'],
+  reminder: ['cat_tax_reminders'],
+  promotion: ['cat_marketing'],
+};
+
+interface QuietHoursPrefs {
+  quiet_hours_enabled?: boolean | null;
+  quiet_hours_start?: string | null;
+  quiet_hours_end?: string | null;
+  timezone?: string | null;
+}
+
+function toMinutes(hhmm: string): number {
+  const parts = hhmm.split(':').map(Number);
+  const h = parts[0];
+  const m = parts[1] ?? 0;
+  if (h === undefined || !Number.isFinite(h) || !Number.isFinite(m)) return NaN;
+  return h * 60 + m;
+}
+
+/**
+ * Returns true when the given moment falls inside the user's quiet-hours
+ * window. Handles wrap-around windows (e.g. 22:00 → 08:00). Times are
+ * evaluated in the stored timezone (defaults to Europe/Istanbul).
+ */
+export function isInQuietHours(prefs: QuietHoursPrefs, now: Date = new Date()): boolean {
+  if (!prefs.quiet_hours_enabled || !prefs.quiet_hours_start || !prefs.quiet_hours_end) {
+    return false;
+  }
+
+  let current = '';
+  try {
+    current = new Intl.DateTimeFormat('en-GB', {
+      timeZone: prefs.timezone || 'Europe/Istanbul',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(now);
+  } catch {
+    // Invalid timezone on the prefs row — fall back to UTC
+    current = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(now);
+  }
+
+  const cur = toMinutes(current);
+  const start = toMinutes(prefs.quiet_hours_start);
+  const end = toMinutes(prefs.quiet_hours_end);
+  if ([cur, start, end].some((v) => Number.isNaN(v))) return false;
+
+  return start <= end ? cur >= start && cur < end : cur >= start || cur < end;
+}
+
+interface CategoryPrefsRow extends QuietHoursPrefs {
+  user_id: string | null;
+  push_enabled?: boolean | null;
+  [key: string]: unknown;
+}
+
+export interface PreferenceFilterResult {
+  allowed: SubscriptionRecord[];
+  /** Subscriptions skipped because the owner disabled push or this category */
+  skippedCategory: number;
+  /** Subscriptions skipped because of the owner's quiet hours */
+  skippedQuietHours: number;
+}
+
+/**
+ * Filters active subscriptions by their owners' notification preferences:
+ * - Anonymous subscriptions (no user) always receive notifications.
+ * - Users who turned push off, disabled every category matching the send
+ *   category, or are inside their quiet hours are skipped.
+ */
+export async function filterSubscriptionsByPreferences(
+  subscriptions: SubscriptionRecord[],
+  category?: string,
+): Promise<PreferenceFilterResult> {
+  const result: PreferenceFilterResult = {
+    allowed: [],
+    skippedCategory: 0,
+    skippedQuietHours: 0,
+  };
+
+  const relevantCols = category ? SEND_CATEGORY_TO_PREFS[category] : undefined;
+  const userIds = [
+    ...new Set(subscriptions.map((s) => s.user_id).filter((id): id is string => Boolean(id))),
+  ];
+
+  const prefsMap = new Map<string, CategoryPrefsRow>();
+  if (userIds.length > 0) {
+    return runWithServiceRole(async () => {
+      const sb = getSupabase();
+      const { data, error } = await sb
+        .from('notification_preferences')
+        .select('*')
+        .in('user_id', userIds);
+
+      if (error) {
+        // Fail-open: deliver to everyone rather than dropping silently
+        logger.error('[Push] Failed to load notification preferences:', error.message);
+        result.allowed = subscriptions;
+        return result;
+      }
+      for (const row of (data as CategoryPrefsRow[]) ?? []) {
+        if (row.user_id) prefsMap.set(row.user_id, row);
+      }
+      return applyFilter(subscriptions, prefsMap, relevantCols, result);
+    });
+  }
+
+  return applyFilter(subscriptions, prefsMap, relevantCols, result);
+}
+
+function applyFilter(
+  subscriptions: SubscriptionRecord[],
+  prefsMap: Map<string, CategoryPrefsRow>,
+  relevantCols: string[] | undefined,
+  result: PreferenceFilterResult,
+): PreferenceFilterResult {
+  for (const sub of subscriptions) {
+    if (!sub.user_id) {
+      // Anonymous device — no preferences exist, opt-in delivery
+      result.allowed.push(sub);
+      continue;
+    }
+
+    const prefs = prefsMap.get(sub.user_id);
+    // No saved preferences row → defaults are all-on
+    if (!prefs) {
+      result.allowed.push(sub);
+      continue;
+    }
+
+    if (prefs.push_enabled === false) {
+      result.skippedCategory += 1;
+      continue;
+    }
+
+    if (
+      relevantCols &&
+      relevantCols.length > 0 &&
+      relevantCols.every((col) => prefs[col] === false)
+    ) {
+      result.skippedCategory += 1;
+      continue;
+    }
+
+    if (isInQuietHours(prefs)) {
+      result.skippedQuietHours += 1;
+      continue;
+    }
+
+    result.allowed.push(sub);
+  }
+
+  return result;
+}
+
 export async function sendPushNotification(
   subscription: SubscriptionRecord | { endpoint: string; p256dh: string; auth: string },
   payload: NotificationPayload,
@@ -260,13 +426,25 @@ export async function recordNotificationHistory(opts: {
 export async function broadcastNotification(
   payload: NotificationPayload,
   userId?: string,
-): Promise<{ sent: number; failed: number }> {
+): Promise<{
+  sent: number;
+  failed: number;
+  skippedCategory: number;
+  skippedQuietHours: number;
+}> {
   return runWithServiceRole(async () => {
     const subscriptions = await getActiveSubscriptions(userId);
+
+    // Respect per-user preferences (category opt-outs + quiet hours)
+    const { allowed, skippedCategory, skippedQuietHours } = await filterSubscriptionsByPreferences(
+      subscriptions,
+      payload.category,
+    );
+
     let sent = 0;
     let failed = 0;
 
-    for (const sub of subscriptions) {
+    for (const sub of allowed) {
       const result = await sendPushNotification(sub, payload);
       await recordNotificationHistory({
         userId: sub.user_id ?? undefined,
@@ -288,8 +466,11 @@ export async function broadcastNotification(
       }
     }
 
-    logger.info(`[Push] Broadcast complete — sent: ${sent}, failed: ${failed}`);
-    return { sent, failed };
+    logger.info(
+      `[Push] Broadcast complete — sent: ${sent}, failed: ${failed}, ` +
+        `skippedCategory: ${skippedCategory}, skippedQuietHours: ${skippedQuietHours}`,
+    );
+    return { sent, failed, skippedCategory, skippedQuietHours };
   });
 }
 

@@ -4308,10 +4308,7 @@ ${allUrls
       return data || [];
     }
 
-    async function verifyPublicApiKeyVercel(
-      reqx: VercelRequest,
-      resx: VercelResponse,
-    ): Promise<boolean> {
+    async function verifyPublicApiKeyVercel(reqx: VercelRequest): Promise<boolean> {
       const provided = (reqx.headers['x-api-key'] as string) || '';
       const envKey = process.env.PUBLIC_API_KEY || null;
       if (envKey && provided === envKey) return true;

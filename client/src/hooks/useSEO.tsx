@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 
 // Extend Window interface for gtag
@@ -150,7 +150,15 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
     }
   }
 
-  const canonicalUrl = mergedSEO.canonical || mergedSEO.url || window.location.href;
+  // Canonical asla query string / hash içermemeli (?d= paylaşım paramı, UTM vb.
+  // aksi halde her varyasyon ayrı bir sayfa gibi indekslenir → duplicate content).
+  const canonicalUrl = useMemo(() => {
+    if (mergedSEO.canonical) return mergedSEO.canonical;
+    if (mergedSEO.url) return mergedSEO.url;
+    const clean = `${window.location.origin}${window.location.pathname}`;
+    return clean !== '/' ? clean.replace(/\/$/, '') : clean;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mergedSEO.canonical, mergedSEO.url, window.location.pathname]);
 
   // OG/Twitter images must be absolute URLs — social scrapers cannot resolve
   // relative paths (e.g. the default '/og-image.png').
@@ -221,7 +229,6 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
     author: {
       '@type': 'Person',
       name: mergedSEO.author || 'FinancialCalcPro Editörü',
-      url: `${window.location.origin}/author`,
     },
     publisher: {
       '@type': 'Organization',
@@ -276,9 +283,136 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
     return robots.join(', ');
   };
 
+  // useEffect bağımlılıkları için kararlı, ilkel (string) türetilmiş değerler.
+  // Nesne/fonksiyon referansları yerine JSON çıktılarını bağımlılık yapıyoruz;
+  // böylece exhaustive-deps uyarıları da ortadan kalkar.
+  const keywordsStr = mergedSEO.keywords?.join(',') ?? '';
+  const tagsStr = mergedSEO.tags?.join(',') ?? '';
+  const robots = robotsContent();
+  const schemaJson = JSON.stringify(getSchemaData());
+  const breadcrumbData = generateBreadcrumbSchema();
+  const breadcrumbJson = breadcrumbData ? JSON.stringify(breadcrumbData) : null;
+
   useEffect(() => {
-    // Optional GA4 integration: only emits a config call when a real Measurement
-    // ID is provided via VITE_GA_MEASUREMENT_ID. Placeholder IDs are skipped.
+    if (typeof document === 'undefined') return;
+
+    // Tag'lerimizi `data-seo-managed` attribute ile işaretleyerek cleanup'ta
+    // sadece kendi inject ettiklerimizi kaldırabiliriz; sayfanın statik <head>'i
+    // veya diğer bileşenler tarafından eklenenler korunur.
+    const SEO_ATTR = 'data-seo-managed';
+
+    const setMeta = (selector: string, attr: string, content: string) => {
+      if (!content) return;
+      let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${selector}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        const [prefix, ...rest] = attr.split('=');
+        const key = (prefix ?? '').replace(/[^\w]/g, '');
+        el.setAttribute(key, rest.join('=').replace(/^"|"$/g, ''));
+        el.setAttribute('content', '');
+        el.setAttribute(SEO_ATTR, '');
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
+    const setLink = (rel: string, href: string) => {
+      if (!href) return;
+      let el = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+      if (!el) {
+        el = document.createElement('link');
+        el.setAttribute('rel', rel);
+        el.setAttribute(SEO_ATTR, '');
+        document.head.appendChild(el);
+      }
+      el.setAttribute('href', href);
+    };
+
+    // <title>
+    if (fullTitle) document.title = fullTitle;
+
+    // Temel meta
+    if (mergedSEO.description) setMeta('description', 'name', mergedSEO.description);
+    if (keywordsStr) setMeta('keywords', 'name', keywordsStr.split(',').join(', '));
+    setMeta('robots', 'name', robots);
+    if (canonicalUrl) setLink('canonical', canonicalUrl);
+
+    // Open Graph
+    if (mergedSEO.title || mergedSEO.siteName) {
+      setMeta('og:title', 'property', mergedSEO.title || mergedSEO.siteName || '');
+    }
+    if (mergedSEO.description) setMeta('og:description', 'property', mergedSEO.description);
+    if (mergedSEO.type) setMeta('og:type', 'property', mergedSEO.type);
+    if (canonicalUrl) setMeta('og:url', 'property', canonicalUrl);
+    if (mergedSEO.siteName) setMeta('og:site_name', 'property', mergedSEO.siteName);
+    if (mergedSEO.locale) setMeta('og:locale', 'property', mergedSEO.locale);
+    if (resolvedImage) {
+      setMeta('og:image', 'property', resolvedImage);
+      setMeta('og:image:alt', 'property', mergedSEO.title || '');
+    }
+    if (mergedSEO.publishedTime) {
+      setMeta('article:published_time', 'property', mergedSEO.publishedTime);
+    }
+    if (mergedSEO.modifiedTime) {
+      setMeta('article:modified_time', 'property', mergedSEO.modifiedTime);
+    }
+    if (mergedSEO.author) setMeta('article:author', 'property', mergedSEO.author);
+    if (mergedSEO.section) setMeta('article:section', 'property', mergedSEO.section);
+    tagsStr.split(',').forEach((tag) => {
+      if (!tag) return;
+      // Her tag için benzersiz selector: data-tag anahtarı kullanıyoruz
+      let el = document.head.querySelector<HTMLMetaElement>(
+        `meta[property="article:tag"][data-seo-tag="${tag}"]`,
+      );
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute('property', 'article:tag');
+        el.setAttribute('data-seo-tag', tag);
+        el.setAttribute(SEO_ATTR, '');
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', tag);
+    });
+
+    // Twitter Card
+    if (mergedSEO.twitterCard) setMeta('twitter:card', 'name', mergedSEO.twitterCard);
+    if (mergedSEO.title || mergedSEO.siteName) {
+      setMeta('twitter:title', 'name', mergedSEO.title || mergedSEO.siteName || '');
+    }
+    if (mergedSEO.description) setMeta('twitter:description', 'name', mergedSEO.description);
+    if (mergedSEO.twitterSite) setMeta('twitter:site', 'name', mergedSEO.twitterSite);
+    if (mergedSEO.twitterCreator) {
+      setMeta('twitter:creator', 'name', mergedSEO.twitterCreator);
+    }
+    if (resolvedImage) setMeta('twitter:image', 'name', resolvedImage);
+
+    // Schema.org JSON-LD
+    const schemaScriptId = 'seo-schema-main';
+    let schemaScript = document.getElementById(schemaScriptId) as HTMLScriptElement | null;
+    if (!schemaScript) {
+      schemaScript = document.createElement('script');
+      schemaScript.id = schemaScriptId;
+      schemaScript.type = 'application/ld+json';
+      document.head.appendChild(schemaScript);
+    }
+    schemaScript.textContent = schemaJson;
+
+    // Breadcrumb schema
+    const breadcrumbScriptId = 'seo-schema-breadcrumb';
+    let breadcrumbScript = document.getElementById(breadcrumbScriptId) as HTMLScriptElement | null;
+    if (breadcrumbJson) {
+      if (!breadcrumbScript) {
+        breadcrumbScript = document.createElement('script');
+        breadcrumbScript.id = breadcrumbScriptId;
+        breadcrumbScript.type = 'application/ld+json';
+        document.head.appendChild(breadcrumbScript);
+      }
+      breadcrumbScript.textContent = breadcrumbJson;
+    } else if (breadcrumbScript) {
+      breadcrumbScript.remove();
+    }
+
+    // Optional GA4 page_view
     const gaId = import.meta.env.VITE_GA_MEASUREMENT_ID;
     if (typeof window !== 'undefined' && window.gtag && gaId) {
       window.gtag('config', gaId, {
@@ -286,7 +420,38 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
         page_location: canonicalUrl,
       });
     }
-  }, [fullTitle, canonicalUrl]);
+
+    return () => {
+      // Cleanup: sadece `data-seo-managed` ile işaretlediğimiz elemanları kaldır
+      document.head.querySelectorAll(`[${SEO_ATTR}]`).forEach((el) => el.remove());
+      // Schema script'leri ID ile kaldır
+      document.getElementById('seo-schema-main')?.remove();
+      document.getElementById('seo-schema-breadcrumb')?.remove();
+    };
+  }, [
+    fullTitle,
+    canonicalUrl,
+    resolvedImage,
+    mergedSEO.description,
+    keywordsStr,
+    mergedSEO.title,
+    mergedSEO.type,
+    mergedSEO.siteName,
+    mergedSEO.locale,
+    mergedSEO.publishedTime,
+    mergedSEO.modifiedTime,
+    mergedSEO.author,
+    mergedSEO.section,
+    tagsStr,
+    mergedSEO.twitterCard,
+    mergedSEO.twitterSite,
+    mergedSEO.twitterCreator,
+    mergedSEO.noindex,
+    mergedSEO.nofollow,
+    robots,
+    schemaJson,
+    breadcrumbJson,
+  ]);
 
   return {
     helmet: (
@@ -295,7 +460,7 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
         <title>{fullTitle}</title>
         <meta name="description" content={mergedSEO.description} />
         {mergedSEO.keywords && <meta name="keywords" content={mergedSEO.keywords.join(', ')} />}
-        <meta name="robots" content={robotsContent()} />
+        <meta name="robots" content={robots} />
         <link rel="canonical" href={canonicalUrl} />
 
         {/* Open Graph Etiketleri */}
@@ -330,12 +495,10 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
         {resolvedImage && <meta name="twitter:image" content={resolvedImage} />}
 
         {/* Schema.org Yapılandırılmış Veri */}
-        <script type="application/ld+json">{JSON.stringify(getSchemaData())}</script>
+        <script type="application/ld+json">{schemaJson}</script>
 
         {/* Breadcrumb Schema */}
-        {generateBreadcrumbSchema() && (
-          <script type="application/ld+json">{JSON.stringify(generateBreadcrumbSchema())}</script>
-        )}
+        {breadcrumbJson && <script type="application/ld+json">{breadcrumbJson}</script>}
 
         {/* Diğer Meta Etiketleri */}
         <meta name="apple-mobile-web-app-capable" content="yes" />

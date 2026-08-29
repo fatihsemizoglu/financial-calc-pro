@@ -2,8 +2,17 @@ import { LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import { Cookie, Settings, Eye, Trash2, Shield, Mail, Phone } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import type { SiteSettings } from '@shared/schema';
+import { useSEO } from '@/hooks/useSEO';
 
 export default function CookiePolicy() {
+  useSEO({
+    title: 'Çerez Politikası - FinancialCalcPro',
+    description:
+      'FinancialCalcPro çerez politikası: sitemizde kullanılan zorunlu, performans ve pazarlama çerezleri, çerez türleri, kullanım amaçları ve çerezleri yönetme/silme yöntemleri.',
+    keywords: ['çerez politikası', 'çerezler', 'cookie', 'çerez yönetimi', 'KVKK'],
+    canonical: 'https://financialcalcpro.com/cerez',
+  });
+
   const { data: settings } = useQuery<SiteSettings>({
     queryKey: ['/api/settings'],
   });

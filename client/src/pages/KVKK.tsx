@@ -2,8 +2,17 @@ import { LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import { FileText, Lock, Eye, Cookie, Shield, Mail, Phone, MapPin } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import type { SiteSettings } from '@shared/schema';
+import { useSEO } from '@/hooks/useSEO';
 
 export default function KVKK() {
+  useSEO({
+    title: 'KVKK Aydınlatma Metni - FinancialCalcPro',
+    description:
+      '6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında FinancialCalcPro üzerinden toplanan kişisel verilerin işlenmesi, korunması ve haklarınız.',
+    keywords: ['KVKK', 'kişisel veri', '6698', 'aydınlatma metni', 'gizlilik'],
+    canonical: 'https://financialcalcpro.com/kvkk',
+  });
+
   const { data: settings } = useQuery<SiteSettings>({
     queryKey: ['/api/settings'],
   });

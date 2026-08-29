@@ -2,8 +2,17 @@ import { LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import { FileText, Eye, Shield, Lock, Mail, Phone } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import type { SiteSettings } from '@shared/schema';
+import { useSEO } from '@/hooks/useSEO';
 
 export default function PrivacyPolicy() {
+  useSEO({
+    title: 'Gizlilik Politikası - FinancialCalcPro',
+    description:
+      'FinancialCalcPro gizlilik politikası: web sitemizi kullanırken kişisel verilerinizin nasıl toplandığı, kullanıldığı, korunduğu ve üçüncü taraflarla paylaşıldığı hakkında bilgi.',
+    keywords: ['gizlilik politikası', 'kişisel veri', 'çerez', 'KVKK', 'veri koruma'],
+    canonical: 'https://financialcalcpro.com/gizlilik',
+  });
+
   const { data: settings } = useQuery<SiteSettings>({
     queryKey: ['/api/settings'],
   });

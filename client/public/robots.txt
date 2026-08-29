@@ -38,15 +38,7 @@ Allow: /
 User-agent: Twitterbot
 Allow: /
 
-# Kötü botları engelle
-User-agent: SemrushBot
-Disallow: /
-
-User-agent: AhrefsBot
-Disallow: /
-
-User-agent: MJ12bot
-Disallow: /
+# SEO izleme botları (Ahrefs, Semrush, MJ12) izinli — monitoring için gerekli
 
 # Sitemap
 Sitemap: https://financialcalcpro.com/sitemap.xml

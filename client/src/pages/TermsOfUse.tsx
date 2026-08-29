@@ -2,8 +2,17 @@ import { LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import { FileText, Scale, AlertTriangle, CheckCircle, Mail, Phone } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import type { SiteSettings } from '@shared/schema';
+import { useSEO } from '@/hooks/useSEO';
 
 export default function TermsOfUse() {
+  useSEO({
+    title: 'Kullanım Şartları - FinancialCalcPro',
+    description:
+      'FinancialCalcPro web sitesi ve hizmetlerinin kullanım şartları: hizmet kapsamı, sorumluluk reddi, fikri mülkiyet hakları, bağlantı politikası ve değişiklikler.',
+    keywords: ['kullanım şartları', 'hizmet şartları', 'sorumluluk reddi', 'fikri mülkiyet'],
+    canonical: 'https://financialcalcpro.com/kullanim',
+  });
+
   const { data: settings } = useQuery<SiteSettings>({
     queryKey: ['/api/settings'],
   });

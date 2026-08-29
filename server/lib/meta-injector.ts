@@ -213,7 +213,17 @@ function injectMeta(html: string, meta: PageMeta): string {
     articleTags.push(`<meta property="article:author" content="${esc(meta.author)}" />`);
   }
 
-  const extraTags = twitterTags + (articleTags.length ? '\n    ' + articleTags.join('\n    ') : '');
+  const ogImageExtraTags = [
+    `<meta property="og:image:alt" content="${esc(meta.title)}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+  ].join('\n    ');
+
+  const extraTags =
+    twitterTags +
+    '\n    ' +
+    ogImageExtraTags +
+    (articleTags.length ? '\n    ' + articleTags.join('\n    ') : '');
   result = result.replace('</head>', `    ${extraTags}\n  </head>`);
 
   if (meta.type === 'article' && meta.publishedTime) {
@@ -247,7 +257,27 @@ export function botMetaMiddleware(getTemplate: () => string) {
 
     try {
       const meta = await loadMeta(match.type, match.slug);
-      if (!meta) return next();
+      if (!meta) {
+        // Soft-404: kayıt gerçekten yok (veya yayınlanmamış) → botlara
+        // 404 + noindex döndür. Kullanıcılar normal SPA akışında kalır
+        // (bu middleware yalnızca bot UA'larında çalışır).
+        const notFoundHtml = getTemplate()
+          .replace(
+            /<title>[\s\S]*?<\/title>/i,
+            '<title>Sayfa Bulunamadı | FinancialCalcPro</title>',
+          )
+          .replace(
+            /<meta name="robots"[^>]*>/i,
+            '<meta name="robots" content="noindex, follow" />',
+          );
+        res.status(404);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+        res.setHeader('Vary', 'User-Agent');
+        res.setHeader('X-Bot-Meta', '404');
+        res.send(notFoundHtml);
+        return;
+      }
 
       const html = injectMeta(getTemplate(), meta);
 

@@ -56,12 +56,12 @@
   "functions": {
     "api/index.ts": {
       "maxDuration": 30,
-      "includeFiles": ["data/GeoLite2-City.mmdb", "dist/public/index.html"],
+      "includeFiles": "data/GeoLite2-City.mmdb dist/public/index.html",
       "memory": 1024
     },
     "api/bridge.ts": {
       "maxDuration": 30,
-      "includeFiles": ["data/GeoLite2-City.mmdb", "dist/public/index.html"],
+      "includeFiles": "data/GeoLite2-City.mmdb dist/public/index.html",
       "memory": 1024
     }
   },

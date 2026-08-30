@@ -35,7 +35,8 @@ const trFormat = (n: number) => n.toLocaleString('tr-TR');
 
 const templates: LandingTemplate[] = [
   {
-    calculationSlug: 'kredi-hesaplama',
+    // Gerçek production slug'ı (canlı /api/calculations listesinden doğrulandı)
+    calculationSlug: 'kredi-hesaplama-araci-2026-guncel',
     variants: [50_000, 100_000, 250_000, 500_000].flatMap((tutar) =>
       [12, 24, 36, 48, 60].map((vade) => ({
         slug: `${tutar}-tl-kredi-${vade}-ay-taksit-hesaplama`,
@@ -58,6 +59,10 @@ const templates: LandingTemplate[] = [
       })),
     ),
   },
+  // NOT: KDV şablonu geçici olarak kaldırıldı — canlıda 'kdv-hesaplama'
+  // slug'lı bir standart hesaplayıcı yok. Standart bir KDV hesaplayıcı
+  // eklendiğinde (slug ile) bu şablon geri getirilebilir.
+  /*
   {
     calculationSlug: 'kdv-hesaplama',
     variants: [1_000, 10_000, 100_000].flatMap((tutar) =>
@@ -77,6 +82,7 @@ const templates: LandingTemplate[] = [
       })),
     ),
   },
+  */
 ];
 
 async function main() {

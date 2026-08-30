@@ -259,6 +259,10 @@ export class MySQLStorage {
   // ===== COMMENT METHODS =====
   getAllComments = this.commentStorage.getAllComments.bind(this.commentStorage);
   getCommentsByBlogPost = this.commentStorage.getCommentsByBlogPost.bind(this.commentStorage);
+  getCommentsByCalculation = this.commentStorage.getCommentsByCalculation.bind(this.commentStorage);
+  getCalculationRatingSummary = this.commentStorage.getCalculationRatingSummary.bind(
+    this.commentStorage,
+  );
   createComment = this.commentStorage.createComment.bind(this.commentStorage);
   approveComment = this.commentStorage.approveComment.bind(this.commentStorage);
   deleteComment = this.commentStorage.deleteComment.bind(this.commentStorage);

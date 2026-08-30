@@ -2,6 +2,9 @@ import crypto from 'crypto';
 import { getSupabase, runWithServiceRole } from '../database.js';
 import { apiCache } from './cache-manager.js';
 import { logger } from './logger.js';
+import { hashApiKey } from '@shared/security.js';
+
+export { hashApiKey };
 
 /**
  * Kamuya Açık API anahtar yardımcıları (Feature #9 genişletmesi).
@@ -14,10 +17,6 @@ import { logger } from './logger.js';
 const ACTIVE_HASHES_CACHE_KEY = 'api-keys:active-hashes';
 const ACTIVE_HASHES_TTL_MS = 60_000;
 const LAST_USED_WRITE_THROTTLE_MS = 60 * 60 * 1000; // 1 saat
-
-export function hashApiKey(key: string): string {
-  return crypto.createHash('sha256').update(key, 'utf8').digest('hex');
-}
 
 /** fcp_ önekli 48 hex karakterlik anahtar üretir. Düz metin sadece bir kez döner. */
 export function generateApiKey(): { key: string; prefix: string } {

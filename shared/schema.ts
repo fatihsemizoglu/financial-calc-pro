@@ -78,6 +78,13 @@ export const insertCategorySchema = z.object({
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
 
 // ===== CALCULATIONS =====
+// ===== FAQ (hesaplama sayfaları için yapılandırılmış SSS) =====
+export const faqItemSchema = z.object({
+  question: z.string().min(1).max(500),
+  answer: z.string().min(1).max(2000),
+});
+export type FaqItem = z.infer<typeof faqItemSchema>;
+
 export interface Calculation {
   id: string;
   categoryId: string;
@@ -105,6 +112,7 @@ export interface Calculation {
   mainImage: string | null; // Main image for the calculation
   layoutType: string | null; // 'full-width', 'sidebar-right', 'sidebar-left'
   viewCount: number; // Number of times this calculation has been viewed
+  faq?: FaqItem[] | null; // Structured FAQ for rich results (FAQPage schema)
   // Virtual field from JOIN
   category?: string;
   images?: CalculationImage[]; // Gallery images
@@ -134,6 +142,7 @@ export const insertCalculationSchema = z
     badge: z.enum(['new', 'popular', 'editor_pick']).optional().nullable(),
     mainImage: z.string().optional().nullable(),
     layoutType: z.enum(['full-width', 'sidebar-right', 'sidebar-left']).optional().nullable(),
+    faq: z.array(faqItemSchema).max(10).optional().nullable(),
   })
   .refine(
     (data) => {
@@ -250,7 +259,9 @@ export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
 // ===== COMMENTS =====
 export interface Comment {
   id: string;
-  blogPostId: string;
+  blogPostId: string | null;
+  calculationId: string | null;
+  rating: number | null;
   authorName: string;
   authorEmail: string;
   content: string;
@@ -258,12 +269,18 @@ export interface Comment {
   createdAt: Date | null;
 }
 
-export const insertCommentSchema = z.object({
-  blogPostId: z.string().min(1),
-  authorName: z.string().min(1),
-  authorEmail: z.string().email(),
-  content: z.string().min(1),
-});
+export const insertCommentSchema = z
+  .object({
+    blogPostId: z.string().min(1).optional().nullable(),
+    calculationId: z.string().min(1).optional().nullable(),
+    rating: z.number().int().min(1).max(5).optional().nullable(),
+    authorName: z.string().min(1),
+    authorEmail: z.string().email(),
+    content: z.string().min(1),
+  })
+  .refine((data) => data.blogPostId || data.calculationId, {
+    message: 'blogPostId veya calculationId gereklidir',
+  });
 
 export type InsertComment = z.infer<typeof insertCommentSchema>;
 

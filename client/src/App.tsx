@@ -24,6 +24,7 @@ import { PageTransition } from '@/components/PageTransition';
 const Home = React.lazy(() => import('@/pages/Home'));
 const CategoryPage = React.lazy(() => import('@/pages/CategoryPage'));
 const CalculationDetail = React.lazy(() => import('@/pages/CalculationDetail'));
+const SeoLandingPage = React.lazy(() => import('@/pages/SeoLandingPage'));
 const Blog = React.lazy(() => import('@/pages/Blog'));
 const BlogDetail = React.lazy(() => import('@/pages/BlogDetail'));
 const Calculations = React.lazy(() => import('@/pages/Calculations'));
@@ -216,6 +217,7 @@ function PublicRouter() {
                 <Route path="/" component={Home} />
                 <Route path="/kategori/:slug" component={CategoryPage} />
                 <Route path="/hesaplama/:slug" component={CalculationDetail} />
+                <Route path="/hesapla/:slug" component={SeoLandingPage} />
                 <Route path="/blog" component={Blog} />
                 <Route path="/blog/:slug" component={BlogDetail} />
                 <Route path="/hesaplamalar" component={Calculations} />

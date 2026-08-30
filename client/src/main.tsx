@@ -50,6 +50,31 @@ if (gaMeasurementId && typeof document !== 'undefined' && typeof window !== 'und
   document.head.appendChild(gaScript);
 }
 
+// Web Vitals → GA4: LCP/INP/CLS/FCP/TTFB real-user monitoring. Reports only
+// when GA4 is configured; otherwise the (~1.5 KB gz) module is still lazy —
+// importing it here keeps it out of the critical path.
+if (gaMeasurementId && typeof window !== 'undefined') {
+  import('web-vitals').then(({ onLCP, onINP, onCLS, onFCP, onTTFB }) => {
+    const report = (metric: { name: string; value: number; id: string; rating?: string }) => {
+      try {
+        window.gtag?.('event', metric.name, {
+          value: Math.round(metric.name === 'CLS' ? metric.value * 1000 : metric.value),
+          metric_id: metric.id,
+          metric_rating: metric.rating,
+          non_interaction: true,
+        });
+      } catch {
+        // analytics hataları UX'i bozmamalı
+      }
+    };
+    onLCP(report);
+    onINP(report);
+    onCLS(report);
+    onFCP(report);
+    onTTFB(report);
+  });
+}
+
 // Static OG tags live in index.html so non-JS social scrapers (WhatsApp,
 // Telegram, etc.) see a valid card. react-helmet-async only manages tags it
 // rendered itself (marked with data-rh) and leaves our static metas in place,

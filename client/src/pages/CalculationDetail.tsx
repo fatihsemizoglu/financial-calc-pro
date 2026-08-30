@@ -8,7 +8,7 @@ import { useRoute } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import DOMPurify from 'dompurify';
-import { Calculator, AlertCircle, ArrowRight, Lightbulb, BookOpen } from 'lucide-react';
+import { Calculator, AlertCircle, ArrowRight, Lightbulb, BookOpen, HelpCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,6 +16,8 @@ import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { useToast } from '@/hooks/use-toast';
 import { CalculatorSEO } from '@/components/EnhancedSEO';
 import { ShareCard } from '@/components/ShareCard';
+import { UserCalculationTools } from '@/components/UserCalculationTools';
+import { CalculationComments } from '@/components/CalculationComments';
 import { parseFields, safeEval } from '@/lib/formulaEngine';
 import { buildShareUrl, readShareStateFromUrl } from '@/lib/shareState';
 import { motion } from 'framer-motion';
@@ -469,24 +471,28 @@ export default function CalculationDetail() {
           calculation.category || 'matematik',
         ]}
         category={calculation.category || 'Hesaplama'}
-        faq={[
-          {
-            question: `${calculation.title} nasıl hesaplanır?`,
-            answer:
-              calculation.description ||
-              `${calculation.title} aracımıza gerekli bilgileri girdikten sonra "Hesapla" butonuna tıklayarak anında sonuç alabilirsiniz.`,
-          },
-          {
-            question: `${calculation.title} ücretsiz mi?`,
-            answer:
-              'Evet, FinancialCalcPro üzerindeki tüm hesaplama araçları tamamen ücretsizdir. Kayıt olmadan, sınırsız kullanabilirsiniz.',
-          },
-          {
-            question: `${calculation.title} sonuçları doğru mu?`,
-            answer:
-              'Hesaplama sonuçlarımız güncel mevzuat ve piyasa verilerine dayanır. Sonuçlar profesyonel düzeyde doğruluk sağlar ancak nihai kararlarınız için bir uzmana danışmanızı öneririz.',
-          },
-        ]}
+        faq={
+          calculation.faq && calculation.faq.length > 0
+            ? calculation.faq
+            : [
+                {
+                  question: `${calculation.title} nasıl hesaplanır?`,
+                  answer:
+                    calculation.description ||
+                    `${calculation.title} aracımıza gerekli bilgileri girdikten sonra "Hesapla" butonuna tıklayarak anında sonuç alabilirsiniz.`,
+                },
+                {
+                  question: `${calculation.title} ücretsiz mi?`,
+                  answer:
+                    'Evet, FinancialCalcPro üzerindeki tüm hesaplama araçları tamamen ücretsizdir. Kayıt olmadan, sınırsız kullanabilirsiniz.',
+                },
+                {
+                  question: `${calculation.title} sonuçları doğru mu?`,
+                  answer:
+                    'Hesaplama sonuçlarımız güncel mevzuat ve piyasa verilerine dayanır. Sonuçlar profesyonel düzeyde doğruluk sağlar ancak nihai kararlarınız için bir uzmana danışmanızı öneririz.',
+                },
+              ]
+        }
       />
 
       <div className="bg-white overflow-x-hidden">
@@ -553,6 +559,61 @@ export default function CalculationDetail() {
                   onFeedback={() => setFeedbackDialogOpen(true)}
                   slug={calculation.slug}
                 />
+              )}
+
+              {/* Hesap Geçmişim + Favoriler — yalnızca giriş yapmış kullanıcılara görünür */}
+              <UserCalculationTools
+                calculationId={calculation.id}
+                calculationTitle={calculation.title}
+                inputs={formData}
+                results={results}
+              />
+
+              {/* Yorumlar & Puanlama — moderasyonlu, 1-5 yıldız */}
+              <CalculationComments
+                calculationId={calculation.id}
+                calculationSlug={calculation.slug}
+                calculationTitle={calculation.title}
+              />
+
+              {/* Sık Sorulan Sorular — calculation.faq (FAQPage structured data ile senkron) */}
+              {calculation.faq && calculation.faq.length > 0 && (
+                <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl max-w-full">
+                  <div className="h-1.5 bg-gradient-to-r from-sky-500 via-cyan-500 to-teal-500" />
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex min-w-0 items-start gap-3 text-lg sm:items-center sm:text-xl">
+                      <motion.div
+                        whileHover={{ scale: 1.1, rotate: 5 }}
+                        className="p-2.5 bg-gradient-to-br from-sky-500 to-cyan-600 rounded-xl"
+                      >
+                        <HelpCircle className="h-6 w-6 text-white" />
+                      </motion.div>
+                      <div className="min-w-0">
+                        <span className="text-slate-900 break-words">Sık Sorulan Sorular</span>
+                        <p className="text-sm font-normal text-slate-500 mt-0.5">
+                          {calculation.title} hakkında merak edilenler
+                        </p>
+                      </div>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-4 sm:p-6 pt-0">
+                    <dl className="space-y-4">
+                      {calculation.faq.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-xl bg-slate-50 border border-slate-100 p-4"
+                        >
+                          <dt className="font-semibold text-slate-900 break-words">
+                            {item.question}
+                          </dt>
+                          <dd className="mt-1.5 text-slate-700 leading-relaxed break-words">
+                            {item.answer}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </CardContent>
+                </Card>
               )}
 
               {/* Detaylı Açıklama - from calculation.explanation */}

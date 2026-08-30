@@ -8,6 +8,22 @@
     { "source": "/sitemap.xml", "destination": "/api/index" },
     { "source": "/api/(.*)", "destination": "/api/index" },
     {
+      "source": "/:path(hesapla|hesaplama|blog|kategori)/([^/]+)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(bot|spider|crawl|slurp|preview|facebookexternalhit|facebot|whatsapp|twitterbot|linkedinbot|telegram|discord|slack|pinterest|reddit|vkshare|tumblr|viber|embedly|quora|outbrain|applebot|bing|yandex|duckduck|petalbot|gptbot|perplexity|claude|ccbot|bytespider|amazonbot|diffbot|w3c)"
+        }
+      ],
+      "destination": "/api/index"
+    },
+    {
+      "source": "/:path(hesapla|hesaplama|blog|kategori)/([^/]+)",
+      "has": [{ "type": "query", "key": "__prerender", "value": "1" }],
+      "destination": "/api/index"
+    },
+    {
       "source": "/((?!api/|\\.(?:html|css|js|json|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webmanifest)$).*)",
       "destination": "/index.html"
     }
@@ -40,7 +56,12 @@
   "functions": {
     "api/index.ts": {
       "maxDuration": 30,
-      "includeFiles": "data/GeoLite2-City.mmdb",
+      "includeFiles": ["data/GeoLite2-City.mmdb", "dist/public/index.html"],
+      "memory": 1024
+    },
+    "api/bridge.ts": {
+      "maxDuration": 30,
+      "includeFiles": ["data/GeoLite2-City.mmdb", "dist/public/index.html"],
       "memory": 1024
     }
   },

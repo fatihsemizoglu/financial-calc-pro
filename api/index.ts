@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import * as crypto from 'crypto';
+import * as fs from 'fs';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -8,6 +9,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import webpush from 'web-push';
 import { XMLParser } from 'fast-xml-parser';
+import { hashApiKey, timingSafeStringEquals } from '../shared/security.js';
 import {
   BEYANNAMELER,
   getOccurrencesInYear,
@@ -128,6 +130,16 @@ const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const JWT_SECRET = process.env.JWT_SECRET || '';
 const PASSWORD_PEPPER = process.env.PASSWORD_PEPPER || '';
 
+// SECURITY: Empty JWT_SECRET makes token signatures effectively meaningless
+// (tokens can be forged with an empty secret). Fail fast in production;
+// in dev/tests keep working but guard sign/verify functions below.
+if (process.env.NODE_ENV === 'production' && !JWT_SECRET) {
+  throw new Error('JWT_SECRET is required in production (api/index.ts)');
+}
+if (process.env.NODE_ENV === 'production' && !PASSWORD_PEPPER) {
+  throw new Error('PASSWORD_PEPPER is required in production (api/index.ts)');
+}
+
 // VAPID keys for push notifications
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY ?? '';
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY ?? '';
@@ -136,7 +148,12 @@ if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 }
 
+// PERF: singleton clients — module-level cache prevents per-request
+// createClient() overhead (cold start time, memory churn, GC pressure).
+// Mirrors the SupabasePool singleton pattern used by the Express backend.
+let supabaseClientSingleton: SupabaseClient | null = null;
 function getSupabase() {
+  if (supabaseClientSingleton) return supabaseClientSingleton;
   if (!supabaseUrl || !supabaseKey) {
     logger.error('Missing SUPABASE_URL or SUPABASE_ANON_KEY', {
       supabaseUrl: !!supabaseUrl,
@@ -148,9 +165,10 @@ function getSupabase() {
   // known security debt — a proper refactor should create user-scoped
   // clients with the request JWT to enforce RLS at the database level.
   const keyToUse = serviceRoleKey || supabaseKey;
-  return createClient(supabaseUrl, keyToUse, {
+  supabaseClientSingleton = createClient(supabaseUrl, keyToUse, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+  return supabaseClientSingleton;
 }
 
 function parseCategory(row: Record<string, any>) {
@@ -177,6 +195,15 @@ function parseCategory(row: Record<string, any>) {
 
 /* cleaned duplicate parseCategory removed */
 // duplicate parseCategory removed
+
+// PERF: column projections for LIST endpoints. `explanation` and
+// `custom_html` (calculations) and `content` (blog_posts) are the largest
+// text columns and are not needed in listing responses — detail endpoints
+// fetch the full row. Cuts payload size + JSON parse time on hot paths.
+const CALC_LIST_COLUMNS =
+  'id, category_id, title, slug, description, calculation_type, fields, featured, badge, sort_order, meta_title, meta_description, keywords, image_url, created_at, updated_at, view_count';
+const BLOG_LIST_COLUMNS =
+  'id, slug, title, excerpt, author, image_url, featured, published, category, category_slug, category_id, meta_title, meta_description, created_at, updated_at';
 
 function parseCalculation(row: Record<string, any>) {
   return {
@@ -206,6 +233,7 @@ function parseCalculation(row: Record<string, any>) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     viewCount: row.view_count ?? 0,
+    faq: row.faq ?? null,
   };
 }
 
@@ -236,14 +264,17 @@ function parseCalculationSummary(row: Record<string, any>) {
   };
 }
 
+let supabaseAdminSingleton: SupabaseClient | null = null;
 function getSupabaseAdmin() {
+  if (supabaseAdminSingleton) return supabaseAdminSingleton;
   if (!serviceRoleKey) {
     console.error('SUPABASE_SERVICE_ROLE_KEY is not set');
     return getSupabase();
   }
-  return createClient(supabaseUrl, serviceRoleKey, {
+  supabaseAdminSingleton = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+  return supabaseAdminSingleton;
 }
 
 function parseBlogPost(row: Record<string, any>) {
@@ -391,8 +422,10 @@ function setCorsHeaders(req: VercelRequest, res: VercelResponse) {
   if (origin && isOriginAllowed(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   } else if (!origin) {
-    // No origin header (server-to-server requests)
-    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGINS[0] ?? '*');
+    // No origin header (server-to-server requests): browsers never send
+    // credentials with no-origin requests, so no CORS header is needed.
+    // Setting '*' here would be meaningless (and inconsistent with
+    // Access-Control-Allow-Credentials: true), so we omit it entirely.
   } else {
     // Unknown origin: do not reflect it when credentials are enabled.
     console.warn('[CORS] Request from unknown origin:', origin);
@@ -435,6 +468,7 @@ function verifyPasswordHash(password: string, salt: string | null, hash: string)
 }
 
 function createAccessToken(userId: string, role: string): string {
+  if (!JWT_SECRET) throw new Error('JWT_SECRET is not configured; cannot sign access token');
   const payload = {
     userId,
     role,
@@ -449,6 +483,7 @@ function createAccessToken(userId: string, role: string): string {
 }
 
 function createRefreshToken(userId: string): string {
+  if (!JWT_SECRET) throw new Error('JWT_SECRET is not configured; cannot sign refresh token');
   const payload = {
     userId,
     type: 'refresh',
@@ -464,6 +499,8 @@ function createRefreshToken(userId: string): string {
 function verifyAccessToken(token: string): { userId: string; role: string } | null {
   try {
     if (!token || typeof token !== 'string') return null;
+    // SECURITY: never verify against an empty secret (forgery risk)
+    if (!JWT_SECRET) return null;
     const decoded = jwt.verify(token, JWT_SECRET, {
       issuer: 'financialcalcpro',
       audience: 'financialcalcpro-users',
@@ -480,6 +517,8 @@ function verifyAccessToken(token: string): { userId: string; role: string } | nu
 function verifyRefreshToken(token: string): { userId: string } | null {
   try {
     if (!token || typeof token !== 'string') return null;
+    // SECURITY: never verify against an empty secret (forgery risk)
+    if (!JWT_SECRET) return null;
     const decoded = jwt.verify(token, JWT_SECRET, {
       issuer: 'financialcalcpro',
       audience: 'financialcalcpro-users',
@@ -519,52 +558,53 @@ async function requireAdminAuth(
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.slice(7);
 
-    // Try custom JWT first (2 parts: payload.signature)
+    // Try custom JWT first (2 parts: payload.signature) — signature is
+    // verified inside verifyAccessToken (HS256 + issuer/audience).
     const parts = token.split('.');
     if (parts.length === 2) {
       const decoded = verifyAccessToken(token);
       if (decoded) return decoded;
     }
 
-    // Try Supabase JWT (3 parts: header.payload.signature)
+    // SECURITY: Supabase JWT (3 parts) must be cryptographically verified
+    // via auth.getUser() — never parse the unsigned payload directly.
+    // The role is resolved ONLY from the users table; user_metadata.role
+    // is user-writable and must never be trusted.
     if (parts.length === 3 && parts[1]) {
       try {
-        const payload = JSON.parse(Buffer.from(parts[1]!, 'base64url').toString());
-        const userId = payload.sub || payload.user_id;
-        const userEmail = payload.email || '';
-
-        if (userId) {
-          // First try to find user in custom users table
-          const sb = getSupabaseAdmin();
-          const { data: user } = await sb
+        const { data, error } = await getSupabaseAdmin().auth.getUser(token);
+        const supabaseUser = error ? null : data?.user;
+        if (supabaseUser?.id) {
+          const { data: dbUser } = await getSupabaseAdmin()
             .from('users')
-            .select('id, role, username, email')
-            .or(`id.eq.${userId},email.eq.${userEmail}`)
+            .select('id, role')
+            .eq('id', supabaseUser.id)
             .single();
 
-          if (user) {
-            if (user.role === 'admin') {
-              return { userId: user.id, role: 'admin' };
-            }
-            return null;
+          if (dbUser?.role === 'admin') {
+            return { userId: dbUser.id, role: 'admin' };
           }
-
-          // If not in users table but has admin role in metadata, allow
-          const appMetadata = payload.app_metadata || {};
-          const userMetadata = payload.user_metadata || {};
-          const metaRole = appMetadata.role || userMetadata.role || userMetadata.isAdmin;
-
-          if (metaRole === 'admin' || metaRole === true) {
-            return { userId, role: 'admin' };
-          }
+          // Not an admin (or not present in users table) — deny.
+          return null;
         }
       } catch (e) {
-        console.error('[Auth] Supabase token parse error:', e);
+        console.error('[Auth] Supabase token verification error:', e);
       }
     }
   }
 
   return null;
+}
+
+/** Kullanıcı seviyesi auth (custom JWT cookie/Bearer) — admin gerektirmez. */
+function getUserAuth(req: VercelRequest): { userId: string; role: string } | null {
+  const cookies = parseCookies(req.headers.cookie);
+  const token =
+    cookies.accessToken ||
+    (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim() ||
+    '';
+  if (!token) return null;
+  return verifyAccessToken(token);
 }
 
 function camelToSnake(str: string): string {
@@ -611,18 +651,280 @@ function decodeWafPayload(data: any): any {
   return data;
 }
 
+// ==========================================================================
+// Bot Meta Injection (Vercel) — SEO for crawlers & social scrapers.
+// Port of server/lib/meta-injector.ts. vercel.json routes bot-UA requests
+// for /hesaplama|/blog|/kategori paths to this function; humans keep being
+// served the static SPA shell directly from the CDN edge.
+// ==========================================================================
+const BOT_SITE_URL = process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.com';
+const BOT_META_TTL_MS = 10 * 60 * 1000;
+
+let botHtmlTemplate: string | null = null;
+function getBotHtmlTemplate(): string | null {
+  if (botHtmlTemplate) return botHtmlTemplate;
+  const candidates = [
+    path.join(process.cwd(), 'dist', 'public', 'index.html'),
+    path.join(process.cwd(), '..', 'dist', 'public', 'index.html'),
+    path.join(__dirname, '..', 'dist', 'public', 'index.html'),
+    path.join(__dirname, 'dist', 'public', 'index.html'),
+  ];
+  for (const p of candidates) {
+    try {
+      botHtmlTemplate = fs.readFileSync(p, 'utf-8');
+      return botHtmlTemplate;
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
+}
+
+function botEscapeText(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function botEscapeAttr(text: string): string {
+  return botEscapeText(text).replace(/'/g, '&#39;');
+}
+function botTruncate(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  return text.substring(0, maxLen - 3) + '...';
+}
+
+const BOT_META_ROUTES: Array<{
+  re: RegExp;
+  type: 'calculation' | 'blog' | 'category' | 'landing';
+}> = [
+  { re: /^\/hesapla\/([^/?#]+)\/?$/, type: 'landing' },
+  { re: /^\/hesaplama\/([^/?#]+)\/?$/, type: 'calculation' },
+  { re: /^\/blog\/([^/?#]+)\/?$/, type: 'blog' },
+  { re: /^\/kategori\/([^/?#]+)\/?$/, type: 'category' },
+];
+
+const botMetaCache = new Map<string, { meta: Record<string, any> | null; ts: number }>();
+
+/** meta: null → kayıt yok (soft-404); undefined → DB hatası (raw shell serve et) */
+async function loadBotMeta(
+  type: 'calculation' | 'blog' | 'category' | 'landing',
+  slug: string,
+): Promise<Record<string, any> | null | undefined> {
+  const cacheKey = `${type}:${slug}`;
+  const cached = botMetaCache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < BOT_META_TTL_MS) return cached.meta;
+
+  try {
+    const sb = getSupabase();
+    let meta: Record<string, any> | null = null;
+
+    if (type === 'landing') {
+      const { data: l } = await sb
+        .from('seo_landing_pages')
+        .select('title, meta_title, meta_description, intro, faq, updated_at, is_active')
+        .eq('slug', slug)
+        .eq('is_active', true)
+        .maybeSingle();
+      if (!l) meta = null;
+      else
+        meta = {
+          title: l.meta_title || l.title,
+          description: botTruncate(l.meta_description || l.intro || l.title, 300),
+          keywords: l.title,
+          url: `${BOT_SITE_URL}/hesapla/${slug}`,
+          image: `${BOT_SITE_URL}/og-image.png`,
+          type: 'website',
+          modifiedTime: l.updated_at,
+          faq: Array.isArray(l.faq) ? l.faq : null,
+        };
+    } else if (type === 'calculation') {
+      const { data: c } = await sb
+        .from('calculations')
+        .select('*')
+        .eq('slug', slug)
+        .eq('is_active', true)
+        .maybeSingle();
+      if (!c) meta = null;
+      else
+        meta = {
+          title: c.meta_title || `${c.title} | Finansal Hesaplama Aracı`,
+          description: botTruncate(
+            c.meta_description ||
+              c.description ||
+              `${c.title} hesaplama aracı. Hızlı ve güvenli finansal hesaplama.`,
+            300,
+          ),
+          keywords: c.keywords || `${c.title}, hesaplama aracı, finans`,
+          url: `${BOT_SITE_URL}/hesaplama/${slug}`,
+          image: `${BOT_SITE_URL}/og-image.png`,
+          type: 'website',
+          modifiedTime: c.updated_at || c.created_at,
+          faq: Array.isArray(c.faq) ? c.faq : null,
+        };
+    } else if (type === 'blog') {
+      const { data: p } = await sb
+        .from('blog_posts')
+        .select('*')
+        .eq('slug', slug)
+        .eq('published', true)
+        .maybeSingle();
+      if (!p) meta = null;
+      else {
+        const desc =
+          p.meta_description || p.seo_description || p.excerpt || stripHtmlTags(p.content || '');
+        const featured = p.featured_image || p.image_url || null;
+        meta = {
+          title: p.meta_title || p.seo_title || p.title,
+          description: botTruncate(desc, 300),
+          keywords:
+            p.seo_keywords ||
+            p.keywords ||
+            (Array.isArray(p.tags) ? p.tags.join(', ') : p.tags) ||
+            p.title,
+          url: `${BOT_SITE_URL}/blog/${slug}`,
+          image: featured
+            ? featured.startsWith('http')
+              ? featured
+              : `${BOT_SITE_URL}${featured}`
+            : `${BOT_SITE_URL}/og-image.png`,
+          type: 'article',
+          author: p.author || undefined,
+          publishedTime: p.created_at,
+          modifiedTime: p.updated_at || p.created_at,
+        };
+      }
+    } else {
+      const { data: cat } = await sb.from('categories').select('*').eq('slug', slug).maybeSingle();
+      if (!cat) meta = null;
+      else
+        meta = {
+          title: cat.meta_title || `${cat.name} Hesaplama Araçları | FinancialCalcPro`,
+          description: botTruncate(
+            cat.meta_description ||
+              cat.description ||
+              `${cat.name} kategorisi için finansal hesaplama araçları.`,
+            300,
+          ),
+          keywords: cat.keywords || `${cat.name}, hesaplama, finans`,
+          url: `${BOT_SITE_URL}/kategori/${slug}`,
+          image: `${BOT_SITE_URL}/og-image.png`,
+          type: 'website',
+        };
+    }
+
+    botMetaCache.set(cacheKey, { meta, ts: Date.now() });
+    return meta;
+  } catch (e) {
+    console.error('[BotMeta] load error:', e);
+    return undefined;
+  }
+}
+
+function injectBotMeta(html: string, meta: Record<string, any>): string {
+  const esc = botEscapeAttr;
+  let result = html;
+
+  result = result.replace(
+    /<title>[\s\S]*?<\/title>/i,
+    `<title>${botEscapeText(meta.title)}</title>`,
+  );
+  result = result.replace(
+    /<meta name="description"[^>]*>/i,
+    `<meta name="description" content="${esc(meta.description)}" />`,
+  );
+  result = result.replace(
+    /<meta name="keywords"[^>]*>/i,
+    `<meta name="keywords" content="${esc(meta.keywords)}" />`,
+  );
+  result = result.replace(
+    /<meta property="og:title"[^>]*>/i,
+    `<meta property="og:title" content="${esc(meta.title)}" />`,
+  );
+  result = result.replace(
+    /<meta property="og:description"[^>]*>/i,
+    `<meta property="og:description" content="${esc(meta.description)}" />`,
+  );
+  result = result.replace(
+    /<meta property="og:url"[^>]*>/i,
+    `<meta property="og:url" content="${esc(meta.url)}" />`,
+  );
+  result = result.replace(
+    /<meta property="og:image"[^>]*>/i,
+    `<meta property="og:image" content="${esc(meta.image)}" />`,
+  );
+  result = result.replace(
+    /<meta property="og:type" content="website"\s*\/>/i,
+    `<meta property="og:type" content="${esc(meta.type)}" />`,
+  );
+  result = result.replace(
+    /<link rel="canonical"[^>]*>/i,
+    `<link rel="canonical" href="${esc(meta.url)}" />`,
+  );
+
+  const extra = [
+    `<meta name="twitter:title" content="${esc(meta.title)}" />`,
+    `<meta name="twitter:description" content="${esc(meta.description)}" />`,
+    `<meta name="twitter:image" content="${esc(meta.image)}" />`,
+    `<meta property="og:image:alt" content="${esc(meta.title)}" />`,
+  ];
+  if (meta.publishedTime)
+    extra.push(`<meta property="article:published_time" content="${esc(meta.publishedTime)}" />`);
+  if (meta.modifiedTime)
+    extra.push(`<meta property="article:modified_time" content="${esc(meta.modifiedTime)}" />`);
+  if (meta.author) extra.push(`<meta property="article:author" content="${esc(meta.author)}" />`);
+  result = result.replace('</head>', `    ${extra.join('\n    ')}\n  </head>`);
+
+  if (meta.type === 'article' && meta.publishedTime) {
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: meta.title,
+      description: meta.description,
+      datePublished: meta.publishedTime,
+      dateModified: meta.modifiedTime,
+      author: meta.author ? { '@type': 'Person', name: meta.author } : undefined,
+    };
+    const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
+    result = result.replace(
+      '</body>',
+      `  <script type="application/ld+json">\n  ${jsonLd}\n  </script>\n  </body>`,
+    );
+  }
+
+  // FAQPage structured data (Google rich results) for calculation pages
+  if (Array.isArray(meta.faq) && meta.faq.length > 0) {
+    const faqSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: meta.faq.map((item: any) => ({
+        '@type': 'Question',
+        name: String(item.question ?? ''),
+        acceptedAnswer: { '@type': 'Answer', text: String(item.answer ?? '') },
+      })),
+    };
+    const faqJsonLd = JSON.stringify(faqSchema).replace(/</g, '\\u003c');
+    result = result.replace(
+      '</body>',
+      `  <script type="application/ld+json">\n  ${faqJsonLd}\n  </script>\n  </body>`,
+    );
+  }
+
+  return result;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  console.log('[HANDLER] Method:', req.method, 'URL:', req.url);
+  // PERF: per-request console.log removed from hot path (log I/O + cost).
+  // Enable FCP_DEBUG=1 for temporary request tracing.
+  if (process.env.FCP_DEBUG === '1') {
+    console.log('[HANDLER]', req.method, req.url);
+  }
 
   setCorsHeaders(req, res);
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
-  }
-
-  // Log incoming body preview for debugging
-  if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method || '')) {
-    console.log('[HANDLER] Processing mutating request');
   }
 
   // Explicitly parse body for POST/PATCH/PUT/DELETE requests
@@ -659,6 +961,190 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const url = fullPath.split('?')[0] ?? '';
   const query = req.query || {};
 
+  // ---- Bot Meta Injection dispatch (SEO) --------------------------------
+  // Bot istekleri vercel.json rewrite'ı ile buraya yönlendirilir.
+  // Eşleşme yoksa normal akış devam eder (sitemap, API, 404 vb.).
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    const ua = (req.headers['user-agent'] as string) || '';
+    const escapedFragment = query['_escaped_fragment_'] !== undefined;
+    const forcePrerender = query['__prerender'] === '1';
+    const looksLikeBot =
+      !ua ||
+      escapedFragment ||
+      forcePrerender ||
+      /(bot|spider|crawl|slurp|preview|facebookexternalhit|facebot|whatsapp|twitterbot|linkedinbot|telegram|discord|slack|pinterest|reddit|vkshare|tumblr|viber|embedly|quora|outbrain|applebot|bing|yandex|duckduck|petalbot|gptbot|perplexity|claude|ccbot|bytespider|amazonbot|diffbot|w3c)/i.test(
+        ua,
+      );
+
+    if (looksLikeBot) {
+      const botMatch = BOT_META_ROUTES.map(({ re, type }) => ({ m: url.match(re), type })).find(
+        (x) => x.m && x.m[1],
+      );
+      if (botMatch && botMatch.m) {
+        const slug = botMatch.m[1]!;
+        const template = getBotHtmlTemplate();
+        if (!template) {
+          // Template okunamadı (includeFiles eksik vb.) — SPA shell'e
+          // düşemeyiz çünkü rewrite bu istekleri buraya aldı; minimal
+          // meta sayfası döndür ki bot hiç değilse bir şey görsün.
+          console.error('[BotMeta] index.html template not found');
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.setHeader('Cache-Control', 'public, max-age=60');
+          return res.send(
+            `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>FinancialCalcPro</title><meta http-equiv="refresh" content="0;url=${BOT_SITE_URL}${url}"></head><body></body></html>`,
+          );
+        }
+
+        const meta = await loadBotMeta(botMatch.type, slug);
+        if (meta === null) {
+          // Soft-404: kayıt yok / yayınlanmamış → botlara 404 + noindex
+          const notFoundHtml = template
+            .replace(
+              /<title>[\s\S]*?<\/title>/i,
+              '<title>Sayfa Bulunamadı | FinancialCalcPro</title>',
+            )
+            .replace(
+              /<meta name="robots"[^>]*>/i,
+              '<meta name="robots" content="noindex, follow" />',
+            );
+          res.status(404);
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+          res.setHeader('Vary', 'User-Agent');
+          res.setHeader('X-Bot-Meta', '404');
+          return res.send(notFoundHtml);
+        }
+
+        const html = meta === undefined ? template : injectBotMeta(template, meta);
+        res.status(200);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600');
+        res.setHeader('Vary', 'User-Agent');
+        res.setHeader('X-Bot-Meta', meta === undefined ? 'raw' : '1');
+        return res.send(html);
+      }
+    }
+  }
+
+  // ---- User data: favorites & history (auth: custom JWT) ----------------
+  const userAuth = getUserAuth(req);
+
+  if (url === '/api/user/favorites' && req.method === 'GET') {
+    if (!userAuth) return res.status(401).json({ error: 'Unauthorized' });
+    const { data, error } = await getSupabase()
+      .from('user_favorites')
+      .select(
+        'id, created_at, calculation_id, calculations(id, title, slug, description, image_url)',
+      )
+      .eq('user_id', userAuth.userId)
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error) return res.status(500).json({ error: 'Favoriler alınamadı' });
+    return res.json({
+      favorites: (data || []).map((row: any) => ({
+        id: row.id,
+        calculationId: row.calculation_id,
+        createdAt: row.created_at,
+        calculation: row.calculations || null,
+      })),
+    });
+  }
+
+  if (url === '/api/user/favorites/toggle' && req.method === 'POST') {
+    if (!userAuth) return res.status(401).json({ error: 'Unauthorized' });
+    const calculationId = req.body?.calculationId;
+    if (!calculationId || typeof calculationId !== 'string') {
+      return res.status(400).json({ error: 'calculationId gereklidir' });
+    }
+    const sb = getSupabase();
+    const { data: existing } = await sb
+      .from('user_favorites')
+      .select('id')
+      .eq('user_id', userAuth.userId)
+      .eq('calculation_id', calculationId)
+      .maybeSingle();
+    if (existing) {
+      const { error } = await sb.from('user_favorites').delete().eq('id', existing.id);
+      if (error) return res.status(500).json({ error: 'Favori kaldırılamadı' });
+      return res.json({ favorited: false });
+    }
+    const { data, error } = await sb
+      .from('user_favorites')
+      .insert({ user_id: userAuth.userId, calculation_id: calculationId })
+      .select('id')
+      .single();
+    if (error) return res.status(500).json({ error: 'Favori eklenemedi' });
+    return res.json({ favorited: true, id: data?.id });
+  }
+
+  if (
+    url === '/api/user/history' &&
+    (req.method === 'GET' || req.method === 'POST' || req.method === 'DELETE')
+  ) {
+    if (!userAuth) return res.status(401).json({ error: 'Unauthorized' });
+    const sb = getSupabase();
+
+    if (req.method === 'GET') {
+      const limit = Math.min(parseInt(String(query.limit ?? '20'), 10) || 20, 50);
+      const calculationId = query.calculationId as string | undefined;
+      let q = sb
+        .from('calculation_history')
+        .select('id, created_at, calculation_id, inputs, results, calculations(id, title, slug)')
+        .eq('user_id', userAuth.userId)
+        .order('created_at', { ascending: false })
+        .limit(limit);
+      if (calculationId) q = q.eq('calculation_id', calculationId);
+      const { data, error } = await q;
+      if (error) return res.status(500).json({ error: 'Geçmiş alınamadı' });
+      return res.json({
+        history: (data || []).map((row: any) => ({
+          id: row.id,
+          calculationId: row.calculation_id,
+          inputs: row.inputs,
+          results: row.results,
+          createdAt: row.created_at,
+          calculation: row.calculations || null,
+        })),
+      });
+    }
+
+    if (req.method === 'POST') {
+      const { calculationId, inputs, results } = req.body || {};
+      if (!calculationId || typeof calculationId !== 'string') {
+        return res.status(400).json({ error: 'calculationId gereklidir' });
+      }
+      const { data, error } = await sb
+        .from('calculation_history')
+        .insert({
+          user_id: userAuth.userId,
+          calculation_id: calculationId,
+          inputs: inputs ?? null,
+          results: results ?? null,
+        })
+        .select('id, created_at')
+        .single();
+      if (error) return res.status(500).json({ error: 'Geçmiş kaydedilemedi' });
+      return res.json({ id: data?.id, createdAt: data?.created_at });
+    }
+
+    // DELETE — tüm geçmişi temizle
+    const { error } = await sb.from('calculation_history').delete().eq('user_id', userAuth.userId);
+    if (error) return res.status(500).json({ error: 'Temizlenemedi' });
+    return res.json({ ok: true });
+  }
+
+  const historyIdMatch = url.match(/^\/api\/user\/history\/([^/]+)$/);
+  if (historyIdMatch && req.method === 'DELETE') {
+    if (!userAuth) return res.status(401).json({ error: 'Unauthorized' });
+    const { error } = await getSupabase()
+      .from('calculation_history')
+      .delete()
+      .eq('id', historyIdMatch[1])
+      .eq('user_id', userAuth.userId);
+    if (error) return res.status(500).json({ error: 'Silinemedi' });
+    return res.json({ ok: true });
+  }
+
   try {
     if ((url === '/sitemap.xml' || url === '/api/sitemap.xml') && req.method === 'GET') {
       const sb = getSupabase();
@@ -667,10 +1153,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const currentDate = new Date().toISOString().split('T')[0];
 
       try {
-        const [catsRes, calcsRes, blogRes] = await Promise.all([
+        const [catsRes, calcsRes, blogRes, landingsRes] = await Promise.all([
           sb.from('categories').select('slug, updated_at, created_at'),
           sb.from('calculations').select('slug, updated_at, created_at').eq('is_active', true),
           sb.from('blog_posts').select('slug, updated_at, created_at').eq('published', true),
+          sb.from('seo_landing_pages').select('slug, updated_at').eq('is_active', true).limit(500),
         ]);
 
         const staticPages = [
@@ -714,7 +1201,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           priority: '0.7',
         }));
 
-        const allUrls = [...staticPages, ...catPages, ...calcPages, ...blogPages];
+        const allUrls = [
+          ...staticPages,
+          ...catPages,
+          ...calcPages,
+          ...blogPages,
+          ...(landingsRes.data || []).map((l: any) => ({
+            loc: `${siteUrl}/hesapla/${l.slug}`,
+            lastmod: (l.updated_at || currentDate).split('T')[0],
+            changefreq: 'weekly',
+            priority: '0.8',
+          })),
+        ];
 
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -870,9 +1368,7 @@ ${allUrls
     // GET /api/calculations (with query params: limit, popular, editor_picks, category_id)
     if (url === '/api/calculations' && req.method === 'GET') {
       const summary = query.summary === 'true';
-      const selectColumns = summary
-        ? 'id, category_id, title, slug, description, featured, badge, sort_order, meta_title, meta_description, keywords, image_url, created_at, updated_at, view_count'
-        : '*';
+      const selectColumns = summary ? CALC_LIST_COLUMNS : CALC_LIST_COLUMNS;
       let queryBuilder = sb.from('calculations').select(selectColumns);
 
       // Filter by badge or featured
@@ -922,9 +1418,7 @@ ${allUrls
     if (url === '/api/calculations/recent' && req.method === 'GET') {
       const limit = parseInt(query.limit as string, 10) || 6;
       const summary = query.summary === 'true';
-      const selectColumns = summary
-        ? 'id, category_id, title, slug, description, featured, badge, sort_order, meta_title, meta_description, keywords, image_url, created_at, updated_at, view_count'
-        : '*';
+      const selectColumns = summary ? CALC_LIST_COLUMNS : CALC_LIST_COLUMNS;
       const { data, error } = await sb
         .from('calculations')
         .select(selectColumns)
@@ -958,7 +1452,7 @@ ${allUrls
 
       const { data, error } = await sb
         .from('calculations')
-        .select('*')
+        .select(CALC_LIST_COLUMNS)
         .eq('category_id', cat.id)
         .order('sort_order', { ascending: true });
 
@@ -977,7 +1471,7 @@ ${allUrls
     if (calcByCatIdMatch && req.method === 'GET') {
       const { data, error } = await sb
         .from('calculations')
-        .select('*')
+        .select(CALC_LIST_COLUMNS)
         .eq('category_id', calcByCatIdMatch[1])
         .order('sort_order', { ascending: true });
 
@@ -1044,7 +1538,7 @@ ${allUrls
       const cookies = parseCookies(req.headers.cookie);
       const isAdmin = cookies.accessToken && verifyAccessToken(cookies.accessToken);
 
-      let queryBuilder = sb.from('blog_posts').select('*');
+      let queryBuilder = sb.from('blog_posts').select(BLOG_LIST_COLUMNS);
       if (!isAdmin) {
         queryBuilder = queryBuilder.eq('published', true);
       }
@@ -1108,7 +1602,7 @@ ${allUrls
 
       const { data: posts, error: postsError } = await sb
         .from('blog_posts')
-        .select('*')
+        .select(BLOG_LIST_COLUMNS)
         .eq('published', true)
         .or(orFilter)
         .order('title', { ascending: true });
@@ -1121,7 +1615,7 @@ ${allUrls
     if (url === '/api/blog/featured' && req.method === 'GET') {
       const { data, error } = await sb
         .from('blog_posts')
-        .select('*')
+        .select(BLOG_LIST_COLUMNS)
         .eq('featured', true)
         .eq('published', true)
         .order('created_at', { ascending: false })
@@ -1138,7 +1632,7 @@ ${allUrls
       const limit = parseInt(query.limit as string, 10) || 3;
       const { data, error } = await sb
         .from('blog_posts')
-        .select('*')
+        .select(BLOG_LIST_COLUMNS)
         .eq('published', true)
         .order('created_at', { ascending: false })
         .limit(limit);
@@ -1854,13 +2348,51 @@ ${allUrls
     // POST /api/comments - create comment
     if (url === '/api/comments' && req.method === 'POST') {
       try {
-        const { blogPostId, authorName, authorEmail, content } = req.body || {};
-        if (!blogPostId || !authorName || !authorEmail || !content) {
+        const { blogPostId, calculationId, rating, authorName, authorEmail, content } =
+          req.body || {};
+        if (!authorName || !authorEmail || !content || (!blogPostId && !calculationId)) {
           return res.status(400).json({ error: 'Eksik alanlar' });
+        }
+        if (rating !== undefined && rating !== null && (rating < 1 || rating > 5)) {
+          return res.status(400).json({ error: 'Puan 1-5 arasında olmalıdır' });
         }
 
         const sb = getSupabase();
+        const newId = crypto.randomUUID();
+        const now = new Date().toISOString();
 
+        if (calculationId) {
+          // Hesaplama yorumu + opsiyonel puan
+          const { error: insertError } = await sb.from('comments').insert({
+            id: newId,
+            blog_post_id: null,
+            calculation_id: calculationId,
+            rating: rating ?? null,
+            author_name: authorName,
+            author_email: authorEmail,
+            content,
+            approved: false,
+            created_at: now,
+          });
+          if (insertError) {
+            console.error('[Comments] Insert error:', JSON.stringify(insertError));
+            return res
+              .status(500)
+              .json({ error: 'Yorum eklenemedi: ' + insertError.message, code: insertError.code });
+          }
+          return res.status(201).json({
+            id: newId,
+            calculationId,
+            rating: rating ?? null,
+            authorName,
+            authorEmail,
+            content,
+            approved: false,
+            createdAt: now,
+          });
+        }
+
+        // Blog yorumu (mevcut akış)
         // First check if blog post exists (use the same client)
         const { data: blogCheck, error: blogError } = await sb
           .from('blog_posts')
@@ -1871,9 +2403,6 @@ ${allUrls
         if (blogError || !blogCheck) {
           return res.status(404).json({ error: 'Blog yazısı bulunamadı: ' + blogPostId });
         }
-
-        const newId = crypto.randomUUID();
-        const now = new Date().toISOString();
 
         const { error: insertError } = await sb.from('comments').insert({
           id: newId,
@@ -1905,6 +2434,44 @@ ${allUrls
         console.error('[Comments] Unexpected error:', e);
         return res.status(500).json({ error: 'Beklenmeyen hata: ' + (e as Error).message });
       }
+    }
+
+    // GET /api/comments/calculation/:slug - hesaplama yorumları + puan özeti
+    const commentCalcMatch = url.match(/^\/api\/comments\/calculation\/([^/]+)$/);
+    if (commentCalcMatch && req.method === 'GET') {
+      const sb = getSupabase();
+      const { data: calc } = await sb
+        .from('calculations')
+        .select('id')
+        .eq('slug', commentCalcMatch[1])
+        .single();
+      if (!calc) return res.status(404).json({ error: 'Calculation not found' });
+      const { data, error } = await sb
+        .from('comments')
+        .select('*')
+        .eq('calculation_id', calc.id)
+        .eq('approved', true)
+        .order('created_at', { ascending: false });
+      const comments = (data || []).map((c: any) => ({
+        id: c.id,
+        calculationId: c.calculation_id,
+        rating: c.rating,
+        authorName: c.author_name,
+        content: c.content,
+        createdAt: c.created_at,
+      }));
+      const ratings = (data || [])
+        .map((c: any) => c.rating as number | null)
+        .filter((r: any) => typeof r === 'number');
+      const average =
+        ratings.length > 0
+          ? Math.round((ratings.reduce((s: number, r: number) => s + r, 0) / ratings.length) * 10) /
+            10
+          : null;
+      return res.json({
+        comments,
+        rating: { average, count: ratings.length },
+      });
     }
 
     // GET /api/comments/:blogPostId - comments for a specific blog post
@@ -4610,8 +5177,8 @@ ${allUrls
     // ==========================================================================
     // API Keys — admin CRUD + Public API anahtar doğrulama (hash bazlı)
     // ==========================================================================
-    const hashApiKeyVercel = (key: string) =>
-      crypto.createHash('sha256').update(key, 'utf8').digest('hex');
+    // Shared implementation (also used by Express backend) — see shared/security.ts
+    const hashApiKeyVercel = hashApiKey;
 
     // Process-içi kısa TTL cache: her istekte DB sorgusunu önler
     let activeKeyHashesCache: { rows: any[]; ts: number } | null = null;
@@ -4636,29 +5203,35 @@ ${allUrls
     async function verifyPublicApiKeyVercel(reqx: VercelRequest): Promise<boolean> {
       const provided = (reqx.headers['x-api-key'] as string) || '';
       const envKey = process.env.PUBLIC_API_KEY || null;
-      if (envKey && provided === envKey) return true;
-      if (!provided && !envKey) return true; // dev: hiçbir anahtar tanımlı değilse serbest
+      if (envKey && provided) {
+        // Timing-safe comparison via shared helper (avoids string timing leaks)
+        if (timingSafeStringEquals(provided, envKey)) return true;
+      }
+      // SECURITY: free access when no keys are configured is dev-only.
+      // In production the public API is fail-closed: a valid key is required.
+      if (!provided && !envKey && process.env.NODE_ENV !== 'production') return true;
 
       const keys = await getActiveApiKeys(getSupabaseAdmin());
-      if (!provided && keys.length === 0 && !envKey) return true;
-      const hash = hashApiKeyVercel(provided);
-      const match = keys.find((k: any) => k.key_hash === hash);
-      if (match) {
-        // last_used_at güncellemesi (saatte en fazla bir)
-        const last = match.last_used_at ? new Date(match.last_used_at).getTime() : 0;
-        if (Date.now() - last > 3600_000) {
-          void (async () => {
-            try {
-              await getSupabaseAdmin()
-                .from('api_keys')
-                .update({ last_used_at: new Date().toISOString() })
-                .eq('id', match.id);
-            } catch {
-              // güncelleme başarısız olsa da doğrulama başarılı kalır
-            }
-          })();
+      if (provided) {
+        const hash = hashApiKeyVercel(provided);
+        const match = keys.find((k: any) => k.key_hash === hash);
+        if (match) {
+          // last_used_at güncellemesi (saatte en fazla bir)
+          const last = match.last_used_at ? new Date(match.last_used_at).getTime() : 0;
+          if (Date.now() - last > 3600_000) {
+            void (async () => {
+              try {
+                await getSupabaseAdmin()
+                  .from('api_keys')
+                  .update({ last_used_at: new Date().toISOString() })
+                  .eq('id', match.id);
+              } catch {
+                // güncelleme başarısız olsa da doğrulama başarılı kalır
+              }
+            })();
+          }
+          return true;
         }
-        return true;
       }
       return false;
     }
@@ -4889,6 +5462,71 @@ ${allUrls
       });
 
       return res.json({ slug, fields, results });
+    }
+
+    // ==========================================================================
+    // SEO Landing Pages (migration: 018_seo_landing_pages.sql)
+    // ==========================================================================
+    if (url === '/api/seo-landings' && req.method === 'GET') {
+      const { data, error } = await getSupabase()
+        .from('seo_landing_pages')
+        .select('slug, title, meta_description, updated_at')
+        .eq('is_active', true)
+        .order('updated_at', { ascending: false })
+        .limit(500);
+      if (error) return res.json({ landings: [] });
+      return res.json({
+        landings: (data || []).map((row: any) => ({
+          slug: row.slug,
+          title: row.title,
+          metaDescription: row.meta_description,
+          updatedAt: row.updated_at,
+        })),
+      });
+    }
+
+    const landingMatch = url.match(/^\/api\/seo-landings\/([^/]+)$/);
+    if (landingMatch && req.method === 'GET') {
+      const { data, error } = await getSupabase()
+        .from('seo_landing_pages')
+        .select(
+          '*, calculations!inner(id, slug, title, fields, formula, calculation_type, is_active)',
+        )
+        .eq('slug', landingMatch[1])
+        .eq('is_active', true)
+        .single();
+      if (error || !data) return res.status(404).json({ error: 'Landing sayfası bulunamadı' });
+      const calc = (data as any).calculations || {};
+      let fields = calc.fields;
+      if (typeof fields === 'string') {
+        try {
+          fields = JSON.parse(fields);
+        } catch {
+          fields = [];
+        }
+      }
+      return res.json({
+        landing: {
+          id: data.id,
+          slug: data.slug,
+          title: data.title,
+          metaTitle: data.meta_title,
+          metaDescription: data.meta_description,
+          intro: data.intro,
+          calculationId: data.calculation_id,
+          defaultInputs: data.default_inputs ?? {},
+          faq: data.faq ?? null,
+          updatedAt: data.updated_at,
+          calculation: {
+            id: calc.id,
+            slug: calc.slug,
+            title: calc.title,
+            fields,
+            formula: calc.formula,
+            calculationType: calc.calculation_type,
+          },
+        },
+      });
     }
 
     return res.status(404).json({ error: 'Not found' });

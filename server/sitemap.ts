@@ -238,13 +238,43 @@ export class SitemapService {
       return buildSitemapXml(STATIC_PAGES);
     }
 
-    const [calculations, blogPosts, categories] = await Promise.all([
+    const [calculations, blogPosts, categories, landings] = await Promise.all([
       fetchCalculationEntries(client),
       fetchBlogEntries(client),
       fetchCategoryEntries(client),
+      fetchLandingEntries(client),
     ]);
 
-    return buildSitemapXml([...STATIC_PAGES, ...calculations, ...blogPosts, ...categories]);
+    return buildSitemapXml([
+      ...STATIC_PAGES,
+      ...calculations,
+      ...blogPosts,
+      ...categories,
+      ...landings,
+    ]);
+  }
+}
+
+/** Fetch active SEO landing page slugs (/hesapla/:slug) */
+async function fetchLandingEntries(sb: SupabaseClient): Promise<SitemapEntry[]> {
+  try {
+    const { data, error } = await sb
+      .from('seo_landing_pages')
+      .select('slug, updated_at')
+      .eq('is_active', true)
+      .limit(500);
+
+    if (error || !data) return [];
+
+    return data.map((row: Record<string, unknown>) => ({
+      loc: `${SITE_URL}/hesapla/${row['slug']}`,
+      lastmod: formatDate(row['updated_at']),
+      changefreq: 'weekly',
+      priority: 0.8,
+    }));
+  } catch (err) {
+    logger.warn('[Sitemap] Failed to fetch landing pages:', err);
+    return [];
   }
 }
 

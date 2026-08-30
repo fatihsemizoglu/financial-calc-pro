@@ -161,6 +161,39 @@ export interface CalculationData {
   layoutType?: string | null;
   viewCount?: number;
   category?: string;
+  faq?: Array<{ question: string; answer: string }> | null;
+}
+
+// ===== Kullanıcı verisi (favoriler / geçmiş) =====
+export interface UserFavorite {
+  id: string;
+  calculationId: string;
+  createdAt: string;
+  calculation: {
+    id: string;
+    title: string;
+    slug: string;
+    description?: string | null;
+    imageUrl?: string | null;
+  } | null;
+}
+
+export interface UserHistoryEntry {
+  id: string;
+  calculationId: string;
+  inputs?: Record<string, string | number> | null;
+  results?: Record<string, string | number> | null;
+  createdAt: string;
+  calculation: { id: string; title: string; slug: string } | null;
+}
+
+export interface CalculationComment {
+  id: string;
+  calculationId?: string;
+  rating?: number | null;
+  authorName: string;
+  content: string;
+  createdAt: string;
 }
 
 export interface BlogPostData {
@@ -645,6 +678,29 @@ export const db = {
 
   // Comments
   comments: {
+    getByCalculation: async (slug: string) => {
+      const response = await fetch(`${API_BASE_URL}/comments/calculation/${slug}`);
+      return handleResponse<{
+        comments: CalculationComment[];
+        rating: { average: number | null; count: number };
+      }>(response);
+    },
+
+    createForCalculation: async (data: {
+      calculationId: string;
+      rating?: number;
+      authorName: string;
+      authorEmail: string;
+      content: string;
+    }) => {
+      const response = await fetch(`${API_BASE_URL}/comments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      return handleResponse<CalculationComment>(response);
+    },
+
     getAll: async () => {
       const response = await fetch(`${API_BASE_URL}/comments`, {
         headers: getAuthHeaders(),
@@ -1012,6 +1068,108 @@ export const db = {
         body: JSON.stringify(prefs),
       });
       return handleResponse<NotificationPreferences>(response);
+    },
+  },
+  // Programmatik SEO landing sayfaları (/hesapla/:slug)
+  seoLandings: {
+    getBySlug: async (slug: string) => {
+      const response = await fetch(`${API_BASE_URL}/seo-landings/${slug}`);
+      return handleResponse<{
+        landing: {
+          id: string;
+          slug: string;
+          title: string;
+          metaTitle: string | null;
+          metaDescription: string | null;
+          intro: string | null;
+          calculationId: string;
+          defaultInputs: Record<string, string>;
+          faq: Array<{ question: string; answer: string }> | null;
+          updatedAt: string;
+          calculation: {
+            id: string;
+            slug: string;
+            title: string;
+            fields: string;
+            formula: string;
+            calculationType: string;
+          };
+        };
+      }>(response);
+    },
+    list: async () => {
+      const response = await fetch(`${API_BASE_URL}/seo-landings`);
+      return handleResponse<{
+        landings: Array<{
+          slug: string;
+          title: string;
+          metaDescription: string | null;
+          updatedAt: string;
+        }>;
+      }>(response);
+    },
+  },
+
+  // Kullanıcı verisi — favoriler + hesap geçmişi
+  userData: {
+    favorites: {
+      list: async () => {
+        const response = await fetch(`${API_BASE_URL}/user/favorites`, {
+          headers: getAuthHeaders(),
+          credentials: 'include',
+        });
+        return handleResponse<{ favorites: UserFavorite[] }>(response);
+      },
+      toggle: async (calculationId: string) => {
+        const response = await fetch(`${API_BASE_URL}/user/favorites/toggle`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          credentials: 'include',
+          body: JSON.stringify({ calculationId }),
+        });
+        return handleResponse<{ favorited: boolean; id?: string }>(response);
+      },
+    },
+    history: {
+      list: async (calculationId?: string, limit: number = 20) => {
+        const params = new URLSearchParams();
+        if (calculationId) params.set('calculationId', calculationId);
+        params.set('limit', String(limit));
+        const response = await fetch(`${API_BASE_URL}/user/history?${params.toString()}`, {
+          headers: getAuthHeaders(),
+          credentials: 'include',
+        });
+        return handleResponse<{ history: UserHistoryEntry[] }>(response);
+      },
+      save: async (data: {
+        calculationId: string;
+        inputs?: Record<string, string | number>;
+        results?: Record<string, string | number>;
+      }) => {
+        const response = await fetch(`${API_BASE_URL}/user/history`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          credentials: 'include',
+          body: JSON.stringify(data),
+        });
+        return handleResponse<{ id: string; createdAt: string }>(response);
+      },
+      remove: async (id: string) => {
+        const response = await fetch(`${API_BASE_URL}/user/history/${id}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+          credentials: 'include',
+        });
+        return handleResponse<{ ok: boolean }>(response);
+      },
+      clear: async () => {
+        const response = await fetch(`${API_BASE_URL}/user/history`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+          credentials: 'include',
+        });
+        return handleResponse<{ ok: boolean }>(response);
+      },
     },
   },
 };

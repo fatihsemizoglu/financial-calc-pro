@@ -41,6 +41,8 @@ import { registerLegalUpdateRoutes } from './routes/legal-updates.js';
 import { registerTuikRoutes } from './routes/tuik.js';
 import { registerBankOfferRoutes } from './routes/bank-offers.js';
 import { registerApiKeyRoutes } from './routes/api-keys.js';
+import { registerUserDataRoutes } from './routes/user-data.js';
+import { registerSeoLandingRoutes } from './routes/seo-landings.js';
 import { setupSwagger } from './lib/swagger.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -71,6 +73,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerLegalUpdateRoutes(app);
   registerBankOfferRoutes(app);
   registerApiKeyRoutes(app);
+  registerUserDataRoutes(app);
+  registerSeoLandingRoutes(app);
   registerTuikRoutes(app);
 
   // Global admin auth middleware - protects all /api/admin/* routes

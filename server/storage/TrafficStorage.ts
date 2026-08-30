@@ -35,13 +35,46 @@ export class CommentStorage implements ICommentStorage {
     return data.map((row: Record<string, unknown>) => this.parseCommentRow(row)) as Comment[];
   }
 
+  async getCommentsByCalculation(calculationId: string): Promise<Comment[]> {
+    const sb = getSupabase();
+    const { data, error } = await sb
+      .from('comments')
+      .select('*')
+      .eq('calculation_id', calculationId)
+      .eq('approved', true)
+      .order('created_at', { ascending: false });
+    if (error || !data) return [];
+    return data.map((row: Record<string, unknown>) => this.parseCommentRow(row)) as Comment[];
+  }
+
+  /** Hesaplamanın onaylı yorumlarının ortalama puanı ve yorum sayısı. */
+  async getCalculationRatingSummary(
+    calculationId: string,
+  ): Promise<{ average: number | null; count: number }> {
+    const sb = getSupabase();
+    const { data, error } = await sb
+      .from('comments')
+      .select('rating')
+      .eq('calculation_id', calculationId)
+      .eq('approved', true);
+    if (error || !data) return { average: null, count: 0 };
+    const ratings = data
+      .map((r: Record<string, unknown>) => r['rating'] as number | null)
+      .filter((r): r is number => typeof r === 'number' && r >= 1 && r <= 5);
+    if (ratings.length === 0) return { average: null, count: 0 };
+    const average = ratings.reduce((sum, r) => sum + r, 0) / ratings.length;
+    return { average: Math.round(average * 10) / 10, count: ratings.length };
+  }
+
   async createComment(comment: InsertComment): Promise<Comment> {
     const sb = getSupabase();
     const id = crypto.randomUUID();
 
     const { error } = await sb.from('comments').insert({
       id,
-      blog_post_id: comment.blogPostId,
+      blog_post_id: comment.blogPostId || null,
+      calculation_id: comment.calculationId || null,
+      rating: comment.rating ?? null,
       author_name: comment.authorName,
       author_email: comment.authorEmail,
       content: comment.content,
@@ -70,7 +103,9 @@ export class CommentStorage implements ICommentStorage {
   private parseCommentRow(row: Record<string, unknown>): Partial<Comment> {
     return {
       id: row['id'] as string,
-      blogPostId: row['blog_post_id'] as string,
+      blogPostId: (row['blog_post_id'] as string) || null,
+      calculationId: (row['calculation_id'] as string) || null,
+      rating: (row['rating'] as number) || null,
       authorName: row['author_name'] as string,
       authorEmail: row['author_email'] as string,
       content: row['content'] as string,

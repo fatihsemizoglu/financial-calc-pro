@@ -204,6 +204,7 @@ export class CalculationStorage implements ICalculationStorage {
       meta_title: calculation.metaTitle || null,
       meta_description: calculation.metaDescription || null,
       keywords: calculation.keywords || null,
+      faq: calculation.faq || null,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     });
@@ -241,6 +242,7 @@ export class CalculationStorage implements ICalculationStorage {
     if (calculation.metaDescription !== undefined)
       updatePayload.meta_description = calculation.metaDescription;
     if (calculation.keywords !== undefined) updatePayload.keywords = calculation.keywords;
+    if (calculation.faq !== undefined) updatePayload.faq = calculation.faq;
 
     if (Object.keys(updatePayload).length === 0) return this.getCalculationById(id);
 
@@ -302,6 +304,7 @@ export class CalculationStorage implements ICalculationStorage {
       metaDescription: row['meta_description'] as string | null,
       keywords: row['keywords'] as string | null,
       viewCount: (row['view_count'] as number) || 0,
+      faq: (row['faq'] as Calculation['faq']) ?? null,
       category: (categories?.['name'] as string) || undefined,
     };
   }

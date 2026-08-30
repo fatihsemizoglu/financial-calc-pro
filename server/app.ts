@@ -331,9 +331,23 @@ app.use((req, res, next) => {
   next();
 });
 
+// ============================================================================
+// Serverless bridge support (Vercel, see api/bridge.ts)
+// Idempotently registers all API routes on the shared Express app WITHOUT
+// binding a listener. Safe to call on every warm lambda invocation — the
+// registration runs exactly once per process.
+// ============================================================================
+let routesRegistered = false;
+export async function getAppWithRoutes(): Promise<Express> {
+  if (!routesRegistered) {
+    routesRegistered = true;
+    await registerRoutes(app);
+  }
+  return app;
+}
+
 export default async function runApp(setup: (app: Express, server: Server) => Promise<void>) {
   const server = await registerRoutes(app);
-
   // Enhanced global error handler
   app.use((err: any, req: any, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

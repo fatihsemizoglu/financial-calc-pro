@@ -930,6 +930,86 @@ result = {
                 />
               </div>
             </div>
+
+            {/* FAQ Editor — FAQPage structured data için */}
+            <div className="space-y-3 pt-4 border-t border-slate-100">
+              <div className="flex items-center justify-between">
+                <Label>Sık Sorulan Sorular (FAQ)</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={(formData.faq?.length || 0) >= 10}
+                  onClick={() =>
+                    onFormDataChange({
+                      ...formData,
+                      faq: [...(formData.faq || []), { question: '', answer: '' }],
+                    })
+                  }
+                  className="rounded-lg"
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  Soru Ekle
+                </Button>
+              </div>
+              <p className="text-xs text-slate-500">
+                Bu sorular hesaplama sayfasında görünür ve Google FAQPage yapılandırılmış verisi
+                olarak yayınlanır (en fazla 10 soru).
+              </p>
+              {(formData.faq || []).length === 0 && (
+                <p className="text-sm text-slate-400 italic">
+                  Henüz FAQ eklenmedi. Boş bırakılırsa otomatik varsayılan sorular kullanılır.
+                </p>
+              )}
+              {(formData.faq || []).map((item, idx) => (
+                <div key={idx} className="rounded-lg border border-slate-200 p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-500">Soru {idx + 1}</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() =>
+                        onFormDataChange({
+                          ...formData,
+                          faq: (formData.faq || []).filter((_, i) => i !== idx),
+                        })
+                      }
+                      className="h-7 px-2 text-slate-400 hover:text-red-600"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                  <Input
+                    value={item.question}
+                    onChange={(e) =>
+                      onFormDataChange({
+                        ...formData,
+                        faq: (formData.faq || []).map((f, i) =>
+                          i === idx ? { ...f, question: e.target.value } : f,
+                        ),
+                      })
+                    }
+                    placeholder="Soru (örn. KDV oranı kaçtır?)"
+                    className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 rounded-lg"
+                  />
+                  <Textarea
+                    rows={2}
+                    value={item.answer}
+                    onChange={(e) =>
+                      onFormDataChange({
+                        ...formData,
+                        faq: (formData.faq || []).map((f, i) =>
+                          i === idx ? { ...f, answer: e.target.value } : f,
+                        ),
+                      })
+                    }
+                    placeholder="Cevap"
+                    className="bg-slate-50 border-slate-200 focus:border-violet-500 focus:ring-violet-500 resize-none rounded-lg"
+                  />
+                </div>
+              ))}
+            </div>
           </form>
         </div>
 

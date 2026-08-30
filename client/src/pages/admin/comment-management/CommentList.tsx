@@ -127,7 +127,7 @@ export function CommentList({
                         </Badge>
                         <span className="text-sm text-muted-foreground flex items-center gap-1">
                           <ArrowUpRight className="h-3 w-3" />
-                          Blog: {getBlogTitle(comment.blogPostId)}
+                          Blog: {comment.blogPostId ? getBlogTitle(comment.blogPostId) : '—'}
                         </span>
                       </div>
                       <div>

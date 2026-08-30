@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { runWithServiceRole } from '../database.js';
+import { runWithServiceRole, getSupabase } from '../database.js';
 import { storage } from '../storage/index.js';
 import { isBotRequest } from './bot-detector.js';
 import * as cache from './server-cache.js';
@@ -18,6 +18,7 @@ interface PageMeta {
   author?: string;
   publishedTime?: string;
   modifiedTime?: string;
+  faq?: Array<{ question?: string; answer?: string }> | null;
   schema?: Record<string, unknown>;
 }
 
@@ -28,15 +29,17 @@ function toIsoString(date: Date | string | null | undefined): string | undefined
 }
 
 interface RouteMatch {
-  type: 'calculation' | 'blog' | 'category';
+  type: 'calculation' | 'blog' | 'category' | 'landing';
   slug: string;
 }
 
-const ROUTE_MATCHERS: Array<{ re: RegExp; type: 'calculation' | 'blog' | 'category' }> = [
-  { re: /^\/hesaplama\/([^/?#]+)\/?$/, type: 'calculation' },
-  { re: /^\/blog\/([^/?#]+)\/?$/, type: 'blog' },
-  { re: /^\/kategori\/([^/?#]+)\/?$/, type: 'category' },
-];
+const ROUTE_MATCHERS: Array<{ re: RegExp; type: 'calculation' | 'blog' | 'category' | 'landing' }> =
+  [
+    { re: /^\/hesapla\/([^/?#]+)\/?$/, type: 'landing' },
+    { re: /^\/hesaplama\/([^/?#]+)\/?$/, type: 'calculation' },
+    { re: /^\/blog\/([^/?#]+)\/?$/, type: 'blog' },
+    { re: /^\/kategori\/([^/?#]+)\/?$/, type: 'category' },
+  ];
 
 const SLUG_RE = /^[a-z0-9\u00C0-\u024F-_]{1,120}$/i;
 
@@ -78,6 +81,26 @@ async function loadMeta(type: string, slug: string): Promise<PageMeta | null> {
   return cache.getOrSet(
     `botmeta:${type}:${slug}`,
     async () => {
+      if (type === 'landing') {
+        const { data: l } = await runWithServiceRole(() => getSupabase())
+          .from('seo_landing_pages')
+          .select('title, meta_title, meta_description, intro, faq, updated_at')
+          .eq('slug', slug)
+          .eq('is_active', true)
+          .maybeSingle();
+        if (!l) return null;
+        return {
+          title: l.meta_title || l.title,
+          description: truncate(l.meta_description || l.intro || l.title, 300),
+          keywords: l.title,
+          url: `${SITE_URL}/hesapla/${slug}`,
+          image: `${SITE_URL}/og-image.png`,
+          type: 'website',
+          modifiedTime: toIsoString(l.updated_at),
+          faq: Array.isArray(l.faq) ? l.faq : null,
+        };
+      }
+
       if (type === 'calculation') {
         const c = await runWithServiceRole(async () => storage.getCalculationBySlug(slug));
         if (!c) return null;
@@ -95,6 +118,7 @@ async function loadMeta(type: string, slug: string): Promise<PageMeta | null> {
           image: `${SITE_URL}/og-image.png`,
           type: 'website',
           modifiedTime: toIsoString(c.updatedAt || c.createdAt),
+          faq: Array.isArray((c as any).faq) ? (c as any).faq : null,
         };
       }
 
@@ -240,6 +264,24 @@ function injectMeta(html: string, meta: PageMeta): string {
     result = result.replace(
       '</body>',
       `  <script type="application/ld+json">\n  ${jsonLd}\n  </script>\n  </body>`,
+    );
+  }
+
+  // FAQPage structured data (Google rich results) for calculation pages
+  if (Array.isArray(meta.faq) && meta.faq.length > 0) {
+    const faqSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: meta.faq.map((item) => ({
+        '@type': 'Question',
+        name: String(item.question ?? ''),
+        acceptedAnswer: { '@type': 'Answer', text: String(item.answer ?? '') },
+      })),
+    };
+    const faqJsonLd = JSON.stringify(faqSchema).replace(/</g, '\\u003c');
+    result = result.replace(
+      '</body>',
+      `  <script type="application/ld+json">\n  ${faqJsonLd}\n  </script>\n  </body>`,
     );
   }
 

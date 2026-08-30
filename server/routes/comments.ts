@@ -6,6 +6,20 @@ import { logger } from '../lib/logger.js';
 import { asyncHandler, NotFoundError } from '../lib/error-handler';
 
 export function registerCommentRoutes(app: Express) {
+  // Get comments for a calculation (public) + rating summary
+  app.get(
+    '/api/comments/calculation/:slug',
+    asyncHandler(async (req, res) => {
+      const calc = await storage.getCalculationBySlug(req.params.slug);
+      if (!calc) return res.status(404).json({ error: 'Calculation not found' });
+      const [comments, summary] = await Promise.all([
+        storage.getCommentsByCalculation(calc.id),
+        storage.getCalculationRatingSummary(calc.id),
+      ]);
+      return res.json({ comments, rating: summary });
+    }),
+  );
+
   // Get comments for a blog post
   app.get(
     '/api/comments/:blogPostId',

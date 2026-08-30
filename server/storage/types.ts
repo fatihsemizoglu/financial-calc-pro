@@ -83,6 +83,10 @@ export interface ISettingsStorage {
 export interface ICommentStorage {
   getAllComments(): Promise<Comment[]>;
   getCommentsByBlogPost(blogPostId: string): Promise<Comment[]>;
+  getCommentsByCalculation(calculationId: string): Promise<Comment[]>;
+  getCalculationRatingSummary(
+    calculationId: string,
+  ): Promise<{ average: number | null; count: number }>;
   createComment(comment: InsertComment): Promise<Comment>;
   approveComment(id: string): Promise<Comment | undefined>;
   deleteComment(id: string): Promise<boolean>;

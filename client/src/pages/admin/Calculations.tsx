@@ -65,6 +65,7 @@ export default function AdminCalculations() {
     metaTitle: '',
     metaDescription: '',
     keywords: '',
+    faq: [],
     customHtml: '',
     badge: null,
   });
@@ -235,6 +236,7 @@ export default function AdminCalculations() {
       metaTitle: '',
       metaDescription: '',
       keywords: '',
+      faq: [],
       customHtml: '',
       badge: null,
     });
@@ -364,6 +366,7 @@ export default function AdminCalculations() {
       metaTitle: calculation.metaTitle || '',
       metaDescription: calculation.metaDescription || '',
       keywords: calculation.keywords || '',
+      faq: calculation.faq || [],
       customHtml: calculation.customHtml || '',
       badge: (calculation.badge as 'new' | 'popular' | 'editor_pick' | null) || null,
       mainImage: calculation.mainImage || null,

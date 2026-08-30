@@ -24,8 +24,10 @@ function requireApiKey(req: Request, res: Response, next: () => void) {
   verifyApiKeyAgainstDb(provided || '')
     .then(async ({ valid }) => {
       if (valid) return next();
-      // Hiçbir yerde anahtar tanımlı değilse dev modunda serbest erişim
-      if (!envKey && !(await hasActiveDbKeys())) return next();
+      // SECURITY: Hiçbir yerde anahtar tanımlı değilse serbest erişim yalnızca
+      // geliştirme modunda. Production fail-closed: geçerli anahtar zorunlu.
+      if (process.env.NODE_ENV !== 'production' && !envKey && !(await hasActiveDbKeys()))
+        return next();
       res.status(401).json({ error: 'Geçersiz veya eksik API key (X-API-Key header).' });
     })
     .catch((err) => {

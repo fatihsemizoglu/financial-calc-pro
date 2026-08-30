@@ -2,6 +2,9 @@ import { Express } from 'express';
 import { getSupabase } from '../database';
 import { logger } from '../lib/logger';
 import { asyncHandler } from '../lib/error-handler';
+import { getRedis } from '../lib/redis-email-queue.js';
+import { existsSync } from 'fs';
+import path from 'path';
 
 export interface HealthStatus {
   status: 'healthy' | 'degraded' | 'unhealthy';
@@ -16,7 +19,24 @@ export interface ReadinessStatus {
   checks: {
     database: boolean;
     environment: boolean;
+    /** true = ping başarılı VEYA redis yapılandırılmamış (opsiyonel bağımlılık) */
+    redis: boolean;
+    /** true = GeoLite2 mmdb dosyası bulundu (geoip özelliği için) */
+    geoip: boolean;
   };
+}
+
+/** GeoLite2 mmdb dosyasını geoip.ts ile aynı aday yollarda arar. */
+function findGeoIpFile(): string | null {
+  const candidates = [
+    path.resolve(process.cwd(), 'data', 'GeoLite2-City.mmdb'),
+    path.resolve(process.cwd(), 'GeoLite2-City.mmdb'),
+    path.resolve(process.cwd(), 'dist', 'data', 'GeoLite2-City.mmdb'),
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+  return null;
 }
 
 /**
@@ -64,11 +84,30 @@ export function registerHealthRoutes(app: Express): void {
 
       // Match the key resolution used by server/database.ts
       const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+
+      // Redis is an OPTIONAL dependency (rate limiting / email queue fall
+      // back to in-memory). Only report failure if it is configured but
+      // unreachable — a missing REDIS_URL must not fail readiness.
+      let redisOk = true;
+      if (process.env.REDIS_URL) {
+        try {
+          const redis = await getRedis();
+          redisOk = redis ? (await redis.ping()) === 'PONG' : false;
+        } catch {
+          redisOk = false;
+        }
+      }
+
+      // GeoIP file is optional too (analytics enrichment degrades gracefully)
+      const geoipOk = findGeoIpFile() !== null;
+
       const ready: ReadinessStatus = {
         ready: !error && count !== null,
         checks: {
           database: !error,
           environment: !!process.env.SUPABASE_URL && !!supabaseKey,
+          redis: redisOk,
+          geoip: geoipOk,
         },
       };
 

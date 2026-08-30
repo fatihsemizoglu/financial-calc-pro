@@ -131,6 +131,8 @@ export function BlogComments({ blog, comments }: BlogCommentsProps) {
       const newComment: Comment = {
         id: `temp-${Date.now()}`,
         blogPostId: blog!.id,
+        calculationId: null,
+        rating: null,
         authorName: commentForm.authorName,
         authorEmail: commentForm.authorEmail,
         content: commentForm.content,

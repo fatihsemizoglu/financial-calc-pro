@@ -9,7 +9,7 @@ dotenv.config();
 
 const SUPA_URL = process.env.SUPABASE_URL;
 const SUPA_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRraGJocnhwa2Z6dGthbXlpZGRyIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2NjU1MTY3NiwiZXhwIjoyMDgyMTI3Njc2fQ.Zl3uSwURoqV-hjFjVeLIP4JnFPsnFVlF0_ztNKI6ZZE';
+  process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
 const sb = createClient(SUPA_URL, SUPA_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },

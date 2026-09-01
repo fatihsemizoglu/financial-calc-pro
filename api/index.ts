@@ -851,6 +851,12 @@ ${allUrls
           .status(500)
           .json({ error: 'Failed to fetch categories', details: error?.message ?? String(error) });
       }
+      // Categories rarely change — serve from Vercel edge cache (hot path:
+      // header mega menu + footer query this on every page load).
+      res.setHeader(
+        'Cache-Control',
+        'public, max-age=0, s-maxage=600, stale-while-revalidate=3600',
+      );
       return res.json((data || []).map(parseCategory));
     }
 
@@ -915,6 +921,12 @@ ${allUrls
         category: calc.categoryId ? catMap.get(calc.categoryId) || null : null,
       }));
 
+      // Short edge cache: hot public path; keeps admin edits visible within a
+      // minute while absorbing traffic spikes via stale-while-revalidate.
+      res.setHeader(
+        'Cache-Control',
+        'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
+      );
       return res.json(calcs);
     }
 

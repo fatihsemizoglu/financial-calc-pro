@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import DOMPurify from 'dompurify';
@@ -141,9 +142,15 @@ function getVisibleCategories(categories: Category[] | undefined): Category[] {
 function CategoryMegaMenu({
   category,
   align = 'center',
+  style,
+  onMouseEnter,
+  onMouseLeave,
 }: {
   category: Category;
   align?: 'left' | 'center' | 'right';
+  style?: CSSProperties;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }) {
   const { data: calculations } = useQuery<Calculation[]>({
     queryKey: [`/api/calculations/category/${category.slug}`],
@@ -152,13 +159,6 @@ function CategoryMegaMenu({
 
   const Icon = getCategoryIcon(category.slug);
   const gradient = getCategoryColor(category.slug);
-
-  // Position classes based on alignment
-  const positionClasses = {
-    left: 'left-0 translate-x-0',
-    center: 'left-1/2 -translate-x-1/2',
-    right: 'right-0 translate-x-0',
-  };
 
   // Arrow position classes
   const arrowClasses = {
@@ -173,7 +173,10 @@ function CategoryMegaMenu({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 10 }}
       transition={{ duration: 0.2 }}
-      className={`absolute top-full ${positionClasses[align]} mt-3 w-[500px] z-[9999]`}
+      className="fixed z-[9999] w-[500px]"
+      style={style}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       {/* Arrow */}
       <div
@@ -247,17 +250,20 @@ function CategoryMegaMenu({
 }
 
 // Modern Blog Mega Menu
-function BlogMegaMenu({ align = 'center' }: { align?: 'left' | 'center' | 'right' }) {
+function BlogMegaMenu({
+  align = 'center',
+  style,
+  onMouseEnter,
+  onMouseLeave,
+}: {
+  align?: 'left' | 'center' | 'right';
+  style?: CSSProperties;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
+}) {
   const { data: blogPosts } = useQuery<BlogPost[]>({
     queryKey: ['/api/blog'],
   });
-
-  // Position classes based on alignment
-  const positionClasses = {
-    left: 'left-0 translate-x-0',
-    center: 'left-1/2 -translate-x-1/2',
-    right: 'right-0 translate-x-0',
-  };
 
   // Arrow position classes
   const arrowClasses = {
@@ -272,7 +278,10 @@ function BlogMegaMenu({ align = 'center' }: { align?: 'left' | 'center' | 'right
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 10 }}
       transition={{ duration: 0.2 }}
-      className={`absolute top-full ${positionClasses[align]} mt-3 w-[600px] z-[9999]`}
+      className="fixed z-[9999] w-[600px]"
+      style={style}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       {/* Arrow */}
       <div
@@ -444,7 +453,43 @@ export function Header2026({ settings, categories }: HeaderProps) {
   const { isUpdateAvailable } = sw;
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const [activeAnchor, setActiveAnchor] = useState<{
+    href: string;
+    rect: DOMRect;
+  } | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openMenu = (href: string, el: HTMLElement) => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setActiveAnchor({ href, rect: el.getBoundingClientRect() });
+  };
+  const scheduleMenuClose = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => setActiveAnchor(null), 150);
+  };
+  const cancelMenuClose = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  // Dropdown menüleri scroll/resize sırasında kapat — sticky header üzerinde
+  // hover kalırsa mouseleave tetiklenmediği için menü açık kalıp içerik
+  // üstünde asılı kalıyordu.
+  useEffect(() => {
+    if (activeAnchor === null) return;
+    const closeOnScroll = () => setActiveAnchor(null);
+    window.addEventListener('scroll', closeOnScroll, { passive: true });
+    window.addEventListener('resize', closeOnScroll);
+    return () => {
+      window.removeEventListener('scroll', closeOnScroll);
+      window.removeEventListener('resize', closeOnScroll);
+    };
+  }, [activeAnchor]);
   const visibleCategories = getVisibleCategories(categories);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -624,14 +669,14 @@ export function Header2026({ settings, categories }: HeaderProps) {
                     transition={{ delay: index * 0.05 }}
                     whileTap={{ scale: 0.98 }}
                     className="relative flex-shrink-0"
-                    onMouseEnter={() => item.isDropdown && setActiveMenu(item.href)}
-                    onMouseLeave={() => setActiveMenu(null)}
+                    onMouseEnter={(e) => item.isDropdown && openMenu(item.href, e.currentTarget)}
+                    onMouseLeave={() => item.isDropdown && scheduleMenuClose()}
                   >
                     {item.isDropdown ? (
                       <div
                         className="relative"
-                        onMouseEnter={() => setActiveMenu(item.href)}
-                        onMouseLeave={() => setActiveMenu(null)}
+                        onMouseEnter={(e) => openMenu(item.href, e.currentTarget)}
+                        onMouseLeave={() => scheduleMenuClose()}
                       >
                         <Link href={item.href}>
                           <button
@@ -649,20 +694,6 @@ export function Header2026({ settings, categories }: HeaderProps) {
                             <span className="text-xs font-semibold">{item.label}</span>
                           </button>
                         </Link>
-
-                        <AnimatePresence>
-                          {activeMenu === item.href &&
-                            (item.categorySlug ? (
-                              <CategoryMegaMenu
-                                category={
-                                  visibleCategories.find((c) => c.slug === item.categorySlug)!
-                                }
-                                align={item.menuAlign || 'center'}
-                              />
-                            ) : item.label === 'Blog' ? (
-                              <BlogMegaMenu align={item.menuAlign || 'center'} />
-                            ) : null)}
-                        </AnimatePresence>
                       </div>
                     ) : (
                       <Link href={item.href}>
@@ -687,6 +718,51 @@ export function Header2026({ settings, categories }: HeaderProps) {
                   </motion.div>
                 ))}
               </nav>
+
+              {/* Mega menüler — portal ile body seviyesinde, fixed konumlu.
+                  Böylece header'ın veya herhangi bir sayfa bölümünün stacking
+                  context'ine bağımlı olmadan HER ZAMAN en üstte render olur. */}
+              {createPortal(
+                <AnimatePresence>
+                  {activeAnchor &&
+                    navItems
+                      .filter((i) => i.href === activeAnchor.href && i.isDropdown)
+                      .map((item) => {
+                        const width = item.categorySlug ? 500 : 600;
+                        const r = activeAnchor.rect;
+                        let left =
+                          item.menuAlign === 'left'
+                            ? r.left
+                            : item.menuAlign === 'right'
+                              ? r.right - width
+                              : r.left + r.width / 2 - width / 2;
+                        // Panel ekran dışına taşmasın
+                        left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+                        const style: CSSProperties = { top: r.bottom + 12, left };
+                        const hoverHandlers = {
+                          onMouseEnter: cancelMenuClose,
+                          onMouseLeave: scheduleMenuClose,
+                        };
+                        return item.categorySlug ? (
+                          <CategoryMegaMenu
+                            key={item.href}
+                            category={visibleCategories.find((c) => c.slug === item.categorySlug)!}
+                            align={item.menuAlign || 'center'}
+                            style={style}
+                            {...hoverHandlers}
+                          />
+                        ) : item.label === 'Blog' ? (
+                          <BlogMegaMenu
+                            key={item.href}
+                            align={item.menuAlign || 'center'}
+                            style={style}
+                            {...hoverHandlers}
+                          />
+                        ) : null;
+                      })}
+                </AnimatePresence>,
+                document.body,
+              )}
 
               {/* Actions */}
               <div className="flex items-center gap-2">

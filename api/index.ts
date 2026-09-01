@@ -996,16 +996,23 @@ ${allUrls
       return res.json(calcs);
     }
 
-    // GET /api/calculations/:slug
+    // GET /api/calculations/:slug  (or :id — admin edit needs the full row
+    // including custom_html, which list endpoints intentionally omit)
     const calcMatch = url.match(/^\/api\/calculations\/([^/]+)$/);
     if (calcMatch && req.method === 'GET') {
-      const { data, error } = await sb
-        .from('calculations')
-        .select('*')
-        .eq('slug', calcMatch[1])
-        .single();
+      const key = decodeURIComponent(calcMatch[1]);
+      let data: Record<string, any> | null = null;
 
-      if (error || !data) return res.status(404).json({ error: 'Calculation not found' });
+      const bySlug = await sb.from('calculations').select('*').eq('slug', key).single();
+      if (!bySlug.error && bySlug.data) {
+        data = bySlug.data;
+      } else if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) {
+        // Admin edit passes a UUID — fetch the full row by id
+        const byId = await sb.from('calculations').select('*').eq('id', key).single();
+        if (!byId.error && byId.data) data = byId.data;
+      }
+
+      if (!data) return res.status(404).json({ error: 'Calculation not found' });
       const calc = parseCalculation(data);
       if (calc.categoryId) {
         const { data: cat } = await sb

@@ -345,34 +345,48 @@ export default function AdminCalculations() {
     }
   };
 
-  const handleEdit = (calculation: Calculation) => {
-    setEditingCalculation(calculation);
+  const handleEdit = async (calculation: Calculation) => {
+    // List endpoints intentionally omit large text columns (custom_html,
+    // explanation) for performance. Fetch the full row so the edit form
+    // shows the existing custom HTML code.
+    let full: Calculation = calculation;
+    try {
+      const response = await fetch(`/api/calculations/${calculation.id}`);
+      if (response.ok) {
+        const data = (await response.json()) as Calculation;
+        if (data && data.id) full = data;
+      }
+    } catch (error) {
+      console.error('[handleEdit] Failed to load full calculation, using list row:', error);
+    }
+
+    setEditingCalculation(full);
     setFormData({
-      categoryId: calculation.categoryId,
-      title: calculation.title,
-      slug: calculation.slug,
-      description: calculation.description || '',
-      calculationType: calculation.calculationType || 'custom_html',
-      formula: calculation.formula || '{}',
-      fields: calculation.fields || '[]',
-      explanation: calculation.explanation || '',
-      exampleData: calculation.exampleData || '',
-      showJournalEntry: calculation.showJournalEntry || false,
-      journalTemplate: calculation.journalTemplate || '',
-      featured: calculation.featured || false,
-      order: calculation.order || 0,
-      metaTitle: calculation.metaTitle || '',
-      metaDescription: calculation.metaDescription || '',
-      keywords: calculation.keywords || '',
-      customHtml: calculation.customHtml || '',
-      badge: (calculation.badge as 'new' | 'popular' | 'editor_pick' | null) || null,
-      mainImage: calculation.mainImage || null,
+      categoryId: full.categoryId,
+      title: full.title,
+      slug: full.slug,
+      description: full.description || '',
+      calculationType: full.calculationType || 'custom_html',
+      formula: full.formula || '{}',
+      fields: full.fields || '[]',
+      explanation: full.explanation || '',
+      exampleData: full.exampleData || '',
+      showJournalEntry: full.showJournalEntry || false,
+      journalTemplate: full.journalTemplate || '',
+      featured: full.featured || false,
+      order: full.order || 0,
+      metaTitle: full.metaTitle || '',
+      metaDescription: full.metaDescription || '',
+      keywords: full.keywords || '',
+      customHtml: full.customHtml || '',
+      badge: (full.badge as 'new' | 'popular' | 'editor_pick' | null) || null,
+      mainImage: full.mainImage || null,
     });
 
     // Parse blocks from explanation if exists
     try {
-      if (calculation.explanation && calculation.explanation.startsWith('[')) {
-        const parsedBlocks = JSON.parse(calculation.explanation);
+      if (full.explanation && full.explanation.startsWith('[')) {
+        const parsedBlocks = JSON.parse(full.explanation);
         setBlocks(parsedBlocks);
         setUseGutenberg(true);
       } else {

@@ -154,7 +154,7 @@ export function CookieConsent() {
               </div>
               <button
                 onClick={dismissOnly}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
+                className="p-2 -m-0.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
                 aria-label="Kapat"
               >
                 <X className="h-4 w-4" />
@@ -167,7 +167,7 @@ export function CookieConsent() {
               kullanılmaktadır.{' '}
               <a
                 href="/cerez-politikasi"
-                className="text-violet-600 hover:text-violet-700 font-medium underline underline-offset-2 transition-colors"
+                className="inline-block py-1.5 text-violet-600 hover:text-violet-700 font-medium underline underline-offset-2 transition-colors"
               >
                 Detaylar →
               </a>

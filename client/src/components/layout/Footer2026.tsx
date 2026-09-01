@@ -248,7 +248,7 @@ function FooterLinks({
           >
             <Link
               href={link.href}
-              className="group flex items-center gap-2 text-gray-400 hover:text-white transition-colors text-sm"
+              className="group flex items-center gap-2 py-1.5 -my-1.5 text-gray-400 hover:text-white transition-colors text-sm"
             >
               <ArrowRight className="w-3 h-3 text-gray-600 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
               {link.label}
@@ -357,7 +357,7 @@ function FooterCategories({ categories }: { categories?: Category[] }) {
             >
               <Link
                 href={`/kategori/${category.slug}`}
-                className="group flex items-center gap-2 text-gray-400 hover:text-white transition-colors text-sm"
+                className="group flex items-center gap-2 py-1.5 -my-1.5 text-gray-400 hover:text-white transition-colors text-sm"
               >
                 <ArrowRight className="w-3 h-3 text-gray-600 group-hover:text-purple-400 group-hover:translate-x-1 transition-all" />
                 {category.name}

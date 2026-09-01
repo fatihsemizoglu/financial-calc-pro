@@ -12,6 +12,17 @@
       "destination": "/index.html"
     }
   ],
+  "redirects": [
+    { "source": "/doviz", "destination": "/", "permanent": true },
+    { "source": "/altin", "destination": "/", "permanent": true },
+    { "source": "/borsa", "destination": "/", "permanent": true },
+    { "source": "/kripto", "destination": "/", "permanent": true },
+    { "source": "/namaz-vakitleri", "destination": "/", "permanent": true },
+    { "source": "/hava-durumu", "destination": "/", "permanent": true },
+    { "source": "/deprem", "destination": "/", "permanent": true },
+    { "source": "/canli-skor", "destination": "/", "permanent": true },
+    { "source": "/eczane", "destination": "/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/site.webmanifest",

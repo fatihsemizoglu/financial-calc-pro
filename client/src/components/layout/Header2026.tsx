@@ -548,6 +548,8 @@ export function Header2026({ settings, categories }: HeaderProps) {
       }
       if (e.key === 'Escape') {
         search.closeSearch();
+        // Açık mega menüyü de Escape ile kapat (klavye erişilebilirliği)
+        setActiveAnchor(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -680,6 +682,8 @@ export function Header2026({ settings, categories }: HeaderProps) {
                       >
                         <Link href={item.href}>
                           <button
+                            aria-haspopup="true"
+                            aria-expanded={activeAnchor?.href === item.href}
                             className={`group flex items-center gap-1.5 px-2 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                               location === item.href
                                 ? 'text-blue-600 bg-blue-50'

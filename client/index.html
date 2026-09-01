@@ -10,7 +10,10 @@
     />
     <meta name="theme-color" content="#7c3aed" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1e1b4b" media="(prefers-color-scheme: dark)" />
-    <meta name="color-scheme" content="light dark" />
+    <!-- color-scheme: site şu an light-only; dark bildirmek native form
+         widget'larının (input/select/scrollbar) koyu temada bozuk görünmesine
+         neden oluyordu. Dark theme eklenirse "light dark" yapılmalı. -->
+    <meta name="color-scheme" content="light" />
 
     <!-- Preconnect / DNS Prefetch — kritik bağlantılar -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />

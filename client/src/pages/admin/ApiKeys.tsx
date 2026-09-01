@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 const QUERY_KEY = ['/api/admin/api-keys'];
 
@@ -108,23 +109,25 @@ export default function AdminApiKeys() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl shadow-lg shadow-amber-500/20">
-            <KeyRound className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">API Anahtarları</h1>
-            <p className="text-sm text-slate-500">
-              Kamuya Açık API (<code className="text-xs">/api/public/*</code>) için X-API-Key
-              anahtarlarını yönetin. Anahtarın tamamı yalnızca oluşturulurken gösterilir.
-            </p>
-          </div>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4 mr-1" /> Yeni Anahtar
-        </Button>
-      </div>
+      <AdminPageHeader
+        icon={KeyRound}
+        title="API Anahtarları"
+        description={
+          <>
+            Kamuya Açık API (<code className="text-xs">/api/public/*</code>) için X-API-Key
+            anahtarlarını yönetin. Anahtarın tamamı yalnızca oluşturulurken gösterilir.
+          </>
+        }
+        theme="amber"
+        actions={
+          <Button
+            onClick={openCreate}
+            className="bg-white text-amber-900 hover:bg-amber-50 shadow-lg"
+          >
+            <Plus className="h-4 w-4 mr-1" /> Yeni Anahtar
+          </Button>
+        }
+      />
 
       <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">
         <CardHeader>

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 interface DeletedItem {
   id: string;
@@ -159,17 +160,14 @@ export default function DeletedItemsManagement() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="p-3 bg-gradient-to-br from-red-500 to-rose-600 rounded-xl shadow-lg shadow-red-500/20">
-          <Trash2 className="h-6 w-6 text-white" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Çöp Kutusu</h1>
-          <p className="text-sm text-slate-500">
-            {totalDeleted > 0 ? `${totalDeleted} silinmiş öğe` : 'Çöp kutusu boş'}
-          </p>
-        </div>
-      </div>
+      <AdminPageHeader
+        icon={Trash2}
+        title="Çöp Kutusu"
+        description={
+          totalDeleted > 0 ? `${totalDeleted} silinmiş öğe geri yüklenebilir` : 'Çöp kutusu boş'
+        }
+        theme="rose"
+      />
 
       {isLoading ? (
         <div className="space-y-3">

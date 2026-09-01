@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 /**
  * Admin — Banka Teklifleri yönetimi (gelir modeli).
@@ -149,22 +150,20 @@ export default function AdminBankOffers() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl shadow-lg shadow-blue-500/20">
-            <Landmark className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">Banka Teklifleri</h1>
-            <p className="text-sm text-slate-500">
-              Hesaplama sonuçlarında gösterilen güncel oranlar ve başvuru linkleri
-            </p>
-          </div>
-        </div>
-        <Button onClick={openCreate} className="bg-blue-600 hover:bg-blue-700 text-white">
-          <Plus className="mr-2 h-4 w-4" /> Yeni Teklif
-        </Button>
-      </div>
+      <AdminPageHeader
+        icon={Landmark}
+        title="Banka Teklifleri"
+        description="Hesaplama sonuçlarında gösterilen güncel oranlar ve başvuru linkleri"
+        theme="blue"
+        actions={
+          <Button
+            onClick={openCreate}
+            className="bg-white text-blue-900 hover:bg-blue-50 shadow-lg"
+          >
+            <Plus className="mr-2 h-4 w-4" /> Yeni Teklif
+          </Button>
+        }
+      />
 
       {isLoading ? (
         <Card className="border-0 bg-white/80 backdrop-blur-xl shadow-lg">

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import {
   Select,
   SelectContent,
@@ -105,26 +106,23 @@ export default function PushNotificationManagement() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl shadow-lg shadow-blue-500/20">
-            <Bell className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">Push Bildirim Gönder</h1>
-            <p className="text-sm text-slate-500 flex items-center gap-2">
-              {health?.pushEnabled ? (
-                <Badge className="bg-emerald-100 text-emerald-700 text-xs">Push Aktif</Badge>
-              ) : (
-                <Badge variant="secondary" className="text-xs">
-                  Push Devre Dışı
-                </Badge>
-              )}
-              {health?.vapidConfigured ? 'VAPID yapılandırılmış' : 'VAPID yapılandırılmamış'}
-            </p>
-          </div>
-        </div>
-      </div>
+      <AdminPageHeader
+        icon={Bell}
+        title="Push Bildirim Gönder"
+        description={
+          <span className="flex flex-wrap items-center gap-2">
+            {health?.pushEnabled ? (
+              <Badge className="bg-emerald-100 text-emerald-700 border-0 text-xs">Push Aktif</Badge>
+            ) : (
+              <Badge variant="secondary" className="text-xs">
+                Push Devre Dışı
+              </Badge>
+            )}
+            {health?.vapidConfigured ? 'VAPID yapılandırılmış' : 'VAPID yapılandırılmamış'}
+          </span>
+        }
+        theme="blue"
+      />
 
       <div className="grid md:grid-cols-2 gap-6">
         <motion.div

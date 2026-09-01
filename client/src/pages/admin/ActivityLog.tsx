@@ -27,6 +27,7 @@ import { queryClient } from '@/lib/queryClient';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 interface ActivityLogItem {
   id: string;
@@ -183,27 +184,24 @@ export default function ActivityLogPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl shadow-lg shadow-teal-500/20">
-            <Activity className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">Aktivite Logu</h1>
-            <p className="text-sm text-slate-500">Tüm admin aksiyonları ve değişiklik geçmişi</p>
-          </div>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            queryClient.invalidateQueries({ queryKey: ['/api/admin/activity-logs'] });
-            queryClient.invalidateQueries({ queryKey: ['/api/admin/activity-logs/stats'] });
-          }}
-        >
-          <RefreshCw className="h-4 w-4 mr-1" /> Yenile
-        </Button>
-      </div>
+      <AdminPageHeader
+        icon={Activity}
+        title="Aktivite Logu"
+        description="Tüm admin aksiyonları ve değişiklik geçmişi"
+        theme="teal"
+        actions={
+          <Button
+            size="sm"
+            onClick={() => {
+              queryClient.invalidateQueries({ queryKey: ['/api/admin/activity-logs'] });
+              queryClient.invalidateQueries({ queryKey: ['/api/admin/activity-logs/stats'] });
+            }}
+            className="bg-white text-emerald-900 hover:bg-emerald-50 shadow-lg"
+          >
+            <RefreshCw className="h-4 w-4 mr-1" /> Yenile
+          </Button>
+        }
+      />
 
       {/* Stats Summary */}
       {stats && (

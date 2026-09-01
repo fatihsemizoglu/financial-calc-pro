@@ -1,5 +1,7 @@
 import { useState, lazy, Suspense } from 'react';
+import { Newspaper } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 
 const NewsletterSubscribers = lazy(() =>
   import('./newsletter/NewsletterSubscribers').then((m) => ({ default: m.NewsletterSubscribers })),
@@ -31,6 +33,12 @@ export default function NewsletterManagement() {
 
   return (
     <div className="space-y-6">
+      <AdminPageHeader
+        icon={Newspaper}
+        title="Bülten Yönetimi"
+        description="E-posta aboneleri, kampanyalar ve vergi hatırlatıcıları"
+        theme="cyan"
+      />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="subscribers">Aboneler</TabsTrigger>

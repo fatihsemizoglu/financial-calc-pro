@@ -13,6 +13,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 interface HealthCheck {
@@ -125,46 +126,35 @@ export default function SystemHealth() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div
-          className={`p-3 rounded-xl shadow-lg ${
-            health?.status === 'healthy'
-              ? 'bg-gradient-to-br from-emerald-500 to-green-600 shadow-emerald-500/20'
-              : health?.status === 'degraded'
-                ? 'bg-gradient-to-br from-amber-500 to-orange-600 shadow-amber-500/20'
-                : 'bg-gradient-to-br from-red-500 to-rose-600 shadow-red-500/20'
-          }`}
-        >
-          <Server className="h-6 w-6 text-white" />
-        </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-slate-900">Sistem Durumu</h1>
-            {health && (
-              <Badge
-                className={
-                  health.status === 'healthy'
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : health.status === 'degraded'
-                      ? 'bg-amber-100 text-amber-700'
-                      : 'bg-red-100 text-red-700'
-                }
-              >
-                {health.status === 'healthy'
-                  ? 'Sağlıklı'
+      <AdminPageHeader
+        icon={Server}
+        title="Sistem Durumu"
+        description={
+          health
+            ? `Son kontrol: ${new Date(health.timestamp).toLocaleString('tr-TR')}`
+            : 'Sistem izleme'
+        }
+        theme="emerald"
+        badge={
+          health ? (
+            <Badge
+              className={
+                health.status === 'healthy'
+                  ? 'bg-emerald-100 text-emerald-700 border-0'
                   : health.status === 'degraded'
-                    ? 'Uyarı'
-                    : 'Kritik'}
-              </Badge>
-            )}
-          </div>
-          <p className="text-sm text-slate-500">
-            {health
-              ? `Son kontrol: ${new Date(health.timestamp).toLocaleString('tr-TR')}`
-              : 'Sistem izleme'}
-          </p>
-        </div>
-      </div>
+                    ? 'bg-amber-100 text-amber-700 border-0'
+                    : 'bg-red-100 text-red-700 border-0'
+              }
+            >
+              {health.status === 'healthy'
+                ? 'Sağlıklı'
+                : health.status === 'degraded'
+                  ? 'Uyarı'
+                  : 'Kritik'}
+            </Badge>
+          ) : undefined
+        }
+      />
 
       {healthLoading ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

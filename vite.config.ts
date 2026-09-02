@@ -159,6 +159,14 @@ export default defineConfig({
     cssMinify: true,
     sourcemap: process.env.NODE_ENV === 'development',
     rollupOptions: {
+      // Two entry points: the full SPA (index.html) and the lightweight
+      // embeddable widget (embed.html → embed-main.tsx) used by /embed/:slug
+      // iframes. The embed entry skips Sentry/GA/fonts/SW and the App provider
+      // tree, so third-party sites embedding a calculator get a tiny bundle.
+      input: {
+        main: path.resolve(import.meta.dirname, 'client', 'index.html'),
+        embed: path.resolve(import.meta.dirname, 'client', 'embed.html'),
+      },
       plugins: [
         visualizer({
           open: false,

@@ -7,6 +7,9 @@
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/index" },
     { "source": "/api/(.*)", "destination": "/api/index" },
+    // Lightweight widget shell for embedded iframes — must run before the SPA
+    // fallback so /embed/:slug never loads the full app bundle.
+    { "source": "/embed/:slug*", "destination": "/embed.html" },
     {
       "source": "/((?!api/|\\.(?:html|css|js|json|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webmanifest)$).*)",
       "destination": "/index.html"

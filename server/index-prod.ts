@@ -103,12 +103,23 @@ export async function serveStatic(app: Express) {
   const htmlTemplatePath = path.resolve(distPath, 'index.html');
   const htmlTemplate = fs.readFileSync(htmlTemplatePath, 'utf-8');
 
+  // Lightweight embed shell for /embed/:slug iframes. Built by Vite as a
+  // second entry (client/embed.html) — it skips Sentry/GA/fonts/SW and starts
+  // the calculation data fetch at HTML-parse time. Falls back to the full SPA
+  // index.html when the file is missing (e.g. older build artifacts), so the
+  // widget keeps working either way.
+  const embedTemplatePath = path.resolve(distPath, 'embed.html');
+  const embedTemplate = fs.existsSync(embedTemplatePath)
+    ? fs.readFileSync(embedTemplatePath, 'utf-8')
+    : null;
+
   // Bot meta injection middleware — serves pre-rendered meta tags to crawlers
   app.use(botMetaMiddleware(() => htmlTemplate));
 
   // SPA fallback for all other requests
   app.use('*', (req: Request, res: Response) => {
-    const html = applyNonceAndCsp(htmlTemplate, res);
+    const isEmbed = req.path.startsWith('/embed/') && embedTemplate !== null;
+    const html = applyNonceAndCsp(isEmbed ? embedTemplate! : htmlTemplate, res);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(html);
   });

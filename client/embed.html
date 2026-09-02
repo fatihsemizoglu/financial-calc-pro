@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>FinancialCalcPro Widget</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!--
+      Early data fetch: the calculation payload request starts the moment this
+      HTML is parsed — long before the JS bundle downloads and React mounts.
+      embed-main.tsx awaits this promise and seeds the React Query cache, so
+      the widget renders with data in a single round trip instead of the
+      "download JS → mount → fetch" waterfall. The fetch uses a relative /api
+      path because the widget iframe is always served from this origin
+      (Express serves both, and Vercel rewrites /api/* to the function).
+      The result is also exposed on window so embed-main.tsx can pick it up.
+    -->
+    <script>
+      (function () {
+        var segments = window.location.pathname.split('/').filter(Boolean);
+        // /embed/<slug>
+        var slug = segments.length >= 2 ? segments[1] : '';
+        if (!slug) {
+          window.__FCP_EMBED_DATA__ = Promise.resolve(null);
+          return;
+        }
+        window.__FCP_EMBED_DATA__ = fetch(
+          '/api/calculations/' + encodeURIComponent(slug),
+          { headers: { Accept: 'application/json' } },
+        ).then(function (res) {
+          return res.ok ? res.json() : null;
+        });
+      })();
+    </script>
+    <script type="module" src="/src/embed-main.tsx"></script>
+  </body>
+</html>

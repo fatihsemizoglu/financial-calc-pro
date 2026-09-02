@@ -123,6 +123,13 @@ export function registerCalculationRoutes(app: Express) {
       if (!calculation) {
         throw new NotFoundError('Calculation');
       }
+      // Slug-based reads (public site + embed widgets) are CDN-cacheable.
+      // UUID keys are only used by the admin editor and must stay fresh.
+      if (
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.slug)
+      ) {
+        res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+      }
       return res.json(calculation);
     }),
   );

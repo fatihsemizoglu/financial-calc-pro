@@ -923,10 +923,7 @@ ${allUrls
 
       // Short edge cache: hot public path; keeps admin edits visible within a
       // minute while absorbing traffic spikes via stale-while-revalidate.
-      res.setHeader(
-        'Cache-Control',
-        'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
-      );
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
       return res.json(calcs);
     }
 
@@ -1025,6 +1022,11 @@ ${allUrls
       }
 
       if (!data) return res.status(404).json({ error: 'Calculation not found' });
+      // Slug-based reads (public site + embed widgets) are CDN-cacheable.
+      // UUID keys are only used by the admin editor and must stay fresh.
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) {
+        res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+      }
       const calc = parseCalculation(data);
       if (calc.categoryId) {
         const { data: cat } = await sb

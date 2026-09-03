@@ -503,6 +503,29 @@ function parseCookies(cookieHeader: string | undefined): Record<string, string> 
   return cookies;
 }
 
+// Basit in-memory login rate limiter (serverless instance bazli).
+// Not: Vercel Lambda'lar arasi paylasim yok; tam kapsam icin Upstash/Redis tabanli
+// limiter (rate-limiter-flexible Redis) kullanilmali. Bu, instance icinde brute-force
+// hizini dusuren ilk savunma hattidir.
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+const LOGIN_RATE_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_RATE_MAX = 10;
+
+function checkLoginRateLimit(req: VercelRequest): boolean {
+  const fwd =
+    (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ||
+    req.socket?.remoteAddress ||
+    'unknown';
+  const now = Date.now();
+  const entry = loginAttempts.get(fwd);
+  if (!entry || entry.resetAt < now) {
+    loginAttempts.set(fwd, { count: 1, resetAt: now + LOGIN_RATE_WINDOW_MS });
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= LOGIN_RATE_MAX;
+}
+
 async function requireAdminAuth(
   req: VercelRequest,
 ): Promise<{ userId: string; role: string } | null> {
@@ -1383,6 +1406,9 @@ ${allUrls
 
     // POST /api/admin/login
     if (url === '/api/admin/login' && req.method === 'POST') {
+      if (!checkLoginRateLimit(req)) {
+        return res.status(429).json({ error: 'Too many login attempts. Try again later.' });
+      }
       const { username, password } = req.body || {};
 
       if (!username || !password) {
@@ -1439,6 +1465,9 @@ ${allUrls
 
     // Also handle /api/auth/login (legacy endpoint for compatibility)
     if (url === '/api/auth/login' && req.method === 'POST') {
+      if (!checkLoginRateLimit(req)) {
+        return res.status(429).json({ error: 'Too many login attempts. Try again later.' });
+      }
       const { username, password } = req.body || {};
 
       if (!username || !password) {
@@ -1952,8 +1981,12 @@ ${allUrls
       );
     }
 
-    // GET /api/feedback - list all feedback
+    // GET /api/feedback - list all feedback (admin/moderator only — PII içerir)
     if (url === '/api/feedback' && req.method === 'GET') {
+      const auth = await requireAdminAuth(req);
+      if (!auth || (auth.role !== 'admin' && auth.role !== 'moderator')) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
       const sb = getSupabase();
       const { data, error } = await sb
         .from('feedback')

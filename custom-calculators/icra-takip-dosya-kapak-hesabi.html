@@ -1,0 +1,500 @@
+<!-- İcra Takip & Dosya Kapak Hesabı — Gömülebilir Sürüm (harici bağımlılık yok) -->
+<div id="icra-hesap">
+<style>
+#icra-hesap{--iox:#8e2434;--iox-deep:#6e1b28;--iox-light:#b03540;--gold:#e0a83c;--gold-soft:#f0d08a;--verd:#3e8468;--ink:#17233f;--paper:#f8f5ef;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);line-height:1.55;max-width:100%;font-size:15px}
+#icra-hesap *{box-sizing:border-box;margin:0;padding:0}
+#icra-hesap h1,#icra-hesap h2,#icra-hesap h3,#icra-hesap h4{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.02em;font-weight:700}
+#icra-hesap .ix-hero{position:relative;overflow:hidden;border-radius:16px;color:#fff;margin-bottom:28px;
+  background:linear-gradient(135deg,#6e1b28 0%,#8e2434 55%,#b03540 100%);box-shadow:0 12px 30px rgba(110,27,40,.25)}
+#icra-hesap .ix-hero-in{position:relative;padding:32px 26px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+#icra-hesap .ix-badge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:rgba(255,255,255,.12);
+  padding:5px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;border:1px solid rgba(255,255,255,.25)}
+#icra-hesap .ix-badge i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block}
+#icra-hesap .ix-hero h2{font-size:26px;color:#fff}
+#icra-hesap .ix-hero p{margin-top:6px;color:rgba(255,255,255,.78);font-size:13.5px;max-width:34em}
+#icra-hesap .ix-ver{align-self:center;border-radius:999px;background:rgba(224,168,60,.16);color:var(--gold-soft);
+  font-size:12px;font-weight:600;padding:7px 14px;border:1px solid rgba(224,168,60,.4);white-space:nowrap}
+#icra-hesap .ix-grid{display:grid;grid-template-columns:1fr;gap:24px}
+@media(min-width:900px){#icra-hesap .ix-grid{grid-template-columns:5fr 7fr;align-items:start}}
+#icra-hesap .ix-card{background:#fff;border-radius:16px;box-shadow:0 10px 28px rgba(23,35,63,.10);overflow:hidden}
+#icra-hesap .ix-bar{height:6px;background:linear-gradient(90deg,var(--iox-deep),var(--iox),var(--gold))}
+#icra-hesap .ix-bar-g{height:6px;background:linear-gradient(90deg,var(--verd),var(--verd),var(--gold))}
+#icra-hesap .ix-card-body{padding:24px 22px}
+@media(min-width:640px){#icra-hesap .ix-card-body{padding:30px 32px}}
+#icra-hesap .ix-card h3{font-size:19px;margin-bottom:2px}
+#icra-hesap .ix-card .ix-sub{color:#64748b;font-size:12.5px;margin-bottom:20px}
+#icra-hesap .ix-row{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:18px}
+@media(min-width:520px){#icra-hesap .ix-row{grid-template-columns:1fr 1fr}}
+#icra-hesap .ix-field{margin-bottom:18px}
+</style>
+<style>
+#icra-hesap label{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:#334155;margin-bottom:7px}
+#icra-hesap label b{width:4px;height:15px;border-radius:99px;background:linear-gradient(180deg,var(--iox),var(--gold));display:inline-block}
+#icra-hesap label em{color:#ef4444;font-size:12px;font-style:normal}
+#icra-hesap input[type=number],#icra-hesap input[type=date],#icra-hesap select{width:100%;border:1px solid #e2e8f0;background:#fff;
+  border-radius:12px;padding:10px 13px;font-size:14px;font-weight:500;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04);
+  font-family:inherit;transition:border-color .15s,box-shadow .15s}
+#icra-hesap input:focus,#icra-hesap select:focus{outline:none;border-color:var(--iox);box-shadow:0 0 0 3px rgba(142,36,52,.15)}
+#icra-hesap fieldset{border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:14px 16px;margin-bottom:18px}
+#icra-hesap legend{padding:0 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b}
+#icra-hesap .ix-check{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:500;color:#334155;margin-bottom:10px;cursor:pointer}
+#icra-hesap .ix-check:last-of-type{margin-bottom:0}
+#icra-hesap .ix-check input{width:16px;height:16px;accent-color:var(--iox);cursor:pointer}
+#icra-hesap .hidden{display:none}
+#icra-hesap button[type=submit]{width:100%;border:none;border-radius:12px;cursor:pointer;padding:13px 16px;
+  font-size:14px;font-weight:700;color:#fff;font-family:inherit;
+  background:linear-gradient(90deg,var(--iox-deep),var(--iox-light));box-shadow:0 8px 20px rgba(142,36,52,.3);transition:filter .15s,transform .1s}
+#icra-hesap button[type=submit]:hover{filter:brightness(1.12)}
+#icra-hesap button[type=submit]:active{transform:scale(.99)}
+#icra-hesap .ix-result{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  border:1px solid #f1f5f9;background:#f8fafc;border-radius:12px;padding:13px 16px;font-size:14px;margin-bottom:10px}
+#icra-hesap .ix-result span:first-child{color:#475569;font-weight:500}
+#icra-hesap .ix-result span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+#icra-hesap .ix-total{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  border-radius:12px;padding:16px;font-size:14.5px;margin-top:4px;color:#fff;
+  background:linear-gradient(90deg,var(--iox-deep),var(--iox-light));box-shadow:0 8px 20px rgba(142,36,52,.3)}
+#icra-hesap .ix-total span:first-child{font-weight:700}
+#icra-hesap .ix-total span:last-child{font-family:Georgia,serif;font-weight:700;font-size:21px;color:var(--gold-soft);font-variant-numeric:tabular-nums}
+#icra-hesap .ix-sec{border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-top:20px}
+#icra-hesap .ix-h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;
+  margin-bottom:12px;display:flex;align-items:center;gap:8px}
+#icra-hesap .ix-h4 i{width:4px;height:14px;border-radius:99px;background:linear-gradient(180deg,var(--iox),var(--gold));display:inline-block}
+#icra-hesap .ix-dets{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:12.5px}
+#icra-hesap .ix-dets>div{display:flex;justify-content:space-between;gap:8px}
+#icra-hesap .ix-dets span:first-child{color:#64748b}
+#icra-hesap .ix-dets span:last-child{font-weight:600;font-variant-numeric:tabular-nums}
+#icra-hesap .ix-dets .ix-full{grid-column:1/-1;border-top:1px solid #f1f5f9;padding-top:8px;margin-top:4px}
+#icra-hesap .ix-tablewrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px;margin-top:20px}
+#icra-hesap table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:420px}
+#icra-hesap thead tr{background:#f8fafc;color:#64748b;text-transform:uppercase;font-size:10px;letter-spacing:.06em}
+#icra-hesap th{text-align:left;padding:10px 16px;font-weight:700}
+#icra-hesap th:last-child{text-align:right}
+#icra-hesap td{padding:10px 16px;border-top:1px solid #f1f5f9;color:#334155;font-variant-numeric:tabular-nums}
+#icra-hesap td:last-child{text-align:right;font-weight:600;color:var(--verd)}
+#icra-hesap td.ix-amt{text-align:right;font-weight:600;color:var(--verd)}
+</style>
+
+<div class="ix-hero">
+  <div class="ix-hero-in">
+    <div>
+      <div class="ix-badge"><i></i> Hukuk &amp; Finans Araçları</div>
+      <h2>İcra Takip &amp; Dosya Kapak Hesabı</h2>
+      <p>Gelişmiş faiz, harç ve masraf hesaplama paneli — güncel mevzuat oranlarıyla.</p>
+    </div>
+    <span class="ix-ver">v3.2 Standalone</span>
+  </div>
+</div>
+
+<div class="ix-grid">
+
+  <!-- Hesaplama Formu -->
+  <section class="ix-card">
+    <div class="ix-bar"></div>
+    <div class="ix-card-body">
+      <h3>Takip Parametreleri</h3>
+      <p class="ix-sub">Takip dosyanıza ait bilgileri girin.</p>
+
+      <form id="calcForm">
+        <div class="ix-field">
+          <label for="asil_alacak"><b></b> Asıl Alacak Tutarı (TL) <em>*</em></label>
+          <input type="text" inputmode="decimal" id="asil_alacak" value="" placeholder="0,00" autocomplete="off" required>
+        </div>
+
+        <div class="ix-row">
+          <div class="ix-field">
+            <label for="baslangic_tarihi"><b></b> Başlangıç Tarihi <em>*</em></label>
+            <input type="date" id="baslangic_tarihi" value="" required>
+          </div>
+          <div class="ix-field">
+            <label for="bitis_tarihi"><b></b> Hesap Tarihi <em>*</em></label>
+            <input type="date" id="bitis_tarihi" value="" required>
+          </div>
+        </div>
+
+        <div class="ix-row">
+          <div class="ix-field">
+            <label for="faiz_turu"><b></b> Faiz Türü</label>
+            <select id="faiz_turu">
+              <option value="yasal">Yasal (Kanuni) Faiz</option>
+              <option value="avans">Avans Faizi (Ticari Faiz)</option>
+              <option value="akdi">Akdi (Sözleşmesel) Faiz</option>
+              <option value="mevduat">Mevduat Faizi (Özel Durumlar)</option>
+            </select>
+          </div>
+          <div class="ix-field">
+            <label for="faiz_tipi"><b></b> Faiz Tipi</label>
+            <select id="faiz_tipi" onchange="toggleFaizInput()">
+              <option value="degisken">Değişken (Kademeli)</option>
+              <option value="sabit">Sabit Oranlı</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="sabit_faiz_box" class="hidden ix-field">
+          <label for="sabit_faiz_orani"><b></b> Yıllık Sabit Faiz Oranı (%)</label>
+          <input type="number" step="0.01" id="sabit_faiz_orani" value="24.00">
+        </div>
+
+        <div class="ix-field">
+          <label for="tahsil_harci_safhasi"><b></b> Tahsil Harcı Safhası</label>
+          <select id="tahsil_harci_safhasi">
+            <option value="hicbiri">Hiçbiri (%0)</option>
+            <option value="haciz_oncesi">Ödeme Emri Sonrası / Hacizden Önce (%4.55)</option>
+            <option value="haciz_sonrasi">Hacizden Sonra / Satıştan Önce (%9.10)</option>
+            <option value="satis_sonrasi">Satıştan / Paraya Çevrilmeden Sonra (%11.38)</option>
+          </select>
+        </div>
+
+        <fieldset>
+          <legend>Dahil Edilecek Kalemler</legend>
+          <label class="ix-check"><input type="checkbox" id="basvurma_harci_ekle"> Başvurma Harcı Ekle</label>
+          <label class="ix-check"><input type="checkbox" id="pesin_harc_ekle"> Peşin Harç (%0.5) Ekle</label>
+          <label class="ix-check"><input type="checkbox" id="vekalet_ucreti_ekle"> AAÜT Vekalet Ücreti Ekle</label>
+          <label class="ix-check"><input type="checkbox" id="tebligat_masrafi_ekle" onchange="toggleTebligatInput()"> Tebligat Masrafı Ekle</label>
+          <div id="tebligat_box" class="hidden" style="margin-top:10px">
+            <input type="text" inputmode="decimal" id="tebligat_masrafi_tutari" value="" placeholder="0,00" autocomplete="off">
+          </div>
+        </fieldset>
+
+        <div class="ix-field">
+          <label for="kismi_odemeler"><b></b> Borçlu Kısmi Ödeme (TL)</label>
+          <input type="text" inputmode="decimal" id="kismi_odemeler" value="" placeholder="0,00" autocomplete="off">
+        </div>
+
+        <button type="submit">Hesapla</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Sonuç Paneli -->
+  <section class="ix-card" id="sonuc-panel" style="display:none">
+    <div class="ix-bar-g"></div>
+    <div class="ix-card-body">
+      <h3>Hesaplama Sonucu</h3>
+      <p class="ix-sub">Takip dosyanızın güncel kapak tutarı.</p>
+
+      <div class="ix-result"><span>Asıl Alacak</span><span id="res_asil">0,00 TL</span></div>
+      <div class="ix-result"><span>Ödenecek Faiz Miktarı</span><span id="res_faiz" style="color:var(--verd)">0,00 TL</span></div>
+      <div id="row_harclar" class="ix-result" style="display:flex"><span>Harçlar + Masraflar + Vekalet</span><span id="res_harclar">0,00 TL</span></div>
+      <div class="ix-total"><span>Toplam Dosya Borcu</span><span id="res_toplam">0,00 TL</span></div>
+
+      <div id="section_harc_detay" class="ix-sec">
+        <div class="ix-h4"><i></i> Harçlar ve Masraf Detayı</div>
+        <div class="ix-dets">
+          <div><span>Başvurma Harcı</span><span id="detay_basvurma">0,00 TL</span></div>
+          <div><span>Peşin Harç</span><span id="detay_pesin">0,00 TL</span></div>
+          <div><span>Tahsil Harcı</span><span id="detay_tahsil">0,00 TL</span></div>
+          <div><span>Tebligat Masrafı</span><span id="detay_tebligat">0,00 TL</span></div>
+          <div class="ix-full"><span>AAÜT Vekalet Ücreti</span><span id="detay_vekalet">0,00 TL</span></div>
+        </div>
+      </div>
+
+      <div class="ix-tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih Aralığı</th>
+              <th>Gün</th>
+              <th>Oran</th>
+              <th>Tutar</th>
+            </tr>
+          </thead>
+          <tbody id="faiz_dokum_body">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+
+</div>
+
+</div>
+<script>
+        const fmt = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+
+        // ==================== ORAN VE TARİFE VERİLERİ (core/rates.py karşılığı) ====================
+
+        // Yasal Faiz Geçmişi (3095 s. Kanun)
+        const YASAL_FAIZ_ORANLARI = [
+            { baslangic: '2024-06-01', bitis: '2099-12-31', oran: 24.0 },
+            { baslangic: '2006-01-01', bitis: '2024-05-31', oran: 9.0 },
+        ];
+
+        // Ticari (Avans) Faiz Geçmişi (TCMB)
+        const AVANS_FAIZ_ORANLARI = [
+            { baslangic: '2024-04-01', bitis: '2099-12-31', oran: 52.5 },
+            { baslangic: '2023-12-23', bitis: '2024-03-31', oran: 48.0 },
+        ];
+
+        // Güncel Maktu Harçlar (Her yıl Harçlar Kanunu Genel Tebliği ile güncellenir)
+        const GUNCEL_MAKTU_HARCLAR = {
+            basvurma_harci: 427.60,   // İcra Takip Başvurma Harcı
+            vekalet_harci: 60.50,     // İcra Vekalet Harcı
+            baro_pulu: 96.00          // Vekaletname Baro Pulu
+        };
+
+        // AAÜT (Avukatlık Asgari Ücret Tarifesi) Kademeli Dilimleri (İcra Takipleri İçin)
+        const AAUT_DILIMLERI = [
+            { limit: 400000.0,  oran: 16.0 }, // İlk 400.000 TL için %16
+            { limit: 400000.0,  oran: 15.0 }, // Sonraki 400.000 TL için %15
+            { limit: 800000.0,  oran: 14.0 }, // Sonraki 800.000 TL için %14
+            { limit: 1200000.0, oran: 11.0 }, // Sonraki 1.200.000 TL için %11
+            { limit: 1600000.0, oran: 8.0 },  // Sonraki 1.600.000 TL için %8
+            { limit: 2000000.0, oran: 5.0 },  // Sonraki 2.000.000 TL için %5
+            { limit: 2000000.0, oran: 3.0 },  // Sonraki 2.000.000 TL için %3
+            { limit: Infinity,  oran: 1.0 }   // Üzeri için %1
+        ];
+
+        const FAIZ_ORANLARI_MAP = {
+            yasal: YASAL_FAIZ_ORANLARI,
+            avans: AVANS_FAIZ_ORANLARI,
+        };
+
+        // ==================== HESAPLAMA MOTORU (core/calculator.py karşılığı) ====================
+
+        const round2 = (n) => Math.round(n * 100) / 100;
+        const gunFarki = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+        const maxDate = (a, b) => (a > b ? a : b);
+        const minDate = (a, b) => (a < b ? a : b);
+
+        function faizHesapla(asilAlacak, baslangicTarihi, bitisTarihi, faizTipi, sabitOran, oranListesi) {
+            let toplamFaiz = 0.0;
+            const detaylar = [];
+            const toplamGun = gunFarki(baslangicTarihi, bitisTarihi);
+
+            if (toplamGun <= 0) {
+                return { toplam_faiz: 0.0, faiz_dokumu: [] };
+            }
+
+            // 1. Sabit Oranlı Faiz Hesabı (Akdi Faiz veya Özel Sabit Faizler)
+            if (faizTipi === 'sabit') {
+                toplamFaiz = (asilAlacak * sabitOran * toplamGun) / 36500;
+                detaylar.push({
+                    baslangic: baslangicTarihi,
+                    bitis: bitisTarihi,
+                    gun: toplamGun,
+                    oran: sabitOran,
+                    tutar: round2(toplamFaiz)
+                });
+            }
+            // 2. Değişken (Kademeli) Faiz Hesabı
+            else if (oranListesi) {
+                for (const dilim of oranListesi) {
+                    const bas = maxDate(baslangicTarihi, dilim.baslangic);
+                    const bit = minDate(bitisTarihi, dilim.bitis);
+
+                    if (bas < bit) {
+                        const gunSayisi = gunFarki(bas, bit);
+                        const faizTutari = (asilAlacak * dilim.oran * gunSayisi) / 36500;
+                        toplamFaiz += faizTutari;
+
+                        detaylar.push({
+                            baslangic: bas,
+                            bitis: bit,
+                            gun: gunSayisi,
+                            oran: dilim.oran,
+                            tutar: round2(faizTutari)
+                        });
+                    }
+                }
+            }
+
+            return { toplam_faiz: round2(toplamFaiz), faiz_dokumu: detaylar };
+        }
+
+        function harclariHesapla(asilAlacak, basvurmaHarciEkle, pesinHarciEkle, tahsilHarciSafhasi) {
+            const pesinHarc = pesinHarciEkle ? round2(asilAlacak * 0.005) : 0.0;
+            const basvurmaHarci = basvurmaHarciEkle ? GUNCEL_MAKTU_HARCLAR.basvurma_harci : 0.0;
+
+            const tahsilOranlari = {
+                hicbiri: 0.0,
+                haciz_oncesi: 4.55,
+                haciz_sonrasi: 9.10,
+                satis_sonrasi: 11.38
+            };
+            const tahsilOrani = tahsilOranlari[tahsilHarciSafhasi] ?? 0.0;
+            const tahsilHarci = round2((asilAlacak * tahsilOrani) / 100);
+
+            const toplamHarc = round2(pesinHarc + basvurmaHarci + tahsilHarci);
+
+            return {
+                pesin_harc: pesinHarc,
+                basvurma_harci: basvurmaHarci,
+                tahsil_harci_orani: tahsilOrani,
+                tahsil_harci: tahsilHarci,
+                toplam_harc: toplamHarc
+            };
+        }
+
+        function vekaletUcretiHesapla(asilAlacak) {
+            // AAÜT İcra Vekalet Ücreti (KDV'siz Sabit Tarife)
+            let kalanAlacak = asilAlacak;
+            let toplamUcret = 0.0;
+
+            for (const dilim of AAUT_DILIMLERI) {
+                if (kalanAlacak <= 0) break;
+                const islenenTutar = Math.min(kalanAlacak, dilim.limit);
+                toplamUcret += (islenenTutar * dilim.oran) / 100;
+                kalanAlacak -= islenenTutar;
+            }
+
+            return round2(toplamUcret);
+        }
+
+        function hesapla(payload) {
+            const oranListesi = FAIZ_ORANLARI_MAP[payload.faiz_turu] || null;
+
+            const faizSonuc = faizHesapla(
+                payload.asil_alacak, payload.baslangic_tarihi, payload.bitis_tarihi,
+                payload.faiz_tipi, payload.sabit_faiz_orani, oranListesi
+            );
+            const harcSonuc = harclariHesapla(
+                payload.asil_alacak, payload.basvurma_harci_ekle, payload.pesin_harc_ekle,
+                payload.tahsil_harci_safhasi
+            );
+
+            const vekaletUcreti = payload.vekalet_ucreti_ekle ? vekaletUcretiHesapla(payload.asil_alacak) : 0.0;
+            const tebligatMasrafi = payload.tebligat_masrafi_ekle ? payload.tebligat_masrafi_tutari : 0.0;
+
+            const harclarToplami = round2(harcSonuc.toplam_harc + vekaletUcreti + tebligatMasrafi);
+            const genelToplam = round2(payload.asil_alacak + faizSonuc.toplam_faiz + harclarToplami - payload.kismi_odemeler);
+
+            return {
+                asil_alacak: payload.asil_alacak,
+                odenecek_faiz: faizSonuc.toplam_faiz,
+                harclar_toplami: harclarToplami,
+                genel_toplam: genelToplam,
+                harc_detaylari: {
+                    basvurma_harci: harcSonuc.basvurma_harci,
+                    pesin_harc: harcSonuc.pesin_harc,
+                    tahsil_harci: harcSonuc.tahsil_harci,
+                    tebligat_masrafi: tebligatMasrafi,
+                    vekalet_ucreti: vekaletUcreti
+                },
+                faiz_dokumu: faizSonuc.faiz_dokumu
+            };
+        }
+
+        // ==================== UI ====================
+
+        function toggleFaizInput() {
+            const tipi = document.getElementById('faiz_tipi').value;
+            document.getElementById('sabit_faiz_box').classList.toggle('hidden', tipi !== 'sabit');
+        }
+
+        function toggleTebligatInput() {
+            const checked = document.getElementById('tebligat_masrafi_ekle').checked;
+            document.getElementById('tebligat_box').classList.toggle('hidden', !checked);
+        }
+
+        // Tutar alanları: yazarken tr-TR binlik ayırıcı + 2 ondalık
+        function parseMoney(str) {
+            if (!str) return NaN;
+            const n = parseFloat(String(str).replace(/\./g, '').replace(',', '.'));
+            return Number.isFinite(n) ? n : NaN;
+        }
+
+        function attachMoneyFormatter(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', () => {
+                const cursorFromEnd = el.value.length - el.selectionStart;
+                let v = el.value.replace(/[^\d,]/g, '');
+                let intPart = v, decPart = '';
+                const commaIdx = v.indexOf(',');
+                if (commaIdx >= 0) {
+                    intPart = v.slice(0, commaIdx);
+                    decPart = v.slice(commaIdx + 1).slice(0, 2); // en fazla 2 ondalık
+                }
+                intPart = intPart.replace(/^0+(?=\d)/, '');
+                let out = intPart ? Number(intPart).toLocaleString('tr-TR') : (commaIdx >= 0 ? '0' : '');
+                if (commaIdx >= 0) out += ',' + decPart;
+                el.value = out;
+                const newPos = Math.max(0, el.value.length - cursorFromEnd);
+                el.setSelectionRange(newPos, newPos);
+            });
+        }
+        attachMoneyFormatter('asil_alacak');
+        attachMoneyFormatter('kismi_odemeler');
+        attachMoneyFormatter('tebligat_masrafi_tutari');
+
+        document.getElementById('calcForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const panel = document.getElementById('sonuc-panel');
+            const alacak = parseMoney(document.getElementById('asil_alacak').value);
+
+            // Asıl alacak girilmeden hesaplama yapılmaz
+            if (!Number.isFinite(alacak) || alacak <= 0) {
+                panel.style.display = 'none';
+                return;
+            }
+
+            const payload = {
+                asil_alacak: alacak,
+                baslangic_tarihi: document.getElementById('baslangic_tarihi').value,
+                bitis_tarihi: document.getElementById('bitis_tarihi').value,
+                faiz_turu: document.getElementById('faiz_turu').value,
+                faiz_tipi: document.getElementById('faiz_tipi').value,
+                sabit_faiz_orani: parseFloat(document.getElementById('sabit_faiz_orani').value) || 0,
+                tahsil_harci_safhasi: document.getElementById('tahsil_harci_safhasi').value,
+                basvurma_harci_ekle: document.getElementById('basvurma_harci_ekle').checked,
+                pesin_harc_ekle: document.getElementById('pesin_harc_ekle').checked,
+                vekalet_ucreti_ekle: document.getElementById('vekalet_ucreti_ekle').checked,
+                tebligat_masrafi_ekle: document.getElementById('tebligat_masrafi_ekle').checked,
+                tebligat_masrafi_tutari: parseMoney(document.getElementById('tebligat_masrafi_tutari').value) || 0,
+                kismi_odemeler: parseMoney(document.getElementById('kismi_odemeler').value) || 0
+            };
+
+            if (!payload.baslangic_tarihi || !payload.bitis_tarihi) {
+                panel.style.display = 'none';
+                return;
+            }
+
+            const data = hesapla(payload);
+
+            panel.style.display = 'block';
+
+            document.getElementById('res_asil').innerText = fmt.format(data.asil_alacak);
+            document.getElementById('res_faiz').innerText = fmt.format(data.odenecek_faiz);
+            document.getElementById('res_toplam').innerText = fmt.format(data.genel_toplam);
+
+            const harcRow = document.getElementById('row_harclar');
+            const harcDetaySection = document.getElementById('section_harc_detay');
+
+            if (data.harclar_toplami > 0) {
+                harcRow.style.display = 'flex';
+                harcDetaySection.style.display = 'block';
+                document.getElementById('res_harclar').innerText = fmt.format(data.harclar_toplami);
+            } else {
+                harcRow.style.display = 'none';
+                harcDetaySection.style.display = 'none';
+            }
+
+            document.getElementById('detay_basvurma').innerText = fmt.format(data.harc_detaylari.basvurma_harci);
+            document.getElementById('detay_pesin').innerText = fmt.format(data.harc_detaylari.pesin_harc);
+            document.getElementById('detay_tahsil').innerText = fmt.format(data.harc_detaylari.tahsil_harci);
+            document.getElementById('detay_tebligat').innerText = fmt.format(data.harc_detaylari.tebligat_masrafi);
+            document.getElementById('detay_vekalet').innerText = fmt.format(data.harc_detaylari.vekalet_ucreti);
+
+            const tbody = document.getElementById('faiz_dokum_body');
+            tbody.innerHTML = '';
+            data.faiz_dokumu.forEach(row => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${row.baslangic} - ${row.bitis}</td>
+                        <td>${row.gun} gün</td>
+                        <td>%${row.oran}</td>
+                        <td class="ix-amt">${fmt.format(row.tutar)}</td>
+                    </tr>
+                `;
+            });
+        });
+    </script>
+
+
+</body>
+</html>
+

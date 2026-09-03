@@ -155,7 +155,9 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
   const canonicalUrl =
     mergedSEO.canonical ||
     mergedSEO.url ||
-    (typeof window !== 'undefined' ? `${CANONICAL_BASE}${window.location.pathname}` : CANONICAL_BASE);
+    (typeof window !== 'undefined'
+      ? `${CANONICAL_BASE}${window.location.pathname}`
+      : CANONICAL_BASE);
 
   // OG/Twitter images must be absolute URLs — social scrapers cannot resolve
   // relative paths (e.g. the default '/og-image.png').

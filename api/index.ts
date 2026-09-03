@@ -845,8 +845,11 @@ ${allUrls
       });
     }
 
-    // Debug endpoint
+    // Debug endpoint (yalnızca development — production'da kapatılır)
     if (url === '/api/debug-request') {
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(404).json({ error: 'Not found' });
+      }
       console.log('Debug request received:', {
         url,
         method: req.method,
@@ -1809,8 +1812,12 @@ ${allUrls
       });
     }
 
-    // Health check for Supabase admin access
+    // Health check for Supabase admin access (yalnızca admin — backend detayı sızdırır)
     if (url === '/api/health-supabase' && req.method === 'GET') {
+      const adminAuth = await requireAdminAuth(req);
+      if (!adminAuth) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
       try {
         const sb = getSupabaseAdmin();
         // minimal query to validate admin access
@@ -2011,6 +2018,15 @@ ${allUrls
       const { name, email, subject, message, category, source } = req.body || {};
       if (!name || !email || !message) {
         return res.status(400).json({ error: 'Missing required fields' });
+      }
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email));
+      if (!emailOk) {
+        return res.status(400).json({ error: 'Geçerli bir e-posta adresi giriniz' });
+      }
+      const nameOk = String(name).trim().length >= 2 && String(name).length <= 200;
+      const messageOk = String(message).trim().length >= 5 && String(message).length <= 5000;
+      if (!nameOk || !messageOk) {
+        return res.status(400).json({ error: 'Geçersiz alan uzunlukları' });
       }
 
       const sb = getSupabase();

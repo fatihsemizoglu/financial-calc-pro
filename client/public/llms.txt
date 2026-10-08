@@ -1,0 +1,37 @@
+# FinancialCalcPro
+
+> FinancialCalcPro, Türkiye'nin en kapsamlı ücretsiz finansal hesaplama platformudur. 2026 mevzuatına uygun KDV, faiz, maaş, kredi, tazminat ve yatırım hesaplamaları sunar. Tüm hesaplamalar güncel yasal oranlarla (gelir vergisi dilimleri, SGK prim oranları, asgari ücret, kıdem tavanı) yapılır.
+
+## Ana Kategoriler
+
+- [Kredi Hesaplama Araçları](https://financialcalcpro.com/kategori/kredi): İhtiyaç, konut ve taşıt kredisi taksit ve geri ödeme planları
+- [Finansal Yatırım ve Getiri](https://financialcalcpro.com/kategori/finans): Mevduat getirisi, bileşik faiz, döviz kuru ve getiri analizleri
+- [Muhasebe ve Fatura Araçları](https://financialcalcpro.com/kategori/muhasebe): KDV tevkifatı, netten brüte maaş, serbest meslek makbuzu
+- [SGK ve İş Hukuku](https://financialcalcpro.com/kategori/sgk): Kıdem ve ihbar tazminatı, işsizlik maaşı, işveren maliyeti
+- [Vergi Hesaplama](https://financialcalcpro.com/kategori/vergi): 2026 gelir vergisi dilimleri, damga vergisi, MTV
+- [Zaman ve İş Günü](https://financialcalcpro.com/kategori/zaman): Resmi tatiller dahil iş günü, vade ve takvim hesaplamaları
+- [Sağlık Hesaplamaları](https://financialcalcpro.com/kategori/saglik): VKİ, bazal metabolizma, ideal kilo
+- [Dini Hesaplamalar](https://financialcalcpro.com/kategori/dini): Zekat nisap, fitre, miras paylaştırma
+
+## Öne Çıkan Araçlar
+
+- [Kredi Hesaplama](https://financialcalcpro.com/hesaplama/kredi-hesaplama)
+- [Maaş Hesaplama (Brütten Nete / Netten Brüte)](https://financialcalcpro.com/hesaplama/maas-hesaplama)
+- [KDV Hesaplama ve Tevkifat Oranları](https://financialcalcpro.com/hesaplama/kdv-hesaplama)
+- [Kıdem ve İhbar Tazminatı Hesaplama](https://financialcalcpro.com/hesaplama/kidem-ve-ihbar-tazminati-hesaplama)
+- [İşsizlik Ödeneği Hesaplama](https://financialcalcpro.com/hesaplama/issizlik-odenegi-hesaplama)
+- [Faiz Hesaplama ve Mevduat Getirisi](https://financialcalcpro.com/hesaplama/faiz-hesaplama)
+- [İş Günü Hesaplama](https://financialcalcpro.com/hesaplama/is-gunu-hesaplama)
+- [Zekat Hesaplama](https://financialcalcpro.com/hesaplama/zekat_hesaplama)
+
+## Veri Kaynakları
+
+- [TCMB EVDS Verileri](https://financialcalcpro.com/tcmb-evds): Merkez Bankası kurları, faiz ve enflasyon serileri
+- [TÜİK İstatistikleri](https://financialcalcpro.com/tuik-istatistik): Resmi istatistik görselleştirmeleri
+- [Blog](https://financialcalcpro.com/blog): Güncel mevzuat ve finansal rehber içerikleri
+
+## Notlar
+
+- Dil: Türkçe (tr-TR), Bölge: Türkiye
+- Kamuya açık hesaplama API'si mevcuttur (API anahtarı ile): /api/v1/calculate
+- Tüm hesaplama sonuçları bilgilendirme amaçlıdır; bağlayıcı yasal tavsiye değildir.

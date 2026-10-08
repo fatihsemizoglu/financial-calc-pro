@@ -32,7 +32,7 @@ npm run build:server     # Build server only
 ### Quality
 
 ```bash
-npm run check            # TypeScript typecheck (tsc --noEmit)
+npm run check            # TypeScript typecheck (tsc; noEmit tsconfig'te, api/** dahil)
 npm run lint             # ESLint (max-warnings 500)
 npm run lint:fix         # ESLint with auto-fix
 npm run format           # Prettier format all files
@@ -68,7 +68,7 @@ npm run generate:og      # Generate Open Graph images
 ```
 client/src/          # Frontend React app (pages, components, hooks, lib, contexts)
 server/              # Backend Express app
-  routes/            # API route handlers (17 files)
+  routes/            # API route handlers (23 files)
   lib/               # Middleware, auth, caching, logger, realtime
   storage/           # Data access layer (Supabase/PostgREST)
   migrations/        # SQL migrations
@@ -138,3 +138,22 @@ Not: Her iki özellik de iki ortamda çalışır: Express (`server/routes.ts`, l
 ### ✅ Phase 5 — Bildirim Tercihe Bağlı Gönderim (1/1)
 
 1. ✅ Push gönderimi kullanıcı tercihlerine saygı duyar — `server/lib/push-notifications.ts` içinde `SEND_CATEGORY_TO_PREFS` eşlemesi (update→hesaplama/yasal/blog, reminder→vergi hatırlatıcıları, promotion→kampanya), `isInQuietHours` (tz-duyarlı, gece yarısını saran pencere) ve `filterSubscriptionsByPreferences` filtresi. Express (`broadcastNotification`) ve Vercel (`api/index.ts` send handler) her ikisinde de uygulandı. Anonim abonelikler ve tercihi olmayanlar her zaman alır (fail-open). Yanıtta `skippedCategory`/`skippedQuietHours` sayaçları döner; admin UI toast'ta gösterir. Test: `server/test/lib/push-quiet-hours.test.ts`
+
+### ✅ Phase 7 — Sağlık Kontrolü Sonrası Düzeltmeler (Completed)
+
+18 Eylül 2026 genel sağlık kontrolünde (`docs/HEALTH_CHECK_REPORT_2026-09-18.md`) bulunan sorunlar kapatıldı:
+
+- ✅ **Lint/prettier** — `server/test/lib/user-tax-reminders.test.ts` import biçimi düzeltildi; `npm run lint` 0 error.
+- ✅ **Bundle budget** — `scripts/check-bundle.ts` entry chunk kalıpları vite `rollupOptions.input` ile hizalandı: `index` (ölü kural) → **`main` (85 KB)** + **`embed` (25 KB)**. Yeni `resolveBudget()` yardımcısı eklendi (ilk eşleşen bütçe kazanır) ve regresyon testleri yazıldı.
+- ✅ **Kırık derin bağlantı** — `shared/tax-calendar-data.ts` içindeki `/hesapla/...` → `/hesaplama/...` (10 link). Bu, `TaxCalendarPage` "İlgili Hesaplayıcı" butonunu ve Phase 6 push bildirim URL'lerini düzeltir; tüm iç linkler için test eklendi.
+- ✅ **`api/**`statik analiz kapsamı** —`tsconfig.json`include'a`api/\*_/_`eklendi (Vercel handler artık`npm run check`ile tip kontrolünden geçiyor; satır 1059`noUncheckedIndexedAccess`hatası düzeltildi),`.eslintrc.json` `ignorePatterns`'tan `api/`çıkarıldı (6`no-useless-escape`+ 2`prettier`hatası giderildi, iç fonksiyonlar`const` ok fonksiyonuna çevrildi).
+- ✅ **Gönderim motoru testleri** — `processUserTaxReminders` için 12 yeni test (dedupe, tercih filtresi, sessiz saat, gönderim hatası, bilinmeyen vergi türü, abonelik yokluğu): dosya 10 → 22 test.
+- ✅ **Lint tamamen temiz** — `api/index.ts`'teki 7 uyarı giderildi: kullanılmayan `baseUrl` parametresi, ölü `camelObjToSnake`/`camelToSnake` fonksiyonları ve kullanılmayan `data`/`today`/`userId`/`count`/`lastError` değişkenleri kaldırıldı. `npm run lint` → **0 error, 0 warning**.
+- ✅ **`console.*` → `logger` migrasyonu (139 çağrı)** — `api/index.ts` (77), `server/lib/hot-reload.ts` (35), `server/index-hot-reload.ts` (24), `server/lib/websocket-server.ts` (2), `server/test-hot-reload.ts` (1). Runtime dışı tek seferlik göç scriptleri (`server/migrate-*.js`, `.eslintignore`'da "utility scripts" olarak hariç) bilinçli olarak bırakıldı.
+- ✅ **Logger console uyumu** — `logger` artık bir proxy: seviye metotları argümanları `formatLogArgs()` ile tek mesaja indirir. Önceki davranışta winston ikinci argümanı `info`'ya karıştırdığı için `logger.error('load error:', { message })` çağrısında prefix kayboluyor, `logger.info('a:', 'b', 'c')` çağrısında string karakterleri meta olarak basılıyordu. Kapsam: winston `info/warn/error/debug` + `log(level, …)` imzası, Error→stack, döngüsel referans güvenliği, `vi.spyOn` uyumu. Test: `server/test/lib/logger.test.ts` (13 → 21 test).
+- ✅ **`npm run dev` env düzeltmesi** — `server/lib/env.ts` eklendi: entrypoint'lerin **ilk import'u** olarak çalışan yan etkili yükleyici. `.env` + `.env.local` birleştirilir (`.env.local` yüksek öncelik), shell/Docker/Vercel değişkenleri ezilmez; `index-dev.ts` / `index-hot-reload.ts` ilk import, `database.ts` / `supabase-pool.ts` / `api/index.ts` arama listelerine `.env.local` eklendi. Öncesinde `dotenv.config()` modül gövdesinde olduğu için `lib/auth.ts` env hazır olmadan yükleniyor ve süreç `JWT_SECRET is required but was not provided` hatasıyla çöküyordu (yalnızca `.env` aranıyordu; `.env.local` desteklenmiyordu). Doğrulama: `GET /health` → 200 `database.connected: true`, `GET /ready` → 200. Test: `server/test/lib/env.test.ts` (7 test).
+- ✅ **Doküman sapmaları** — bu bölüm + `docs/BUNDLE.md` güncellendi.
+
+### ✅ Phase 6 — Kişisel Vergi Takvimi Hatırlatıcıları (1/1)
+
+1. ✅ Kullanıcı-tanımlı push hatırlatıcıları — `user_tax_reminders` + `tax_reminder_log` tabloları (migration 015, RLS service-role only, `endpoint+tax_type` unique, FK cascade). `server/lib/user-tax-reminders.ts` (CRUD + `processUserTaxReminders` gönderim motoru: gün hassasiyetli eşleşme, yıl dönümü güvenliği, log dedupe). Gönderim Phase 5 tercih filtresinden geçer (`reminder`→`cat_tax_reminders` + sessiz saatler, fail-open). Express: `server/routes/user-tax-reminders.ts` (X-Push-Endpoint doğrulamalı GET/POST/DELETE) + `routes.ts` kaydı + saatlik cron. Vercel: `api/index.ts` el yazımı handler'lar + `/api/cron/process-user-tax-reminders` (x-vercel-cron/CRON_SECRET korumalı) + `vercel.json` crons (06:00 UTC ≈ 09:00 TSİ). UI: `TaxCalendarReminderButton.tsx` (izin akışı + 1/3/7 gün seçici + kaldırma) → `TaxCalendarPage` BeyannameDetail'e entegre. Test: `server/test/lib/user-tax-reminders.test.ts` (10 test).

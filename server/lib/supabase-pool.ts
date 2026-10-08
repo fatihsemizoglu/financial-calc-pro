@@ -15,11 +15,14 @@ const keepAliveAgent = new Agent({
 setGlobalDispatcher(keepAliveAgent);
 
 // Load environment variables from multiple possible locations
+// (.env.local önce — Vite ile uyumlu yerel override önceliği)
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const envPaths = [
+  path.resolve(process.cwd(), '.env.local'),
   path.resolve(process.cwd(), '.env'),
+  path.resolve(__dirname, '..', '.env.local'),
   path.resolve(__dirname, '..', '.env'),
   path.resolve(__dirname, '..', '..', '.env'),
 ];

@@ -1014,7 +1014,51 @@ export const db = {
       return handleResponse<NotificationPreferences>(response);
     },
   },
+
+  // Kisisel vergi takvimi hatirlaticilari (Phase 6)
+  taxReminders: {
+    list: async (endpoint: string) => {
+      const response = await fetch(`${API_BASE_URL}/tax-reminders`, {
+        headers: { ...getAuthHeaders(), 'X-Push-Endpoint': endpoint },
+        credentials: 'include',
+      });
+      return handleResponse<{ reminders: UserTaxReminderItem[] }>(response);
+    },
+
+    save: async (data: { endpoint: string; taxType: string; daysBefore: number }) => {
+      const response = await fetch(`${API_BASE_URL}/tax-reminders`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      return handleResponse<{ success: boolean; reminder: UserTaxReminderItem }>(response);
+    },
+
+    remove: async (id: string, endpoint: string) => {
+      const response = await fetch(`${API_BASE_URL}/tax-reminders/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify({ endpoint }),
+      });
+      return handleResponse<{ success: boolean }>(response);
+    },
+  },
 };
+
+export interface UserTaxReminderItem {
+  id: string;
+  endpoint: string;
+  user_id: string | null;
+  tax_type: string;
+  display_name: string;
+  days_before: number;
+  link: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
 
 // Helper to check if API is configured
 export const isApiConfigured = (): boolean => {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { logger, logError, logInfo, logWarn, logDebug } from '../../lib/logger';
+import { logger, logError, logInfo, logWarn, logDebug, formatLogArgs } from '../../lib/logger';
 
 describe('logger (winston)', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
@@ -99,6 +99,71 @@ describe('logger (winston)', () => {
     it('should preserve context with special characters', () => {
       logError('AUTH:v2', 'fail');
       expect(errorSpy).toHaveBeenCalledWith('[AUTH:v2] fail');
+    });
+  });
+
+  describe('formatLogArgs', () => {
+    it('string argümanları boşlukla birleştirir', () => {
+      expect(formatLogArgs(['Method:', 'GET', 'URL:', '/api/x'])).toBe('Method: GET URL: /api/x');
+    });
+
+    it('nesne argümanında prefix i korur (winston meta kaybını önler)', () => {
+      expect(formatLogArgs(['load error:', { message: 'boom' }])).toBe(
+        "load error: { message: 'boom' }",
+      );
+    });
+
+    it('Error argümanını stack ile yazar', () => {
+      const formatted = formatLogArgs([new Error('kaboom')]);
+      expect(formatted).toContain('kaboom');
+      expect(formatted).toContain('Error');
+    });
+
+    it('ilkel değerleri metne çevirir', () => {
+      expect(formatLogArgs([1, true, null, undefined])).toBe('1 true null undefined');
+    });
+
+    it('döngüsel referansta hata fırlatmaz', () => {
+      const circular: Record<string, unknown> = { name: 'cycle' };
+      circular.self = circular;
+      expect(() => formatLogArgs([circular])).not.toThrow();
+      expect(formatLogArgs([circular])).toContain('cycle');
+    });
+  });
+
+  describe('logger proxy (console uyumu)', () => {
+    it('çok argümanlı çağrıyı tek mesaja indirir', () => {
+      vi.restoreAllMocks();
+      const writeSpy = vi.spyOn(logger, 'write').mockImplementation(() => true as never);
+
+      logger.info('Method:', 'GET', 'URL:', '/api/x');
+
+      expect(writeSpy).toHaveBeenCalledTimes(1);
+      expect((writeSpy.mock.calls[0]?.[0] as { message: string }).message).toBe(
+        'Method: GET URL: /api/x',
+      );
+    });
+
+    it('nesne meta bilgisini mesaja dahil eder', () => {
+      vi.restoreAllMocks();
+      const writeSpy = vi.spyOn(logger, 'write').mockImplementation(() => true as never);
+
+      logger.error('load error:', { message: 'boom' });
+
+      expect((writeSpy.mock.calls[0]?.[0] as { message: string }).message).toBe(
+        "load error: { message: 'boom' }",
+      );
+    });
+
+    it('logger.log(level, msg) imzasını korur', () => {
+      vi.restoreAllMocks();
+      const writeSpy = vi.spyOn(logger, 'write').mockImplementation(() => true as never);
+
+      logger.log('warn', 'disk', 'almost full');
+
+      const info = writeSpy.mock.calls[0]?.[0] as { level: string; message: string };
+      expect(info.level).toBe('warn');
+      expect(info.message).toBe('disk almost full');
     });
   });
 });

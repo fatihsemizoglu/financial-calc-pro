@@ -35,7 +35,12 @@ export const DEFAULT_BUDGETS: BundleBudget[] = [
   { pattern: 'html2canvas', maxGzKB: 55, description: 'Canvas capture for share image (lazy)' },
   { pattern: 'index.es', maxGzKB: 60, description: 'canvg — jspdf SVG support (lazy)' },
   // ── First-paint & high-traffic page chunks ───────────────────────
-  { pattern: 'index', maxGzKB: 85, description: 'Main entry bundle' },
+  // Entry chunk adları vite.config.ts `rollupOptions.input` anahtarlarından gelir:
+  //   main  → client/index.html (tam SPA)
+  //   embed → client/embed.html (hafif iframe widget)
+  // Bu kalıplar catch-all ('*') kalıbından ÖNCE gelmelidir.
+  { pattern: 'main', maxGzKB: 85, description: 'Main entry bundle (client/index.html)' },
+  { pattern: 'embed', maxGzKB: 25, description: 'Embed widget entry (client/embed.html)' },
   { pattern: 'Home', maxGzKB: 20, description: 'Home page' },
   { pattern: 'Login', maxGzKB: 35, description: 'Login page' },
   { pattern: 'CalculationDetail', maxGzKB: 30, description: 'Calculation detail page' },
@@ -88,6 +93,18 @@ export function matchChunk(filename: string, pattern: string): boolean {
 }
 
 /**
+ * Resolve the first matching budget for a chunk filename.
+ * Order matters: the list is scanned top-down and the first match wins,
+ * so specific patterns must precede the '*' catch-all.
+ */
+export function resolveBudget(
+  filename: string,
+  budgets: BundleBudget[] = DEFAULT_BUDGETS,
+): BundleBudget | undefined {
+  return budgets.find((budget) => matchChunk(filename, budget.pattern));
+}
+
+/**
  * Run full budget check on a directory
  */
 export interface BudgetReport {
@@ -136,32 +153,30 @@ export function checkAllBudgets(
     const gzSize = getGzSize(filePath);
     totalBytes += gzSize;
 
-    let matched = false;
-    for (const budget of budgets) {
-      if (matchChunk(file, budget.pattern)) {
-        const result = checkBudget(file, gzSize, budget);
-        const overshoot = result.gzKB - result.budget;
-        if (result.pass) {
-          report.passes.push({
-            chunk: file,
-            pattern: budget.pattern,
-            gzKB: result.gzKB,
-            budget: result.budget,
-          });
-        } else {
-          report.violations.push({
-            chunk: file,
-            pattern: budget.pattern,
-            gzKB: result.gzKB,
-            budget: result.budget,
-            overshoot,
-          });
-        }
-        matched = true;
-        break;
-      }
+    const budget = resolveBudget(file, budgets);
+    if (!budget) {
+      report.unmatched.push(file);
+      continue;
     }
-    if (!matched) report.unmatched.push(file);
+
+    const result = checkBudget(file, gzSize, budget);
+    const overshoot = result.gzKB - result.budget;
+    if (result.pass) {
+      report.passes.push({
+        chunk: file,
+        pattern: budget.pattern,
+        gzKB: result.gzKB,
+        budget: result.budget,
+      });
+    } else {
+      report.violations.push({
+        chunk: file,
+        pattern: budget.pattern,
+        gzKB: result.gzKB,
+        budget: result.budget,
+        overshoot,
+      });
+    }
   }
 
   report.totalGzKB = Math.round(totalBytes / 1024);

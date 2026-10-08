@@ -1,5 +1,7 @@
 import express, { type Express } from 'express';
 
+import { logger } from './lib/logger.js';
+
 /**
  * Test routes for hot reload demonstration
  * Modify these routes and save to see hot reload in action
@@ -79,5 +81,5 @@ export function registerTestRoutes(app: Express) {
   // Mount the router
   app.use('/api', router);
 
-  console.log('🔥 Test hot reload routes registered');
+  logger.info('🔥 Test hot reload routes registered');
 }

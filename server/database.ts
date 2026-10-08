@@ -9,9 +9,12 @@ import { logger } from './lib/logger.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Try multiple paths for different environments
+// Try multiple paths for different environments.
+// .env.local önce denenir (Vite ile uyumlu: yerel override kazanır).
 const envPaths = [
+  path.resolve(process.cwd(), '.env.local'),
   path.resolve(process.cwd(), '.env'),
+  path.resolve(__dirname, '..', '.env.local'),
   path.resolve(__dirname, '..', '.env'),
   path.resolve(__dirname, '..', '..', '.env'),
 ];

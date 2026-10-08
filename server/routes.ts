@@ -41,6 +41,7 @@ import { registerLegalUpdateRoutes } from './routes/legal-updates.js';
 import { registerTuikRoutes } from './routes/tuik.js';
 import { registerBankOfferRoutes } from './routes/bank-offers.js';
 import { registerApiKeyRoutes } from './routes/api-keys.js';
+import { registerUserTaxReminderRoutes } from './routes/user-tax-reminders.js';
 import { setupSwagger } from './lib/swagger.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -71,6 +72,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerLegalUpdateRoutes(app);
   registerBankOfferRoutes(app);
   registerApiKeyRoutes(app);
+  registerUserTaxReminderRoutes(app);
   registerTuikRoutes(app);
 
   // Global admin auth middleware - protects all /api/admin/* routes
@@ -144,6 +146,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ),
   );
 
+  // Start user tax reminder processor (kisisel push hatirlaticilari — saatlik)
+  const { processUserTaxReminders } = await import('./lib/user-tax-reminders.js');
+  _cronIntervals.push(
+    setInterval(
+      () => {
+        processUserTaxReminders().catch((err: unknown) => {
+          logger.error('[UserTaxReminder] Cron error:', { err });
+        });
+      },
+      60 * 60 * 1000,
+    ),
+  );
+
   // Start scheduled campaign processor (checks every 5 minutes)
   const { processScheduledCampaigns } = await import('./lib/campaign-manager.js');
   _cronIntervals.push(
@@ -160,6 +175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Run tax reminders and campaign check immediately on startup
   processTaxReminders().catch(() => {});
   processScheduledCampaigns().catch(() => {});
+  processUserTaxReminders().catch(() => {});
 
   // Redis queue health check endpoint
   const { getQueueStatsRedis } = await import('./lib/redis-email-queue.js');

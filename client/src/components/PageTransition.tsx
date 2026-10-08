@@ -27,9 +27,9 @@ export function PageTransition({ children, pageKey }: PageTransitionProps) {
         exit: { opacity: 0 },
       }
     : {
-        initial: { opacity: 0, y: 12 },
+        initial: { opacity: 0, y: 6 },
         animate: { opacity: 1, y: 0 },
-        exit: { opacity: 0, y: -8 },
+        exit: { opacity: 0, y: -4 },
       };
 
   return (
@@ -40,8 +40,8 @@ export function PageTransition({ children, pageKey }: PageTransitionProps) {
       exit="exit"
       variants={variants}
       transition={{
-        duration: prefersReducedMotion ? 0.2 : 0.4,
-        ease: [0.22, 1, 0.36, 1],
+        duration: prefersReducedMotion ? 0.1 : 0.16,
+        ease: 'easeOut',
       }}
     >
       {children}

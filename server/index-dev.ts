@@ -1,15 +1,15 @@
+// Env, diğer import'lar değerlendirilmeden ÖNCE yüklenmeli (bkz. server/lib/env.ts).
+// Aksi halde ./app grafiğindeki modüller (örn. lib/auth.ts) JWT_SECRET'i okuyamaz.
+import './lib/env.js';
+
 import { nanoid } from 'nanoid';
 import fs from 'node:fs';
 import path from 'node:path';
 import { type Server } from 'node:http';
 
-// Load environment variables FIRST
-import dotenv from 'dotenv';
 import { logger } from './lib/logger.js';
 
 logger.info('CWD:', { cwd: process.cwd() });
-const result = dotenv.config({ path: path.resolve(process.cwd(), '.env') });
-logger.info('Dotenv result:', result);
 
 import express, { type Express } from 'express';
 import { createServer as createViteServer, createLogger } from 'vite';

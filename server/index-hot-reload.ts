@@ -1,3 +1,6 @@
+// Env, diğer import'lar değerlendirilmeden ÖNCE yüklenmeli (bkz. server/lib/env.ts).
+import './lib/env.js';
+
 import { nanoid } from 'nanoid';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,19 +14,20 @@ import runApp from './app';
 
 // Import hot reload system
 import { hotReload, SessionPersistence } from './lib/hot-reload';
+import { logger } from './lib/logger.js';
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (reason, promise) => {
-  console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
+  logger.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
 });
 
 // Handle uncaught exceptions
 process.on('uncaughtException', (error) => {
-  console.error('❌ Uncaught Exception:', error);
+  logger.error('❌ Uncaught Exception:', error);
 });
 
 export async function setupVite(app: Express, server: Server) {
-  console.log('📦 Setting up Vite...');
+  logger.info('📦 Setting up Vite...');
   const viteLogger = createLogger();
   const serverOptions = {
     middlewareMode: true,
@@ -63,7 +67,7 @@ export async function setupVite(app: Express, server: Server) {
   app.use(express.static(path.resolve(import.meta.dirname, '..', 'client', 'public')));
 
   app.use(vite.middlewares);
-  console.log('✅ Vite middlewares registered');
+  logger.info('✅ Vite middlewares registered');
 
   const clientTemplate = path.resolve(import.meta.dirname, '..', 'client', 'index.html');
 
@@ -96,18 +100,18 @@ export async function setupVite(app: Express, server: Server) {
 export async function setupHotReload(app: Express, server: Server) {
   await setupVite(app, server);
 
-  console.log('🔥 Setting up hot reload system...');
+  logger.info('🔥 Setting up hot reload system...');
 
   // Initialize hot reload orchestrator
   const sessionManager = SessionPersistence.getInstance();
 
   // Setup hot reload event listeners
   hotReload.on('ready', () => {
-    console.log('✅ Hot reload system ready');
+    logger.info('✅ Hot reload system ready');
   });
 
   hotReload.on('reload-start', (event) => {
-    console.log(`🔄 Hot reload starting (${event.reloadType}):`, {
+    logger.info(`🔄 Hot reload starting (${event.reloadType}):`, {
       eventId: event.id,
       affectedModules: event.affectedModules?.length || 0,
     });
@@ -117,7 +121,7 @@ export async function setupHotReload(app: Express, server: Server) {
   });
 
   hotReload.on('reload-success', (event) => {
-    console.log(`✅ Hot reload completed in ${event.duration}ms`);
+    logger.info(`✅ Hot reload completed in ${event.duration}ms`);
 
     // Broadcast reload success to connected clients
     broadcastReloadStatus(app, {
@@ -128,7 +132,7 @@ export async function setupHotReload(app: Express, server: Server) {
   });
 
   hotReload.on('reload-error', (event) => {
-    console.error(`❌ Hot reload failed after ${event.duration}ms:`, event.error);
+    logger.error(`❌ Hot reload failed after ${event.duration}ms:`, event.error);
 
     // Broadcast reload error to connected clients
     broadcastReloadStatus(app, {
@@ -139,7 +143,7 @@ export async function setupHotReload(app: Express, server: Server) {
   });
 
   hotReload.on('file-change', (event) => {
-    console.log(`📝 File change detected: ${event.filePath}`);
+    logger.info(`📝 File change detected: ${event.filePath}`);
   });
 
   // Setup API endpoint for hot reload status
@@ -154,7 +158,7 @@ export async function setupHotReload(app: Express, server: Server) {
 
   // Manual reload endpoint for testing
   app.post('/api/dev/manual-reload', (req, res) => {
-    console.log('🔄 Manual reload triggered via API');
+    logger.info('🔄 Manual reload triggered via API');
     // This would trigger a full reload
     res.json({ success: true, message: 'Reload triggered' });
   });
@@ -170,7 +174,7 @@ export async function setupHotReload(app: Express, server: Server) {
     });
   });
 
-  console.log('✅ Hot reload system initialized');
+  logger.info('✅ Hot reload system initialized');
 }
 
 // Helper function to broadcast reload status
@@ -178,9 +182,9 @@ function broadcastReloadStatus(app: Express, payload: any) {
   try {
     // This would typically use WebSocket to notify connected clients
     // For now, we'll just log it
-    console.log('📡 Broadcasting reload status:', payload);
+    logger.info('📡 Broadcasting reload status:', payload);
   } catch (error) {
-    console.warn('⚠️ Failed to broadcast reload status:', error);
+    logger.warn('⚠️ Failed to broadcast reload status:', error);
   }
 }
 
@@ -188,7 +192,7 @@ function broadcastReloadStatus(app: Express, payload: any) {
 function setupDevErrorHandling(app: Express) {
   // Development error handler with stack traces
   app.use((err: any, req: any, res: any, _next: any) => {
-    console.error('🚨 Development Error:', {
+    logger.error('🚨 Development Error:', {
       message: err.message,
       stack: err.stack,
       url: req.url,
@@ -207,31 +211,31 @@ function setupDevErrorHandling(app: Express) {
 
 async function runHotReloadApp() {
   try {
-    console.log('🚀 Starting enhanced application with hot reload...');
+    logger.info('🚀 Starting enhanced application with hot reload...');
 
     const server = await runApp(setupHotReload);
 
     // Setup development error handling
     setupDevErrorHandling(server as any);
 
-    console.log('✅ Enhanced application setup complete');
+    logger.info('✅ Enhanced application setup complete');
 
     // Keep process alive with enhanced monitoring (silent mode)
     const interval = setInterval(() => {
       // Silent keep-alive - no logging to prevent unnecessary re-renders
       const stats = hotReload.getStats();
       if (stats.totalReloads > 0) {
-        console.log('📊 Hot reload stats:', stats);
+        logger.info('📊 Hot reload stats:', stats);
       }
     }, 120000); // Check every 2 minutes instead of 30 seconds
 
     // Enhanced cleanup handler
     const cleanup = () => {
-      console.log('🧹 Cleaning up hot reload system...');
+      logger.info('🧹 Cleaning up hot reload system...');
       clearInterval(interval);
       hotReload.destroy();
       server.close(() => {
-        console.log('Server closed');
+        logger.info('Server closed');
         process.exit(0);
       });
     };
@@ -241,15 +245,15 @@ async function runHotReloadApp() {
 
     // Graceful shutdown handling
     process.on('exit', (code) => {
-      console.log(`Process exiting with code: ${code}`);
+      logger.info(`Process exiting with code: ${code}`);
       hotReload.destroy();
     });
 
-    console.log('✅ Enhanced keep-alive system ready');
+    logger.info('✅ Enhanced keep-alive system ready');
 
     return server;
   } catch (error) {
-    console.error('❌ Enhanced server initialization error:', error);
+    logger.error('❌ Enhanced server initialization error:', error);
     process.exit(1);
   }
 }
@@ -260,7 +264,7 @@ export default runHotReloadApp;
 // Auto-run if this file is executed directly
 if (import.meta.url === `file://${process.argv[1]}`) {
   runHotReloadApp().catch((error) => {
-    console.error('Failed to start enhanced server:', error);
+    logger.error('Failed to start enhanced server:', error);
     process.exit(1);
   });
 }

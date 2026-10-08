@@ -23,9 +23,13 @@ const __dirname = path.dirname(__filename);
 // Vercel production has them pre-configured
 // Try multiple paths for different environments
 const envPaths = [
+  path.resolve(process.cwd(), '.env.local'),
   path.resolve(process.cwd(), '.env'),
+  path.resolve(__dirname, '.env.local'),
   path.resolve(__dirname, '.env'),
+  path.resolve(__dirname, '..', '.env.local'),
   path.resolve(__dirname, '..', '.env'),
+  path.resolve(__dirname, '..', '..', '.env.local'),
   path.resolve(__dirname, '..', '..', '.env'),
 ];
 
@@ -66,7 +70,7 @@ function stripHtmlTags(input: string): string {
     .trim();
 }
 
-function extractLinksFromHtml(htmlText: string, baseUrl: string) {
+function extractLinksFromHtml(htmlText: string) {
   const anchors: Array<{ href: string; text: string }> = [];
   const anchorRegex =
     /<a\s+[^>]*href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/gi;
@@ -106,7 +110,7 @@ async function fetchResmiGazeteHtml(path: string, headers: Record<string, string
     } catch (error: any) {
       const msg = error?.message ?? String(error);
       errors.push({ url: baseUrl + path, message: msg });
-      console.error('Resmi Gazete fetch attempt failed:', { url: baseUrl + path, message: msg });
+      logger.error('Resmi Gazete fetch attempt failed:', { url: baseUrl + path, message: msg });
     }
   }
 
@@ -238,7 +242,7 @@ function parseCalculationSummary(row: Record<string, any>) {
 
 function getSupabaseAdmin() {
   if (!serviceRoleKey) {
-    console.error('SUPABASE_SERVICE_ROLE_KEY is not set');
+    logger.error('SUPABASE_SERVICE_ROLE_KEY is not set');
     return getSupabase();
   }
   return createClient(supabaseUrl, serviceRoleKey, {
@@ -395,7 +399,7 @@ function setCorsHeaders(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGINS[0] ?? '*');
   } else {
     // Unknown origin: do not reflect it when credentials are enabled.
-    console.warn('[CORS] Request from unknown origin:', origin);
+    logger.warn('[CORS] Request from unknown origin:', origin);
   }
 
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
@@ -582,26 +586,12 @@ async function requireAdminAuth(
           }
         }
       } catch (e) {
-        console.error('[Auth] Supabase token parse error:', e);
+        logger.error('[Auth] Supabase token parse error:', e);
       }
     }
   }
 
   return null;
-}
-
-function camelToSnake(str: string): string {
-  return str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-}
-
-function camelObjToSnake(obj: Record<string, any>): Record<string, any> {
-  const result: Record<string, any> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    if (value !== undefined) {
-      result[camelToSnake(key)] = value;
-    }
-  }
-  return result;
 }
 
 function generateId(): string {
@@ -635,7 +625,7 @@ function decodeWafPayload(data: any): any {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  console.log('[HANDLER] Method:', req.method, 'URL:', req.url);
+  logger.info('[HANDLER] Method:', req.method, 'URL:', req.url);
 
   setCorsHeaders(req, res);
 
@@ -645,7 +635,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // Log incoming body preview for debugging
   if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method || '')) {
-    console.log('[HANDLER] Processing mutating request');
+    logger.info('[HANDLER] Processing mutating request');
   }
 
   // Explicitly parse body for POST/PATCH/PUT/DELETE requests
@@ -668,7 +658,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         req.body = {};
       }
     } catch (e) {
-      console.error('Body parse error:', e);
+      logger.error('Body parse error:', e);
       req.body = {};
     }
   }
@@ -683,6 +673,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const query = req.query || {};
 
   try {
+    // Vercel Cron: kisisel vergi hatirlatici push gonderimi (gunluk).
+    // Yalnizca Vercel'in cron istekleri (x-vercel-cron header'i) tetikleyebilir.
+    if (url === '/api/cron/process-user-tax-reminders' && req.method === 'GET') {
+      const cronHeader = req.headers['x-vercel-cron'];
+      const authHeader = req.headers.authorization;
+      const cronSecret = process.env.CRON_SECRET;
+      const isVercelCron = cronHeader === '1' || cronHeader === 'true';
+      const isSecretMatch = cronSecret && authHeader === `Bearer ${cronSecret}`;
+
+      if (!isVercelCron && !isSecretMatch) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const { processUserTaxReminders } = await import('../server/lib/user-tax-reminders.js');
+      const result = await processUserTaxReminders();
+      logger.info('[Cron:UserTaxReminders]', result);
+      return res.json({ success: true, ...result });
+    }
+
     if ((url === '/sitemap.xml' || url === '/api/sitemap.xml') && req.method === 'GET') {
       const sb = getSupabase();
       const siteUrl =
@@ -757,7 +766,7 @@ ${allUrls
         res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
         return res.send(xml);
       } catch (sitemapErr: any) {
-        console.error('Sitemap generation error:', sitemapErr);
+        logger.error('Sitemap generation error:', sitemapErr);
         return res
           .status(500)
           .json({ error: 'Sitemap oluşturulamadı', message: sitemapErr.message });
@@ -812,7 +821,7 @@ ${allUrls
         res.setHeader('Cache-Control', 'public, max-age=900, s-maxage=3600');
         return res.send(rss);
       } catch (feedErr: any) {
-        console.error('RSS generation error:', feedErr);
+        logger.error('RSS generation error:', feedErr);
         // Degraded mode: still serve a valid empty feed instead of a 500.
         const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>FinancialCalcPro Blog</title><link>${siteUrl}/blog</link><language>tr-TR</language></channel></rss>`;
@@ -826,7 +835,7 @@ ${allUrls
       // Test Supabase connection
       let supabaseStatus = 'unknown';
       try {
-        const { data, error } = await sb.from('calculations').select('count').limit(1);
+        const { error } = await sb.from('calculations').select('count').limit(1);
         supabaseStatus = error ? `error: ${error.message}` : 'connected';
       } catch (e: any) {
         supabaseStatus = `error: ${e.message}`;
@@ -850,7 +859,7 @@ ${allUrls
       if (process.env.NODE_ENV === 'production') {
         return res.status(404).json({ error: 'Not found' });
       }
-      console.log('Debug request received:', {
+      logger.info('Debug request received:', {
         url,
         method: req.method,
         origin: req.headers.origin,
@@ -872,7 +881,7 @@ ${allUrls
         .order('sort_order', { ascending: true });
 
       if (error) {
-        console.error('Failed to fetch categories:', error);
+        logger.error('Failed to fetch categories:', error);
         return res
           .status(500)
           .json({ error: 'Failed to fetch categories', details: error?.message ?? String(error) });
@@ -930,7 +939,7 @@ ${allUrls
 
       const { data, error } = await queryBuilder;
       if (error) {
-        console.error('Failed to fetch calculations:', error);
+        logger.error('Failed to fetch calculations:', error);
         return res.status(500).json({
           error: 'Failed to fetch calculations',
           details: error?.message ?? String(error),
@@ -1035,7 +1044,7 @@ ${allUrls
     // including custom_html, which list endpoints intentionally omit)
     const calcMatch = url.match(/^\/api\/calculations\/([^/]+)$/);
     if (calcMatch && req.method === 'GET') {
-      const key = decodeURIComponent(calcMatch[1]);
+      const key = decodeURIComponent(calcMatch[1] ?? '');
       let data: Record<string, any> | null = null;
 
       const bySlug = await sb.from('calculations').select('*').eq('slug', key).single();
@@ -1348,7 +1357,7 @@ ${allUrls
         .single();
 
       if (error) {
-        console.error('Settings update error:', error);
+        logger.error('Settings update error:', error);
         return res.status(500).json({ error: 'Failed to update settings: ' + error.message });
       }
       return res.json(parseSettings(data));
@@ -1767,7 +1776,6 @@ ${allUrls
       const startDate = new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
         .toISOString()
         .split('T')[0];
-      const today = now.toISOString().split('T')[0];
 
       const { data, error } = await sb
         .from('traffic_stats')
@@ -1800,10 +1808,10 @@ ${allUrls
       ]);
 
       if (pendingComments.error) {
-        console.error('Failed to count pending comments:', pendingComments.error.message);
+        logger.error('Failed to count pending comments:', pendingComments.error.message);
       }
       if (unreadFeedback.error) {
-        console.error('Failed to count unread feedback:', unreadFeedback.error.message);
+        logger.error('Failed to count unread feedback:', unreadFeedback.error.message);
       }
 
       return res.json({
@@ -1892,7 +1900,7 @@ ${allUrls
     // GET /api/comments - list all comments (admin) or by blogPostId
     if (url === '/api/comments' && req.method === 'GET') {
       const sb = getSupabase();
-      let query = sb.from('comments').select('*').order('created_at', { ascending: false });
+      const query = sb.from('comments').select('*').order('created_at', { ascending: false });
       const { data, error } = await query;
       if (error) return res.json([]);
       return res.json(
@@ -1943,7 +1951,7 @@ ${allUrls
         });
 
         if (insertError) {
-          console.error('[Comments] Insert error:', JSON.stringify(insertError));
+          logger.error('[Comments] Insert error:', JSON.stringify(insertError));
           return res
             .status(500)
             .json({ error: 'Yorum eklenemedi: ' + insertError.message, code: insertError.code });
@@ -1959,7 +1967,7 @@ ${allUrls
           createdAt: now,
         });
       } catch (e) {
-        console.error('[Comments] Unexpected error:', e);
+        logger.error('[Comments] Unexpected error:', e);
         return res.status(500).json({ error: 'Beklenmeyen hata: ' + (e as Error).message });
       }
     }
@@ -2155,8 +2163,8 @@ ${allUrls
       };
       const { data, error } = await sb.from('calculations').insert(insertData).select().single();
       if (error) {
-        console.error('[Calc Create] Supabase error:', JSON.stringify(error));
-        console.error('[Calc Create] Insert data:', JSON.stringify(insertData));
+        logger.error('[Calc Create] Supabase error:', JSON.stringify(error));
+        logger.error('[Calc Create] Insert data:', JSON.stringify(insertData));
         return res.status(400).json({
           error: 'Failed to create calculation',
           details: error.message,
@@ -2207,9 +2215,9 @@ ${allUrls
         .select()
         .single();
       if (error) {
-        console.error('[PATCH /api/calculations/:id] Supabase error:', JSON.stringify(error));
-        console.error('[PATCH /api/calculations/:id] Calculation ID:', calcUpdateMatch[1]);
-        console.error('[PATCH /api/calculations/:id] Update data keys:', Object.keys(updateData));
+        logger.error('[PATCH /api/calculations/:id] Supabase error:', JSON.stringify(error));
+        logger.error('[PATCH /api/calculations/:id] Calculation ID:', calcUpdateMatch[1]);
+        logger.error('[PATCH /api/calculations/:id] Update data keys:', Object.keys(updateData));
         return res.status(500).json({
           error: 'Failed to update calculation',
           details: error.message,
@@ -2237,26 +2245,26 @@ ${allUrls
 
     // POST /api/blog - create blog post
     if (url === '/api/blog' && req.method === 'POST') {
-      console.log('[POST /api/blog] Request received');
-      console.log('[POST /api/blog] Raw body type:', typeof req.body);
-      console.log('[POST /api/blog] Body keys:', Object.keys(req.body || {}));
+      logger.info('[POST /api/blog] Request received');
+      logger.info('[POST /api/blog] Raw body type:', typeof req.body);
+      logger.info('[POST /api/blog] Body keys:', Object.keys(req.body || {}));
 
       // Check authorization
       const auth = await requireAdminAuth(req);
-      console.log('[POST /api/blog] Auth result:', auth ? 'authenticated' : 'not authenticated');
+      logger.info('[POST /api/blog] Auth result:', auth ? 'authenticated' : 'not authenticated');
 
       if (!auth) {
-        console.log('[POST /api/blog] Authorization failed - checking token');
+        logger.info('[POST /api/blog] Authorization failed - checking token');
         const cookies = parseCookies(req.headers.cookie);
         if (cookies.accessToken) {
           const token = cookies.accessToken;
-          console.log('[POST /api/blog] Token preview:', token.substring(0, 50) + '...');
+          logger.info('[POST /api/blog] Token preview:', token.substring(0, 50) + '...');
         }
         return res.status(401).json({ error: 'Unauthorized - oturum açık değil' });
       }
 
       const body = req.body || {};
-      console.log('Blog POST body:', JSON.stringify(body).slice(0, 500));
+      logger.info('Blog POST body:', JSON.stringify(body).slice(0, 500));
       if (!body.title || !body.slug || !body.content)
         return res.status(400).json({ error: 'Title, slug ve content alanları gereklidir' });
       const sb = getSupabaseAdmin();
@@ -2281,8 +2289,8 @@ ${allUrls
       if (body.scheduledAt) insertData.scheduled_at = body.scheduledAt;
       const { data, error } = await sb.from('blog_posts').insert(insertData).select().single();
       if (error) {
-        console.error('Blog insert error:', error);
-        console.error('Insert data:', insertData);
+        logger.error('Blog insert error:', error);
+        logger.error('Insert data:', insertData);
         return res
           .status(400)
           .json({ error: 'Blog yazısı oluşturulamadı', details: error.message, hint: error.hint });
@@ -2333,7 +2341,7 @@ ${allUrls
         .select()
         .single();
       if (error || !data) {
-        console.error('Blog update error:', error);
+        logger.error('Blog update error:', error);
         return res
           .status(400)
           .json({ error: 'Blog post not found or update failed', details: error?.message });
@@ -2348,7 +2356,7 @@ ${allUrls
       const sb = getSupabaseAdmin();
       const { error } = await sb.from('blog_posts').delete().eq('id', blogDeleteMatch[1]);
       if (error) {
-        console.error('Blog delete error:', error);
+        logger.error('Blog delete error:', error);
         return res
           .status(400)
           .json({ error: 'Blog post not found or delete failed', details: error?.message });
@@ -2397,7 +2405,7 @@ ${allUrls
         .select('id, username, email, role, is_active, created_at')
         .single();
       if (error) {
-        console.error('User creation error:', error);
+        logger.error('User creation error:', error);
         return res.status(400).json({ error: 'Kullanıcı oluşturulamadı: ' + error.message });
       }
       return res.status(201).json({
@@ -2719,7 +2727,7 @@ ${allUrls
 
         return res.json({ success: true });
       } catch (err) {
-        console.error('Analytics track error:', err);
+        logger.error('Analytics track error:', err);
         return res.json({ success: true });
       }
     }
@@ -2732,7 +2740,7 @@ ${allUrls
     const relatedArticlesMatch = url.match(/^\/api\/calculations\/([^/]+)\/related-articles$/);
     if (relatedArticlesMatch && req.method === 'GET') {
       const calculatorId = relatedArticlesMatch[1];
-      console.log('[GET Related Articles] Calculator ID:', calculatorId);
+      logger.info('[GET Related Articles] Calculator ID:', calculatorId);
 
       // Step 1: Get related article mappings
       const { data: relatedData, error: relatedError } = await sb
@@ -2742,20 +2750,20 @@ ${allUrls
         .order('sort_order', { ascending: true });
 
       if (relatedError) {
-        console.error('[GET Related Articles] Error fetching mappings:', relatedError);
+        logger.error('[GET Related Articles] Error fetching mappings:', relatedError);
         return res.status(500).json({ error: 'Failed to fetch related articles' });
       }
 
       if (!relatedData || relatedData.length === 0) {
-        console.log('[GET Related Articles] No articles found');
+        logger.info('[GET Related Articles] No articles found');
         return res.json([]);
       }
 
-      console.log('[GET Related Articles] Found', relatedData.length, 'mappings');
+      logger.info('[GET Related Articles] Found', relatedData.length, 'mappings');
 
       // Step 2: Get blog post details
       const blogPostIds = relatedData.map((r: any) => r.blog_post_id);
-      console.log('[GET Related Articles] Blog post IDs:', blogPostIds);
+      logger.info('[GET Related Articles] Blog post IDs:', blogPostIds);
 
       const { data: blogPosts, error: blogError } = await sb
         .from('blog_posts')
@@ -2763,7 +2771,7 @@ ${allUrls
         .in('id', blogPostIds);
 
       if (blogError) {
-        console.error('[GET Related Articles] Error fetching blog posts:', blogError);
+        logger.error('[GET Related Articles] Error fetching blog posts:', blogError);
         return res.status(500).json({ error: 'Failed to fetch blog post details' });
       }
 
@@ -2788,7 +2796,7 @@ ${allUrls
         };
       });
 
-      console.log('[GET Related Articles] ✅ Returning', articles.length, 'articles');
+      logger.info('[GET Related Articles] ✅ Returning', articles.length, 'articles');
       return res.json(articles);
     }
 
@@ -2799,8 +2807,8 @@ ${allUrls
       const calculatorId = relatedArticlesMatch[1];
       const { blogPostIds } = req.body || {};
 
-      console.log('[POST Related Articles] Calculator ID:', calculatorId);
-      console.log('[POST Related Articles] Blog Post IDs:', blogPostIds);
+      logger.info('[POST Related Articles] Calculator ID:', calculatorId);
+      logger.info('[POST Related Articles] Blog Post IDs:', blogPostIds);
 
       if (!Array.isArray(blogPostIds)) {
         return res.status(400).json({ error: 'blogPostIds must be an array' });
@@ -2820,24 +2828,24 @@ ${allUrls
           sort_order: i,
         }));
 
-        console.log('[POST Related Articles] Inserting', inserts.length, 'articles');
+        logger.info('[POST Related Articles] Inserting', inserts.length, 'articles');
         const { error } = await sbAdmin.from('calculator_related_articles').insert(inserts);
 
         if (error) {
-          console.error('[POST Related Articles] Insert error:', error);
+          logger.error('[POST Related Articles] Insert error:', error);
           return res
             .status(500)
             .json({ error: 'Failed to save related articles', details: error.message });
         }
 
-        console.log('[POST Related Articles] ✅ Successfully saved', inserts.length, 'articles');
+        logger.info('[POST Related Articles] ✅ Successfully saved', inserts.length, 'articles');
       }
 
       return res.json({ success: true });
     }
 
     // DELETE /api/related-articles/:id (Admin only)
-    const relatedArticleDeleteMatch = url.match(/^\/api\/related-articles\/([^\/]+)$/);
+    const relatedArticleDeleteMatch = url.match(/^\/api\/related-articles\/([^/]+)$/);
     if (relatedArticleDeleteMatch && req.method === 'DELETE') {
       if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
 
@@ -2862,9 +2870,9 @@ ${allUrls
 
     // GET /api/stories - public endpoint (active only)
     if (url === '/api/stories' && req.method === 'GET') {
-      console.log('[Stories] GET /api/stories - fetching active stories');
+      logger.info('[Stories] GET /api/stories - fetching active stories');
       const sb = getSupabase();
-      console.log('[Stories] Supabase client created, URL:', supabaseUrl ? '✅' : '❌');
+      logger.info('[Stories] Supabase client created, URL:', supabaseUrl ? '✅' : '❌');
 
       const { data, error } = await sb
         .from('stories')
@@ -2873,11 +2881,11 @@ ${allUrls
         .order('order_index', { ascending: true });
 
       if (error) {
-        console.error('[Stories] Fetch error:', JSON.stringify(error));
+        logger.error('[Stories] Fetch error:', JSON.stringify(error));
         return res.status(500).json({ error: 'Failed to fetch stories', details: error.message });
       }
 
-      console.log('[Stories] Found', (data || []).length, 'active stories');
+      logger.info('[Stories] Found', (data || []).length, 'active stories');
       return res.json((data || []).map(parseStory));
     }
 
@@ -2892,7 +2900,7 @@ ${allUrls
         .order('order_index', { ascending: true });
 
       if (error) {
-        console.error('[Stories Admin] Fetch error:', error);
+        logger.error('[Stories Admin] Fetch error:', error);
         return res.status(500).json({ error: 'Failed to fetch stories' });
       }
 
@@ -2900,7 +2908,7 @@ ${allUrls
     }
 
     // GET /api/stories/:id - get single story
-    const storyMatch = url.match(/^\/api\/stories\/([^\/]+)$/);
+    const storyMatch = url.match(/^\/api\/stories\/([^/]+)$/);
     if (storyMatch && req.method === 'GET') {
       const sb = getSupabase();
       const { data, error } = await sb.from('stories').select('*').eq('id', storyMatch[1]).single();
@@ -2911,16 +2919,16 @@ ${allUrls
 
     // POST /api/stories - create story (admin only)
     if (url === '/api/stories' && req.method === 'POST') {
-      console.log('[Stories] POST /api/stories - creating story');
+      logger.info('[Stories] POST /api/stories - creating story');
       const auth = await requireAdminAuth(req);
-      console.log(
+      logger.info(
         '[Stories] Auth result:',
         auth ? `userId=${auth.userId}, role=${auth.role}` : '❌ Unauthorized',
       );
       if (!auth) return res.status(401).json({ error: 'Unauthorized' });
 
       const body = req.body || {};
-      console.log('[Stories] Request body:', JSON.stringify(body).slice(0, 200));
+      logger.info('[Stories] Request body:', JSON.stringify(body).slice(0, 200));
       const { title, description, imageUrl, link, storyType, calculatorId, orderIndex } = body;
 
       if (!title || !imageUrl) {
@@ -2941,21 +2949,21 @@ ${allUrls
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
-      console.log('[Stories] Inserting:', JSON.stringify(newStory).slice(0, 200));
+      logger.info('[Stories] Inserting:', JSON.stringify(newStory).slice(0, 200));
 
       const { data, error } = await sbAdmin.from('stories').insert([newStory]).select().single();
 
       if (error) {
-        console.error('[Stories] Create error:', JSON.stringify(error));
+        logger.error('[Stories] Create error:', JSON.stringify(error));
         return res.status(500).json({ error: 'Failed to create story', details: error.message });
       }
 
-      console.log('[Stories] Created story:', data?.id);
+      logger.info('[Stories] Created story:', data?.id);
       return res.status(201).json(parseStory(data));
     }
 
     // PUT /api/stories/:id - update story (admin only)
-    const storyUpdateMatch = url.match(/^\/api\/stories\/([^\/]+)$/);
+    const storyUpdateMatch = url.match(/^\/api\/stories\/([^/]+)$/);
     if (storyUpdateMatch && req.method === 'PUT') {
       if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
 
@@ -2986,7 +2994,7 @@ ${allUrls
     }
 
     // DELETE /api/stories/:id - delete story (admin only)
-    const storyDeleteMatch = url.match(/^\/api\/stories\/([^\/]+)$/);
+    const storyDeleteMatch = url.match(/^\/api\/stories\/([^/]+)$/);
     if (storyDeleteMatch && req.method === 'DELETE') {
       if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
 
@@ -2998,7 +3006,7 @@ ${allUrls
     }
 
     // PATCH /api/stories/:id/order - update order (admin only)
-    const storyOrderMatch = url.match(/^\/api\/stories\/([^\/]+)\/order$/);
+    const storyOrderMatch = url.match(/^\/api\/stories\/([^/]+)\/order$/);
     if (storyOrderMatch && req.method === 'PATCH') {
       if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
 
@@ -3023,7 +3031,7 @@ ${allUrls
     }
 
     // PATCH /api/stories/:id/toggle - toggle active status (admin only)
-    const storyToggleMatch = url.match(/^\/api\/stories\/([^\/]+)\/toggle$/);
+    const storyToggleMatch = url.match(/^\/api\/stories\/([^/]+)\/toggle$/);
     if (storyToggleMatch && req.method === 'PATCH') {
       if (!(await requireAdminAuth(req))) return res.status(401).json({ error: 'Unauthorized' });
 
@@ -3089,7 +3097,7 @@ ${allUrls
       });
 
       if (uploadError) {
-        console.error('[POST /api/admin/media] Storage error:', JSON.stringify(uploadError));
+        logger.error('[POST /api/admin/media] Storage error:', JSON.stringify(uploadError));
         // Bucket yoksa oluşturup tekrar dene
         if (/bucket|not found/i.test(uploadError.message || '')) {
           try {
@@ -3204,7 +3212,7 @@ ${allUrls
         if (error) throw error;
         return res.status(201).json({ success: true, subscriptionId: data?.id });
       } catch (err: any) {
-        console.error('Failed to save subscription:', err.message);
+        logger.error('Failed to save subscription:', err.message);
         return res.status(500).json({ error: 'Failed to save subscription', message: err.message });
       }
     }
@@ -3220,7 +3228,7 @@ ${allUrls
         await sbAdmin.from('push_subscriptions').delete().eq('endpoint', delEndpoint);
         return res.json({ success: true });
       } catch (err: any) {
-        console.error('Failed to remove subscription:', err.message);
+        logger.error('Failed to remove subscription:', err.message);
         return res
           .status(500)
           .json({ error: 'Failed to remove subscription', message: err.message });
@@ -3277,7 +3285,7 @@ ${allUrls
           timezone: 'Europe/Istanbul',
         });
       } catch (err: any) {
-        console.error('Failed to load preferences:', err.message);
+        logger.error('Failed to load preferences:', err.message);
         return res.status(500).json({ error: 'Failed to load preferences', message: err.message });
       }
     }
@@ -3350,7 +3358,7 @@ ${allUrls
         if (error) throw error;
         return res.json(data);
       } catch (err: any) {
-        console.error('Failed to save preferences:', err.message);
+        logger.error('Failed to save preferences:', err.message);
         return res.status(500).json({ error: 'Failed to save preferences', message: err.message });
       }
     }
@@ -3373,7 +3381,6 @@ ${allUrls
         tag,
         requireInteraction,
         silent,
-        userId,
       } = body;
 
       if (!title || !messageBody) {
@@ -3594,6 +3601,138 @@ ${allUrls
       });
     }
 
+    // ── User Tax Reminders (Phase 6) — kisisel push hatirlaticilari ──────────
+    // Tum istekler X-Push-Endpoint header veya body.endpoint ile cihaz bazli
+    // dogrulanir (push_subscriptions kaydi zorunlu).
+    if (url === '/api/tax-reminders' && req.method === 'GET') {
+      const rawEndpoint = req.headers['x-push-endpoint'];
+      const endpoint = Array.isArray(rawEndpoint) ? rawEndpoint[0] : rawEndpoint;
+      if (
+        typeof endpoint !== 'string' ||
+        endpoint.length < 10 ||
+        endpoint.length > 1000 ||
+        !endpoint.startsWith('https://')
+      ) {
+        return res.status(400).json({ error: 'Gecerli bir push aboneligi bulunamadi' });
+      }
+
+      const sb = getSupabase();
+      const { data: sub } = await sb
+        .from('push_subscriptions')
+        .select('endpoint')
+        .eq('endpoint', endpoint)
+        .eq('is_active', true)
+        .maybeSingle();
+      if (!sub) {
+        return res.status(400).json({ error: 'Push aboneligi bulunamadi' });
+      }
+
+      const { data: reminders, error } = await sb
+        .from('user_tax_reminders')
+        .select('*')
+        .eq('endpoint', endpoint)
+        .eq('is_active', true)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        return res.status(500).json({ error: 'Hatirlaticilar yuklenemedi' });
+      }
+      return res.json({ reminders: reminders ?? [] });
+    }
+
+    if (url === '/api/tax-reminders' && req.method === 'POST') {
+      const body = req.body as Record<string, any>;
+      const rawEndpoint = body?.endpoint;
+      const taxType = String(body?.taxType ?? '');
+      const daysBefore = Number(body?.daysBefore ?? 3);
+
+      if (
+        typeof rawEndpoint !== 'string' ||
+        rawEndpoint.length < 10 ||
+        rawEndpoint.length > 1000 ||
+        !rawEndpoint.startsWith('https://')
+      ) {
+        return res.status(400).json({ error: 'Gecersiz endpoint' });
+      }
+      if (!Number.isInteger(daysBefore) || daysBefore < 0 || daysBefore > 30) {
+        return res.status(400).json({ error: 'daysBefore 0-30 arasi olmali' });
+      }
+
+      const def = BEYANNAMELER.find((b) => b.slug === taxType || b.tax_type === taxType);
+      if (!def) {
+        return res.status(400).json({ error: 'Bilinmeyen vergi turu' });
+      }
+
+      const sb = getSupabase();
+      const { data: sub } = await sb
+        .from('push_subscriptions')
+        .select('endpoint, user_id')
+        .eq('endpoint', rawEndpoint)
+        .eq('is_active', true)
+        .maybeSingle();
+      if (!sub) {
+        return res
+          .status(400)
+          .json({ error: 'Push aboneligi bulunamadi. Once bildirim izni verin.' });
+      }
+
+      const { data: reminder, error } = await sb
+        .from('user_tax_reminders')
+        .upsert(
+          {
+            endpoint: rawEndpoint,
+            user_id: sub.user_id ?? null,
+            tax_type: def.slug,
+            display_name: def.display_name,
+            days_before: daysBefore,
+            link: def.link || null,
+            is_active: true,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'endpoint,tax_type' },
+        )
+        .select()
+        .single();
+
+      if (error) {
+        logger.error('[Vercel:UserTaxReminders] Upsert error:', error.message);
+        return res.status(500).json({ error: 'Hatirlatici kaydedilemedi' });
+      }
+      return res.json({ success: true, reminder });
+    }
+
+    if (url.startsWith('/api/tax-reminders/') && req.method === 'DELETE') {
+      const id = url.replace('/api/tax-reminders/', '').split('?')[0];
+      const body = (req.body ?? {}) as Record<string, any>;
+      const rawEndpoint = body.endpoint ?? req.headers['x-push-endpoint'];
+      const endpoint = Array.isArray(rawEndpoint) ? rawEndpoint[0] : rawEndpoint;
+
+      if (
+        !id ||
+        typeof endpoint !== 'string' ||
+        endpoint.length < 10 ||
+        !endpoint.startsWith('https://')
+      ) {
+        return res.status(400).json({ error: 'Gecersiz istek' });
+      }
+
+      const sb = getSupabase();
+      const { data, error } = await sb
+        .from('user_tax_reminders')
+        .delete()
+        .eq('id', id)
+        .eq('endpoint', endpoint)
+        .select('id');
+
+      if (error) {
+        return res.status(500).json({ error: 'Hatirlatici silinemedi' });
+      }
+      if (!data || data.length === 0) {
+        return res.status(404).json({ error: 'Hatirlatici bulunamadi' });
+      }
+      return res.json({ success: true });
+    }
+
     // GET /api/newsletter/tax-reminders
     if (url === '/api/newsletter/tax-reminders' && req.method === 'GET') {
       const now = new Date();
@@ -3682,10 +3821,10 @@ ${allUrls
         query = query.eq('status', status);
       }
 
-      const { data, error, count } = await query;
+      const { data, error } = await query;
 
       if (error) {
-        console.error('Campaigns fetch error:', error);
+        logger.error('Campaigns fetch error:', error);
         return res.status(500).json({ error: 'Kampanyalar alınamadı', details: error.message });
       }
 
@@ -3754,7 +3893,7 @@ ${allUrls
         .single();
 
       if (error) {
-        console.error('Campaign create error:', error);
+        logger.error('Campaign create error:', error);
         return res.status(500).json({ error: 'Kampanya oluşturulamadı', details: error.message });
       }
 
@@ -3907,7 +4046,7 @@ ${allUrls
             });
             sent++;
           } catch (subErr: any) {
-            console.error(`[Campaign] Send error for ${sub.email}:`, subErr?.message);
+            logger.error(`[Campaign] Send error for ${sub.email}:`, subErr?.message);
             await sb.from('campaign_sends').insert({
               campaign_id: campaignId,
               subscriber_id: sub.id,
@@ -3919,7 +4058,7 @@ ${allUrls
         }
         resendAvailable = true;
       } catch (err: any) {
-        console.error(
+        logger.error(
           '[Campaign] Resend not available, marking as sent without email delivery:',
           err?.message,
         );
@@ -4236,12 +4375,11 @@ ${allUrls
 
         const today = formatDateForTCMB(todayDate);
         const requestedDateStr = formatDateForTCMB(targetDate);
-        let resolvedDate = new Date(targetDate);
+        const resolvedDate = new Date(targetDate);
         let resolvedDateStr = requestedDateStr;
 
         let rates: any[] = [];
         let bulletinNo = '';
-        let lastError: Error | null = null;
 
         for (let attempt = 0; attempt < 14; attempt += 1) {
           const candidateDateStr = formatDateForTCMB(resolvedDate);
@@ -4326,7 +4464,7 @@ ${allUrls
           bulletinNo,
         });
       } catch (err: any) {
-        console.error('TCMB rates error:', err);
+        logger.error('TCMB rates error:', err);
         return res.status(500).json({ error: 'Kurlar alınamadı', message: err.message });
       }
     }
@@ -4365,7 +4503,7 @@ ${allUrls
           htmlText = result.htmlText;
           sourceUrl = result.url;
         } catch (fetchError: any) {
-          console.error('Resmi Gazete fetch failed:', {
+          logger.error('Resmi Gazete fetch failed:', {
             requestPath,
             error: fetchError?.message ?? fetchError,
           });
@@ -4379,7 +4517,7 @@ ${allUrls
         const decisions: any[] = [];
         const seenUrls = new Set<string>();
 
-        const anchors = extractLinksFromHtml(htmlText, sourceUrl || 'https://resmigazete.gov.tr/');
+        const anchors = extractLinksFromHtml(htmlText);
         anchors.forEach(({ href, text }) => {
           const normalizedHref = href.trim();
           const normalizedText = text.trim().replace(/\s+/g, ' ');
@@ -4430,7 +4568,7 @@ ${allUrls
           sourceUrl,
         });
       } catch (err: any) {
-        console.error('Resmi Gazete error:', err);
+        logger.error('Resmi Gazete error:', err);
         return res.status(500).json({ error: 'Veriler alınamadı', message: err.message });
       }
     }
@@ -4549,7 +4687,7 @@ ${allUrls
           url: gazeteUrl,
         });
       } catch (err: any) {
-        console.error('Resmi Gazete detail error:', err);
+        logger.error('Resmi Gazete detail error:', err);
         return res.status(500).json({ error: 'İçerik alınamadı', message: err.message });
       }
     }
@@ -4580,7 +4718,7 @@ ${allUrls
         .order('created_at', { ascending: false })
         .limit(20);
       if (error) {
-        console.error('legal-updates fetch error:', error);
+        logger.error('legal-updates fetch error:', error);
         return res.json({ data: [] });
       }
       let list = (data || []).map(parseLegalUpdate);
@@ -4632,7 +4770,7 @@ ${allUrls
         .select('*')
         .single();
       if (error) {
-        console.error('legal-updates insert error:', error);
+        logger.error('legal-updates insert error:', error);
         return res.status(500).json({ error: 'Güncelleme oluşturulamadı' });
       }
       return res.status(201).json({ update: parseLegalUpdate(data) });
@@ -4661,7 +4799,7 @@ ${allUrls
         .select('*')
         .single();
       if (error) {
-        console.error('legal-updates update error:', error);
+        logger.error('legal-updates update error:', error);
         return res.status(500).json({ error: 'Güncelleme kaydedilemedi' });
       }
       return res.json({ update: parseLegalUpdate(data) });
@@ -4686,7 +4824,7 @@ ${allUrls
     // Process-içi kısa TTL cache: her istekte DB sorgusunu önler
     let activeKeyHashesCache: { rows: any[]; ts: number } | null = null;
     const ACTIVE_KEYS_TTL = 60_000;
-    async function getActiveApiKeys(sbx: any): Promise<any[]> {
+    const getActiveApiKeys = async (sbx: any): Promise<any[]> => {
       if (activeKeyHashesCache && Date.now() - activeKeyHashesCache.ts < ACTIVE_KEYS_TTL) {
         return activeKeyHashesCache.rows;
       }
@@ -4696,14 +4834,14 @@ ${allUrls
         .eq('is_active', true)
         .limit(100);
       if (error) {
-        console.error('api_keys load error:', error);
+        logger.error('[Vercel:ApiKeys] load error:', error.message);
         return [];
       }
       activeKeyHashesCache = { rows: data || [], ts: Date.now() };
       return data || [];
-    }
+    };
 
-    async function verifyPublicApiKeyVercel(reqx: VercelRequest): Promise<boolean> {
+    const verifyPublicApiKeyVercel = async (reqx: VercelRequest): Promise<boolean> => {
       const provided = (reqx.headers['x-api-key'] as string) || '';
       const envKey = process.env.PUBLIC_API_KEY || null;
       if (envKey && provided === envKey) return true;
@@ -4731,7 +4869,7 @@ ${allUrls
         return true;
       }
       return false;
-    }
+    };
 
     const parseApiKeyRow = (row: any) => ({
       id: row.id,
@@ -4773,7 +4911,7 @@ ${allUrls
         .select('id, name, key_prefix, is_active, last_used_at, notes, created_at')
         .single();
       if (error) {
-        console.error('api_keys insert error:', error);
+        logger.error('api_keys insert error:', error);
         return res.status(500).json({ error: 'API anahtarı oluşturulamadı' });
       }
       activeKeyHashesCache = null;
@@ -4963,8 +5101,8 @@ ${allUrls
 
     return res.status(404).json({ error: 'Not found' });
   } catch (err: any) {
-    console.error('API Error:', err);
-    console.error('Environment check:', {
+    logger.error('API Error:', err);
+    logger.error('Environment check:', {
       hasSupabaseUrl: !!supabaseUrl,
       hasSupabaseKey: !!supabaseKey,
       hasServiceRoleKey: !!serviceRoleKey,

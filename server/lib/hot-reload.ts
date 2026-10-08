@@ -4,6 +4,8 @@ import chokidar from 'chokidar';
 import { nanoid } from 'nanoid';
 import { createRequire } from 'module';
 
+import { logger } from './logger.js';
+
 const require = createRequire(import.meta.url);
 
 // Types for hot reload system
@@ -67,7 +69,7 @@ export class HotReloadOrchestrator extends EventEmitter {
   }
 
   private initializeWatcher() {
-    console.log('🔄 Initializing hot reload watcher...');
+    logger.info('🔄 Initializing hot reload watcher...');
 
     const watchOptions = {
       ignored: [
@@ -95,11 +97,11 @@ export class HotReloadOrchestrator extends EventEmitter {
         .on('unlink', (filePath) => this.handleFileChange(filePath, 'unlink'))
         .on('error', (error: unknown) => this.handleWatcherError(error as Error))
         .on('ready', () => {
-          console.log('✅ Hot reload watcher ready');
+          logger.info('✅ Hot reload watcher ready');
           this.emit('ready');
         });
     } catch (error) {
-      console.error('❌ Failed to initialize hot reload watcher:', error);
+      logger.error('❌ Failed to initialize hot reload watcher:', error);
       this.emit('error', error);
     }
   }
@@ -108,7 +110,7 @@ export class HotReloadOrchestrator extends EventEmitter {
     const eventId = nanoid();
     const timestamp = Date.now();
 
-    console.log(`📝 File ${event}: ${filePath}`);
+    logger.info(`📝 File ${event}: ${filePath}`);
 
     // Determine reload type based on file path
     const reloadType = this.determineReloadType(filePath);
@@ -220,14 +222,14 @@ export class HotReloadOrchestrator extends EventEmitter {
         state.set('websocket:server', global.wss);
       }
 
-      console.log('📦 State captured:', {
+      logger.info('📦 State captured:', {
         connections: Array.from(this.preservedConnections.keys()).length,
         express: !!global.app,
         storage: !!global.storage,
         websocket: !!global.wss,
       });
     } catch (error) {
-      console.warn('⚠️ Failed to capture state:', error);
+      logger.warn('⚠️ Failed to capture state:', error);
     }
 
     return state;
@@ -246,14 +248,14 @@ export class HotReloadOrchestrator extends EventEmitter {
     event: any,
   ) {
     if (this.isReloading) {
-      console.log('⏳ Hot reload already in progress, queuing...');
+      logger.info('⏳ Hot reload already in progress, queuing...');
       return;
     }
 
     this.isReloading = true;
     const startTime = Date.now();
 
-    console.log(`🔥 Starting hot reload (${reloadType}):`, {
+    logger.info(`🔥 Starting hot reload (${reloadType}):`, {
       affectedModules: context.affectedModules.length,
       eventId: event.id,
     });
@@ -281,7 +283,7 @@ export class HotReloadOrchestrator extends EventEmitter {
       const duration = Date.now() - startTime;
       this.updateReloadStats(true, duration);
 
-      console.log(`✅ Hot reload completed in ${duration}ms`);
+      logger.info(`✅ Hot reload completed in ${duration}ms`);
 
       this.emit('reload-success', {
         ...event,
@@ -293,7 +295,7 @@ export class HotReloadOrchestrator extends EventEmitter {
       const duration = Date.now() - startTime;
       this.updateReloadStats(false, duration);
 
-      console.error(`❌ Hot reload failed after ${duration}ms:`, error);
+      logger.error(`❌ Hot reload failed after ${duration}ms:`, error);
 
       this.emit('reload-error', {
         ...event,
@@ -310,7 +312,7 @@ export class HotReloadOrchestrator extends EventEmitter {
   }
 
   private async prepareForReload(context: ReloadContext) {
-    console.log('🔧 Preparing for hot reload...');
+    logger.info('🔧 Preparing for hot reload...');
 
     // Clear module cache for affected modules
     context.affectedModules.forEach((modulePath) => {
@@ -337,7 +339,7 @@ export class HotReloadOrchestrator extends EventEmitter {
     reloadType: keyof typeof this.reloadPatterns,
     context: ReloadContext,
   ) {
-    console.log(`⚡ Executing ${reloadType} reload...`);
+    logger.info(`⚡ Executing ${reloadType} reload...`);
 
     switch (reloadType) {
       case 'routes':
@@ -363,11 +365,11 @@ export class HotReloadOrchestrator extends EventEmitter {
       const routesModule = await this.loadModule('./server/routes');
       if (routesModule && routesModule.registerRoutes) {
         // Re-register routes without restarting server
-        console.log('🔄 Reloading routes...');
+        logger.info('🔄 Reloading routes...');
         // This would need to be implemented in the routes module
       }
     } catch (error) {
-      console.error('❌ Failed to reload routes:', error);
+      logger.error('❌ Failed to reload routes:', error);
       throw error;
     }
   }
@@ -375,7 +377,7 @@ export class HotReloadOrchestrator extends EventEmitter {
   private async reloadStorage(_context: ReloadContext) {
     try {
       // Reload storage modules
-      console.log('🔄 Reloading storage modules...');
+      logger.info('🔄 Reloading storage modules...');
 
       // Clear storage cache and re-initialize
       const storageModule = await this.loadModule('./server/storage');
@@ -383,41 +385,41 @@ export class HotReloadOrchestrator extends EventEmitter {
         await storageModule.storageReady;
       }
     } catch (error) {
-      console.error('❌ Failed to reload storage:', error);
+      logger.error('❌ Failed to reload storage:', error);
       throw error;
     }
   }
 
   private async reloadMiddleware(_context: ReloadContext) {
     try {
-      console.log('🔄 Reloading middleware...');
+      logger.info('🔄 Reloading middleware...');
       // Reload middleware and app configuration
       const appModule = await this.loadModule('./server/app');
       if (appModule && appModule.app) {
         // Reconfigure middleware if needed
       }
     } catch (error) {
-      console.error('❌ Failed to reload middleware:', error);
+      logger.error('❌ Failed to reload middleware:', error);
       throw error;
     }
   }
 
   private async reloadConfig(_context: ReloadContext) {
     try {
-      console.log('🔄 Reloading configuration...');
+      logger.info('🔄 Reloading configuration...');
       // Reload configuration modules
       await this.loadModule('./server/lib/auth');
 
       // Reinitialize connections if needed
       await this.reinitializeConnections();
     } catch (error) {
-      console.error('❌ Failed to reload config:', error);
+      logger.error('❌ Failed to reload config:', error);
       throw error;
     }
   }
 
   private async reloadAll(context: ReloadContext) {
-    console.log('🔄 Performing full reload...');
+    logger.info('🔄 Performing full reload...');
     await this.reloadRoutes(context);
     await this.reloadStorage(context);
     await this.reloadMiddleware(context);
@@ -425,7 +427,7 @@ export class HotReloadOrchestrator extends EventEmitter {
   }
 
   private async restoreState(context: ReloadContext) {
-    console.log('🔄 Restoring state...');
+    logger.info('🔄 Restoring state...');
 
     // Restore preserved connections
     context.preservedState.forEach((value, key) => {
@@ -452,7 +454,7 @@ export class HotReloadOrchestrator extends EventEmitter {
   }
 
   private async verifyReload(_context: ReloadContext) {
-    console.log('✅ Verifying reload...');
+    logger.info('✅ Verifying reload...');
 
     // Basic verification checks
     const checks = [
@@ -467,37 +469,37 @@ export class HotReloadOrchestrator extends EventEmitter {
       throw new Error(`Reload verification failed: ${failedChecks.map((c) => c.name).join(', ')}`);
     }
 
-    console.log('✅ Reload verification passed');
+    logger.info('✅ Reload verification passed');
   }
 
   private async attemptRollback(context: ReloadContext) {
-    console.log('🔄 Attempting rollback...');
+    logger.info('🔄 Attempting rollback...');
 
     try {
       // Restore previous state
       await this.restoreState(context);
-      console.log('✅ Rollback completed');
+      logger.info('✅ Rollback completed');
     } catch (error) {
-      console.error('❌ Rollback failed:', error);
+      logger.error('❌ Rollback failed:', error);
       // If rollback fails, we might need to restart
-      console.log('⚠️ Rollback failed, manual restart may be required');
+      logger.info('⚠️ Rollback failed, manual restart may be required');
     }
   }
 
   private preserveExpressInstance() {
     if (global.app) {
-      console.log('📦 Preserving Express instance');
+      logger.info('📦 Preserving Express instance');
     }
   }
 
   private preserveStorageState() {
     if (global.storage) {
-      console.log('📦 Preserving storage state');
+      logger.info('📦 Preserving storage state');
     }
   }
 
   private async reinitializeConnections() {
-    console.log('🔄 Reinitializing connections...');
+    logger.info('🔄 Reinitializing connections...');
     // Reinitialize database connections if needed
   }
 
@@ -524,7 +526,7 @@ export class HotReloadOrchestrator extends EventEmitter {
       // Load fresh module
       return require(resolvedPath);
     } catch (error) {
-      console.error(`❌ Failed to load module ${modulePath}:`, error);
+      logger.error(`❌ Failed to load module ${modulePath}:`, error);
       throw error;
     }
   }
@@ -542,11 +544,11 @@ export class HotReloadOrchestrator extends EventEmitter {
       (this.reloadStats.averageReloadTime * (this.reloadStats.totalReloads - 1) + duration) /
       this.reloadStats.totalReloads;
 
-    console.log('📊 Reload stats:', this.reloadStats);
+    logger.info('📊 Reload stats:', this.reloadStats);
   }
 
   private handleWatcherError(error: Error) {
-    console.error('❌ Watcher error:', error);
+    logger.error('❌ Watcher error:', error);
     this.emit('error', error);
   }
 
@@ -556,7 +558,7 @@ export class HotReloadOrchestrator extends EventEmitter {
   }
 
   private cleanup() {
-    console.log('🧹 Cleaning up hot reload system...');
+    logger.info('🧹 Cleaning up hot reload system...');
 
     if (this.watcher) {
       this.watcher.close();

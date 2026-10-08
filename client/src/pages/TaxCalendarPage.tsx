@@ -27,6 +27,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Link } from 'wouter';
+import TaxCalendarReminderButton from '@/components/TaxCalendarReminderButton';
 
 const ICON_MAP: Record<string, typeof Car> = {
   car: Car,
@@ -989,6 +990,12 @@ function BeyannameDetail({
               </Button>
             </Link>
           )}
+
+          <TaxCalendarReminderButton
+            taxType={beyanname.slug}
+            displayName={beyanname.display_name}
+            color={beyanname.color}
+          />
         </div>
       </div>
     </div>

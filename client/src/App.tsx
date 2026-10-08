@@ -210,7 +210,7 @@ function PublicRouter() {
     <Layout>
       <ErrorBoundary>
         <Suspense fallback={<PageLoader />}>
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false}>
             <PageTransition key={location}>
               <Switch location={location}>
                 <Route path="/" component={Home} />

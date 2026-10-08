@@ -90,7 +90,7 @@ export class WebSocketServerManager {
     // WebSocket server disabled - using HTTP polling instead
     // To re-enable, uncomment the code below:
     /*
-    console.log('🚀 Initializing enhanced WebSocket server...');
+    logger.info('🚀 Initializing enhanced WebSocket server...');
     
     // Initialize WebSocket server with enhanced security
     this.wss = new WebSocketServer({ 
@@ -126,7 +126,7 @@ export class WebSocketServerManager {
     this.setupHeartbeat();
     this.setupMetricsBroadcasting();
     
-    console.log('✅ Enhanced WebSocket server initialized');
+    logger.info('✅ Enhanced WebSocket server initialized');
     */
   }
 

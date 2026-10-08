@@ -150,11 +150,11 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       queryFn: getQueryFn({ on401: 'throw' }),
-      // Data is considered fresh for 30 seconds, then stale
-      staleTime: 1000 * 30, // 30 seconds
-      gcTime: 1000 * 60 * 5, // 5 minutes
-      // Enable automatic refetching for better data freshness
-      refetchOnWindowFocus: true,
+      // Data is considered fresh for 5 minutes, eliminating redundant API refetches
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 30, // 30 minutes in memory cache
+      // Prevent aggressive refetch storms on every tab/window switch
+      refetchOnWindowFocus: false,
       refetchOnReconnect: true,
       refetchInterval: false,
       // Retry only recoverable errors (network failures, 5xx) and skip

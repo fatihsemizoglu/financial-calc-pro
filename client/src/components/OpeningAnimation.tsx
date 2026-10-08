@@ -32,8 +32,8 @@ export function OpeningAnimation({ children }: { children: React.ReactNode }) {
     setShowIntro(true);
     sessionStorage.setItem('fcp_intro_seen', '1');
 
-    // 1.2s sonra intro'yu kapat
-    const timer = setTimeout(() => setShowIntro(false), 1200);
+    // 350ms sonra intro'yu yumuşakça kapat (uzun bekletme hissini önler)
+    const timer = setTimeout(() => setShowIntro(false), 350);
     return () => clearTimeout(timer);
   }, [prefersReducedMotion]);
 
@@ -43,16 +43,16 @@ export function OpeningAnimation({ children }: { children: React.ReactNode }) {
         {showIntro && (
           <motion.div
             key="intro-overlay"
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-background"
+            className="fixed inset-0 z-[9999] pointer-events-none flex items-center justify-center bg-background"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: 'easeInOut' }}
+            transition={{ duration: 0.2, ease: 'easeInOut' }}
           >
             <motion.div
               className="flex flex-col items-center gap-4"
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             >
               {/* Logo / Başlık */}
               <motion.div

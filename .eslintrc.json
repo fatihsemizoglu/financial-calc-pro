@@ -55,7 +55,6 @@
     "*.config.js",
     "*.config.ts",
     "coverage/",
-    "api/",
     "server/dist/",
     "client/dist/",
     "tests/"

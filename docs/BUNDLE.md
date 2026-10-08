@@ -1,59 +1,66 @@
 # Bundle Analysis
 
-Son build çıktısı (22 Haziran 2026, Faz 11 sonu).
+Son build çıktısı (18 Eylül 2026, Phase 7 sonrası). Rakamlar `npm run build` + `npm run bundle:budget` çıktısından alınmıştır.
+
+**Özet:** 114 chunk · toplam **1130 KB gz** · `npm run bundle:budget` → **114/114 passed, 0 violation**.
 
 ## 📊 Top 15 Chunk (gzip boyutuna göre sıralı)
 
-| Chunk               |    Raw | Gzipped | Kategori         | Yüklenme Zamanı\* |
-| ------------------- | -----: | ------: | ---------------- | ----------------- |
-| `tiptap-vendor`     | 421 KB |  133 KB | Admin (BlogForm) | Lazy              |
-| `jspdf.es.min`      | 390 KB |  129 KB | PDF export       | **Öncelik: Lazy** |
-| `charts-vendor`     | 411 KB |  111 KB | Admin dashboard  | Lazy              |
-| `index` (main)      | 261 KB |   83 KB | Core             | Initial           |
-| `html2canvas.esm`   | 201 KB |   48 KB | PDF export       | **Öncelik: Lazy** |
-| `TrafficDashboard`  | 187 KB |   53 KB | Admin            | Lazy              |
-| `index.es` (zod)    | 151 KB |   52 KB | Validation       | Critical path     |
-| `react-vendor`      | 142 KB |   46 KB | React            | Initial           |
-| `animation-vendor`  | 114 KB |   38 KB | Framer Motion    | Critical          |
-| `CalculationDetail` | 108 KB |   33 KB | Public page      | Lazy              |
-| `Login`             |  94 KB |   26 KB | Public page      | Lazy              |
-| `ui-icons`          |  68 KB |   12 KB | Lucide           | Initial           |
-| `AdvancedSettings`  |  67 KB |   15 KB | Admin            | Lazy              |
-| `BlogForm`          |  63 KB |   19 KB | Admin            | Lazy              |
-| `Home`              |  45 KB |   12 KB | Public page      | Lazy              |
+| Chunk                     |    Raw | Gzipped | Bütçe (gz) | Kategori         | Yüklenme Zamanı\* |
+| ------------------------- | -----: | ------: | ---------: | ---------------- | ----------------- |
+| `tiptap-vendor`           | 462 KB |  144 KB |     170 KB | Admin (BlogForm) | Lazy              |
+| `jspdf.es.min`            | 384 KB |  125 KB |     150 KB | PDF export       | Lazy              |
+| `charts-vendor`           | 432 KB |  115 KB |     140 KB | Admin dashboard  | Lazy              |
+| `main` (entry)            | 213 KB |   68 KB |      85 KB | Core             | Initial           |
+| `html2canvas.esm`         | 202 KB |   48 KB |      55 KB | Share image      | Lazy              |
+| `TrafficDashboard`        | 188 KB |   52 KB |      65 KB | Admin            | Lazy              |
+| `index.es` (canvg)        | 160 KB |   53 KB |      60 KB | jspdf SVG (lazy) | Lazy              |
+| `react-vendor`            | 143 KB |   46 KB |      55 KB | React            | Initial           |
+| `Login`                   |  97 KB |   26 KB |      35 KB | Public page      | Lazy              |
+| `CalculationDetail`       |  80 KB |   22 KB |      30 KB | Public page      | Lazy              |
+| `ui-icons`                |  77 KB |   14 KB |      20 KB | Lucide           | Initial           |
+| `CalculationResultEditor` |  67 KB |   20 KB |      25 KB | Admin (Tiptap)   | Lazy              |
+| `AdvancedSettings`        |  65 KB |   14 KB |      20 KB | Admin            | Lazy              |
+| `BlogForm`                |  64 KB |   19 KB |      25 KB | Admin            | Lazy              |
+| `excelExport`             |  62 KB |   15 KB |      20 KB | Excel export     | Lazy              |
 
 \*Initial = ilk sayfa yüklenirken gelir, Lazy = route bazlı dinamik yüklenir.
 
 ## 🎯 Initial Bundle (Ana Sayfa Yükleme)
 
-Ana sayfada yüklenen vendor'lar:
+Ana sayfada yüklenen chunk'lar:
 
-- `react-vendor`: 142 KB (46 KB gz)
-- `react-query-vendor`: 33 KB (10 KB gz)
-- `router-vendor`: ~5 KB gz
+- `main` (entry bundle): 213 KB (68 KB gz)
+- `react-vendor`: 143 KB (46 KB gz)
 - `animation-vendor`: 114 KB (38 KB gz) — framer-motion
-- `ui-icons`: 68 KB (12 KB gz) — lucide-react
-- `index` (main bundle): 261 KB (83 KB gz)
+- `ui-icons`: 77 KB (14 KB gz) — lucide-react
+- `react-query-vendor`: 33 KB (10 KB gz)
+- `router-vendor`: ~5 KB gz — wouter
 
-**Toplam initial: ~620 KB raw, ~190 KB gzipped** ✓ (Web Vitals hedefi <200KB gz)
+**Toplam initial: ~180-190 KB gzipped** ✓ (Web Vitals hedefi <200 KB gz)
+
+Not: `/embed/:slug` iframe widget'ı ayrı ve minimal bir giriş noktasıdır
+(`client/embed.html` → `embed-main.tsx`): Sentry/GA/font/SW ve App provider ağacı
+yoktur, bu yüzden bütçesi ayrı tutulur (`embed`, 25 KB gz).
 
 ## 🔴 Büyük Bundle Sorunları
 
-### 1. PDF Export (591 KB)
+### 1. PDF Export (591 KB raw)
 
-- `jspdf.es.min`: 390 KB (129 KB gz)
-- `html2canvas.esm`: 201 KB (48 KB gz)
+- `jspdf.es.min`: 384 KB (125 KB gz)
+- `html2canvas.esm`: 202 KB (48 KB gz)
 
-**Çözüm:** Dynamic import — sadece PDF indirme butonuna tıklandığında yüklensin.
+**Çözüm:** ✅ Dynamic import uygulandı — yalnızca PDF/paylaşım görseli
+üretildiğinde yüklenir (`excelExport`/`ShareCard` üzerinden lazy).
 
-### 2. Tiptap Editor (422 KB)
+### 2. Tiptap Editor (422 KB raw)
 
-- BlogForm tarafından kullanılıyor
+- Admin içerik editörleri tarafından kullanılıyor (`BlogForm`, `CalculationResultEditor`)
 - Zaten lazy chunk — iyileştirme gerekmez
 
-### 3. Recharts (411 KB)
+### 3. Recharts (432 KB raw)
 
-- Admin dashboard'da kullanılıyor
+- Admin dashboard / istatistik sayfalarında kullanılıyor
 - Zaten lazy chunk — iyileştirme gerekmez
 
 ## ✅ Mevcut Optimizasyonlar
@@ -64,22 +71,34 @@ Ana sayfada yüklenen vendor'lar:
 - [x] **Gzip** — Tüm static dosyalar için aktif
 - [x] **Console.log kaldırıldı** — Production build'de (vite.config.ts)
 
-## 🎯 Bundle Budget (CI'da uygulanacak)
+## 🎯 Bundle Budget (CI kapısı)
 
-```yaml
-budgets:
-  initial: 250 KB gzipped
-  tiptap: 150 KB gzipped
-  jspdf: 150 KB gzipped
-  charts: 130 KB gzipped
-  main: 100 KB gzipped
+Bütçeler `scripts/check-bundle.ts` içindeki `DEFAULT_BUDGETS` listesinde tanımlıdır ve
+`npm run bundle:budget` ile uygulanır (CI'da `bundle-budget` job'u, main push + tag).
+
+```ts
+// Giriş noktaları — vite.config.ts rollupOptions.input ile BİREBİR eşleşmeli
+{ pattern: 'main', maxGzKB: 85 }   // client/index.html
+{ pattern: 'embed', maxGzKB: 25 }  // client/embed.html
+// Vendor / lazy
+{ pattern: 'react-vendor', maxGzKB: 55 }
+{ pattern: 'tiptap-vendor', maxGzKB: 170 }
+{ pattern: 'charts-vendor', maxGzKB: 140 }
+{ pattern: 'jspdf', maxGzKB: 150 }
+{ pattern: '*', maxGzKB: 20 }      // catch-all — listede EN SON olmalı
 ```
 
-Bu limitler aşılırsa CI fail eder.
+⚠️ **Kural:** `resolveBudget()` ilk eşleşen bütçeyi kullanır; bu yüzden catch-all (`*`)
+daima listenin sonunda olmalı ve giriş noktası adları vite `rollupOptions.input`
+anahtarlarıyla senkron tutulmalıdır. Yeni bir giriş noktası eklendiğinde bütçesi de
+eklenmezse 20 KB'lık catch-all bütçesine düşer (bu, geçmişte `main` chunk'ı için
+yanlış alarm üretti). Regresyon koruması: `server/test/bundle-budget.test.ts`.
+
+Bu limitler aşılırsa `bundle:budget` (ve CI) fail eder.
 
 ## 📈 İyileştirme Önerileri (Sıralı)
 
-1. **jspdf + html2canvas dynamic import** (~180 KB initial savings) — **YAPILACAK**
+1. ✅ **jspdf + html2canvas dynamic import** (~180 KB initial savings) — tamamlandı
 2. **LazyImage component** (image lazy loading) — **YAPILACAK**
 3. **usePrefetch hook** (route prefetch on hover) — gelecek
 4. **Service Worker caching** (PWA offline support) — gelecek

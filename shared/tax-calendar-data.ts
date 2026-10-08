@@ -44,7 +44,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#0284c7',
     icon: 'receipt',
     reminder_days_before: [7, 3],
-    link: '/hesapla/kdv-hesaplama',
+    link: '/hesaplama/kdv-hesaplama',
   },
   {
     tax_type: 'muhtasar',
@@ -57,7 +57,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#0284c7',
     icon: 'file-text',
     reminder_days_before: [7, 3],
-    link: '/hesapla/muhtasar-beyanname',
+    link: '/hesaplama/muhtasar-beyanname',
   },
   {
     tax_type: 'kdv_2',
@@ -83,7 +83,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#0284c7',
     icon: 'file-text',
     reminder_days_before: [7, 3],
-    link: '/hesapla/damga-vergisi',
+    link: '/hesaplama/damga-vergisi',
   },
   {
     tax_type: 'gvk_gecici_67',
@@ -137,7 +137,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#0284c7',
     icon: 'car',
     reminder_days_before: [7, 3],
-    link: '/hesapla/motorlu-tasitlar-vergisi',
+    link: '/hesaplama/motorlu-tasitlar-vergisi',
   },
   {
     tax_type: 'otv_3a',
@@ -359,7 +359,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#8b5cf6',
     icon: 'chart',
     reminder_days_before: [30, 14, 7, 3],
-    link: '/hesapla/gelir-vergisi',
+    link: '/hesaplama/gelir-vergisi',
   },
   {
     tax_type: 'yillik_kurumlar',
@@ -372,7 +372,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#8b5cf6',
     icon: 'building',
     reminder_days_before: [30, 14, 7],
-    link: '/hesapla/kurumlar-vergisi-hesaplama',
+    link: '/hesaplama/kurumlar-vergisi-hesaplama',
   },
   {
     tax_type: 'kira_beyanname',
@@ -385,7 +385,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#8b5cf6',
     icon: 'home',
     reminder_days_before: [30, 14, 7, 3],
-    link: '/hesapla/kira-vergisi',
+    link: '/hesaplama/kira-vergisi',
   },
   {
     tax_type: 'mtv_1',
@@ -398,7 +398,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#8b5cf6',
     icon: 'car',
     reminder_days_before: [14, 7, 3],
-    link: '/hesapla/motorlu-tasitlar-vergisi',
+    link: '/hesaplama/motorlu-tasitlar-vergisi',
   },
   {
     tax_type: 'mtv_2',
@@ -411,7 +411,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#8b5cf6',
     icon: 'car',
     reminder_days_before: [14, 7, 3],
-    link: '/hesapla/motorlu-tasitlar-vergisi',
+    link: '/hesaplama/motorlu-tasitlar-vergisi',
   },
   {
     tax_type: 'emlak_1',
@@ -424,7 +424,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#8b5cf6',
     icon: 'building-2',
     reminder_days_before: [14, 7, 3],
-    link: '/hesapla/emlak-vergisi',
+    link: '/hesaplama/emlak-vergisi',
   },
   {
     tax_type: 'emlak_2',
@@ -437,7 +437,7 @@ export const BEYANNAMELER: BeyannameDef[] = [
     color: '#8b5cf6',
     icon: 'building-2',
     reminder_days_before: [14, 7, 3],
-    link: '/hesapla/emlak-vergisi',
+    link: '/hesaplama/emlak-vergisi',
   },
   {
     tax_type: 'degerli_konut',

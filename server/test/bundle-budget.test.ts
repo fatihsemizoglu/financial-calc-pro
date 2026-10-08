@@ -4,6 +4,7 @@ import {
   checkBudget,
   checkAllBudgets,
   formatReport,
+  resolveBudget,
   DEFAULT_BUDGETS,
 } from '../../scripts/check-bundle';
 
@@ -27,6 +28,43 @@ describe('bundle budget checker', () => {
 
     it('should not match partial names', () => {
       expect(matchChunk('react-query-vendor-abc.js', 'react')).toBe(true); // 'react' is substring
+    });
+  });
+
+  describe('resolveBudget (entry chunk regression)', () => {
+    it('ana giris chunk i (main-*.js) ozel butceye dusmeli, catch-all a degil', () => {
+      // Regresyon: vite rollupOptions.input = 'main' oldugu icin entry chunk
+      // main-<hash>.js olarak uretilir; bu kalip listenin sonundaki
+      // catch-all ('*', 20 KB) yerine kendi butcesine (85 KB) dusmelidir.
+      const budget = resolveBudget('main-DvOf3zEW.js', DEFAULT_BUDGETS);
+      expect(budget?.pattern).toBe('main');
+      expect(budget?.maxGzKB).toBe(85);
+    });
+
+    it('embed widget giris chunk i kendi butcesine dusmeli', () => {
+      const budget = resolveBudget('embed-Ab12Cd34.js', DEFAULT_BUDGETS);
+      expect(budget?.pattern).toBe('embed');
+      expect(budget?.maxGzKB).toBe(25);
+    });
+
+    it('vendor chunk lari kendi butcelerini kullanir', () => {
+      expect(resolveBudget('react-vendor-abc.js', DEFAULT_BUDGETS)?.pattern).toBe('react-vendor');
+      expect(resolveBudget('charts-vendor-abc.js', DEFAULT_BUDGETS)?.pattern).toBe('charts-vendor');
+      expect(resolveBudget('index.es-CX9557NJ.js', DEFAULT_BUDGETS)?.pattern).toBe('index.es');
+    });
+
+    it('tanimsiz chunk catch-all butcesine duser', () => {
+      const budget = resolveBudget('yeni-sayfa-abc.js', DEFAULT_BUDGETS);
+      expect(budget?.pattern).toBe('*');
+      expect(budget?.maxGzKB).toBe(20);
+    });
+
+    it('entry butceleri catch-all dan once tanimli olmali', () => {
+      const patterns = DEFAULT_BUDGETS.map((b) => b.pattern);
+      expect(patterns.indexOf('main')).toBeGreaterThanOrEqual(0);
+      expect(patterns.indexOf('embed')).toBeGreaterThanOrEqual(0);
+      expect(patterns.indexOf('main')).toBeLessThan(patterns.indexOf('*'));
+      expect(patterns.indexOf('embed')).toBeLessThan(patterns.indexOf('*'));
     });
   });
 

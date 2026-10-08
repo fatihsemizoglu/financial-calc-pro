@@ -5,7 +5,8 @@ import { isBotRequest } from './bot-detector.js';
 import * as cache from './server-cache.js';
 import { logger } from './logger.js';
 
-const SITE_URL = process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.com';
+const SITE_URL =
+  process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.vercel.app';
 const BOT_META_TTL = 10 * 60 * 1000;
 
 interface PageMeta {

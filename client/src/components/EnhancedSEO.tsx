@@ -284,7 +284,7 @@ export function ContactSEO({
           url:
             typeof window !== 'undefined'
               ? `${window.location.origin}/iletisim`
-              : 'https://financialcalcpro.com/iletisim',
+              : 'https://financialcalcpro.vercel.app/iletisim',
         } as unknown as {
           '@type': string;
           telephone?: string;

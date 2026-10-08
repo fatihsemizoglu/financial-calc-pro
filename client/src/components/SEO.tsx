@@ -10,8 +10,7 @@ interface SEOProps {
 
 export function SEO({ title, description, keywords, ogImage, canonicalUrl }: SEOProps) {
   // Uretim alan adi: canonical + og:url her zaman bu tabani kullanir (sitemap/robots ile tutarli).
-  // Vercel alias uzerinde acilan sayfalar da ayni canonical'i alir (duplicate content onlenir).
-  const CANONICAL_BASE = 'https://financialcalcpro.com';
+  const CANONICAL_BASE = 'https://financialcalcpro.vercel.app';
   const siteUrl = typeof window !== 'undefined' ? window.location.origin : CANONICAL_BASE;
   // Sayfa bazli canonical: acikca verilmediyse mevcut yol kullanilir (query/hash atilir).
   const pathOnly = typeof window !== 'undefined' ? window.location.pathname : '/';

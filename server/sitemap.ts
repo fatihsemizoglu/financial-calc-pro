@@ -15,10 +15,8 @@ import { getSupabase, runWithServiceRole } from './database.js';
 import { asyncHandler } from './lib/asyncHandler.js';
 import { logger } from './lib/logger.js';
 
-// Single canonical origin. Both legacy env names (BASE_URL / SITE_URL) are
-// honored; the default matches the domain used across the app (index.html
-// canonical, JSON-LD, robots.txt).
-const SITE_URL = process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.com';
+const SITE_URL =
+  process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.vercel.app';
 
 /** Minimal row shape the sitemap generators rely on */
 interface SitemapSlugRow {

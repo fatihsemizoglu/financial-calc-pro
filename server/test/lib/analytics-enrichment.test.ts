@@ -158,9 +158,9 @@ describe('enrichAnalytics — UA and referrer enrichment', () => {
 
   it('falls back to "referrer" spelling and empty defaults', async () => {
     const r = await enrichAnalytics({
-      headers: { 'x-forwarded-for': '8.8.8.8', referrer: 'https://financialcalcpro.com/' },
+      headers: { 'x-forwarded-for': '8.8.8.8', referrer: 'https://financialcalcpro.vercel.app/' },
     });
-    expect(r.referrer).toBe('https://financialcalcpro.com/');
+    expect(r.referrer).toBe('https://financialcalcpro.vercel.app/');
     expect(r.searchTerm).toBeNull();
     expect(r.userAgent).toBe('');
   });

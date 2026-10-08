@@ -17,10 +17,7 @@ function createProdApp() {
         origin: string | undefined,
         callback: (err: Error | null, allow?: boolean) => void,
       ) {
-        const allowedOrigins = [
-          'https://financialcalcpro.com',
-          'https://financialcalcpro.vercel.app',
-        ];
+        const allowedOrigins = ['https://financialcalcpro.vercel.app'];
         // Requests without an Origin header are NOT CORS-bound — allow them.
         if (!origin) {
           return callback(null, true);
@@ -45,7 +42,7 @@ describe('Production CORS — no-Origin regression', () => {
   });
 
   it('allows requests from whitelisted production origins', async () => {
-    for (const origin of ['https://financialcalcpro.com', 'https://financialcalcpro.vercel.app']) {
+    for (const origin of ['https://financialcalcpro.vercel.app']) {
       const res = await request(createProdApp()).get('/health').set('Origin', origin);
       expect(res.status).toBe(200);
     }

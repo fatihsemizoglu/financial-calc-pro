@@ -52,6 +52,6 @@
   <!-- Subtitle -->
   <text x="80" y="360" font-family="system-ui, -apple-system, sans-serif" font-size="26" fill="#94a3b8" font-weight="400">Uzman finansal içerikler ve hesaplama rehberleri</text>
   <!-- Bottom -->
-  <text x="80" y="560" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#64748b">financialcalcpro.com/blog</text>
+  <text x="80" y="560" font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#64748b">financialcalcpro.vercel.app/blog</text>
   <rect x="0" y="626" width="1200" height="4" fill="url(#accent)"/>
 </svg>

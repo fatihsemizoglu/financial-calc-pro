@@ -58,9 +58,6 @@ const corsOptions: cors.CorsOptions = {
     if (process.env.NODE_ENV === 'production') {
       const allowedOrigins = [
         process.env.FRONTEND_URL,
-        // Canonical production domain (see canonical + JSON-LD in client/index.html).
-        // The vercel.app alias stays so legacy bookmarks/embeds keep working.
-        'https://financialcalcpro.com',
         'https://financialcalcpro.vercel.app',
       ].filter(Boolean);
 

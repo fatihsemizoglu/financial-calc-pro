@@ -328,7 +328,7 @@ export function registerMediaRoutes(app: Express) {
             );
         }
 
-        const baseUrl = process.env.BASE_URL || 'https://financialcalcpro.com';
+        const baseUrl = process.env.BASE_URL || 'https://financialcalcpro.vercel.app';
         const imageUrl = `${baseUrl}/uploads/calculations/${req.file.filename}`;
         const sb = getSupabase();
 

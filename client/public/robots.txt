@@ -88,4 +88,4 @@ User-agent: CCBot
 Disallow: /
 
 # Sitemap
-Sitemap: https://financialcalcpro.com/sitemap.xml
+Sitemap: https://financialcalcpro.vercel.app/sitemap.xml

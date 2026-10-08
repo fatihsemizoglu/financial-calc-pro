@@ -695,7 +695,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if ((url === '/sitemap.xml' || url === '/api/sitemap.xml') && req.method === 'GET') {
       const sb = getSupabase();
       const siteUrl =
-        process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.com';
+        process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.vercel.app';
       const currentDate = new Date().toISOString().split('T')[0];
 
       try {
@@ -776,7 +776,7 @@ ${allUrls
     if (url === '/feed.xml' && req.method === 'GET') {
       const sb = getSupabase();
       const siteUrl =
-        process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.com';
+        process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.vercel.app';
       try {
         const blogRes = await sb
           .from('blog_posts')

@@ -50,7 +50,7 @@ RESEND_API_KEY=re_123456789
 MAIL_FROM=noreply@financialcalcpro.com
 MAIL_FROM_NAME=FinancialCalcPro
 ADMIN_EMAIL=admin@financialcalcpro.com
-SITE_URL=https://financialcalcpro.com
+SITE_URL=https://financialcalcpro.vercel.app
 
 # Google OAuth
 GOOGLE_CLIENT_ID=your_google_client_id

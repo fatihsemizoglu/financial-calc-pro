@@ -45,7 +45,7 @@ Deploy sonrası build log doğrulaması: **Build log'unda** `✅ GeoIP ready for
 ## 1. Deploy + Hazırlık
 
 1. Değişiklikleri push edin ve Vercel deploy'unun **başarılı** olduğunu doğrulayın (Dashboard → Deployments).
-2. Production URL: `https://financialcalcpro.com` (deploy preview URL'si de kullanılabilir).
+2. Production URL: `https://financialcalcpro.vercel.app` (deploy preview URL'si de kullanılabilir).
 3. Fonksiyon loglarını açın: **Dashboard → Deployments → [deploy] → Functions → api** — insert hataları burada `[Analytics] page_views insert failed:` olarak görünür.
 
 ---
@@ -57,7 +57,7 @@ Deploy sonrası build log doğrulaması: **Build log'unda** `✅ GeoIP ready for
 ### Test 1 — Temel POST (başarı beklentisi)
 
 ```bash
-curl -s -X POST https://financialcalcpro.com/api/analytics/track \
+curl -s -X POST https://financialcalcpro.vercel.app/api/analytics/track \
   -H 'Content-Type: application/json' \
   -H 'User-Agent: VercelVerify/1.0 (Windows NT 10.0; Win64; x64)' \
   -H 'Referer: https://www.google.com/search?q=maa%C5%9F+hesaplama' \
@@ -69,7 +69,7 @@ Beklenen: `{"success":true}` — uç nokta **tasarım gereği** hata durumların
 ### Test 2 — Eksik path (400 beklentisi)
 
 ```bash
-curl -s -i -X POST https://financialcalcpro.com/api/analytics/track \
+curl -s -i -X POST https://financialcalcpro.vercel.app/api/analytics/track \
   -H 'Content-Type: application/json' \
   -d '{}'
 ```
@@ -83,7 +83,7 @@ Beklenen: HTTP `400` + `{"error":"Path is required"}`
 curl -s https://ipinfo.io/json | jq '.ip, .country, .city'
 
 # (b) track çağır (mobil UA + Yandex referrer — zengin veri üretir)
-curl -s -X POST https://financialcalcpro.com/api/analytics/track \
+curl -s -X POST https://financialcalcpro.vercel.app/api/analytics/track \
   -H 'Content-Type: application/json' \
   -H 'User-Agent: Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36' \
   -H 'Referer: https://yandex.com/search/?text=vergi+hesaplama' \

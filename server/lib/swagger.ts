@@ -12,7 +12,7 @@ const options: swaggerJsdoc.Options = {
       description: 'FinancialCalcPro - Profesyonel Finansal Hesaplama Platformu API Dokümantasyonu',
       contact: {
         name: 'FinancialCalcPro',
-        url: 'https://financialcalcpro.com',
+        url: 'https://financialcalcpro.vercel.app',
         email: 'admin@financialcalcpro.com',
       },
     },

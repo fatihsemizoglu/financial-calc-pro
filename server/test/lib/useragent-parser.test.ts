@@ -115,7 +115,7 @@ describe('extractSearchTerm', () => {
   });
 
   it('returns null for non-search referrers, malformed URLs and empty input', () => {
-    expect(extractSearchTerm('https://financialcalcpro.com/hesaplamalar')).toBeNull();
+    expect(extractSearchTerm('https://financialcalcpro.vercel.app/hesaplamalar')).toBeNull();
     expect(extractSearchTerm('not a url')).toBeNull();
     expect(extractSearchTerm('')).toBeNull();
   });

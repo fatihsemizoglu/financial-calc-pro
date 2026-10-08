@@ -151,7 +151,7 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
   }
 
   // Canonical tabani uretim alan adi (sitemap/robots ile tutarli); sorgu parametresi atilir.
-  const CANONICAL_BASE = 'https://financialcalcpro.com';
+  const CANONICAL_BASE = 'https://financialcalcpro.vercel.app';
   const canonicalUrl =
     mergedSEO.canonical ||
     mergedSEO.url ||
@@ -207,7 +207,7 @@ export function useSEO(seoData: Partial<SEOData> = {}) {
       url:
         typeof window !== 'undefined'
           ? `${window.location.origin}/iletisim`
-          : 'https://financialcalcpro.com/iletisim',
+          : 'https://financialcalcpro.vercel.app/iletisim',
     } as unknown as {
       '@type': string;
       telephone?: string;

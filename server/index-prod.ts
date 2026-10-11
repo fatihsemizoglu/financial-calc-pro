@@ -50,15 +50,35 @@ function compression(req: Request, res: Response, next: NextFunction): void {
   next();
 }
 
-function getCspHeader(): string {
+// ─────────────────────────────────────────────────────────────────────────────
+// CSP Stratejisi
+//
+// Ana uygulama (SPA):  nonce-based script-src — unsafe-inline KALDIRILDI.
+//   Vite üretim build'i script etiketlerine nonce eklenebilmesi için
+//   `applyNonceAndCsp` fonksiyonu HTML'deki tüm <script> ve <link rel="modulepreload">
+//   etiketlerine aynı nonce değerini yerleştirir.
+//
+// Embed endpoint (/embed/:slug):  gevşek, izole CSP.
+//   Custom HTML hesaplayıcılar yalnızca embed iframe'lerinde çalışır;
+//   about:srcdoc ebeveyn CSP'yi miras aldığından bu endpoint unsafe-inline
+//   gerektirir. Embed ayrı bir entry bundle'dır (client/embed.html) ve
+//   GA/Sentry/fonts içermez — saldırı yüzeyi zaten küçük.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Ana SPA için nonce tabanlı CSP.
+ * unsafe-inline YOKTUR — script'ler yalnızca nonce ile çalışır.
+ */
+function getMainCspHeader(nonce: string): string {
   return [
     "default-src 'self'",
-    // Custom HTML calculators run inside srcDoc iframes. about:srcdoc inherits
-    // the parent CSP, so inline scripts / onclick handlers must be allowed or
-    // legacy calculator "Hesapla" buttons render but never execute.
-    "script-src 'self' 'unsafe-inline' www.google.com www.gstatic.com https://cdn.jsdelivr.net https://www.googletagmanager.com",
-    "script-src-attr 'unsafe-inline'",
+    // Nonce tabanlı script-src: unsafe-inline kaldırıldı ✅
+    `script-src 'self' 'nonce-${nonce}' https://www.google.com https://www.gstatic.com https://cdn.jsdelivr.net https://www.googletagmanager.com`,
+    `script-src-elem 'self' 'nonce-${nonce}' https://www.google.com https://www.gstatic.com https://cdn.jsdelivr.net https://www.googletagmanager.com`,
+    // script-src-attr: onclick/onerror gibi inline olay işleyicileri — kısıtlı tutuldu
+    "script-src-attr 'none'",
     "connect-src 'self' https://www.gstatic.com/ https://*.supabase.co https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://prod.spline.design https://*.spline.design",
+    // Embed iframe'lerinin yüklenmesine izin verilir (kendi origin)
     "frame-src 'self'",
     "frame-ancestors 'self'",
     "img-src 'self' data: https:",
@@ -66,15 +86,53 @@ function getCspHeader(): string {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "base-uri 'self'",
     "form-action 'self'",
+    'upgrade-insecure-requests',
   ].join('; ');
 }
 
+/**
+ * Embed endpoint için gevşek CSP.
+ * Custom HTML hesaplayıcıların inline script/onclick'lerine izin verir.
+ * Bu CSP yalnızca /embed/:slug iframe'ine uygulanır, ana SPA'ya değil.
+ */
+function getEmbedCspHeader(): string {
+  return [
+    "default-src 'self'",
+    // Custom HTML hesaplayıcıların inline scriptleri için gerekli
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+    "script-src-attr 'unsafe-inline'",
+    "connect-src 'self' https://*.supabase.co",
+    "frame-src 'none'",
+    // Embed, başka sitelere gömülebildiği için frame-ancestors wildcard
+    'frame-ancestors *',
+    "img-src 'self' data: https:",
+    "font-src 'self' data: https:",
+    "style-src 'self' 'unsafe-inline'",
+    "base-uri 'self'",
+  ].join('; ');
+}
+
+/**
+ * Ana SPA için nonce üretir, HTML'e yerleştirir ve CSP header'ı ayarlar.
+ * Dönen HTML'deki tüm <script> ve <link rel="modulepreload"> etiketleri
+ * nonce attribute'u alır.
+ */
 function applyNonceAndCsp(html: string, res: Response): string {
-  const nonce = crypto.randomBytes(16).toString('base64');
-  res.setHeader('Content-Security-Policy', getCspHeader());
+  const nonce = crypto.randomBytes(16).toString('base64url');
+  res.setHeader('Content-Security-Policy', getMainCspHeader(nonce));
   return html
-    .replace(/<script/g, `<script nonce="${nonce}"`)
-    .replace(/<link[^>]*rel="modulepreload"/g, (match) => `${match} nonce="${nonce}"`);
+    .replace(/<script(?!\s+nonce)/g, `<script nonce="${nonce}"`)
+    .replace(/<link([^>]*rel="modulepreload"[^>]*)>/g, `<link$1 nonce="${nonce}">`);
+}
+
+/**
+ * Embed endpoint için CSP header'ı ayarlar (nonce gerekmez).
+ */
+function applyEmbedCsp(html: string, res: Response): string {
+  res.setHeader('Content-Security-Policy', getEmbedCspHeader());
+  // X-Frame-Options header'ını kaldır — frame-ancestors CSP direktifi geçerli
+  res.removeHeader('X-Frame-Options');
+  return html;
 }
 
 export async function serveStatic(app: Express) {
@@ -119,9 +177,17 @@ export async function serveStatic(app: Express) {
   // SPA fallback for all other requests
   app.use('*', (req: Request, res: Response) => {
     const isEmbed = req.path.startsWith('/embed/') && embedTemplate !== null;
-    const html = applyNonceAndCsp(isEmbed ? embedTemplate! : htmlTemplate, res);
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.send(html);
+    if (isEmbed) {
+      // Embed: gevşek CSP (unsafe-inline) — custom HTML hesaplayıcılar burada çalışır
+      const html = applyEmbedCsp(embedTemplate!, res);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.send(html);
+    } else {
+      // Ana SPA: nonce tabanlı sıkı CSP — unsafe-inline YOK
+      const html = applyNonceAndCsp(htmlTemplate, res);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.send(html);
+    }
   });
 }
 

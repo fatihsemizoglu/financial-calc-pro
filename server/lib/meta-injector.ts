@@ -4,6 +4,7 @@ import { storage } from '../storage/index.js';
 import { isBotRequest } from './bot-detector.js';
 import * as cache from './server-cache.js';
 import { logger } from './logger.js';
+import { renderCalculationHtml, renderBlogHtml, renderCategoryHtml } from './ssr-renderer.js';
 
 const SITE_URL =
   process.env.BASE_URL || process.env.SITE_URL || 'https://financialcalcpro.vercel.app';
@@ -237,6 +238,99 @@ function injectMeta(html: string, meta: PageMeta): string {
   return result;
 }
 
+async function loadSsrHtml(
+  type: 'calculation' | 'blog' | 'category',
+  slug: string,
+  baseTemplate: string,
+): Promise<string | null> {
+  return cache.getOrSet(
+    `botssr:${type}:${slug}`,
+    async () => {
+      if (type === 'calculation') {
+        const c = await runWithServiceRole(async () => storage.getCalculationBySlug(slug));
+        if (!c) return null;
+        const categoryName = (c as any)?.categories?.name || c.category;
+        let fields: { label: string; type: string; placeholder?: string }[] = [];
+        try {
+          const rawSchema = (c as any).schema;
+          if (typeof rawSchema === 'string') {
+            const parsed = JSON.parse(rawSchema);
+            fields = parsed.fields || [];
+          } else if (rawSchema && typeof rawSchema === 'object') {
+            fields = rawSchema.fields || [];
+          }
+        } catch {
+          // ignore schema parsing error
+        }
+
+        return renderCalculationHtml(
+          {
+            title: c.title,
+            description: c.description,
+            metaTitle: c.metaTitle,
+            metaDescription: c.metaDescription,
+            keywords: c.keywords,
+            explanation: (c as any).explanation || null,
+            slug,
+            categoryName,
+            fields: fields.map((f) => ({
+              label: f.label || (f as any).name || 'Alan',
+              type: f.type || 'text',
+              placeholder: f.placeholder,
+            })),
+            updatedAt: c.updatedAt,
+            createdAt: c.createdAt,
+          },
+          baseTemplate,
+        );
+      }
+
+      if (type === 'blog') {
+        const p = await runWithServiceRole(async () => storage.getBlogPostBySlug(slug));
+        if (!p || !p.published) return null;
+        return renderBlogHtml(
+          {
+            title: p.title,
+            metaTitle: p.metaTitle,
+            seoTitle: p.seoTitle,
+            metaDescription: p.metaDescription,
+            seoDescription: p.seoDescription,
+            excerpt: p.excerpt,
+            content: p.content,
+            slug,
+            author: p.author,
+            featuredImage: p.featuredImage,
+            tags: p.tags,
+            createdAt: p.createdAt,
+            updatedAt: p.updatedAt,
+            category: p.category,
+          },
+          baseTemplate,
+        );
+      }
+
+      if (type === 'category') {
+        const cat = await runWithServiceRole(async () => storage.getCategoryBySlug(slug));
+        if (!cat) return null;
+        return renderCategoryHtml(
+          {
+            name: cat.name,
+            slug,
+            description: cat.description,
+            metaTitle: cat.metaTitle,
+            metaDescription: cat.metaDescription,
+            keywords: cat.keywords,
+          },
+          baseTemplate,
+        );
+      }
+
+      return null;
+    },
+    BOT_META_TTL,
+  );
+}
+
 export function botMetaMiddleware(getTemplate: () => string) {
   return async function (req: Request, res: Response, next: NextFunction): Promise<void> {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
@@ -247,10 +341,24 @@ export function botMetaMiddleware(getTemplate: () => string) {
     if (!match) return next();
 
     try {
+      const template = getTemplate();
+
+      // 1. Bot crawler için tam içerikli hafif SSR render dene
+      const ssrHtml = await loadSsrHtml(match.type, match.slug, template);
+      if (ssrHtml) {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600');
+        res.setHeader('Vary', 'User-Agent');
+        res.setHeader('X-Bot-SSR', match.type);
+        res.send(ssrHtml);
+        return;
+      }
+
+      // 2. Yedek: meta-tag enjeksiyonu
       const meta = await loadMeta(match.type, match.slug);
       if (!meta) return next();
 
-      const html = injectMeta(getTemplate(), meta);
+      const html = injectMeta(template, meta);
 
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600');
@@ -258,7 +366,7 @@ export function botMetaMiddleware(getTemplate: () => string) {
       res.setHeader('X-Bot-Meta', '1');
       res.send(html);
     } catch (err) {
-      logger.warn('[BotMeta] injection failed, falling back to SPA shell', {
+      logger.warn('[BotMeta] SSR / injection failed, falling back to SPA shell', {
         err: err instanceof Error ? err.message : String(err),
         path: req.path,
       });
@@ -269,4 +377,5 @@ export function botMetaMiddleware(getTemplate: () => string) {
 
 export function invalidateBotMeta(type: 'calculation' | 'blog' | 'category', slug: string): void {
   cache.del(`botmeta:${type}:${slug}`);
+  cache.del(`botssr:${type}:${slug}`);
 }

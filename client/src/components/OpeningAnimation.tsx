@@ -32,8 +32,13 @@ export function OpeningAnimation({ children }: { children: React.ReactNode }) {
     setShowIntro(true);
     sessionStorage.setItem('fcp_intro_seen', '1');
 
-    // 350ms sonra intro'yu yumuşakça kapat (uzun bekletme hissini önler)
-    const timer = setTimeout(() => setShowIntro(false), 350);
+    // Animasyon zinciri senkronizasyonu:
+    //   logo fadein  →  0–300ms  (delay 0.15, duration 0.5)
+    //   bar opacity  →  300–600ms (delay 0.3, duration 0.3)
+    //   bar fill     →  300–1000ms (delay 0.3, duration 0.7)
+    // Overlay 850ms'de kapanır: bar ~%80 doluyken exit başlar,
+    // "tamamlanma" hissi verir; önceki 350ms değer animasyonu keserdi.
+    const timer = setTimeout(() => setShowIntro(false), 850);
     return () => clearTimeout(timer);
   }, [prefersReducedMotion]);
 

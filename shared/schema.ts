@@ -50,6 +50,24 @@ export const updateUserSchema = z.object({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type UpdateUser = z.infer<typeof updateUserSchema>;
 
+/**
+ * PublicUser — API response'larında kullanılacak güvenli kullanıcı tipi.
+ * Şifre, hash, salt ve token alanlarını Omit ile dışarıda bırakır.
+ * Tüm API route'ları User yerine bu tipi dönmelidir.
+ */
+export type PublicUser = Omit<
+  User,
+  'password' | 'passwordHash' | 'salt' | 'resetToken' | 'resetTokenExpiry' | 'verificationToken'
+>;
+
+/** Bir User nesnesini PublicUser'a dönüştüren yardımcı fonksiyon */
+export function toPublicUser(user: User): PublicUser {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { password, passwordHash, salt, resetToken, resetTokenExpiry, verificationToken, ...pub } =
+    user;
+  return pub;
+}
+
 // ===== CATEGORIES =====
 export interface Category {
   id: string;

@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { Suspense, useEffect, useMemo } from 'react';
 import { Switch, Route, useLocation } from 'wouter';
-import { AnimatePresence } from 'framer-motion';
 import { queryClient } from './lib/queryClient';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { HelmetProvider } from 'react-helmet-async';
@@ -210,35 +209,33 @@ function PublicRouter() {
     <Layout>
       <ErrorBoundary>
         <Suspense fallback={<PageLoader />}>
-          <AnimatePresence initial={false}>
-            <PageTransition key={location}>
-              <Switch location={location}>
-                <Route path="/" component={Home} />
-                <Route path="/kategori/:slug" component={CategoryPage} />
-                <Route path="/hesaplama/:slug" component={CalculationDetail} />
-                <Route path="/blog" component={Blog} />
-                <Route path="/blog/:slug" component={BlogDetail} />
-                <Route path="/hesaplamalar" component={Calculations} />
-                <Route path="/editor-picks" component={EditorPicks} />
-                <Route path="/iletisim" component={Contact} />
-                <Route path="/hakkimizda" component={AboutUs} />
-                <Route path="/kvkk" component={KVKK} />
-                <Route path="/gizlilik" component={PrivacyPolicy} />
-                <Route path="/kullanim" component={TermsOfUse} />
-                <Route path="/cerez" component={CookiePolicy} />
-                <Route path="/birim-donusum" component={UnitConverter} />
-                <Route path="/bildirim-ayarlari" component={NotificationSettingsPage} />
-                <Route path="/vergi-takvimi" component={TaxCalendarPage} />
-                <Route path="/mali-parametreler" component={MaliParametrelerPage} />
-                <Route path="/yif-endeks" component={YIFEndeksPage} />
-                <Route path="/tufe-endeks" component={TUFEEndeksPage} />
-                <Route path="/tcmb-kurlar" component={TCMBKurlarPage} />
-                <Route path="/tuik-istatistik" component={TUIKIstatistikPage} />
-                <Route path="/kurulum-basarili" component={AfterInstall} />
-                <Route component={NotFound} />
-              </Switch>
-            </PageTransition>
-          </AnimatePresence>
+          <PageTransition key={location} pageKey={location}>
+            <Switch location={location}>
+              <Route path="/" component={Home} />
+              <Route path="/kategori/:slug" component={CategoryPage} />
+              <Route path="/hesaplama/:slug" component={CalculationDetail} />
+              <Route path="/blog" component={Blog} />
+              <Route path="/blog/:slug" component={BlogDetail} />
+              <Route path="/hesaplamalar" component={Calculations} />
+              <Route path="/editor-picks" component={EditorPicks} />
+              <Route path="/iletisim" component={Contact} />
+              <Route path="/hakkimizda" component={AboutUs} />
+              <Route path="/kvkk" component={KVKK} />
+              <Route path="/gizlilik" component={PrivacyPolicy} />
+              <Route path="/kullanim" component={TermsOfUse} />
+              <Route path="/cerez" component={CookiePolicy} />
+              <Route path="/birim-donusum" component={UnitConverter} />
+              <Route path="/bildirim-ayarlari" component={NotificationSettingsPage} />
+              <Route path="/vergi-takvimi" component={TaxCalendarPage} />
+              <Route path="/mali-parametreler" component={MaliParametrelerPage} />
+              <Route path="/yif-endeks" component={YIFEndeksPage} />
+              <Route path="/tufe-endeks" component={TUFEEndeksPage} />
+              <Route path="/tcmb-kurlar" component={TCMBKurlarPage} />
+              <Route path="/tuik-istatistik" component={TUIKIstatistikPage} />
+              <Route path="/kurulum-basarili" component={AfterInstall} />
+              <Route component={NotFound} />
+            </Switch>
+          </PageTransition>
         </Suspense>
       </ErrorBoundary>
     </Layout>

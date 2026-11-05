@@ -39,7 +39,6 @@ import { registerTcmbEvdsRoutes } from './routes/tcmb-evds.js';
 import { registerPublicRoutes } from './routes/public.js';
 import { registerLegalUpdateRoutes } from './routes/legal-updates.js';
 import { registerTuikRoutes } from './routes/tuik.js';
-import { registerBankOfferRoutes } from './routes/bank-offers.js';
 import { registerApiKeyRoutes } from './routes/api-keys.js';
 import { registerUserTaxReminderRoutes } from './routes/user-tax-reminders.js';
 import { setupSwagger } from './lib/swagger.js';
@@ -70,7 +69,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerTcmbEvdsRoutes(app);
   registerPublicRoutes(app);
   registerLegalUpdateRoutes(app);
-  registerBankOfferRoutes(app);
   registerApiKeyRoutes(app);
   registerUserTaxReminderRoutes(app);
   registerTuikRoutes(app);
@@ -82,6 +80,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   registerAdminRoutes(app);
   registerStoriesRoutes(app);
+
+  // 301 Permanent Redirects for canonical SEO paths (parity with vercel.json)
+  const LEGACY_REDIRECTS: Record<string, string> = {
+    '/hesaplayicilar': '/hesaplamalar',
+    '/cerez-politikasi': '/cerez',
+    '/tcmb-evds': '/tcmb-kurlar',
+    '/doviz': '/',
+    '/altin': '/',
+    '/borsa': '/',
+    '/kripto': '/',
+    '/namaz-vakitleri': '/',
+    '/hava-durumu': '/',
+    '/deprem': '/',
+    '/canli-skor': '/',
+    '/eczane': '/',
+  };
+
+  for (const [source, destination] of Object.entries(LEGACY_REDIRECTS)) {
+    app.get(source, (_req, res) => {
+      res.redirect(301, destination);
+    });
+  }
 
   // API versioning - redirect /api/v1/* to /api/*
   app.all('/api/v1/*', (req, res, next) => {

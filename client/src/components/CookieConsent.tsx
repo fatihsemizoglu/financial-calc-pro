@@ -166,7 +166,7 @@ export function CookieConsent() {
               Sitemizde zorunlu çerezler, performans/analitik ve pazarlama çerezleri
               kullanılmaktadır.{' '}
               <a
-                href="/cerez-politikasi"
+                href="/cerez"
                 className="inline-block py-1.5 text-violet-600 hover:text-violet-700 font-medium underline underline-offset-2 transition-colors"
               >
                 Detaylar →

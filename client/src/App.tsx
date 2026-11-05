@@ -68,7 +68,6 @@ const AdminActivityLog = React.lazy(() => import('@/pages/admin/ActivityLog'));
 const AdminNewsletterManagement = React.lazy(() => import('@/pages/admin/NewsletterManagement'));
 const AdminSystemHealth = React.lazy(() => import('@/pages/admin/SystemHealth'));
 const AdminPushNotifications = React.lazy(() => import('@/pages/admin/PushNotificationManagement'));
-const AdminBankOffers = React.lazy(() => import('@/pages/admin/BankOffers'));
 const AdminLegalUpdates = React.lazy(() => import('@/pages/admin/LegalUpdates'));
 const AdminApiKeys = React.lazy(() => import('@/pages/admin/ApiKeys'));
 const AdminDeletedItems = React.lazy(() => import('@/pages/admin/DeletedItemsManagement'));
@@ -189,7 +188,6 @@ function AdminRouter() {
               <Route path="/admin/bulten" component={AdminNewsletterManagement} />
               <Route path="/admin/sistem-durumu" component={AdminSystemHealth} />
               <Route path="/admin/bildirim-gonder" component={AdminPushNotifications} />
-              <Route path="/admin/banka-teklifleri" component={AdminBankOffers} />
               <Route path="/admin/yasal-guncellemeler" component={AdminLegalUpdates} />
               <Route path="/admin/api-anahtarlari" component={AdminApiKeys} />
               <Route path="/admin/cop-kutusu" component={AdminDeletedItems} />

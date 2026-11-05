@@ -709,45 +709,6 @@ export const KNOWN_EVDS_SERIES = [
   { id: 'TP.GR.0002', name: 'GSYH Büyüme Hızı', topic: 'GSYH', frequency: '4', unit: 'Yüzde' },
 ] as const;
 
-// ===== BANK OFFERS (Gelir Modeli — Banka Oran Karşılaştırma) =====
-export const BANK_PRODUCT_TYPES = ['ihtiyac', 'konut', 'tasit', 'mevduat'] as const;
-export type BankProductType = (typeof BANK_PRODUCT_TYPES)[number];
-
-export interface BankOffer {
-  id: string;
-  bankName: string;
-  productType: BankProductType | string;
-  displayName: string | null;
-  /** Yıllık faiz/getiri oranı (%) */
-  interestRate: number;
-  maxTermMonths: number | null;
-  note: string | null;
-  affiliateUrl: string | null;
-  logoUrl: string | null;
-  isActive: boolean;
-  sortOrder: number;
-  createdAt: Date | null;
-  updatedAt: Date | null;
-}
-
-export const insertBankOfferSchema = z.object({
-  bankName: z.string().min(1).max(120),
-  productType: z.enum(BANK_PRODUCT_TYPES),
-  displayName: z.string().max(160).optional().nullable(),
-  interestRate: z.number().min(-100).max(1000),
-  maxTermMonths: z.number().int().min(1).max(600).optional().nullable(),
-  note: z.string().max(500).optional().nullable(),
-  affiliateUrl: z.string().url().max(2000).optional().nullable(),
-  logoUrl: z.string().url().max(2000).optional().nullable(),
-  isActive: z.boolean().optional().default(true),
-  sortOrder: z.number().int().optional().default(100),
-});
-
-export const updateBankOfferSchema = insertBankOfferSchema.partial();
-
-export type InsertBankOffer = z.infer<typeof insertBankOfferSchema>;
-export type UpdateBankOffer = z.infer<typeof updateBankOfferSchema>;
-
 // ===== LEGAL UPDATES (Yasal Güncelleme Bildirimleri) =====
 export const LEGAL_UPDATE_CATEGORIES = ['vergi', 'sgk', 'asgari-ucret', 'diger'] as const;
 export type LegalUpdateCategory = (typeof LEGAL_UPDATE_CATEGORIES)[number];

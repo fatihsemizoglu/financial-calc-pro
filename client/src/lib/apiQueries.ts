@@ -519,14 +519,6 @@ export const useEvdsData = (params: {
   });
 };
 
-export const useBankOffers = (product?: string) => {
-  return useQuery({
-    queryKey: queryKeys.bankOffers.list(product),
-    queryFn: () => db.bankOffers.list(product),
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
 export default {
   // Auth
   useLogin,
@@ -602,7 +594,4 @@ export default {
   // EVDS
   useEvdsSeriesInfo,
   useEvdsData,
-
-  // Bank Offers
-  useBankOffers,
 };

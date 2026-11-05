@@ -533,62 +533,56 @@ function checkLoginRateLimit(req: VercelRequest): boolean {
 async function requireAdminAuth(
   req: VercelRequest,
 ): Promise<{ userId: string; role: string } | null> {
-  // Check cookie first (custom JWT)
+  const checkToken = async (token: string): Promise<{ userId: string; role: string } | null> => {
+    // 1. Try custom JWT first (HS256 signed with JWT_SECRET)
+    const customDecoded = verifyAccessToken(token);
+    if (customDecoded) {
+      if (customDecoded.role === 'admin') {
+        return { userId: customDecoded.userId, role: 'admin' };
+      }
+      return null;
+    }
+
+    // 2. Cryptographically verify Supabase Auth session token
+    try {
+      const sbAdmin = getSupabaseAdmin();
+      const {
+        data: { user },
+        error: authError,
+      } = await sbAdmin.auth.getUser(token);
+
+      if (authError || !user) return null;
+
+      // Authoritative role lookup from users table (SECURITY: never trust user_metadata)
+      const { data: dbUser } = await sbAdmin
+        .from('users')
+        .select('id, role')
+        .eq('id', user.id)
+        .single();
+
+      const authoritativeRole = dbUser?.role || (user.app_metadata?.role as string);
+      if (authoritativeRole === 'admin') {
+        return { userId: user.id, role: 'admin' };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
+  // Check cookie first
   const cookies = parseCookies(req.headers.cookie);
-  const cookieToken = cookies.accessToken;
+  const cookieToken = cookies.accessToken || cookies.access_token;
   if (cookieToken) {
-    const decoded = verifyAccessToken(cookieToken);
-    if (decoded) return decoded;
+    const admin = await checkToken(cookieToken);
+    if (admin) return admin;
   }
 
   // Fallback: check Authorization header
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.slice(7);
-
-    // Try custom JWT first (2 parts: payload.signature)
-    const parts = token.split('.');
-    if (parts.length === 2) {
-      const decoded = verifyAccessToken(token);
-      if (decoded) return decoded;
-    }
-
-    // Try Supabase JWT (3 parts: header.payload.signature)
-    if (parts.length === 3 && parts[1]) {
-      try {
-        const payload = JSON.parse(Buffer.from(parts[1]!, 'base64url').toString());
-        const userId = payload.sub || payload.user_id;
-        const userEmail = payload.email || '';
-
-        if (userId) {
-          // First try to find user in custom users table
-          const sb = getSupabaseAdmin();
-          const { data: user } = await sb
-            .from('users')
-            .select('id, role, username, email')
-            .or(`id.eq.${userId},email.eq.${userEmail}`)
-            .single();
-
-          if (user) {
-            if (user.role === 'admin') {
-              return { userId: user.id, role: 'admin' };
-            }
-            return null;
-          }
-
-          // If not in users table but has admin role in metadata, allow
-          const appMetadata = payload.app_metadata || {};
-          const userMetadata = payload.user_metadata || {};
-          const metaRole = appMetadata.role || userMetadata.role || userMetadata.isAdmin;
-
-          if (metaRole === 'admin' || metaRole === true) {
-            return { userId, role: 'admin' };
-          }
-        }
-      } catch (e) {
-        logger.error('[Auth] Supabase token parse error:', e);
-      }
-    }
+    const token = authHeader.slice(7).trim();
+    return await checkToken(token);
   }
 
   return null;
@@ -598,13 +592,21 @@ function generateId(): string {
   return crypto.randomUUID();
 }
 
+const MAX_B64_DECODED_SIZE = 1024 * 1024;
+const MAX_B64_RECURSION_DEPTH = 10;
+
 // Add this here to decode Base64 payload from client bypassing WAF
-function decodeWafPayload(data: any): any {
+function decodeWafPayload(data: any, depth = 0): any {
   if (data === null || data === undefined) return data;
+  if (depth > MAX_B64_RECURSION_DEPTH) return data;
   if (typeof data === 'string') {
     if (data.startsWith('B64:')) {
+      const encoded = data.substring(4);
+      if (encoded.length > MAX_B64_DECODED_SIZE * 1.5) return data;
       try {
-        return Buffer.from(data.substring(4), 'base64').toString('utf-8');
+        const decoded = Buffer.from(encoded, 'base64').toString('utf-8');
+        if (decoded.length > MAX_B64_DECODED_SIZE) return data;
+        return decoded;
       } catch {
         return data;
       }
@@ -612,12 +614,16 @@ function decodeWafPayload(data: any): any {
     return data;
   }
   if (Array.isArray(data)) {
-    return data.map(decodeWafPayload);
+    return data.map((item) => decodeWafPayload(item, depth + 1));
   }
   if (typeof data === 'object') {
-    const decoded: any = {};
-    for (const key in data) {
-      decoded[key] = decodeWafPayload(data[key]);
+    const decoded: Record<string, unknown> = {};
+    for (const key of Object.keys(data as object)) {
+      // SECURITY: Protect against prototype pollution (CWE-1321)
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+        continue;
+      }
+      decoded[key] = decodeWafPayload(data[key], depth + 1);
     }
     return decoded;
   }
@@ -1142,7 +1148,7 @@ ${allUrls
     // GET /api/blog-posts/by-category/:categoryId
     const blogCatMatch = url.match(/^\/api\/blog-posts\/by-category\/([^/]+)$/);
     if (blogCatMatch && req.method === 'GET') {
-      const categoryId = blogCatMatch[1];
+      const categoryId = (blogCatMatch[1] || '').replace(/[,().\\]/g, '');
       // Get category info
       const { data: catData } = await sb
         .from('categories')
@@ -3786,16 +3792,9 @@ ${allUrls
 
     // GET /api/newsletter/campaigns (auth required) - paginated
     if (url === '/api/newsletter/campaigns' && req.method === 'GET') {
-      const cookies = parseCookies(req.headers.cookie);
-      const token = cookies.accessToken;
-
-      if (!token) {
+      const auth = await requireAdminAuth(req);
+      if (!auth) {
         return res.status(401).json({ error: 'Unauthorized' });
-      }
-
-      const decoded = verifyAccessToken(token);
-      if (!decoded) {
-        return res.status(401).json({ error: 'Invalid token' });
       }
 
       const urlStr = req.url || '/';
@@ -3854,16 +3853,9 @@ ${allUrls
 
     // POST /api/newsletter/campaigns (auth required)
     if (url === '/api/newsletter/campaigns' && req.method === 'POST') {
-      const cookies = parseCookies(req.headers.cookie);
-      const token = cookies.accessToken;
-
-      if (!token) {
+      const auth = await requireAdminAuth(req);
+      if (!auth) {
         return res.status(401).json({ error: 'Unauthorized' });
-      }
-
-      const decoded = verifyAccessToken(token);
-      if (!decoded) {
-        return res.status(401).json({ error: 'Invalid token' });
       }
 
       const { title, subject, html_template, plain_text, category, tags, scheduled_at } =
@@ -4249,16 +4241,9 @@ ${allUrls
 
     // GET /api/newsletter/subscribers (auth required) - paginated
     if (url === '/api/newsletter/subscribers' && req.method === 'GET') {
-      const cookies = parseCookies(req.headers.cookie);
-      const token = cookies.accessToken;
-
-      if (!token) {
+      const auth = await requireAdminAuth(req);
+      if (!auth) {
         return res.status(401).json({ error: 'Unauthorized' });
-      }
-
-      const decoded = verifyAccessToken(token);
-      if (!decoded) {
-        return res.status(401).json({ error: 'Invalid token' });
       }
 
       const urlStr = req.url || '/';
@@ -4582,6 +4567,24 @@ ${allUrls
           return res.status(400).json({ error: 'URL parametresi gerekli' });
         }
 
+        // SSRF protection: strictly validate protocol and official domain
+        let parsedUrl: URL;
+        try {
+          parsedUrl = new URL(gazeteUrl);
+        } catch {
+          return res.status(400).json({ error: 'Geçersiz URL formatı' });
+        }
+
+        if (parsedUrl.protocol !== 'https:') {
+          return res.status(400).json({ error: 'Yalnızca HTTPS protokolü desteklenir' });
+        }
+
+        const validHostnames = ['resmigazete.gov.tr', 'www.resmigazete.gov.tr'];
+        const host = parsedUrl.hostname.toLowerCase();
+        if (!validHostnames.includes(host) && !host.endsWith('.resmigazete.gov.tr')) {
+          return res.status(403).json({ error: 'Yalnızca resmi gazete alan adı desteklenir' });
+        }
+
         const isPdf = gazeteUrl.toLowerCase().includes('.pdf');
 
         if (isPdf) {
@@ -4845,10 +4848,12 @@ ${allUrls
       const provided = (reqx.headers['x-api-key'] as string) || '';
       const envKey = process.env.PUBLIC_API_KEY || null;
       if (envKey && provided === envKey) return true;
-      if (!provided && !envKey) return true; // dev: hiçbir anahtar tanımlı değilse serbest
 
       const keys = await getActiveApiKeys(getSupabaseAdmin());
-      if (!provided && keys.length === 0 && !envKey) return true;
+      // Hiçbir yerde anahtar tanımlı değilse yalnızca geliştirme ortamında serbest
+      if (process.env.NODE_ENV !== 'production' && !provided && keys.length === 0 && !envKey)
+        return true;
+      if (!provided) return false;
       const hash = hashApiKeyVercel(provided);
       const match = keys.find((k: any) => k.key_hash === hash);
       if (match) {
@@ -5087,7 +5092,8 @@ ${allUrls
       Object.entries(formula).forEach(([key, expression]) => {
         let exprStr = expression;
         Object.entries(fields).forEach(([field, value]) => {
-          exprStr = exprStr.replace(new RegExp(`\\{${field}\\}`, 'g'), String(value));
+          const safeField = field.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          exprStr = exprStr.replace(new RegExp(`\\{${safeField}\\}`, 'g'), String(value));
         });
         try {
           results[key] = safeEvalExpr(exprStr);
@@ -5108,8 +5114,10 @@ ${allUrls
       hasServiceRoleKey: !!serviceRoleKey,
       hasJwtSecret: !!JWT_SECRET,
     });
-    return res
-      .status(500)
-      .json({ error: 'Internal server error', message: err.message, details: err.stack });
+    const isDev = process.env.NODE_ENV !== 'production';
+    return res.status(500).json({
+      error: 'Internal server error',
+      ...(isDev ? { message: err.message, details: err.stack } : {}),
+    });
   }
 }

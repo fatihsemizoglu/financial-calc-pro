@@ -5,43 +5,128 @@
   "installCommand": "npm ci --prefer-offline --no-audit",
   "framework": "vite",
   "rewrites": [
-    { "source": "/sitemap.xml", "destination": "/api/index" },
-    { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/embed/:slug*", "destination": "/embed.html" },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/embed/:slug*",
+      "destination": "/embed.html"
+    },
     {
       "source": "/((?!api/|\\.(?:html|css|js|json|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webmanifest)$).*)",
       "destination": "/index.html"
     }
   ],
   "redirects": [
-    { "source": "/doviz", "destination": "/", "permanent": true },
-    { "source": "/altin", "destination": "/", "permanent": true },
-    { "source": "/borsa", "destination": "/", "permanent": true },
-    { "source": "/kripto", "destination": "/", "permanent": true },
-    { "source": "/namaz-vakitleri", "destination": "/", "permanent": true },
-    { "source": "/hava-durumu", "destination": "/", "permanent": true },
-    { "source": "/deprem", "destination": "/", "permanent": true },
-    { "source": "/canli-skor", "destination": "/", "permanent": true },
-    { "source": "/eczane", "destination": "/", "permanent": true }
+    {
+      "source": "/doviz",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/altin",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/borsa",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/kripto",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/namaz-vakitleri",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hava-durumu",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/deprem",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/canli-skor",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/eczane",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hesaplayicilar",
+      "destination": "/hesaplamalar",
+      "permanent": true
+    },
+    {
+      "source": "/cerez-politikasi",
+      "destination": "/cerez",
+      "permanent": true
+    },
+    {
+      "source": "/tcmb-evds",
+      "destination": "/tcmb-kurlar",
+      "permanent": true
+    }
   ],
   "headers": [
     {
       "source": "/site.webmanifest",
-      "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }]
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "X-XSS-Protection", "value": "1; mode=block" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(self), geolocation=(self)" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(self), geolocation=(self)"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/((?!api/).*)",

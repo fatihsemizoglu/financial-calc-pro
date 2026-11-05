@@ -124,7 +124,7 @@ supabase/            # Supabase config and migrations
 9. ✅ Kamuya Açık API — `server/routes/public.ts` (X-API-Key + GET/POST calculate endpoints) + routes.ts kaydı
 10. ✅ TÜİK/Resmi İstatistik Görselleştirme — `server/routes/tuik.ts` + `TUIKIstatistikPage.tsx` (recharts) + /tuik-istatistik
 11. ❌ BES Simülasyonu (derinleştirilmiş) — **kaldırıldı** (`BESSimulasyonPage.tsx` (/bes-simulasyon) silindi)
-12. ✅ Banka Teklifleri Yönetimi — `server/routes/bank-offers.ts` + `admin/BankOffers.tsx` (/admin/banka-teklifleri) + `BankRateComparison.tsx`
+12. ❌ Banka Teklifleri Yönetimi — **kaldırıldı** (`server/routes/bank-offers.ts` + `admin/BankOffers.tsx` (/admin/banka-teklifleri) + `BankRateComparison.tsx` silindi)
 13. ✅ Yazdırma & Geri Bildirim — `printExport.ts` (yazdırılabilir sonuç raporu) + `FeedbackDialog.tsx`
 14. ❌ Brütten Nete Bordro Simülasyonu — **kaldırıldı** (`client/src/lib/bordro.ts` + `bordro.test.ts` + `BordroSimulasyonPage.tsx` (/bordro-simulasyon) silindi)
 
@@ -133,7 +133,7 @@ supabase/            # Supabase config and migrations
 1. ✅ Yasal Güncelleme Yönetimi — `legal_updates` tablosu (migration + RLS + seed) + Express CRUD (`server/routes/legal-updates.ts`, DB tabanlı) + Vercel handler'ları (`api/index.ts`) + `admin/LegalUpdates.tsx` (/admin/yasal-guncellemeler)
 2. ✅ API Anahtar Yönetimi — `api_keys` tablosu (SHA-256 hash, RLS service role only) + `server/lib/api-keys.ts` + `server/routes/api-keys.ts` CRUD + `public.ts` DB doğrulama (env fallback) + Vercel public API endpoint'leri + `admin/ApiKeys.tsx` (/admin/api-anahtarlari)
 
-Not: Her iki özellik de iki ortamda çalışır: Express (`server/routes.ts`, local/Docker) ve Vercel serverless (`api/index.ts` el yazımı handler). Önceden yalnızca Express'te olan bank-offers/public/legal-updates okuma uçları Vercel'de 404 dönüyordu; Phase 4 ile legal-updates ve public API Vercel'e taşındı.
+Not: Her iki özellik de iki ortamda çalışır: Express (`server/routes.ts`, local/Docker) ve Vercel serverless (`api/index.ts` el yazımı handler). Önceden yalnızca Express'te olan public/legal-updates okuma uçları Vercel'de 404 dönüyordu; Phase 4 ile legal-updates ve public API Vercel'e taşındı.
 
 ### ✅ Phase 5 — Bildirim Tercihe Bağlı Gönderim (1/1)
 

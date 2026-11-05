@@ -285,7 +285,11 @@ function decodeWafPayload(data: unknown, depth = 0): unknown {
   }
   if (typeof data === 'object') {
     const decoded: Record<string, unknown> = {};
-    for (const key in data) {
+    for (const key of Object.keys(data as object)) {
+      // SECURITY: Protect against prototype pollution (CWE-1321)
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+        continue;
+      }
       decoded[key] = decodeWafPayload((data as Record<string, unknown>)[key], depth + 1);
     }
     return decoded;

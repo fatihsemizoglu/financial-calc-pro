@@ -24,8 +24,9 @@ function requireApiKey(req: Request, res: Response, next: () => void) {
   verifyApiKeyAgainstDb(provided || '')
     .then(async ({ valid }) => {
       if (valid) return next();
-      // Hiçbir yerde anahtar tanımlı değilse dev modunda serbest erişim
-      if (!envKey && !(await hasActiveDbKeys())) return next();
+      // Hiçbir yerde anahtar tanımlı değilse yalnızca geliştirme modunda serbest erişim
+      if (process.env.NODE_ENV !== 'production' && !envKey && !(await hasActiveDbKeys()))
+        return next();
       res.status(401).json({ error: 'Geçersiz veya eksik API key (X-API-Key header).' });
     })
     .catch((err) => {
@@ -145,7 +146,8 @@ export function registerPublicRoutes(app: Express) {
       Object.entries(formula).forEach(([key, expression]) => {
         let result = expression;
         Object.entries(fields).forEach(([field, value]) => {
-          result = result.replace(new RegExp(`\\{${field}\\}`, 'g'), String(value));
+          const safeField = field.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          result = result.replace(new RegExp(`\\{${safeField}\\}`, 'g'), String(value));
         });
         try {
           results[key] = safeEval(result);

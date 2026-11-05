@@ -23,7 +23,6 @@ import {
   HeartPulse,
   Bell,
   Trash2,
-  Landmark,
   Scale,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -291,22 +290,6 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
         textColor: 'text-blue-600',
         borderColor: 'border-blue-200',
         activeBg: 'bg-blue-50',
-      },
-    },
-    {
-      title: 'Banka Teklifleri',
-      href: '/admin/banka-teklifleri',
-      icon: Landmark,
-      description: 'Güncel oranlar ve başvuru linkleri',
-      minRole: 'editor',
-      colorScheme: {
-        gradientFrom: 'from-sky-600',
-        gradientTo: 'to-cyan-600',
-        iconBg: 'bg-sky-100',
-        iconColor: 'text-sky-600',
-        textColor: 'text-sky-600',
-        borderColor: 'border-sky-200',
-        activeBg: 'bg-sky-50',
       },
     },
     {

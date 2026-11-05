@@ -417,7 +417,7 @@ function FooterCategories({ categories }: { categories?: Category[] }) {
         </ul>
 
         <Link
-          href="/hesaplayicilar"
+          href="/hesaplamalar"
           className="inline-flex items-center gap-1 text-coral text-sm mt-4 hover:text-coral-soft transition-colors"
         >
           Tüm Hesaplayıcılar

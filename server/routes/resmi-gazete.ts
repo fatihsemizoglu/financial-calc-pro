@@ -38,6 +38,14 @@ export function registerResmiGazeteRoutes(app: Express): void {
     '/api/resmi-gazete/:year/:month/:day',
     asyncHandler(async (req: Request, res: Response) => {
       const { year = '', month = '', day = '' } = req.params;
+      if (
+        !/^\d{4}$/.test(year) ||
+        !/^(0?[1-9]|1[0-2])$/.test(month) ||
+        !/^(0?[1-9]|[12]\d|3[01])$/.test(day)
+      ) {
+        res.status(400).json({ error: 'Geçersiz tarih parametreleri' });
+        return;
+      }
       const m = month.padStart(2, '0');
       const d = day.padStart(2, '0');
       const dateStr = `${year}${m}${d}`;

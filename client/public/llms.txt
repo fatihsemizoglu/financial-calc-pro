@@ -26,7 +26,7 @@
 
 ## Veri Kaynakları
 
-- [TCMB EVDS Verileri](https://financialcalcpro.vercel.app/tcmb-evds): Merkez Bankası kurları, faiz ve enflasyon serileri
+- [TCMB Kurları](https://financialcalcpro.vercel.app/tcmb-kurlar): Merkez Bankası kurları, gösterge kurlar ve kur geçmişi
 - [TÜİK İstatistikleri](https://financialcalcpro.vercel.app/tuik-istatistik): Resmi istatistik görselleştirmeleri
 - [Blog](https://financialcalcpro.vercel.app/blog): Güncel mevzuat ve finansal rehber içerikleri
 

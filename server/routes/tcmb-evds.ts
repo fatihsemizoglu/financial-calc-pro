@@ -67,13 +67,22 @@ export function registerTcmbEvdsRoutes(app: Express): void {
   app.get(
     '/api/tcmb-evds/data',
     asyncHandler(async (req: Request, res: Response) => {
-      const seriesParam = req.query.series as string;
+      const seriesParam = (req.query.series as string) || '';
       const startDateParam = (req.query.startDate as string) || '';
       const endDateParam = (req.query.endDate as string) || '';
       const freq = (req.query.frequency as string) || '';
 
-      if (!seriesParam) {
-        res.status(400).json({ error: 'Seri parametresi (series) zorunludur' });
+      if (!seriesParam || !/^[A-Za-z0-9_.-]+$/.test(seriesParam)) {
+        res.status(400).json({ error: 'Geçersiz veya eksik seri parametresi' });
+        return;
+      }
+      const dateRegex = /^(\d{2}-\d{2}-\d{4}|\d{4}-\d{2}-\d{2})?$/;
+      if (!dateRegex.test(startDateParam) || !dateRegex.test(endDateParam)) {
+        res.status(400).json({ error: 'Geçersiz tarih parametresi' });
+        return;
+      }
+      if (freq && !/^\d{1,2}$/.test(freq)) {
+        res.status(400).json({ error: 'Geçersiz frekans parametresi' });
         return;
       }
 

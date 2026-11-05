@@ -4,11 +4,11 @@
  * refs that should not trigger re-renders.
  */
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useRoute } from 'wouter';
+import { useRoute, Link } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import DOMPurify from 'dompurify';
-import { Calculator, AlertCircle, ArrowRight, Lightbulb, BookOpen } from 'lucide-react';
+import { Calculator, AlertCircle, ArrowRight, Lightbulb, BookOpen, Calendar } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,7 +21,6 @@ import { buildShareUrl, readShareStateFromUrl } from '@/lib/shareState';
 import { motion } from 'framer-motion';
 import type { Calculation } from '@shared/schema';
 import { CalcDetailHeader, CalcDetailForm, CalcDetailResult } from './calculation-detail';
-import { BankRateComparison } from '@/components/BankRateComparison';
 import { printCalculationResults } from '@/lib/printExport';
 import { FeedbackDialog } from '@/components/FeedbackDialog';
 import { QuickAccessCalculatorCard } from '@/components/calculator/QuickAccessCalculatorCard';
@@ -532,8 +531,6 @@ export default function CalculationDetail() {
                     title={calculation?.title}
                     slug={calculation?.slug}
                   />
-                  {/* Güncel banka oranları — kredi/mevduat hesaplamalarında gelir modeli */}
-                  {calculation?.slug && <BankRateComparison slug={calculation.slug} />}
                 </>
               )}
 
@@ -713,6 +710,48 @@ export default function CalculationDetail() {
                   </CardContent>
                 </Card>
               )}
+
+              {/* İlgili Yasal ve Finansal Kaynaklar (Internal Cross-Linking) */}
+              <Card className="bg-gradient-to-br from-slate-50 to-indigo-50/30 border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+                <CardContent className="p-4 sm:p-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 bg-indigo-100 text-indigo-600 rounded-xl mt-0.5 sm:mt-0">
+                        <Calendar className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-semibold text-slate-900">
+                          2026 Mevzuat ve Vergi Takvimi
+                        </h4>
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          Tüm beyanname son günlerini, ödeme tarihlerini ve güncel yasal
+                          parametreleri inceleyin.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Link href="/vergi-takvimi">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 text-xs bg-white gap-1 hover:bg-slate-50"
+                        >
+                          Vergi Takvimi <ArrowRight className="w-3 h-3" />
+                        </Button>
+                      </Link>
+                      <Link href="/mali-parametreler">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 text-xs bg-white gap-1 hover:bg-slate-50"
+                        >
+                          Mali Parametreler <ArrowRight className="w-3 h-3" />
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
 
               {/* Diğer Hesaplama Araçları - Anasayfa kart tasarımı */}
               <Card className="bg-white shadow-xl border-0 overflow-hidden rounded-2xl max-w-full">

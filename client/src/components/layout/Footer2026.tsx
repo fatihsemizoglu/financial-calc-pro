@@ -40,6 +40,7 @@ const HIDDEN_CATEGORIES = [
 
 const COMPANY_LINKS = [
   { href: '/hakkimizda', label: 'Hakkımızda' },
+  { href: '/ekibimiz', label: 'Ekibimiz' },
   { href: '/hesaplamalar', label: 'Hesaplamalar' },
   { href: '/vergi-takvimi', label: 'Vergi Takvimi' },
   { href: '/blog', label: 'Blog' },

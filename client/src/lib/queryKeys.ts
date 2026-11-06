@@ -81,6 +81,10 @@ export const queryKeys = {
     data: (params: { series: string; startDate?: string; endDate?: string; frequency?: string }) =>
       ['tcmb-evds', 'data', params] as const,
   },
+  team: {
+    publicList: ['/api/team'] as const,
+    adminList: ['/api/admin/team'] as const,
+  },
   api: {
     settings: ['/api/settings'] as const,
     categories: ['/api/categories'] as const,

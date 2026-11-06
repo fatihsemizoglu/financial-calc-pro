@@ -763,3 +763,57 @@ export const updateApiKeySchema = z.object({
 
 export type InsertApiKey = z.infer<typeof insertApiKeySchema>;
 export type UpdateApiKey = z.infer<typeof updateApiKeySchema>;
+
+// ===== TEAM MEMBERS (Ekibimiz — Uzman Kadro & İletişim) =====
+export interface TeamMemberSocialLinks {
+  linkedin?: string | null;
+  twitter?: string | null;
+  instagram?: string | null;
+  github?: string | null;
+  website?: string | null;
+  email?: string | null;
+}
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  title: string;
+  bio: string | null;
+  specialties: string[];
+  photoUrl: string | null;
+  whatsapp: string | null;
+  socialLinks: TeamMemberSocialLinks;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
+export const teamMemberSocialLinksSchema = z
+  .object({
+    linkedin: z.string().max(300).optional().nullable().or(z.literal('')),
+    twitter: z.string().max(300).optional().nullable().or(z.literal('')),
+    instagram: z.string().max(300).optional().nullable().or(z.literal('')),
+    github: z.string().max(300).optional().nullable().or(z.literal('')),
+    website: z.string().max(300).optional().nullable().or(z.literal('')),
+    email: z.string().max(200).optional().nullable().or(z.literal('')),
+  })
+  .optional()
+  .default({});
+
+export const insertTeamMemberSchema = z.object({
+  name: z.string().min(2, 'İsim en az 2 karakter olmalıdır').max(150),
+  title: z.string().min(2, 'Ünvan en az 2 karakter olmalıdır').max(150),
+  bio: z.string().max(2000).optional().nullable().or(z.literal('')),
+  specialties: z.array(z.string().min(1).max(100)).optional().default([]),
+  photoUrl: z.string().max(2000).optional().nullable().or(z.literal('')),
+  whatsapp: z.string().max(50).optional().nullable().or(z.literal('')),
+  socialLinks: teamMemberSocialLinksSchema,
+  sortOrder: z.number().int().optional().default(100),
+  isActive: z.boolean().optional().default(true),
+});
+
+export const updateTeamMemberSchema = insertTeamMemberSchema.partial();
+
+export type InsertTeamMember = z.infer<typeof insertTeamMemberSchema>;
+export type UpdateTeamMember = z.infer<typeof updateTeamMemberSchema>;

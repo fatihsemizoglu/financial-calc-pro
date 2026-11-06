@@ -1,3 +1,6 @@
+import type { TeamMember } from '@shared/schema';
+export type { TeamMember };
+
 // MySQL Backend API Client
 // This replaces Supabase with direct API calls to our backend
 
@@ -986,6 +989,51 @@ export const db = {
         body: JSON.stringify({ endpoint }),
       });
       return handleResponse<{ success: boolean }>(response);
+    },
+  },
+
+  // Ekip Yönetimi & Tanıtımı (Team Members)
+  team: {
+    list: async () => {
+      const response = await fetch(`${API_BASE_URL}/team`);
+      return handleResponse<{ members: TeamMember[] }>(response);
+    },
+
+    adminList: async () => {
+      const response = await fetch(`${API_BASE_URL}/admin/team`, {
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse<{ members: TeamMember[] }>(response);
+    },
+
+    create: async (data: Partial<TeamMember>) => {
+      const response = await fetch(`${API_BASE_URL}/admin/team`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      return handleResponse<{ member: TeamMember }>(response);
+    },
+
+    update: async (id: string, data: Partial<TeamMember>) => {
+      const response = await fetch(`${API_BASE_URL}/admin/team/${id}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      return handleResponse<{ member: TeamMember }>(response);
+    },
+
+    remove: async (id: string) => {
+      const response = await fetch(`${API_BASE_URL}/admin/team/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+      return handleResponse<{ success: boolean; message: string }>(response);
     },
   },
 };

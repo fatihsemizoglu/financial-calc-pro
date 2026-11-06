@@ -24,6 +24,11 @@
   ],
   "redirects": [
     {
+      "source": "/ekip",
+      "destination": "/ekibimiz",
+      "permanent": true
+    },
+    {
       "source": "/doviz",
       "destination": "/",
       "permanent": true

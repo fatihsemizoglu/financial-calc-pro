@@ -41,6 +41,7 @@ import { registerLegalUpdateRoutes } from './routes/legal-updates.js';
 import { registerTuikRoutes } from './routes/tuik.js';
 import { registerApiKeyRoutes } from './routes/api-keys.js';
 import { registerUserTaxReminderRoutes } from './routes/user-tax-reminders.js';
+import { registerTeamRoutes } from './routes/team.js';
 import { setupSwagger } from './lib/swagger.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -72,6 +73,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerApiKeyRoutes(app);
   registerUserTaxReminderRoutes(app);
   registerTuikRoutes(app);
+  registerTeamRoutes(app);
 
   // Global admin auth middleware - protects all /api/admin/* routes
   // requireAuth verifies the token and sets req.user; requireRole('admin')
@@ -86,6 +88,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     '/hesaplayicilar': '/hesaplamalar',
     '/cerez-politikasi': '/cerez',
     '/tcmb-evds': '/tcmb-kurlar',
+    '/ekip': '/ekibimiz',
     '/doviz': '/',
     '/altin': '/',
     '/borsa': '/',

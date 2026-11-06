@@ -24,6 +24,7 @@ import {
   Bell,
   Trash2,
   Scale,
+  UserCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { apiRequest } from '@/lib/queryClient';
@@ -210,6 +211,21 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
         textColor: 'text-blue-600',
         borderColor: 'border-blue-200',
         activeBg: 'bg-blue-50',
+      },
+    },
+    {
+      title: 'Ekip Yönetimi',
+      href: '/admin/ekip',
+      icon: UserCheck,
+      description: 'Ekip üyeleri ve uzmanlıklar',
+      colorScheme: {
+        gradientFrom: 'from-teal-600',
+        gradientTo: 'to-cyan-600',
+        iconBg: 'bg-teal-100',
+        iconColor: 'text-teal-600',
+        textColor: 'text-teal-600',
+        borderColor: 'border-teal-200',
+        activeBg: 'bg-teal-50',
       },
     },
     {

@@ -1,5 +1,17 @@
 import { motion } from 'framer-motion';
-import { Target, Award, Heart, Users, Calculator, TrendingUp, Shield, Zap } from 'lucide-react';
+import {
+  Target,
+  Award,
+  Heart,
+  Users,
+  Calculator,
+  TrendingUp,
+  Shield,
+  Zap,
+  ArrowRight,
+} from 'lucide-react';
+import { TeamSection } from '@/components/team/TeamSection';
+import { Link } from 'wouter';
 
 export function AboutUsContent() {
   const values = [
@@ -182,55 +194,21 @@ export function AboutUsContent() {
         </div>
       </motion.div>
 
-      {/* Team Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-        className="mt-16"
-      >
-        <h2 className="text-3xl font-bold text-center text-slate-900 mb-12">Ekibimiz</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {[
-            {
-              name: 'Fatih Semizoğlu',
-              role: 'Kurucu & CEO',
-              initials: 'FS',
-              gradient: 'from-blue-500 to-cyan-500',
-            },
-            {
-              name: 'Ahmet Yılmaz',
-              role: 'Teknik Direktör',
-              initials: 'AY',
-              gradient: 'from-purple-500 to-pink-500',
-            },
-            {
-              name: 'Zeynep Kaya',
-              role: 'Finans Direktörü',
-              initials: 'ZK',
-              gradient: 'from-emerald-500 to-teal-500',
-            },
-          ].map((member, index) => (
-            <motion.div
-              key={member.initials}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              className="bg-white rounded-2xl p-6 shadow-lg border border-slate-100 text-center hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-            >
-              <div
-                className={`w-20 h-20 mx-auto mb-4 bg-gradient-to-br ${member.gradient} rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg`}
-              >
-                {member.initials}
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-1">{member.name}</h3>
-              <p className="text-sm text-slate-500">{member.role}</p>
-            </motion.div>
-          ))}
+      {/* Dynamic Team Section */}
+      <div className="mt-16">
+        <TeamSection
+          title="Ekibimiz"
+          subtitle="Finans, vergi, teknoloji ve kullanıcı deneyimi alanlarında uzman profesyonellerden oluşan tutkulu ekibimiz."
+        />
+        <div className="text-center mt-6">
+          <Link href="/ekibimiz">
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 cursor-pointer">
+              Tüm Ekibi & Uzmanlık Detaylarını İncele
+              <ArrowRight className="w-4 h-4" />
+            </span>
+          </Link>
         </div>
-      </motion.div>
+      </div>
 
       {/* Contact CTA */}
       <motion.div

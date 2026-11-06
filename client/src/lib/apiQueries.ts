@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { TeamMember } from '@shared/schema';
 import {
   db,
   auth,
@@ -519,6 +520,63 @@ export const useEvdsData = (params: {
   });
 };
 
+// Team Members (Ekibimiz Bölümü)
+export const useTeamMembers = () => {
+  return useQuery({
+    queryKey: queryKeys.team.publicList,
+    queryFn: async () => {
+      const res = await db.team.list();
+      return res.members;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
+export const useAdminTeamMembers = () => {
+  return useQuery({
+    queryKey: queryKeys.team.adminList,
+    queryFn: async () => {
+      const res = await db.team.adminList();
+      return res.members;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useCreateTeamMember = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<TeamMember>) => db.team.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.team.adminList });
+      queryClient.invalidateQueries({ queryKey: queryKeys.team.publicList });
+    },
+  });
+};
+
+export const useUpdateTeamMember = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<TeamMember> }) =>
+      db.team.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.team.adminList });
+      queryClient.invalidateQueries({ queryKey: queryKeys.team.publicList });
+    },
+  });
+};
+
+export const useDeleteTeamMember = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => db.team.remove(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.team.adminList });
+      queryClient.invalidateQueries({ queryKey: queryKeys.team.publicList });
+    },
+  });
+};
+
 export default {
   // Auth
   useLogin,
@@ -594,4 +652,11 @@ export default {
   // EVDS
   useEvdsSeriesInfo,
   useEvdsData,
+
+  // Team
+  useTeamMembers,
+  useAdminTeamMembers,
+  useCreateTeamMember,
+  useUpdateTeamMember,
+  useDeleteTeamMember,
 };

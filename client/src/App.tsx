@@ -33,6 +33,7 @@ const PrivacyPolicy = React.lazy(() => import('@/pages/PrivacyPolicy'));
 const TermsOfUse = React.lazy(() => import('@/pages/TermsOfUse'));
 const CookiePolicy = React.lazy(() => import('@/pages/CookiePolicy'));
 const AboutUs = React.lazy(() => import('@/pages/AboutUs'));
+const TeamPage = React.lazy(() => import('@/pages/TeamPage'));
 const UnitConverter = React.lazy(() => import('@/pages/UnitConverter'));
 const EmbedWidget = React.lazy(() => import('@/pages/EmbedWidget'));
 const NotFound = React.lazy(() => import('@/pages/not-found'));
@@ -69,6 +70,7 @@ const AdminNewsletterManagement = React.lazy(() => import('@/pages/admin/Newslet
 const AdminSystemHealth = React.lazy(() => import('@/pages/admin/SystemHealth'));
 const AdminPushNotifications = React.lazy(() => import('@/pages/admin/PushNotificationManagement'));
 const AdminLegalUpdates = React.lazy(() => import('@/pages/admin/LegalUpdates'));
+const AdminTeamManagement = React.lazy(() => import('@/pages/admin/TeamManagement'));
 const AdminApiKeys = React.lazy(() => import('@/pages/admin/ApiKeys'));
 const AdminDeletedItems = React.lazy(() => import('@/pages/admin/DeletedItemsManagement'));
 
@@ -182,6 +184,7 @@ function AdminRouter() {
               <Route path="/admin/medya" component={AdminMedia} />
               <Route path="/admin/trafik" component={AdminTraffic} />
               <Route path="/admin/kullanicilar" component={AdminUserManagement} />
+              <Route path="/admin/ekip" component={AdminTeamManagement} />
               <Route path="/admin/icerik-planlama" component={AdminContentSchedule} />
               <Route path="/admin/hikayeler" component={AdminStoriesManagement} />
               <Route path="/admin/aktivite-logu" component={AdminActivityLog} />
@@ -218,6 +221,8 @@ function PublicRouter() {
               <Route path="/editor-picks" component={EditorPicks} />
               <Route path="/iletisim" component={Contact} />
               <Route path="/hakkimizda" component={AboutUs} />
+              <Route path="/ekibimiz" component={TeamPage} />
+              <Route path="/ekip" component={TeamPage} />
               <Route path="/kvkk" component={KVKK} />
               <Route path="/gizlilik" component={PrivacyPolicy} />
               <Route path="/kullanim" component={TermsOfUse} />

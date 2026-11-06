@@ -376,6 +376,7 @@ const STATIC_PAGES: SitemapEntry[] = [
   { loc: `${SITE_URL}/editor-picks`, changefreq: 'weekly', priority: 0.7 },
   { loc: `${SITE_URL}/iletisim`, changefreq: 'monthly', priority: 0.5 },
   { loc: `${SITE_URL}/hakkimizda`, changefreq: 'monthly', priority: 0.4 },
+  { loc: `${SITE_URL}/ekibimiz`, changefreq: 'monthly', priority: 0.6 },
   { loc: `${SITE_URL}/gizlilik`, changefreq: 'yearly', priority: 0.2 },
   { loc: `${SITE_URL}/kullanim`, changefreq: 'yearly', priority: 0.2 },
   { loc: `${SITE_URL}/kvkk`, changefreq: 'yearly', priority: 0.2 },

@@ -724,6 +724,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           { loc: `${siteUrl}/birim-donusum`, changefreq: 'monthly', priority: '0.7' },
           { loc: `${siteUrl}/editor-picks`, changefreq: 'weekly', priority: '0.7' },
           { loc: `${siteUrl}/hakkimizda`, changefreq: 'monthly', priority: '0.6' },
+          { loc: `${siteUrl}/ekibimiz`, changefreq: 'monthly', priority: '0.6' },
           { loc: `${siteUrl}/iletisim`, changefreq: 'monthly', priority: '0.6' },
           { loc: `${siteUrl}/gizlilik`, changefreq: 'yearly', priority: '0.3' },
           { loc: `${siteUrl}/kullanim`, changefreq: 'yearly', priority: '0.3' },
@@ -5103,6 +5104,272 @@ ${allUrls
       });
 
       return res.json({ slug, fields, results });
+    }
+
+    // ==========================================================================
+    // Team Members (Ekibimiz Bölümü) — Public & Admin Endpoints
+    // ==========================================================================
+    const DEFAULT_VERCEL_TEAM = [
+      {
+        id: '11111111-1111-4111-a111-111111111111',
+        name: 'Fatih Semizoğlu',
+        title: 'Kurucu & Baş Finansal Analist',
+        bio: "10 yılı aşkın finans, vergi mevzuatı ve yazılım mimarisi tecrübesiyle FinancialCalcPro'nun kurucusu. Karmaşık vergi algoritmaları ve finansal modelleme üzerine odaklanmaktadır.",
+        specialties: ['Vergi Hukuku', 'Finansal Modelleme', 'Yatırım Analizi', 'Sistem Mimarisi'],
+        photoUrl:
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+        whatsapp: '+905550000001',
+        socialLinks: {
+          linkedin: 'https://linkedin.com',
+          twitter: 'https://x.com',
+          github: 'https://github.com',
+          email: 'fatih@financialcalcpro.com',
+        },
+        sortOrder: 1,
+        isActive: true,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+      {
+        id: '22222222-2222-4222-a222-222222222222',
+        name: 'Ahmet Yılmaz',
+        title: 'Kıdemli Muhasebe & SGK Uzmanı (SMMM)',
+        bio: 'Bordro, kıdem/ihbar tazminatları, asgari işçilik ve SGK teşvikleri konusunda uzman serbest muhasebeci mali müşavir.',
+        specialties: ['Bordro & Maaş', 'SGK Mevzuatı', 'Kıdem & İhbar', 'İş Hukuku'],
+        photoUrl:
+          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+        whatsapp: '+905550000002',
+        socialLinks: {
+          linkedin: 'https://linkedin.com',
+          email: 'ahmet@financialcalcpro.com',
+        },
+        sortOrder: 2,
+        isActive: true,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+      {
+        id: '33333333-3333-4333-a333-333333333333',
+        name: 'Zeynep Kaya',
+        title: 'Bankacılık & Kredi Danışmanı',
+        bio: 'Konut, ticari ve taşıt kredileri ile bileşik faiz amortisman tabloları konusunda uzman bankacılık geçmişli analist.',
+        specialties: ['Konut Kredisi', 'Bileşik Faiz', 'Mevduat Getirisi', 'Nakit Akışı'],
+        photoUrl:
+          'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80',
+        whatsapp: '+905550000003',
+        socialLinks: {
+          linkedin: 'https://linkedin.com',
+          twitter: 'https://x.com',
+          email: 'zeynep@financialcalcpro.com',
+        },
+        sortOrder: 3,
+        isActive: true,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+      {
+        id: '44444444-4444-4444-a444-444444444444',
+        name: 'Mehmet Demir',
+        title: 'Yazılım Mühendisi & Veri Analisti',
+        bio: 'TCMB EVDS ve TÜİK makroekonomik verilerinin anlık entegrasyonu, endeks algoritmaları ve veri görselleştirme uzmanı.',
+        specialties: [
+          'TCMB EVDS Entegrasyonu',
+          'Enflasyon Endeksleri',
+          'Veri Analitiği',
+          'API Mimarisi',
+        ],
+        photoUrl:
+          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
+        whatsapp: '+905550000004',
+        socialLinks: {
+          linkedin: 'https://linkedin.com',
+          github: 'https://github.com',
+          email: 'mehmet@financialcalcpro.com',
+        },
+        sortOrder: 4,
+        isActive: true,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+    ];
+
+    const parseTeamMember = (row: any) => ({
+      id: row.id,
+      name: row.name,
+      title: row.title,
+      bio: row.bio ?? null,
+      specialties: Array.isArray(row.specialties) ? row.specialties : [],
+      photoUrl: row.photo_url ?? null,
+      whatsapp: row.whatsapp ?? null,
+      socialLinks: row.social_links && typeof row.social_links === 'object' ? row.social_links : {},
+      sortOrder: typeof row.sort_order === 'number' ? row.sort_order : 100,
+      isActive: row.is_active !== false,
+      createdAt: row.created_at ?? '',
+      updatedAt: row.updated_at ?? null,
+    });
+
+    // GET /api/team (Public)
+    if (url === '/api/team' && req.method === 'GET') {
+      try {
+        const { data, error } = await getSupabase()
+          .from('team_members')
+          .select('*')
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: true });
+
+        res.setHeader(
+          'Cache-Control',
+          'public, max-age=60, s-maxage=600, stale-while-revalidate=3600',
+        );
+
+        if (error || !data || data.length === 0) {
+          if (error) logger.warn('[Vercel Team] Fallback to default team members:', error.message);
+          return res.json({ members: DEFAULT_VERCEL_TEAM });
+        }
+
+        return res.json({ members: data.map(parseTeamMember) });
+      } catch (err: any) {
+        logger.warn('[Vercel Team] Exception, returning defaults:', err?.message);
+        return res.json({ members: DEFAULT_VERCEL_TEAM });
+      }
+    }
+
+    // GET /api/admin/team (Admin list all)
+    if (url === '/api/admin/team' && req.method === 'GET') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+
+      try {
+        const { data, error } = await getSupabaseAdmin()
+          .from('team_members')
+          .select('*')
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: true });
+
+        if (error || !data || data.length === 0) {
+          if (error) logger.warn('[Vercel Admin Team] Error fetching team members:', error.message);
+          return res.json({ members: DEFAULT_VERCEL_TEAM });
+        }
+
+        return res.json({ members: data.map(parseTeamMember) });
+      } catch (err: any) {
+        logger.error('[Vercel Admin Team] Exception:', err?.message);
+        return res.json({ members: DEFAULT_VERCEL_TEAM });
+      }
+    }
+
+    // POST /api/admin/team (Admin create)
+    if (url === '/api/admin/team' && req.method === 'POST') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+
+      const body = req.body || {};
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      const title = typeof body.title === 'string' ? body.title.trim() : '';
+
+      if (!name || !title) {
+        return res
+          .status(400)
+          .json({ error: 'Ad Soyad (name) ve Unvan (title) alanları zorunludur' });
+      }
+
+      const insertRow = {
+        name,
+        title,
+        bio: typeof body.bio === 'string' ? body.bio.trim() || null : null,
+        specialties: Array.isArray(body.specialties)
+          ? body.specialties.filter((s: any) => typeof s === 'string' && s.trim())
+          : [],
+        photo_url: typeof body.photoUrl === 'string' ? body.photoUrl.trim() || null : null,
+        whatsapp: typeof body.whatsapp === 'string' ? body.whatsapp.trim() || null : null,
+        social_links:
+          body.socialLinks && typeof body.socialLinks === 'object' ? body.socialLinks : {},
+        sort_order: typeof body.sortOrder === 'number' ? body.sortOrder : 100,
+        is_active: body.isActive !== false,
+      };
+
+      const { data, error } = await getSupabaseAdmin()
+        .from('team_members')
+        .insert(insertRow)
+        .select('*')
+        .single();
+
+      if (error || !data) {
+        logger.error('[Vercel Admin Team] Create error:', error);
+        return res
+          .status(500)
+          .json({ error: 'Ekip üyesi oluşturulamadı', details: error?.message });
+      }
+
+      return res.status(201).json({ member: parseTeamMember(data) });
+    }
+
+    // PUT/PATCH /api/admin/team/:id
+    const teamAdminIdMatch = url.match(/^\/api\/admin\/team\/([^/]+)$/);
+    if (teamAdminIdMatch && (req.method === 'PUT' || req.method === 'PATCH')) {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+
+      const id = teamAdminIdMatch[1];
+      const body = req.body || {};
+
+      const updateRow: Record<string, any> = {
+        updated_at: new Date().toISOString(),
+      };
+
+      if (typeof body.name === 'string') updateRow.name = body.name.trim();
+      if (typeof body.title === 'string') updateRow.title = body.title.trim();
+      if ('bio' in body)
+        updateRow.bio = typeof body.bio === 'string' ? body.bio.trim() || null : null;
+      if ('specialties' in body) {
+        updateRow.specialties = Array.isArray(body.specialties)
+          ? body.specialties.filter((s: any) => typeof s === 'string' && s.trim())
+          : [];
+      }
+      if ('photoUrl' in body)
+        updateRow.photo_url =
+          typeof body.photoUrl === 'string' ? body.photoUrl.trim() || null : null;
+      if ('whatsapp' in body)
+        updateRow.whatsapp =
+          typeof body.whatsapp === 'string' ? body.whatsapp.trim() || null : null;
+      if ('socialLinks' in body)
+        updateRow.social_links =
+          body.socialLinks && typeof body.socialLinks === 'object' ? body.socialLinks : {};
+      if (typeof body.sortOrder === 'number') updateRow.sort_order = body.sortOrder;
+      if (typeof body.isActive === 'boolean') updateRow.is_active = body.isActive;
+
+      const { data, error } = await getSupabaseAdmin()
+        .from('team_members')
+        .update(updateRow)
+        .eq('id', id)
+        .select('*')
+        .single();
+
+      if (error || !data) {
+        logger.error('[Vercel Admin Team] Update error:', error);
+        return res
+          .status(500)
+          .json({ error: 'Ekip üyesi güncellenemedi', details: error?.message });
+      }
+
+      return res.json({ member: parseTeamMember(data) });
+    }
+
+    // DELETE /api/admin/team/:id
+    if (teamAdminIdMatch && req.method === 'DELETE') {
+      const auth = await requireAdminAuth(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+
+      const id = teamAdminIdMatch[1];
+      const { error } = await getSupabaseAdmin().from('team_members').delete().eq('id', id);
+
+      if (error) {
+        logger.error('[Vercel Admin Team] Delete error:', error);
+        return res.status(500).json({ error: 'Ekip üyesi silinemedi', details: error?.message });
+      }
+
+      return res.json({ success: true, message: 'Ekip üyesi silindi' });
     }
 
     return res.status(404).json({ error: 'Not found' });

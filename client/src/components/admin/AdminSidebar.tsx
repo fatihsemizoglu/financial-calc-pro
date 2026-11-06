@@ -214,10 +214,11 @@ export function AdminSidebar({ sidebarOpen, onCloseSidebar, onLogout }: AdminSid
       },
     },
     {
-      title: 'Ekip Yönetimi',
-      href: '/admin/ekip',
+      title: 'Ekibimiz',
+      href: '/admin/ekibimiz',
       icon: UserCheck,
-      description: 'Ekip üyeleri ve uzmanlıklar',
+      description: 'Ekip üyeleri ve uzmanlık yönetimi',
+      minRole: 'editor',
       colorScheme: {
         gradientFrom: 'from-teal-600',
         gradientTo: 'to-cyan-600',

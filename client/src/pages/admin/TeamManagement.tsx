@@ -226,8 +226,8 @@ export default function AdminTeamManagement() {
     <div className="space-y-6">
       <AdminPageHeader
         icon={Users}
-        title="Ekip Yönetimi"
-        description="Sitede gösterilen ekip üyelerini, uzmanlık alanlarını, sosyal medya hesaplarını ve WhatsApp iletişim butonlarını yönetin."
+        title="Ekibimiz"
+        description="Sitede gösterilen ekip üyelerini, uzmanlık alanlarını, sosyal medya hesaplarını ve WhatsApp iletişim butonlarını buradan yönetebilirsiniz."
         actions={
           <Button onClick={openCreateDialog} className="gap-2">
             <Plus className="w-4 h-4" />

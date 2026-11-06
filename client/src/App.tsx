@@ -184,6 +184,7 @@ function AdminRouter() {
               <Route path="/admin/medya" component={AdminMedia} />
               <Route path="/admin/trafik" component={AdminTraffic} />
               <Route path="/admin/kullanicilar" component={AdminUserManagement} />
+              <Route path="/admin/ekibimiz" component={AdminTeamManagement} />
               <Route path="/admin/ekip" component={AdminTeamManagement} />
               <Route path="/admin/icerik-planlama" component={AdminContentSchedule} />
               <Route path="/admin/hikayeler" component={AdminStoriesManagement} />

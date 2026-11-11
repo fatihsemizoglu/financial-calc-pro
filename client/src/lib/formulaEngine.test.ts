@@ -83,4 +83,22 @@ describe('formulaEngine.evaluateFormulas', () => {
     const result = evaluateFormulas({ toplam: '{anaPara} +' }, { anaPara: '1000' });
     expect(result['toplam']).toBe('Hata');
   });
+
+  it('treats regex characters in field names as literals', () => {
+    const result = evaluateFormulas(
+      { vergi: '{oran+} * {matrah}' },
+      { 'oran+': '0.2', matrah: '1000' },
+    );
+    expect(result['vergi']).toBe(200);
+  });
+
+  it('does not expand $ replacement patterns inside values', () => {
+    const result = evaluateFormulas({ sonuc: '{a}+10' }, { a: "2$'" });
+    expect(result['sonuc']).toBe(12);
+  });
+
+  it('returns "Hata" when the result is not finite', () => {
+    const result = evaluateFormulas({ sonuc: '{pay} / {payda}' }, { pay: '1', payda: '0' });
+    expect(result['sonuc']).toBe('Hata');
+  });
 });

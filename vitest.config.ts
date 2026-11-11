@@ -16,7 +16,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      include: ['client/src/lib/**', 'server/lib/**'],
+      include: ['client/src/lib/**', 'server/lib/**', 'shared/formulaEngine.ts'],
       exclude: ['**/*.test.*', '**/node_modules/**'],
       // Ratchet floor: matches current baseline (~27%). Raise as coverage grows;
       // never lower.

@@ -15,6 +15,7 @@ import {
   getPeriodFilter,
 } from '../shared/tax-calendar-data.js';
 import { logger } from '../server/lib/logger.js';
+import { evaluateFormulas, parseFormula } from '../shared/formulaEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -4961,51 +4962,8 @@ ${allUrls
 
     // ==========================================================================
     // Public API — X-API-Key ile hesaplama uç noktaları
+    // Formül değerlendirme shared/formulaEngine.ts üzerinden yapılır.
     // ==========================================================================
-    const safeEvalExpr = (expr: string): number => {
-      const sanitized = expr.replace(/[^0-9+\-*/().\s]/g, '');
-      if (!sanitized.trim()) throw new Error('Invalid expression');
-      const tokens = sanitized.match(/(\d+\.?\d*|[+\-*/()])/g);
-      if (!tokens || tokens.join('') !== sanitized.replace(/\s/g, ''))
-        throw new Error('Invalid tokens');
-      let pos = 0;
-      const parseExpr = (): number => {
-        let left = parseTerm();
-        while (pos < tokens.length && (tokens[pos] === '+' || tokens[pos] === '-')) {
-          const op = tokens[pos++];
-          left = op === '+' ? left + parseTerm() : left - parseTerm();
-        }
-        return left;
-      };
-      const parseTerm = (): number => {
-        let left = parseFactor();
-        while (pos < tokens.length && (tokens[pos] === '*' || tokens[pos] === '/')) {
-          const op = tokens[pos++];
-          left = op === '*' ? left * parseFactor() : left / parseFactor();
-        }
-        return left;
-      };
-      const parseFactor = (): number => {
-        if (tokens[pos] === '-') {
-          pos++;
-          return -parseFactor();
-        }
-        if (tokens[pos] === '(') {
-          pos++;
-          const val = parseExpr();
-          if (tokens[pos] !== ')') throw new Error('Mismatched parentheses');
-          pos++;
-          return val;
-        }
-        const num = parseFloat(tokens[pos++] ?? '');
-        if (isNaN(num)) throw new Error('Invalid number');
-        return num;
-      };
-      const result = parseExpr();
-      if (pos !== tokens.length) throw new Error('Unexpected tokens');
-      return result;
-    };
-
     if (url === '/api/public/calculations' && req.method === 'GET') {
       const ok = await verifyPublicApiKeyVercel(req);
       if (!ok)
@@ -5078,30 +5036,11 @@ ${allUrls
         .single();
       if (error || !calc) return res.status(404).json({ error: 'Calculation not found' });
 
-      let formula: Record<string, string> = {};
-      try {
-        formula = calc.formula
-          ? typeof calc.formula === 'string'
-            ? JSON.parse(calc.formula)
-            : calc.formula
-          : {};
-      } catch {
-        formula = {};
+      const inputs: Record<string, string> = {};
+      for (const [field, value] of Object.entries(fields as Record<string, unknown>)) {
+        inputs[field] = value == null ? '' : String(value);
       }
-
-      const results: Record<string, number | string> = {};
-      Object.entries(formula).forEach(([key, expression]) => {
-        let exprStr = expression;
-        Object.entries(fields).forEach(([field, value]) => {
-          const safeField = field.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          exprStr = exprStr.replace(new RegExp(`\\{${safeField}\\}`, 'g'), String(value));
-        });
-        try {
-          results[key] = safeEvalExpr(exprStr);
-        } catch {
-          results[key] = 'Hata';
-        }
-      });
+      const results = evaluateFormulas(parseFormula(calc.formula), inputs);
 
       return res.json({ slug, fields, results });
     }

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Calculator, ArrowRight } from 'lucide-react';
 import type { Calculation } from '@shared/schema';
-import { parseFields, parseFormula, safeEval, type CalcField } from '@/lib/formulaEngine';
+import { evaluateFormulas, parseFields, parseFormula, type CalcField } from '@/lib/formulaEngine';
 import '@/index.css';
 
 /**
@@ -31,19 +31,7 @@ export default function EmbedWidget() {
 
   const calculate = useCallback(() => {
     try {
-      const calculated: Record<string, number | string> = {};
-      Object.entries(formula).forEach(([key, expr]) => {
-        let result = expr;
-        Object.entries(formData).forEach(([field, value]) => {
-          result = result.replace(new RegExp(`\\{${field}\\}`, 'g'), value);
-        });
-        try {
-          calculated[key] = safeEval(result);
-        } catch {
-          calculated[key] = 'Hata';
-        }
-      });
-      setResults(calculated);
+      setResults(evaluateFormulas(formula, formData));
     } catch {
       // silent
     }

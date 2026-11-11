@@ -16,7 +16,7 @@ import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { useToast } from '@/hooks/use-toast';
 import { CalculatorSEO } from '@/components/EnhancedSEO';
 import { ShareCard } from '@/components/ShareCard';
-import { parseFields, safeEval } from '@/lib/formulaEngine';
+import { evaluateFormulas, parseFields, parseFormula } from '@/lib/formulaEngine';
 import { buildShareUrl, readShareStateFromUrl } from '@/lib/shareState';
 import { motion } from 'framer-motion';
 import type { Calculation } from '@shared/schema';
@@ -120,36 +120,10 @@ export default function CalculationDetail() {
 
   const handleCalculate = (isAuto: boolean = false) => {
     try {
-      // Safely parse formula
-      let formula: Record<string, string> = {};
-      if (calculation?.formula) {
-        const trimmedFormula = calculation.formula.trim();
-        if (trimmedFormula && trimmedFormula !== '{}') {
-          try {
-            formula = JSON.parse(trimmedFormula);
-          } catch {
-            formula = {};
-          }
-        }
-      }
-      const calculatedResults: CalculationResult = {};
-
-      const rateVars: Record<string, string> = {};
-
-      Object.entries(formula).forEach(([key, expression]) => {
-        let result = expression as string;
-        Object.entries(formData).forEach(([field, value]) => {
-          result = result.replace(new RegExp(`\\{${field}\\}`, 'g'), value);
-        });
-        Object.entries(rateVars).forEach(([varName, value]) => {
-          result = result.replace(new RegExp(`\\{${varName}\\}`, 'g'), value);
-        });
-        try {
-          calculatedResults[key] = safeEval(result);
-        } catch {
-          calculatedResults[key] = 'Hata';
-        }
-      });
+      const calculatedResults: CalculationResult = evaluateFormulas(
+        parseFormula(calculation?.formula),
+        formData,
+      );
 
       setResults(calculatedResults);
       setIsAutoCalculated(isAuto);

@@ -21,7 +21,9 @@ import {
   darkColorSchemes,
   fontFamilies,
   getBorderRadius,
+  themePresets,
   type ColorScheme,
+  type ThemePresetId,
 } from '@/contexts';
 import { useToast } from '@/hooks/use-toast';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -104,8 +106,59 @@ export function SettingsThemeEnhanced() {
     });
   };
 
+  const presetChoices: { id: ThemePresetId; name: string; detail: string }[] = [
+    {
+      id: 'klasik',
+      name: 'Klasik',
+      detail: 'Şu anki görünüm. Sıcak zemin ve serif başlıklar.',
+    },
+    {
+      id: 'cizgi',
+      name: 'Çizgi',
+      detail: 'Açık zemin, düz yazı tipi, teal vurgu.',
+    },
+  ];
+
   return (
     <div className="space-y-6">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {presetChoices.map((choice) => {
+          const active = (theme.preset || 'klasik') === choice.id;
+          const swatch = themePresets[choice.id];
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setTheme(themePresets[choice.id])}
+              className={cn(
+                'flex items-start gap-4 rounded-2xl border p-4 text-left transition-colors',
+                active
+                  ? 'border-slate-900 bg-white shadow-sm'
+                  : 'border-slate-200 bg-white/70 hover:border-slate-400',
+              )}
+            >
+              <span
+                className="mt-0.5 h-12 w-12 shrink-0 rounded-xl border border-black/5"
+                style={{
+                  background: `linear-gradient(145deg, ${swatch.backgroundColor} 40%, ${swatch.primaryColor} 40% 70%, ${swatch.accentColor} 70%)`,
+                }}
+              />
+              <span>
+                <span className="flex items-center gap-2 text-base font-semibold text-slate-900">
+                  {choice.name}
+                  {active && <Check className="h-4 w-4" />}
+                </span>
+                <span className="mt-1 block text-sm text-slate-500">{choice.detail}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-sm text-slate-500">
+        Seçim önizlenir. Yayına almak için sayfanın üstünden kaydedin.
+      </p>
+
       {/* Modern Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 bg-gradient-to-r from-violet-600/10 via-purple-600/10 to-fuchsia-600/10 rounded-3xl border border-violet-200/50">
         <div className="flex items-center gap-4">

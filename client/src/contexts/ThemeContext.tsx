@@ -38,7 +38,10 @@ export interface TypographySettings {
   fontWeightBold: number;
 }
 
+export type ThemePresetId = 'klasik' | 'cizgi';
+
 export interface ThemeSettings {
+  preset: ThemePresetId;
   mode: 'light' | 'dark' | 'system';
   colorScheme: string;
   primaryColor: string;
@@ -80,6 +83,7 @@ const defaultTypography: TypographySettings = {
 };
 
 export const defaultTheme: ThemeSettings = {
+  preset: 'klasik',
   mode: 'light',
   colorScheme: 'oxblood',
   primaryColor: '#7a1f2b',
@@ -98,6 +102,44 @@ export const defaultTheme: ThemeSettings = {
     card: '#fdfaf3',
     border: '#dcd3c2',
   },
+};
+
+/** Çizgi — cool paper, Inter, teal ink. Klasik token'lara dokunmaz. */
+export const cizgiTheme: ThemeSettings = {
+  preset: 'cizgi',
+  mode: 'light',
+  colorScheme: 'cizgi',
+  primaryColor: '#0f6e6b',
+  secondaryColor: '#16324f',
+  accentColor: '#e07a3d',
+  backgroundColor: '#f3f6f8',
+  textColor: '#14202e',
+  borderRadius: 'md',
+  spacing: 'compact',
+  typography: {
+    fontFamily: 'Inter',
+    fontFamilyHeading: 'Inter',
+    fontSizeBase: 16,
+    fontSizeHeading: 40,
+    lineHeight: 1.5,
+    letterSpacing: -0.02,
+    fontWeightNormal: 400,
+    fontWeightMedium: 500,
+    fontWeightBold: 700,
+  },
+  customColors: {
+    primary: '#0f6e6b',
+    secondary: '#16324f',
+    accent: '#e07a3d',
+    muted: '#5c6b7a',
+    card: '#ffffff',
+    border: '#d5dee6',
+  },
+};
+
+export const themePresets: Record<ThemePresetId, ThemeSettings> = {
+  klasik: defaultTheme,
+  cizgi: cizgiTheme,
 };
 
 export const colorSchemes: ColorScheme[] = [
@@ -327,7 +369,12 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     root.style.setProperty('--radius-xl', radiusValue);
     root.style.setProperty('--radius-2xl', radiusValue);
 
-    root.style.setProperty('--font-family', theme.typography.fontFamily);
+    const quoteFamily = (name: string) => (name.includes(' ') ? `"${name}"` : name);
+    root.dataset.themePreset = theme.preset || 'klasik';
+    root.style.setProperty('--font-family', quoteFamily(theme.typography.fontFamily));
+    const heading = quoteFamily(theme.typography.fontFamilyHeading);
+    root.style.setProperty('--font-family-heading', heading);
+    root.style.setProperty('--font-display', heading);
     root.style.setProperty('--font-size-base', `${theme.typography.fontSizeBase}px`);
     root.style.setProperty('--line-height', String(theme.typography.lineHeight));
 

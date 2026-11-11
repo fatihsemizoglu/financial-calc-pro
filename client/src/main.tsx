@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/react';
 import App from './App';
 import { initClientSentry } from './lib/sentry';
 import './index.css';
+import './theme-cizgi.css';
 
 // Async-load Google Fonts (all four families stay because the theme settings
 // let admins pick Manrope / Fraunces / JetBrains Mono / Inter).

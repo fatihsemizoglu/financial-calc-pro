@@ -1,0 +1,111 @@
+/*
+ * Çizgi — public shell only. Klasik keeps its own classes.
+ * Scoped to .site-shell so the admin panel stays on its own chrome.
+ */
+
+html[data-theme-preset='cizgi'] .site-shell {
+  background: #f3f6f8;
+  color: #14202e;
+}
+
+html[data-theme-preset='cizgi'] .site-header-bar {
+  background: #ffffff;
+  border-bottom: 1px solid #d5dee6;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+html[data-theme-preset='cizgi'] .home-hero {
+  background: #f3f6f8;
+  background-image: none;
+  min-height: 0;
+}
+
+html[data-theme-preset='cizgi'] .home-hero-canvas,
+html[data-theme-preset='cizgi'] .home-hero-glow,
+html[data-theme-preset='cizgi'] .home-hero-floats {
+  display: none;
+}
+
+html[data-theme-preset='cizgi'] .home-hero-copy {
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding-top: 1.5rem;
+}
+
+html[data-theme-preset='cizgi'] .site-shell .font-display,
+html[data-theme-preset='cizgi'] .site-shell h1,
+html[data-theme-preset='cizgi'] .site-shell h2,
+html[data-theme-preset='cizgi'] .site-shell h3 {
+  font-family: Inter, system-ui, sans-serif !important;
+  font-variation-settings: normal;
+  letter-spacing: -0.04em;
+}
+
+html[data-theme-preset='cizgi'] .home-hero h1 {
+  color: #14202e;
+  max-width: 18ch;
+  font-weight: 650;
+}
+
+html[data-theme-preset='cizgi'] .home-hero h1 span {
+  background: none;
+  -webkit-text-fill-color: #0f6e6b;
+  color: #0f6e6b;
+}
+
+html[data-theme-preset='cizgi'] .home-hero-card {
+  background: #ffffff;
+  border-color: #d5dee6;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+html[data-theme-preset='cizgi'] .home-hero-kicker {
+  color: #3e4c5a;
+  background: #ffffff;
+  border-color: #d5dee6;
+}
+
+html[data-theme-preset='cizgi'] .home-hero-card p {
+  color: #14202e;
+}
+
+html[data-theme-preset='cizgi'] .home-hero-card p.text-slate-400,
+html[data-theme-preset='cizgi'] .home-hero-card .text-slate-400 {
+  color: #5c6b7a;
+}
+
+html[data-theme-preset='cizgi'] .site-footer {
+  background: #ffffff;
+  background-image: none;
+  color: #14202e;
+  border-top: 1px solid #d5dee6;
+}
+
+html[data-theme-preset='cizgi'] .site-footer > .absolute {
+  display: none;
+}
+
+html[data-theme-preset='cizgi'] .site-footer .text-white {
+  color: #14202e;
+}
+
+html[data-theme-preset='cizgi'] .site-footer .text-gray-400,
+html[data-theme-preset='cizgi'] .site-footer .text-gray-500 {
+  color: #5c6b7a;
+}
+
+html[data-theme-preset='cizgi'] .site-footer .border-white\/10 {
+  border-color: #d5dee6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-preset='cizgi'] .site-shell * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

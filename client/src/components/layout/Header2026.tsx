@@ -617,7 +617,7 @@ export function Header2026({ settings, categories }: HeaderProps) {
           initial={{ y: -100 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="bg-white/70 backdrop-blur-2xl border-b border-white/20 shadow-lg shadow-black/[0.03]"
+          className="site-header-bar bg-white/70 backdrop-blur-2xl border-b border-white/20 shadow-lg shadow-black/[0.03]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between h-14 lg:h-16">

@@ -45,11 +45,7 @@
   }
 
   body {
-    font-family:
-      'Manrope',
-      system-ui,
-      -apple-system,
-      sans-serif;
+    font-family: var(--font-family, 'Manrope'), system-ui, sans-serif;
     font-size: var(--font-size-base, 16px);
     line-height: var(--line-height, 1.6);
     -webkit-font-smoothing: antialiased;
@@ -79,7 +75,7 @@
   h5,
   h6,
   .font-display {
-    font-family: 'Fraunces', Georgia, serif;
+    font-family: var(--font-family-heading, 'Fraunces'), Georgia, serif;
     font-optical-sizing: auto;
     font-variation-settings:
       'opsz' 144,
@@ -1256,4 +1252,11 @@ textarea:focus-visible,
     transform: translateX(100%);
     opacity: 0;
   }
+}
+
+/* Çizgi headings beat the Tailwind .font-display utility, which hardcodes Fraunces. */
+html[data-theme-preset='cizgi'] .site-shell :is(h1, h2, h3, .font-display) {
+  font-family: Inter, system-ui, sans-serif !important;
+  font-variation-settings: normal;
+  letter-spacing: -0.04em;
 }

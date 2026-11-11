@@ -316,8 +316,14 @@ export function SettingsProvider({ children, initialSettings }: SettingsProvider
   const value = useMemo<SettingsContextValue>(
     () => ({
       theme: themeContext.theme,
-      setTheme: themeContext.setTheme,
-      resetTheme: themeContext.resetTheme,
+      setTheme: (partial) => {
+        themeContext.setTheme(partial);
+        setIsDirty(true);
+      },
+      resetTheme: () => {
+        themeContext.resetTheme();
+        setIsDirty(true);
+      },
       siteSettings,
       setSiteSettings,
       seo: seoContext.seo,

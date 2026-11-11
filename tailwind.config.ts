@@ -91,8 +91,8 @@ export default {
       },
       fontFamily: {
         sans: ['"Manrope"', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['"Fraunces"', 'Georgia', 'serif'],
-        serif: ['"Fraunces"', 'Georgia', 'serif'],
+        display: ['var(--font-family-heading, Fraunces)', 'Georgia', 'serif'],
+        serif: ['var(--font-family-heading, Fraunces)', 'Georgia', 'serif'],
         mono: ['"JetBrains Mono"', 'Menlo', 'monospace'],
       },
       fontSize: {

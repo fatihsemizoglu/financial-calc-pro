@@ -133,7 +133,7 @@ const LayoutInner = ({ children }: LayoutProps) => {
       >
         Ana içeriğe atla
       </a>
-      <div className="min-h-screen flex flex-col bg-slate-50">
+      <div className="site-shell min-h-screen flex flex-col bg-slate-50">
         <Header2026 settings={settings} categories={categories} />
         {/* pb-24 for mobile nav, safe-area padding for iOS notch support */}
         <main

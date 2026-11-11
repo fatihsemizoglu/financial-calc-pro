@@ -280,18 +280,25 @@ function parseBlogPost(row: Record<string, any>) {
   };
 }
 
-function parseSettings(row: Record<string, any>) {
-  let faviconFromTheme: string | null = null;
-  if (row.theme_settings) {
+function parseJsonBlob(value: unknown): unknown {
+  let current = value;
+  // Express stores an already-stringified payload with JSON.stringify again.
+  for (let i = 0; i < 2 && typeof current === 'string'; i += 1) {
     try {
-      const ts =
-        typeof row.theme_settings === 'string'
-          ? JSON.parse(row.theme_settings)
-          : row.theme_settings;
-      if (ts && typeof ts.faviconUrl === 'string') faviconFromTheme = ts.faviconUrl;
+      current = JSON.parse(current);
     } catch {
-      // ignore parse errors
+      break;
     }
+  }
+  return current ?? null;
+}
+
+function parseSettings(row: Record<string, any>) {
+  const themeSettings = parseJsonBlob(row.theme_settings);
+  let faviconFromTheme: string | null = null;
+  if (themeSettings && typeof themeSettings === 'object' && !Array.isArray(themeSettings)) {
+    const faviconUrl = (themeSettings as { faviconUrl?: unknown }).faviconUrl;
+    if (typeof faviconUrl === 'string') faviconFromTheme = faviconUrl;
   }
   // Prod Supabase 'favicon' ve 'favicon_url' kolonlari PostgREST schema
   // cache'de tutarsiz gorunuyor. Fallback: meta_description icindeki
@@ -340,6 +347,7 @@ function parseSettings(row: Record<string, any>) {
     socialTiktok: row.social_tiktok,
     language: row.site_language,
     timezone: row.site_timezone,
+    themeSettings,
   };
 }
 
@@ -1354,6 +1362,16 @@ ${allUrls
       if (body.socialTwitter !== undefined) updateData.social_twitter = body.socialTwitter;
       if (body.socialLinkedin !== undefined) updateData.social_linkedin = body.socialLinkedin;
       if (body.socialInstagram !== undefined) updateData.social_instagram = body.socialInstagram;
+
+      if (body.themeSettings !== undefined) {
+        if (body.themeSettings == null || body.themeSettings === '') {
+          updateData.theme_settings = null;
+        } else if (typeof body.themeSettings === 'string') {
+          updateData.theme_settings = body.themeSettings;
+        } else {
+          updateData.theme_settings = JSON.stringify(body.themeSettings);
+        }
+      }
 
       updateData.updated_at = new Date().toISOString();
 

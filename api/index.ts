@@ -363,14 +363,9 @@ function readThemeMarker(meta: unknown): unknown {
   }
 }
 
-function withThemeMarker(meta: string, themeJson: string | null): string {
-  const cleaned = meta
-    .replace(/__THEME__=\S*/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (!themeJson) return cleaned;
-  const encoded = encodeURIComponent(themeJson);
-  return cleaned ? `${cleaned} __THEME__=${encoded}` : `__THEME__=${encoded}`;
+function themeValueForColumn(value: unknown): unknown {
+  if (value == null || value === '') return null;
+  return parseJsonBlob(value);
 }
 
 function parseStory(row: Record<string, any>) {
@@ -1385,58 +1380,18 @@ ${allUrls
       if (body.socialLinkedin !== undefined) updateData.social_linkedin = body.socialLinkedin;
       if (body.socialInstagram !== undefined) updateData.social_instagram = body.socialInstagram;
 
-      let themeJson: string | null | undefined;
       if (body.themeSettings !== undefined) {
-        if (body.themeSettings == null || body.themeSettings === '') {
-          themeJson = null;
-        } else if (typeof body.themeSettings === 'string') {
-          themeJson = body.themeSettings;
-        } else {
-          themeJson = JSON.stringify(body.themeSettings);
-        }
-        updateData.theme_settings = themeJson;
+        updateData.theme_settings = themeValueForColumn(body.themeSettings);
       }
 
       updateData.updated_at = new Date().toISOString();
 
-      let { data, error } = await sbAdmin
+      const { data, error } = await sbAdmin
         .from('site_settings')
         .update(updateData)
         .eq('id', currentSettings.id)
         .select()
         .single();
-
-      const missingThemeColumn =
-        !!error &&
-        (error.code === 'PGRST204' ||
-          (typeof error.message === 'string' && error.message.includes('theme_settings')));
-
-      if (missingThemeColumn && themeJson !== undefined) {
-        delete updateData.theme_settings;
-        let metaDesc =
-          typeof updateData.meta_description === 'string' ? updateData.meta_description : '';
-        if (
-          body.metaDescription === undefined &&
-          body.favicon === undefined &&
-          body.faviconUrl === undefined
-        ) {
-          const { data: existingRow } = await sbAdmin
-            .from('site_settings')
-            .select('meta_description')
-            .eq('id', currentSettings.id)
-            .single();
-          metaDesc = existingRow?.meta_description || '';
-        }
-        updateData.meta_description = withThemeMarker(metaDesc, themeJson);
-        const retry = await sbAdmin
-          .from('site_settings')
-          .update(updateData)
-          .eq('id', currentSettings.id)
-          .select()
-          .single();
-        data = retry.data;
-        error = retry.error;
-      }
 
       if (error) {
         logger.error('Settings update error:', error);

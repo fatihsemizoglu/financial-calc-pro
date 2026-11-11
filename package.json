@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=22.22.2"
+  },
   "scripts": {
     "dev": "cross-env NODE_ENV=development tsx server/index-dev.ts",
     "dev:hot": "cross-env NODE_ENV=development tsx server/index-hot-reload.ts",

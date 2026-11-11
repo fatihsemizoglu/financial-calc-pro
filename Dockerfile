@@ -4,7 +4,7 @@
 # ============================================================================
 
 # ---------- Stage 1: Dependencies ----------
-FROM node:20-alpine AS deps
+FROM node:22-alpine AS deps
 WORKDIR /app
 
 # Install build deps for native modules (bcrypt, sharp)
@@ -14,7 +14,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --prefer-offline --no-audit
 
 # ---------- Stage 2: Build ----------
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
 
 RUN apk add --no-cache python3 make g++ libc6-compat
@@ -32,7 +32,7 @@ RUN npm run build
 RUN npm prune --omit=dev
 
 # ---------- Stage 3: Runtime ----------
-FROM node:20-alpine AS runtime
+FROM node:22-alpine AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production

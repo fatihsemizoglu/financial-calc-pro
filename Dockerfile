@@ -1,6 +1,6 @@
 # ============================================================================
 # FinancialCalcPro - Multi-stage Dockerfile
-# Node 20 Alpine, Vite client build + esbuild server bundle
+# Node 22 Alpine, Vite client build + esbuild server bundle
 # ============================================================================
 
 # ---------- Stage 1: Dependencies ----------
@@ -10,7 +10,7 @@ WORKDIR /app
 # Install build deps for native modules (bcrypt, sharp)
 RUN apk add --no-cache python3 make g++ libc6-compat
 
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci --prefer-offline --no-audit
 
 # ---------- Stage 2: Build ----------

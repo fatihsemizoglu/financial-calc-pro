@@ -328,6 +328,7 @@ function parseSettings(row: Record<string, any>) {
       typeof row.meta_description === 'string'
         ? row.meta_description
             .replace(/__FAVICON__=[^\s]*/g, '')
+            .replace(/__THEME__=\S*/g, '')
             .replace(/\s+/g, ' ')
             .trim()
         : row.meta_description,
@@ -347,8 +348,29 @@ function parseSettings(row: Record<string, any>) {
     socialTiktok: row.social_tiktok,
     language: row.site_language,
     timezone: row.site_timezone,
-    themeSettings,
+    themeSettings: themeSettings ?? readThemeMarker(row.meta_description),
   };
+}
+
+function readThemeMarker(meta: unknown): unknown {
+  if (typeof meta !== 'string') return null;
+  const match = meta.match(/__THEME__=(\S+)/);
+  if (!match?.[1]) return null;
+  try {
+    return parseJsonBlob(decodeURIComponent(match[1]));
+  } catch {
+    return null;
+  }
+}
+
+function withThemeMarker(meta: string, themeJson: string | null): string {
+  const cleaned = meta
+    .replace(/__THEME__=\S*/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!themeJson) return cleaned;
+  const encoded = encodeURIComponent(themeJson);
+  return cleaned ? `${cleaned} __THEME__=${encoded}` : `__THEME__=${encoded}`;
 }
 
 function parseStory(row: Record<string, any>) {
@@ -1363,24 +1385,58 @@ ${allUrls
       if (body.socialLinkedin !== undefined) updateData.social_linkedin = body.socialLinkedin;
       if (body.socialInstagram !== undefined) updateData.social_instagram = body.socialInstagram;
 
+      let themeJson: string | null | undefined;
       if (body.themeSettings !== undefined) {
         if (body.themeSettings == null || body.themeSettings === '') {
-          updateData.theme_settings = null;
+          themeJson = null;
         } else if (typeof body.themeSettings === 'string') {
-          updateData.theme_settings = body.themeSettings;
+          themeJson = body.themeSettings;
         } else {
-          updateData.theme_settings = JSON.stringify(body.themeSettings);
+          themeJson = JSON.stringify(body.themeSettings);
         }
+        updateData.theme_settings = themeJson;
       }
 
       updateData.updated_at = new Date().toISOString();
 
-      const { data, error } = await sbAdmin
+      let { data, error } = await sbAdmin
         .from('site_settings')
         .update(updateData)
         .eq('id', currentSettings.id)
         .select()
         .single();
+
+      const missingThemeColumn =
+        !!error &&
+        (error.code === 'PGRST204' ||
+          (typeof error.message === 'string' && error.message.includes('theme_settings')));
+
+      if (missingThemeColumn && themeJson !== undefined) {
+        delete updateData.theme_settings;
+        let metaDesc =
+          typeof updateData.meta_description === 'string' ? updateData.meta_description : '';
+        if (
+          body.metaDescription === undefined &&
+          body.favicon === undefined &&
+          body.faviconUrl === undefined
+        ) {
+          const { data: existingRow } = await sbAdmin
+            .from('site_settings')
+            .select('meta_description')
+            .eq('id', currentSettings.id)
+            .single();
+          metaDesc = existingRow?.meta_description || '';
+        }
+        updateData.meta_description = withThemeMarker(metaDesc, themeJson);
+        const retry = await sbAdmin
+          .from('site_settings')
+          .update(updateData)
+          .eq('id', currentSettings.id)
+          .select()
+          .single();
+        data = retry.data;
+        error = retry.error;
+      }
 
       if (error) {
         logger.error('Settings update error:', error);
